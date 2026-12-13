@@ -125,7 +125,8 @@ def ellenoriz(bank: dict, refs: dict, fajl: str) -> list[str]:
 def oldal(cim: str, alcim: str, torzs: str, logo: str, extra_head: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(cim)}</title><style>{CSS}</style>{extra_head}</head>
+<title>{html.escape(cim)}</title><style>{CSS}</style>{extra_head}<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
 <body><header>{logo}<div class="szoveg"><h1>{html.escape(cim)}</h1><p>{html.escape(alcim)}</p></div></header>
 {torzs}
 </body></html>

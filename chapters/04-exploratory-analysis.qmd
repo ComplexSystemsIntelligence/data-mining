@@ -22,23 +22,23 @@ scatterplot matrix, parallel coordinates), and finally the dimensionality reduct
 methods that make it possible to survey high-dimensional data: principal component
 analysis, multidimensional scaling and t-SNE.
 
-**By the end of the chapter, the reader** will be able to characterise a data set with
+**By the end of the chapter, the reader** will be able to characterise a dataset with
 descriptive statistics and plots; choose the appropriate type of plot; derive, carry out
 and interpret principal component analysis (explained variance, principal component
 scores, loadings); and judge the strengths and pitfalls of nonlinear projections.
 :::
 
-## The Exploratory Mindset {#sec-eda-mindset}
+## The exploratory mindset {#sec-eda-mindset}
 
-The concept of exploratory data analysis was introduced by @tukey1977, in contrast to
+@tukey1977 introduced the concept of exploratory data analysis as a counterpart to
 hypothesis-testing (confirmatory) statistics. Confirmatory analysis seeks the answer to a
 question formulated in advance; the aim of exploratory analysis is precisely to *find* the
 questions: what the data show, what is surprising in them, which conjectures are worth
 testing later. Its main tool is visualisation, not because numbers are bad, but because a
-single number can describe many very different data sets.
+single number can describe many very different datasets.
 
-This is shown most clearly by the four data sets of @anscombe1973 (@tbl-anscombe and
-@fig-anscombe). In the four data sets, the means, standard deviations and correlation of
+The four datasets of @anscombe1973 illustrate this most clearly (@tbl-anscombe and
+@fig-anscombe). In all four, the means, standard deviations and correlation of
 the variables $x$ and $y$, as well as the fitted regression line, agree to two decimal
 places, yet the plots show four completely different situations: a nearly linear
 relationship, a curved one, a linear one distorted by a single outlier, and one in which
@@ -46,7 +46,7 @@ the correlation is created by a single point.
 
 ```{python}
 #| label: tbl-anscombe
-#| tbl-cap: "Descriptive statistics of Anscombe's four data sets."
+#| tbl-cap: "Descriptive statistics of Anscombe's four datasets."
 anscombe = {
     "I":   ([10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5],
             [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]),
@@ -68,7 +68,7 @@ pd.DataFrame({k: summary_stats(*v) for k, v in anscombe.items()}).round(2)
 
 ```{python}
 #| label: fig-anscombe
-#| fig-cap: "Anscombe's four data sets: identical descriptive statistics, completely different structure [@anscombe1973]."
+#| fig-cap: "Anscombe's four datasets: identical descriptive statistics, completely different structure [@anscombe1973]."
 #| fig-width: 7
 #| fig-height: 2.4
 fig, ax = plt.subplots(1, 4, sharex=True, sharey=True)
@@ -82,18 +82,18 @@ fig.tight_layout()
 ```
 
 The lesson is simple but fundamental: **before quantifying a relationship, look at it.**
-The principles of visualisation design are covered by the literature recommended under
-further reading; here we highlight only one point, supported by experiments: the human
+The principles of visualisation design are covered by the works listed under further
+reading; here we highlight only one point, supported by experiments: the human
 eye compares positions along a common scale far more accurately than angles, areas or
 colour shades [@cleveland1984]. For comparing quantities, bar charts and dot plots are
 therefore a better choice than pie charts.
 
-## Describing the Distribution of a Single Variable {#sec-univariate-distributions}
+## Describing the distribution of a single variable {#sec-univariate-distributions}
 
-### Descriptive Statistics
+### Descriptive statistics
 
-A sample $x_1, \dots, x_N$ of a numerical variable is characterised from three points of
-view: where it is located (centre), how much it is spread out, and what its shape is.
+A sample $x_1, \dots, x_N$ of a numerical variable is characterised in three respects:
+its location (centre), its spread and its shape.
 
 **Measures of centre.** The arithmetic mean $\bar{x} = \frac1N\sum_k x_k$ takes every
 observation into account but is sensitive to outliers. The median (the middle element of
@@ -119,9 +119,9 @@ g_1 = \frac{\frac1N\sum_k (x_k-\bar{x})^3}{\left(\frac1N\sum_k (x_k-\bar{x})^2\r
 g_2 = \frac{\frac1N\sum_k (x_k-\bar{x})^4}{\left(\frac1N\sum_k (x_k-\bar{x})^2\right)^{2}} - 3.
 $$ {#eq-skewness-kurtosis}
 
-The skewness and the (excess, i.e. corrected by $-3$) kurtosis of the normal distribution
-are zero. Positive skewness indicates a distribution stretched to the right, with a long
-right “tail”; purchase value and most quantity variables are like this.
+For the normal distribution, both the skewness and the excess kurtosis (i.e. corrected
+by $-3$) are zero. Positive skewness indicates a distribution stretched to the right, with a long
+right “tail”; purchase value and most quantity variables are of this kind.
 
 ```{python}
 customers = dm.customer_table()
@@ -133,15 +133,15 @@ desc.round(1)
 ```
 
 ::: {.case-business}
-In the customer-level table, there is a large difference between the mean and the median
-(50%) for the purchase value and the average basket value: the mean is several times the
+In the customer-level table, the mean and the median (50%) of the purchase value and of
+the average basket value differ greatly: the mean is several times the
 median. This indicates strong right skewness: a few customers who buy a great deal (the
 resellers) pull up the mean. For such variables the median is a better “typical value”,
 and a logarithmic or other distribution transformation is justified before modelling
 (@sec-transformations).
 :::
 
-### Histogram and Kernel Density Estimation
+### Histogram and kernel density estimation
 
 A **histogram** divides the range of a variable into intervals of equal width and draws
 above each one a bar whose height is proportional to the number (or relative frequency) of
@@ -166,7 +166,7 @@ distributions but may oversmooth multimodal ones.
 
 ![The principle of kernel density estimation: a Gaussian kernel is placed around every observation (vertical ticks), and the estimate is their sum.](../figures/build/04-kde.svg){#fig-kde width=100%}
 
-### Box Plots and Quantile Plots
+### Box plots and quantile plots
 
 The **box plot** [@tukey1977] summarises a distribution with five numbers
 (@fig-boxplot-anatomy): the box extends between the two quartiles, with the median inside
@@ -214,7 +214,7 @@ ax[0].set_ylabel("sample quantile")
 fig.tight_layout()
 ```
 
-## Examining Several Variables Together {#sec-multivariate-exploration}
+## Examining several variables together {#sec-multivariate-exploration}
 
 ### Correlation
 
@@ -256,7 +256,7 @@ cause is called a **confounder**. Correlation only ever indicates co-movement; c
 inference requires an experiment or control of the confounders.
 :::
 
-### Scatterplot Matrix and Parallel Coordinates
+### Scatterplot matrix and parallel coordinates
 
 A **scatterplot matrix** draws a scatter plot for every pair of variables, with the
 distributions of the individual variables on the diagonal. With many variables it
@@ -300,7 +300,7 @@ ax.legend(title="grade", loc="upper right")
 fig.tight_layout()
 ```
 
-## Dimensionality Reduction: Principal Component Analysis {#sec-pca}
+## Dimensionality reduction: principal component analysis {#sec-pca}
 
 When an object is described by many variables, the relationships between the variables
 often cause the data to lie close to a lower-dimensional subspace. The ten process
@@ -311,7 +311,7 @@ data with fewer new variables in such a way that the essential information is pr
 This makes visualisation easier (2–3 dimensions can be plotted), reduces noise and
 computational cost, and also deals with the problem of correlated variables.
 
-### Derivation: The Direction of Largest Variance
+### Derivation: the direction of largest variance
 
 **Principal component analysis** (PCA) goes back to the work of @pearson1901 and
 @hotelling1933; a modern overview is given by @jolliffe2016. The idea is to look for the
@@ -327,7 +327,7 @@ $$
 \mathbf{C} = \frac{1}{N-1}\,\mathbf{X}_c^\top \mathbf{X}_c \in \mathbb{R}^{n\times n}
 $$ {#eq-covariance-matrix}
 
-be the sample covariance matrix. Projecting the data onto the direction of a unit vector
+be the sample covariance matrix. If the data are projected onto the direction of a unit vector
 $\mathbf{v}$, the projection of the $k$-th object is $t_k = \mathbf{x}_{c,k}^\top\mathbf{v}$,
 and the variance of the projections is
 
@@ -366,7 +366,7 @@ among those perpendicular to the first, which is the second eigenvector, and so 
 
 ![The geometry of principal component analysis. The first principal component ($\mathbf{v}_1$) is the direction of largest variance, and the second ($\mathbf{v}_2$) is perpendicular to it. The principal component score $t_{k1}$ of a point is the signed length of its projection onto $\mathbf{v}_1$; the part discarded by the projection is the residual.](../figures/build/04-pca.svg){#fig-pca-geometry width=70%}
 
-### Scores, Loadings and Retained Variance
+### Scores, loadings and retained variance
 
 Let us collect the first $q$ eigenvectors in the matrix $\mathbf{V}_q = [\mathbf{v}_1,
 \dots, \mathbf{v}_q] \in \mathbb{R}^{n\times q}$. The new, $q$-dimensional coordinates of
@@ -379,9 +379,9 @@ $$
 \hat{\mathbf{X}}_c = \mathbf{T}\mathbf{V}_q^\top .
 $$ {#eq-pca-scores}
 
-The elements of the columns of $\mathbf{V}_q$ are the **loadings**: they show the extent
-to which the individual original variables contribute to a principal component, and in
-this way they make the principal components interpretable.
+The elements of the columns of $\mathbf{V}_q$ are the **loadings**: they show how much
+each original variable contributes to a principal component, and in this way they make
+the principal components interpretable.
 
 The total variance of all the variables (the trace of the covariance matrix) is the sum
 of the eigenvalues: $\operatorname{tr}\mathbf{C} = \sum_{j=1}^{n}\lambda_j$. The
@@ -400,8 +400,8 @@ the retained eigenvalues is the explained variance.) This relationship also show
 among all $q$-dimensional linear subspaces, PCA gives the smallest squared reconstruction
 error, which is a consequence of the Eckart–Young theorem [@eckart1936].
 
-In practice, instead of the eigendecomposition, the **singular value decomposition**
-(SVD) of the centred data matrix is numerically more stable:
+In practice, the **singular value decomposition** (SVD) of the centred data matrix is used
+instead of the eigendecomposition, because it is numerically more stable:
 
 $$
 \mathbf{X}_c = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top,
@@ -433,7 +433,7 @@ PCA. In that case we are essentially computing the eigenvalues and eigenvectors 
 correlation matrix instead of the covariance matrix.
 :::
 
-### Implementation from Scratch and Verification
+### Implementation from scratch and verification
 
 Let us implement PCA with NumPy on the ten process variables of the Pannon Plant and
 verify the relationship @eq-pca-error.
@@ -469,7 +469,7 @@ print(np.allclose(pca.explained_variance_, lam),
       np.allclose(np.abs(pca.components_[:q]), np.abs(V[:, :q].T)))
 ```
 
-### Interpretation: The Principal Components of the Pannon Plant
+### Interpretation: the principal components of the Pannon Plant
 
 ```{python}
 #| label: fig-scree
@@ -509,7 +509,7 @@ fig.tight_layout()
 ```
 
 ::: {.case-engineering}
-On the basis of the loadings, the principal components can be interpreted physically.
+The loadings allow the principal components to be interpreted physically.
 One main direction is determined by the grade-dependent variables (feed flow, feed
 concentration, mixer power, reactor temperature and pressure): this is the *grade axis*.
 Another is determined by the ambient and coolant temperatures and the coolant flow: this
@@ -520,7 +520,7 @@ unusual place in the principal component space, or produces a residual that the 
 components cannot explain.
 :::
 
-## Nonlinear Projections {#sec-nonlinear-projections}
+## Nonlinear projections {#sec-nonlinear-projections}
 
 PCA is linear: it projects the data onto a plane (subspace). If the data lie along a
 curved surface, or the groups cannot be separated linearly, nonlinear methods may give a
@@ -542,8 +542,8 @@ in which the weight $1/d_{ij}^{*}$ emphasises pairs of nearby points.
 
 **t-SNE** (t-distributed stochastic neighbor embedding) [@vandermaaten2008] is today the
 most widely used nonlinear projection for visualisation. In the original space it assigns
-to every pair of points a probability that is larger the closer the two points are as
-neighbours; in the low-dimensional space it uses a similar but heavy-tailed (Student-$t$)
+to every pair of points a probability that grows the closer the two points are to each
+other; in the low-dimensional space it uses a similar but heavy-tailed (Student-$t$)
 distribution, and it minimises the Kullback–Leibler divergence between the two. It
 preserves the local neighbourhood structure very well, so groups are clearly separated.
 It must, however, be used with care [@wattenberg2016]:
@@ -613,7 +613,7 @@ behaviour. We investigate this question with the tools of supervised learning in
 ## Summary {#sec-exploratory-summary}
 
 - The aim of exploratory analysis is to find the questions; its main tool is
-  visualisation, because descriptive statistics can make very different data sets look
+  visualisation, because descriptive statistics can make very different datasets look
   identical.
 - The distribution of a variable is characterised by its centre, spread and shape; for
   skewed distributions the median and the IQR are better measures than the mean and the
@@ -630,7 +630,7 @@ behaviour. We investigate this question with the tools of supervised learning in
 
 ## Review questions {.unnumbered}
 
-1. Why are Anscombe's four data sets instructive? What would a histogram reveal about them?
+1. Why are Anscombe's four datasets instructive? What would a histogram reveal about them?
 2. When is the median a better measure of centre than the mean?
 3. What does it mean if the points of a Q–Q plot bend upwards away from the line on the
    right?

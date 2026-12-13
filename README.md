@@ -3,7 +3,7 @@
   <img src="assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" height="64">
 </picture></a>
 
-# Data Mining – A Tool for Efficiency
+# Data Science – A Tool for Efficiency
 
 **Theory and Practice in Python** · 2nd, completely revised edition<br>
 János Abonyi · University of Pannonia, Veszprém, 2026
@@ -11,8 +11,8 @@ János Abonyi · University of Pannonia, Veszprém, 2026
 *Magyar kiadás / Hungarian edition:* [Adatbányászat – a hatékonyság eszköze](https://complexsystemsintelligence.github.io/adatbanyaszat/) ([repository](https://github.com/ComplexSystemsIntelligence/adatbanyaszat), [doi:10.5281/zenodo.24413676](https://doi.org/10.5281/zenodo.24413676))
 
 An open-access university textbook on the methods of data mining and machine learning. The
-book presents every method with its mathematical background, runnable Python code and two case
-studies carried through from chapter to chapter; the theory is complemented by interactive
+book presents every method with its mathematical background and runnable Python code, using two
+case studies that are carried through from chapter to chapter; the theory is complemented by interactive
 practice apps running in the browser and by Google Colab notebooks.
 
 | Reading and practice | |
@@ -26,7 +26,7 @@ practice apps running in the browser and by Google Colab notebooks.
 
 ## Who is the book for?
 
-Primarily for BSc students of engineering, computer science and business, and for practitioners
+It is written primarily for BSc students of engineering, computer science and business, and for practitioners
 who want to make well-founded decisions from data. The prerequisites are covered by the
 appendices: Appendix A summarises the necessary Python basics, Appendix B linear algebra
 (vectors, matrices, eigenvalue and singular value decomposition), and Appendix C the elements
@@ -197,14 +197,14 @@ Copyright © 2026 János Abonyi.
 
 ## Citation
 
-János Abonyi (2026): *Data Mining – A Tool for Efficiency: Theory and Practice in Python.*
+János Abonyi (2026): *Data Science – A Tool for Efficiency: Theory and Practice in Python.*
 2nd, completely revised edition (English edition). University of Pannonia, Veszprém.
 <https://complexsystemsintelligence.github.io/data-mining/>
 
 ```bibtex
 @book{abonyi2026datamining,
   author    = {Abonyi, János},
-  title     = {Data Mining -- A Tool for Efficiency: Theory and Practice in Python},
+  title     = {Data Science -- A Tool for Efficiency: Theory and Practice in Python},
   edition   = {2nd, completely revised},
   publisher = {University of Pannonia},
   address   = {Veszprém},

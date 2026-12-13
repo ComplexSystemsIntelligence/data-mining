@@ -1,4 +1,4 @@
-"""datamining – companion package of the open textbook "Data Mining – A Tool for Efficiency".
+"""datamining – companion package of the open textbook "Data Science – A Tool for Efficiency".
 
 The package generates the data of the two running case studies deterministically (also
 without internet access), provides mini datasets for the hand-worked examples, and sets

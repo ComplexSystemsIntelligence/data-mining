@@ -40,8 +40,8 @@ The variation of a time series $y_1, y_2, \dots, y_T$ is usually decomposed into
 period ($S_t$, with period $m$: for hourly data $m = 24$ for the daily cycle, for weekly data
 $m \approx 52$ for the annual cycle), and the **remainder** ($R_t$). In an additive decomposition
 $y_t = T_t + S_t + R_t$; if the seasonal fluctuation is proportional to the level, a multiplicative
-decomposition ($y_t = T_t\cdot S_t\cdot R_t$) or the additive decomposition of the logged series is
-appropriate. Classical decomposition estimates the trend with a centred moving average of length
+decomposition ($y_t = T_t\cdot S_t\cdot R_t$) or the additive decomposition of the log-transformed series
+is appropriate. Classical decomposition estimates the trend with a centred moving average of length
 $m$, and the seasonal component as the per-period average of the detrended values. **STL**
 (seasonal-trend decomposition using LOESS) [@cleveland1990] estimates the components iteratively
 with local regression; the seasonal pattern may change slowly, and its robust version is also
@@ -70,7 +70,7 @@ the effect of the intermediate lags. The patterns of the two functions help in c
 of ARIMA models, and the ACF of the model residuals shows whether the model is adequate: the
 residuals of a good model are white noise, which the Ljung–Box test [@ljung1978] checks for several
 lags at once. Autocorrelation also caused problems with the control charts of @sec-anomaly, and it
-is also the reason why random cross-validation gives an overly optimistic picture for time series
+is the reason why random cross-validation gives an overly optimistic picture for time series
 (@sec-model-evaluation).
 
 ## Forecasting {#sec-forecasting}
@@ -136,7 +136,7 @@ origin (@fig-rolling-origin) [@bergmeir2012; @hyndman2021].
 
 ![Rolling-origin evaluation: at each origin the model is fitted only to earlier data, and the forecast for the next $h$ time points is evaluated.](../figures/build/12-rolling.svg){#fig-rolling-origin width=90%}
 
-Of the error measures, MAE and RMSE are interpretable in the original units but cannot be compared
+Among the error measures, MAE and RMSE are interpretable in the original units but cannot be compared
 across series. MAPE (mean absolute percentage error) is unstable for values close to zero, and it
 penalises over- and underestimation asymmetrically. @hyndman2006 therefore proposed the **mean
 absolute scaled error** (MASE), which divides the MAE by the MAE of the naive (or seasonal naive)
@@ -147,7 +147,7 @@ than the naive benchmark.
 
 ### Dynamic time warping
 
-The Euclidean distance of two time series compares values at the same time points, so even a small
+The Euclidean distance between two time series compares values at the same time points, so even a small
 time shift or a different speed gives a large distance. **Dynamic time warping** (DTW)
 [@sakoe1978; @berndt1994] “warps” the time axis flexibly: it looks for the monotone alignment
 between the points of the two series along which the total deviation is smallest (@fig-dtw). The
@@ -212,7 +212,7 @@ important ones are:
   slow changes [@agrawal1993ts]. The **periodogram** ($|X_k|^2$ as a function of frequency) is a
   tool for uncovering hidden periodicities.
 - The **discrete wavelet transform** (DWT) [@daubechies1992] uses basis functions localised in both
-  time and frequency; for the simplest, Haar wavelet the coefficients are the averages and
+  time and frequency; for the simplest one, the Haar wavelet, the coefficients are the averages and
   differences of adjacent segments [@chan1999]. It describes sudden changes and transients better
   than the DFT.
 - **Piecewise aggregate approximation** (PAA) [@keogh2001] divides the series into $w$ segments of
@@ -230,7 +230,7 @@ important ones are:
 The task of time-series classification is to assign a whole time series (or a segment of one) to a
 class: whether a machine start-up ran well or badly, or which fault type characterises a signal
 window. According to extensive comparative studies, the 1-nearest-neighbour classifier with the DTW
-distance was a benchmark that was hard to beat for decades [@bagnall2017]; newer methods – ROCKET
+distance was for decades a hard-to-beat benchmark [@bagnall2017]; newer methods – ROCKET
 [@dempster2020], which extracts features of time series with random convolutional filters, and the
 convolutional networks of @sec-neural-networks [@ismail2019] – have brought progress in both accuracy and
 speed. The common basis for evaluating these methods is the public UCR time-series archive
@@ -238,7 +238,7 @@ speed. The common basis for evaluating these methods is the public UCR time-seri
 
 **Segmentation** divides a time series into internally homogeneous segments: operating states,
 grade changes, fault episodes. The classic algorithms (sliding-window, top-down and bottom-up
-methods) approximate the segments with simple – for example linear – models and cut on the basis of
+methods) approximate the segments with simple – for example linear – models and place the cuts based on
 the approximation error [@keogh2004seg]; **change-point detection** determines the number and
 boundaries of the segments as the optimum of a penalised cost function, for which the PELT algorithm
 gives an exact solution in linear time [@killick2012]. For multivariate process data the
@@ -251,8 +251,8 @@ handles the uncertainty of segment boundaries [@abonyi2005seg].
 ### Forecasting the weekly number of orders
 
 ::: {.case-business}
-PannonShop's logistics team would like to foresee the number of orders for the next four weeks in
-order to plan warehouse staffing. The weekly order count covers two years of data; it is
+PannonShop's logistics team would like to forecast the number of orders for the next four weeks in
+order to plan warehouse staffing. Two years of weekly order counts are available; the series is
 characterised by strong annual seasonality (the year-end peak), two promotional periods and growth.
 :::
 
@@ -278,7 +278,7 @@ We compare four methods with rolling-origin evaluation (every four weeks from we
 four-week horizon): the naive and the seasonal naive forecast, a growth-corrected version of the
 seasonal naive forecast (corrected by the difference between the log level of the last eight weeks
 and that of the same eight weeks a year earlier), and a dynamic harmonic regression that explains
-the logged order count with Fourier terms (the annual seasonality), a trend, and indicators of
+the log of the order count with Fourier terms (the annual seasonality), a trend, and indicators of
 promotional and holiday weeks, with an AR(1) error term. Two years are too few for Holt–Winters and
 SARIMA models with an annual period: estimating the seasonal component would require at least two
 full periods even at the very first origin.
@@ -316,15 +316,15 @@ The best result comes from the simplest method, the one that uses domain knowled
 repetition and the growth) directly: the MASE of the growth-corrected seasonal naive forecast is well
 below 1. The dynamic harmonic regression is better than the seasonal naive method, but with two
 years of data the coefficients of the Fourier terms and of the indicator variables are uncertain,
-and they describe the sudden year-end surge only in a blurred way. The lesson is general: for short,
-strongly seasonal series a well-chosen benchmark method is often the best choice, and the
-introduction of a more complex model must always be measured against it.
+and they describe the sudden year-end surge only roughly. The lesson is general: for short,
+strongly seasonal series a well-chosen benchmark method is often the best choice, and any
+more complex model must always be measured against it.
 :::
 
 ### Forecasting the hourly cooling demand
 
 ::: {.case-engineering}
-The operator of the cooling-water system would like to foresee the coolant demand 24 hours ahead.
+The operator of the cooling-water system would like to forecast the coolant demand 24 hours ahead.
 Hourly data are plentiful; the series has a daily periodicity (because of the daily cycle of the
 ambient temperature), and its level depends on the grade being produced and on the condition of the
 cooling jacket. Let us decompose the series with STL and examine its autocorrelation.
@@ -348,7 +348,7 @@ fig.tight_layout()
 
 ```{python}
 #| label: fig-acf
-#| fig-cap: "Autocorrelation (left) and partial autocorrelation function (right) of the hourly coolant-flow series for the first two weeks. The peaks repeating every 24 hours indicate the daily seasonality."
+#| fig-cap: "Autocorrelation function (left) and partial autocorrelation function (right) of the hourly coolant-flow series for the first two weeks of September. The peaks repeating every 24 hours indicate the daily seasonality."
 #| fig-width: 7.2
 #| fig-height: 2.6
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
@@ -413,10 +413,10 @@ print("Ljung–Box test on the SARIMA residuals (p-value):", lb["lb_pvalue"].rou
 
 ::: {.case-engineering}
 The purely time-series models (Holt–Winters, SARIMA) are at most slightly better than the seasonal
-naive forecast – depending on the choice of origins they may even be worse – and the really large
+naive forecast – depending on the choice of origins they may even be worse – and the truly large
 improvement comes from the external variables: knowing the production plan and the ambient
 temperature, the changes in the level of the cooling demand – which the purely time-series models
-follow only after the fact – can be foreseen. SARIMAX, which also contains the seasonal term, is the
+follow only after the fact – can be anticipated. SARIMAX, which also contains the seasonal term, is the
 best. According to the Ljung–Box test, significant short-term (up to 24 hours) autocorrelation remains
 in the residuals of the SARIMA model: the purely time-series model cannot describe the level jumps
 caused by grade changes – another argument for using the external variables. The last column of the
@@ -429,15 +429,15 @@ complexity of the model.
 
 ### Classifying signal shapes with dynamic time warping
 
-The advantage of DTW shows where shapes belonging to the same class are shifted in time or unfold
+DTW shows its advantage where shapes belonging to the same class are shifted in time or unfold
 at different speeds. The classic example is the Cylinder–Bell–Funnel (CBF) problem [@saito1994],
-which is also one of the reference data sets of the UCR archive [@dau2019]: three shapes (a segment
+which is also one of the reference datasets of the UCR archive [@dau2019]: three shapes (a segment
 of constant level, a rising ramp and a falling ramp) with random onset, length and amplitude,
 corrupted by noise. DTW is computed for many pairs of series at once, vectorised across the pairs.
 
 ```{python}
 def cbf(n_per_class, rng, L=128):
-    """Generator of the Cylinder–Bell–Funnel data set (Saito, 1994)."""
+    """Generator of the Cylinder–Bell–Funnel dataset (Saito, 1994)."""
     t = np.arange(L)
     X, y = [], []
     for c in range(3):
@@ -540,7 +540,7 @@ On this weekly series the DFT is the most accurate, because the signal is domina
 daily cycle, which a few low-frequency sinusoids describe well. By keeping the largest coefficients,
 the Haar wavelet transform adapts to local changes, so it has the advantage for series containing
 sudden level jumps and transients; PAA, with its uniform resolution, is the least accurate. The
-advantages of PAA and SAX are their simplicity and the fact that their distance is a lower bound of
+advantages of PAA and SAX are their simplicity and the fact that their distance is a lower bound on
 the Euclidean distance of the original series, which enables fast indexing [@keogh2001; @lin2007].
 
 {{< app dtw title="Dynamic time warping: alignment, cost matrix and Sakoe–Chiba band" height=620 >}}
@@ -586,7 +586,7 @@ the Euclidean distance of the original series, which enables fast indexing [@keo
    small grid ($p, q \in \{0, 1, 2\}$, $Q \in \{0, 1\}$), and examine the ACF of the residuals.
 4. **Prediction interval.** Plot the 24-hour forecast of the SARIMAX model with a 95% prediction
    interval (`get_forecast().conf_int()`) for a selected day. How many measured values fall outside
-   the interval over the forecast origins?
+   the interval across the forecast origins?
 5. **Segmentation.** Divide the joint hourly series of the reactor temperature setpoint and the
    coolant flow into segments with a simple bottom-up algorithm (piecewise constant approximation).
    How well do the segment boundaries coincide with the grade changes?

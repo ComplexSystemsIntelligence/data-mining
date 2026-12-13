@@ -1,7 +1,7 @@
 # 12. Analysing Time Series
 
 @ sec-ts-structure
-E: When is a multiplicative decomposition (or the additive decomposition of the logged series) appropriate?
+E: When is a multiplicative decomposition (or the additive decomposition of the log-transformed series) appropriate?
 + when the seasonal fluctuation is proportional to the level of the series
 - when there is no trend
 - when the series is stationary
@@ -101,12 +101,12 @@ P: Match the time-series representation with its characteristic.
 = The periodogram is a tool for uncovering hidden periodicities.
 
 @ sec-ts-classification
-E: What was the benchmark of time-series classification that was hard to beat for decades?
+E: What was the hard-to-beat benchmark of time-series classification for decades?
 + the 1-nearest-neighbour classifier with the DTW distance
 - linear regression
 - naive Bayes
 - association rules
-= The newer ROCKET and convolutional networks have brought progress in both accuracy and speed.
+= The newer methods, ROCKET and convolutional networks, have brought progress in both accuracy and speed.
 
 E: What does the PELT algorithm do?
 + it determines the number and location of change points exactly, in linear time, as the optimum of a penalised cost function

@@ -43,7 +43,7 @@ T: Which are assumptions of the BG/NBD model?
 = Instead of the full history of a customer, x, t_x and T suffice: essentially the RFM measures.
 
 E: What does the BG/NBD “still active” probability formalise?
-+ the intuition of RFM: the inactive time since the last purchase is the stronger a sign of leaving, the more frequently the customer purchased before
++ the intuition of RFM: the more frequently the customer purchased before, the stronger a sign of leaving the inactive time since the last purchase is
 - that frequent customers never leave
 - that every customer is equally likely to be active
 - that purchase value determines activity
@@ -58,7 +58,7 @@ E: What does the gamma–gamma model do with the average purchase value of a cus
 
 E: Why did the BG/NBD model underestimate PannonShop's purchases in the second half-year?
 + because it assumes an intensity that is constant over time, whereas the second half-year contains the year-end seasonal peak, and sales grew in the meantime
-- because the model got wrong parameters
+- because the model was given the wrong parameters
 - because the number of customers decreased
 - because the data are incomplete
 = The strength of the simple version lies in ranking customers.
@@ -105,7 +105,7 @@ E: What is the fundamental problem of causal inference?
 = The randomised experiment resolves it through the identical distribution of the groups.
 
 E: How is an uplift model evaluated if the individual effect cannot be observed?
-+ customers are ranked by estimated uplift, and for the top of the list the difference between the outcomes of the treated and the control group is computed (Qini curve)
++ customers are ranked by estimated uplift, and for the top of the list the difference between the outcomes of the treated and control groups is computed (Qini curve)
 - prediction by prediction with the confusion matrix
 - with the training error
 - with the AUC for churn
@@ -113,8 +113,8 @@ E: How is an uplift model evaluated if the individual effect cannot be observed?
 
 @ sec-customer-analytics-ethics
 T: Which legal and ethical requirements apply to customer analytics?
-+ classifying customers by score is profiling, about which they have to be informed
-+ human intervention can be requested against decisions based solely on automated processing with significant effects
++ classifying customers by score is profiling, of which they have to be informed
++ human intervention can be requested in decisions based solely on automated processing with significant effects
 + features correlated with protected attributes may lead to indirect discrimination
 - the GDPR does not apply to customer analytics
 = The impact of decisions has to be monitored by group.

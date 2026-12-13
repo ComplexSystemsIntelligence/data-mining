@@ -1,10 +1,9 @@
-# English–Hungarian glossary {#sec-app-glossary}
+# English–Hungarian Glossary {#sec-app-glossary}
 
 The glossary lists the technical terms used in the book together with their Hungarian
 equivalents, to help readers who wish to consult the Hungarian edition of this book or the
-Hungarian literature of the field. The Hungarian terminology follows the established usage of the
-Hungarian literature; where several variants are in common use, the other one is given in
-parentheses.
+Hungarian literature in the field. The Hungarian terminology follows established Hungarian usage;
+where two variants are in common use, the alternative is given in parentheses.
 
 | English | Hungarian |
 |---|---|

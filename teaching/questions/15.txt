@@ -1,4 +1,4 @@
-# 15. Process analytics
+# 15. Process Analytics
 
 @ sec-industrial-data
 T: What distinguishes industrial data from business data?
@@ -57,7 +57,7 @@ P: Match each strategy for monitoring processes with multiple operating modes wi
 ~ local model per mode :: more sensitive in principle, but needs representative normal data for each mode
 ~ mode-wise centring :: a common model after scaling by mode
 ~ adaptive model :: tracks slow changes by recursive updating
-= If a mode has been observed in only one season, the local model gives false alarms in the other.
+= If a mode has been observed in only one season, the local model gives false alarms in the others.
 
 E: Why did the product-wise PCA models give more false alarms in the Pannon Plant than the global model?
 + because the products ran in different seasons, so the training data of the local models covered the conditions of only part of the year, and their limits were also more uncertain
@@ -86,9 +86,9 @@ T: How does data mining support alarm management?
 + simple statistics identify chattering alarms
 + data-driven monitoring can be compared with limit-based alarms
 - by increasing the number of alarms without limit
-= ANSI/ISA-18.2 and EEMUA 191 govern the entire life cycle of the alarm system.
+= ANSI/ISA-18.2 and EEMUA 191 govern the entire lifecycle of the alarm system.
 
-E: What is the lesson of the Pannon Plant alarm system in the case of the sensor drift?
+E: What lesson does the Pannon Plant alarm system teach about the sensor drift?
 + the faulty temperature measurement looks normal as far as the limits are concerned; data-driven monitoring nevertheless detected it from the broken relationships
 - the limit-based alarms signalled the drift immediately
 - neither system detected it
@@ -108,7 +108,7 @@ E: How was the health indicator of cooling-jacket fouling built?
 - directly from the coolant temperature
 - from the number of alarms
 - from the laboratory concentration measurement
-= After cleaning, the indicator drops to near zero and then grows at an accelerating rate.
+= After each cleaning, the indicator drops to near zero and then grows at an accelerating rate.
 
 @ sec-model-operation
 T: What are the most important questions in operating data-driven models in industry?

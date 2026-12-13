@@ -1,11 +1,11 @@
 # 4. Exploratory Data Analysis and Dimensionality Reduction
 
 @ sec-eda-mindset
-E: What do Anscombe's four data sets show?
+E: What do Anscombe's four datasets show?
 + that with identical means, standard deviations, correlation and regression line, the structure of the data can be completely different, so a relationship has to be looked at before it is quantified
 - that correlation is always reliable
 - that regression cannot be applied to small samples
-- that four data sets are enough for any analysis
+- that four datasets are enough for any analysis
 = The aim of exploratory data analysis is to find the questions; its main tool is visualisation.
 
 E: Why are bar charts or dot plots a better choice than pie charts for comparing quantities?
@@ -103,7 +103,7 @@ P: Match each nonlinear projection with its characteristic.
 ~ t-SNE :: preserves the local neighbourhood structure, minimises the Kullback–Leibler divergence
 = A newer method with a similar purpose is UMAP.
 
-E: Why do the loyal customers and the later churning customers of PannonShop overlap in every projection?
+E: Why do the loyal customers of PannonShop and those who later churn overlap in every projection?
 + because until they defect they behave similarly; the difference lies in their future behaviour, which has to be investigated with supervised learning
 - because the projections are faulty
 - because there are too few customers

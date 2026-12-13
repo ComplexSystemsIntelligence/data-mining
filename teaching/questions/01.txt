@@ -72,7 +72,7 @@ E: In which CRISP-DM phase is it decided whether the model meets the business ob
 
 E: How does CRISP-ML(Q) extend CRISP-DM?
 + it assigns quality assurance steps to every phase and treats the monitoring and maintenance of the deployed model as a separate phase
-- with a seventh, data collection phase
+- by adding a seventh phase for data collection
 - by omitting the modelling phase
 - by automating GDPR compliance
 = It was proposed by Studer et al. (2021).
@@ -92,7 +92,7 @@ E: What is the difference between pseudonymisation and anonymisation?
 = A combination of quasi-identifiers (postcode, date of birth, sex) can also make a record unique.
 
 E: What does k-anonymity require?
-+ every record must coincide with at least k − 1 other records in the quasi-identifiers
++ every record must be indistinguishable from at least k − 1 other records with respect to the quasi-identifiers
 - at least k records must be deleted
 - the data must be encrypted k times
 - k features must be hidden in every record
@@ -103,14 +103,14 @@ T: Which principles of Article 5 of the GDPR are particularly important in data 
 + data minimisation
 + accountability
 - collecting as much data as possible
-= Article 22 regulates decisions based solely on automated processing that produce legal effects.
+= Article 22 lays down specific rules for decisions based solely on automated processing that produce legal effects.
 
 E: What determines whether a classification algorithm is high-risk under the AI Act?
 + the field of application: the same algorithm can be harmless for product recommendation and high-risk for selecting employees
 - the type of algorithm
 - the number of parameters
 - the programming language
-= It is therefore advisable to record the legal classification of the intended application in the first phase of CRISP-DM.
+= It is therefore advisable to record the legal classification of the intended application as early as the first phase of CRISP-DM.
 
 @ sec-running-cases
 I+: Both running cases of the book (PannonShop, Pannon Plant) are synthetic: the data are produced by a simulator, so the underlying “truth” is known.

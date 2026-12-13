@@ -35,7 +35,7 @@ S: The split on Temperature: low (3 good, 2 scrap, H ≈ 0.971), normal (4 good,
 > 0.247 ± 0.003
 = IG = 0.940 − (5/14)·0.971 − (4/14)·0 − (5/14)·0.971 ≈ 0.247.
 
-S: What is the Gini index of a node in which the two classes are split 50–50%?
+S: What is the Gini index of a node in which the two classes are split 50:50?
 > 0.5 ± 0.001
 = G = 1 − (0.5² + 0.5²) = 0.5; this is the maximum in the two-class case.
 
@@ -65,7 +65,7 @@ S: A value of a categorical variable never occurred in a class of 5 elements, an
 > 0.125 ± 0.001
 = (N_c,v + 1)/(N_c + V_j) = (0 + 1)/(5 + 3) = 0.125; this keeps the product from becoming zero.
 
-E: What kind of special Bayesian network is the naive Bayes classifier?
+E: What special kind of Bayesian network is the naive Bayes classifier?
 + one in which the class variable is the sole parent of every feature
 - one in which every feature is a parent of every other
 - one with no directed edges

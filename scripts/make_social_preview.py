@@ -39,7 +39,7 @@ def main() -> None:
     ax.imshow(logo, extent=(82, 82 + w, 568, 568 + h), interpolation="lanczos", zorder=3)
     ax.set_xlim(0, 1280)
     ax.set_ylim(0, 640)
-    ax.text(80, 470, "Data Mining", fontproperties=fp("Raleway-Black.otf", 64), color=BLUE)
+    ax.text(80, 470, "Data Science", fontproperties=fp("Raleway-Black.otf", 64), color=BLUE)
     ax.text(84, 405, "A Tool for Efficiency", fontproperties=fp("IBMPlexSerif-Regular.otf", 34), color="#1d2733")
     ax.text(84, 335, "Theory and Practice in Python", fontproperties=fp("IBMPlexSerif-Italic.otf", 24), color="#3a4654")
     ax.text(84, 295, "2nd, completely revised edition", fontproperties=fp("IBMPlexSans-Regular.otf", 20), color="#3a4654")

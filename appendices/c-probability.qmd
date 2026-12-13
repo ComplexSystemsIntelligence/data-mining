@@ -1,4 +1,4 @@
-# Foundations of probability and statistics {#sec-app-probability}
+# Foundations of Probability and Statistics {#sec-app-probability}
 
 ```{python}
 #| include: false
@@ -93,9 +93,9 @@ the hidden causes ($A_i$), updating the prior probabilities into posterior proba
 light of the observation. Both the naive Bayes classifier (@sec-classification) and the probability
 of being active in the BG/NBD model (@sec-customer-analytics) are based on it.
 
-A classic example shows why the base rate matters. An anomaly detector flags 95% of frauds and
-raises a false alarm for 2% of normal orders. If 0.2% of orders are fraudulent, what is the
-probability that a flagged order is a fraud?
+A classic example shows why the base rate matters. An anomaly detector flags 95% of fraudulent orders
+and raises a false alarm for 2% of normal orders. If 0.2% of orders are fraudulent, what is the
+probability that a flagged order is fraudulent?
 
 ```{python}
 p_fraud, sensitivity, false_alarm_rate = 0.002, 0.95, 0.02
@@ -103,7 +103,7 @@ p_flag = sensitivity * p_fraud + false_alarm_rate * (1 - p_fraud)
 print(f"P(fraud | flag) = {sensitivity * p_fraud / p_flag:.3f}")
 ```
 
-Only about 9% of the flagged orders are frauds: for rare events, most of the alarms of even an
+Only about 9% of the flagged orders are fraudulent: for rare events, most of the alarms of even an
 accurate detector are false – which is why in @sec-anomaly we monitored precision and the hit
 rate at the top of the list instead of the AUC.
 
@@ -195,8 +195,9 @@ assumptions of the model is an inseparable part of estimation.
 
 A **confidence interval** expresses the uncertainty of an estimate: a 95% interval is produced
 by a procedure that, under repeated sampling, contains the true parameter in 95% of cases. For
-large samples, the 95% interval of the mean is $\bar x\pm 1.96\,s/\sqrt N$; for the difference
-of two proportions we used the formula @eq-ate in @sec-customer-analytics.
+large samples, the 95% interval for the mean is $\bar x\pm 1.96\,s/\sqrt N$; for the difference
+between two proportions
+ we used the formula @eq-ate in @sec-customer-analytics.
 
 **Hypothesis testing** confronts a null hypothesis (for example, “the campaign has no effect”)
 with the data. The **p-value** is the probability of obtaining a result at least as extreme as

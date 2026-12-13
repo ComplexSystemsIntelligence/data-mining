@@ -35,10 +35,10 @@ E: What does the principle of tidy data state?
 
 @ sec-missing-data
 P: Match each missingness mechanism with its example.
-~ MCAR :: random, short data transmission dropouts of a sensor
+~ MCAR :: short, random dropouts in a sensor's data transmission
 ~ MAR :: the laboratory technician takes samples less often at weekends
 ~ MNAR :: a sensor gives no reading above its measuring range
-= Following Rubin (1976).
+= The classification follows Rubin (1976).
 
 E: Under which missingness mechanism does listwise deletion introduce no bias (it only reduces the sample size)?
 + MCAR
@@ -86,7 +86,7 @@ S: The quartiles of a variable are Q₁ = 20 and Q₃ = 40. What is the upper li
 
 E: What is the Hampel filter for?
 + in time series it judges outliers against their local surroundings: it flags the points that deviate from the moving median by more than k times the MAD
-- it reduces the spread of the whole data set
+- it reduces the spread of the whole dataset
 - it imputes missing values
 - it removes the trend
 = The threshold has to be calibrated against known errors.
@@ -108,8 +108,8 @@ E: What is the dummy variable trap?
 
 P: Match each transformation with the situation in which it is applied.
 ~ log(1 + x) :: strongly right-skewed quantity variable that also contains zeros
-~ Box–Cox :: bringing positive data closer to normal, with λ estimated by ML
-~ Yeo–Johnson :: the same for zero and negative values as well
+~ Box–Cox :: bringing positive data closer to normal, with λ estimated by maximum likelihood
+~ Yeo–Johnson :: the same, extended to zero and negative values
 ~ target encoding :: categorical variable taking many values (computed from training data only)
 = Target encoding is a typical source of leakage.
 
@@ -130,14 +130,14 @@ E: Why is mutual information more suitable than Pearson correlation for examinin
 @ sec-data-leakage
 T: What are the typical forms of data leakage?
 + future information among the features
-+ preprocessing (scaling, imputation, feature selection) on the full data set
++ preprocessing (scaling, imputation, feature selection) on the full dataset
 + records of the same customer in both the training and the test set
 + a random split of a time series
 - shuffling the training set randomly before training
 = The consequence of leakage: excellent evaluation, disappointing performance in production.
 
-E: Why does cross-validation run after feature selection on the full data set give a better-than-chance result on purely noisy data?
-+ because the selected features happen to move together with the labels in this particular sample, and this is also present in the validation folds
+E: Why does cross-validation performed after feature selection on the full dataset give a better-than-chance result on pure noise?
++ because the selected features happen to move together with the labels in this particular sample, and this chance co-movement is also present in the validation folds
 - because the noisy data actually contain a signal
 - because cross-validation is faulty
 - because the model is too simple

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "datamining"
 version = "2.0.0"
-description = "Companion package of the open textbook \"Data Mining – A Tool for Efficiency\": running case study data, mini datasets, figure style."
+description = "Companion package of the open textbook \"Data Science – A Tool for Efficiency\": running case study data, mini datasets, figure style."
 readme = "README.md"
 authors = [{ name = "János Abonyi", email = "janos@abonyilab.com" }]
 license = "MIT"

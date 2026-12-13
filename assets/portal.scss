@@ -1,0 +1,160 @@
+/*-- scss:defaults --*/
+// Portal look of the ComplexSystemsIntelligence series (complexsystemsintelligence.github.io):
+// deep-blue gradient hero with an animated cluster network, Raleway Black headings,
+// orange kickers and a slanted orange edge, rounded cards.
+$cs-blue:   #285780;
+$cs-dark:   #1B3A57;
+$cs-deep:   #142C43;
+$cs-mid:    #4F7FAD;
+$cs-light:  #E6EEF6;
+$cs-wash:   #F4F7FB;
+$cs-orange: #E07B39;
+$cs-orange-soft: #F2B48A;
+$cs-ink:    #1F2933;
+$cs-muted:  #5B6775;
+$cs-line:   #D6E0EA;
+$navbar-bg: $cs-dark;
+$footer-bg: $cs-deep;
+
+/*-- scss:rules --*/
+:root { --cs-head: "Raleway", system-ui, sans-serif; }
+
+// ---------------------------------------------------------------- navigation
+#quarto-header .navbar {
+  background: rgba(27, 58, 87, .96) !important;
+  backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 3px solid $cs-orange; border-image: none;
+}
+#quarto-header .navbar-brand { display: flex; align-items: center; gap: .9rem; }
+#quarto-header .navbar-brand img { height: 34px; max-height: 34px; }
+#quarto-header .navbar-brand .navbar-title {
+  font: 900 1.05rem/1.1 var(--cs-head); letter-spacing: .2px;
+  border-left: 1px solid rgba(255,255,255,.28); padding-left: .9rem;
+}
+#quarto-header .navbar-nav .nav-link {
+  font: 700 .88rem/1 var(--cs-head); letter-spacing: .3px; color: #DCE7F2; opacity: 1;
+  border-radius: 8px; padding: .55rem .8rem !important; text-decoration: none !important;
+}
+#quarto-header .navbar-nav .nav-link:hover { background: rgba(255,255,255,.1); color: #fff; }
+#quarto-header .navbar-nav.ms-auto .nav-link .menu-text { border: 0; padding: 0; }
+#quarto-header .navbar-nav.ms-auto .nav-item:last-of-type .nav-link {
+  border: 1px solid rgba(255,255,255,.4); color: #fff;
+}
+
+// ---------------------------------------------------------------- chapter title band
+.quarto-title-banner {
+  background: linear-gradient(135deg, #2D5F8B 0%, $cs-blue 45%, #224A6F 100%) !important;
+  clip-path: none; padding-bottom: 4.2rem !important; margin-bottom: 1.6rem; position: relative;
+}
+// faint cluster network in the band and the slanted orange edge of the portal
+.quarto-title-banner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 110' preserveAspectRatio='none'><polygon points='0,100 1440,30 1440,40 0,110' fill='%23E07B39'/><polygon points='0,110 1440,40 1440,110' fill='%23ffffff'/></svg>") left bottom / 100% 64px no-repeat,
+    radial-gradient(circle at 78% 30%, rgba(255,255,255,.55) 0 3px, transparent 4px),
+    radial-gradient(circle at 83% 20%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 74% 46%, rgba(255,255,255,.45) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 88% 44%, #E07B39 0 4px, transparent 5px),
+    radial-gradient(circle at 92% 60%, rgba(255,255,255,.5) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 96% 36%, rgba(255,255,255,.4) 0 2px, transparent 3px),
+    radial-gradient(circle at 69% 62%, #E07B39 0 3.5px, transparent 4.5px);
+}
+.quarto-title-banner::before { opacity: .07 !important; width: 260px !important; height: 260px !important; right: -40px !important; }
+.quarto-title-banner .quarto-title { position: relative; z-index: 1; }
+.quarto-title-banner h1.title {
+  font: 900 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--cs-head) !important; letter-spacing: -.5px; color: #fff;
+}
+.quarto-title-banner h1.title .chapter-number {
+  display: block; font: 700 .95rem/1.3 var(--cs-head); letter-spacing: 1.6px;
+  text-transform: uppercase; color: $cs-orange-soft; margin-bottom: .55rem;
+}
+.quarto-title-banner .quarto-title::after { display: none; }
+.quarto-title-block .quarto-title::after { background: $cs-orange; }
+
+// ---------------------------------------------------------------- headings and text
+h2, h3, h4 { font-family: var(--cs-head); color: $cs-blue; }
+h2 { font-weight: 900; border-bottom: 0; letter-spacing: -.2px; }
+h2 .header-section-number, h3 .header-section-number { color: $cs-orange; }
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid $cs-orange; outline-offset: 3px; border-radius: 4px; }
+
+// ---------------------------------------------------------------- sidebar
+#quarto-sidebar .sidebar-item .active, #quarto-sidebar .sidebar-link.active {
+  color: $cs-blue; font-weight: 700; box-shadow: inset 3px 0 0 $cs-orange; padding-left: .5rem;
+}
+#quarto-sidebar .sidebar-section-item .sidebar-item-text { font-family: var(--cs-head); font-weight: 700; color: $cs-dark; }
+
+// ---------------------------------------------------------------- cards: roadmap, running cases, callouts, apps
+div.roadmap, div.case-business, div.case-engineering {
+  background: #fff; border: 1px solid $cs-line; border-left: 5px solid $cs-blue;
+  border-radius: 14px; padding: 1.1rem 1.3rem 1.2rem; margin: 1.4rem 0;
+  box-shadow: 0 14px 34px -26px rgba(27,58,87,.55);
+}
+div.roadmap { background: linear-gradient(160deg, $cs-light, #fff 70%); }
+div.case-business { border-left-color: $cs-orange; }
+div.case-engineering { border-left-color: #1F9077; }
+div.roadmap::before, div.case-business::before, div.case-engineering::before {
+  font: 700 .8rem/1.3 var(--cs-head) !important; letter-spacing: 1.5px !important;
+  text-transform: uppercase; color: $cs-orange !important; margin-bottom: .45rem;
+}
+div.case-engineering::before { color: #1F9077 !important; }
+.callout { border-radius: 14px !important; overflow: hidden; }
+.pe-app { border-radius: 14px; border-color: $cs-line; box-shadow: 0 18px 40px -28px rgba(27,58,87,.55); }
+.pe-app .pe-app-bar { background: $cs-dark; color: #fff; font: 700 .85rem/1.4 var(--cs-head); padding: .55rem 1rem; }
+.pe-app .pe-app-bar a { color: $cs-orange-soft; }
+.pe-badges a {
+  font: 700 .82rem/1 var(--cs-head); letter-spacing: .2px; border: 1.5px solid $cs-line;
+  border-radius: 8px; padding: .5rem .75rem; color: $cs-blue;
+}
+.pe-badges a:first-child { background: $cs-orange; border-color: $cs-orange; color: #fff; }
+.pe-badges a:hover { border-color: $cs-blue; }
+div.sourceCode, pre.sourceCode { border-radius: 10px; }
+.cell-output-display table, .table { border-radius: 10px; }
+
+// ---------------------------------------------------------------- footer
+.nav-footer { background: $cs-deep !important; border-top: 3px solid $cs-orange; }
+
+// ---------------------------------------------------------------- opening page hero
+body:has(.cs-hero) #title-block-header { display: none; }
+body:has(.cs-hero) .quarto-cover-image { display: none; }
+
+.cs-hero {
+  position: relative; overflow: hidden; color: #fff; 
+  background: linear-gradient(135deg, #2D5F8B 0%, $cs-blue 45%, #224A6F 100%);
+  margin: 0 0 2.4rem; padding: 2.6rem 2.4rem 5.6rem;
+}
+.cs-hero canvas { position: absolute; right: 0; top: 0; width: 55%; height: 100%; pointer-events: none; }
+.cs-hero .cs-crest { position: absolute; right: -50px; top: -20px; height: 115%; opacity: .06; pointer-events: none; }
+.cs-hero .cs-inner { position: relative; max-width: 640px; }
+.cs-hero .cs-kicker { font: 700 .85rem/1.3 var(--cs-head); letter-spacing: 1.6px; text-transform: uppercase; color: $cs-orange-soft; }
+.cs-hero h1.cs-title {
+  font: 900 clamp(2.8rem, 7vw, 5rem)/1 var(--cs-head); letter-spacing: -1px; margin: .9rem 0 .4rem; color: #fff;
+  border: 0;
+}
+.cs-hero .cs-sub { font: 700 clamp(1.1rem, 2vw, 1.45rem)/1.25 var(--cs-head); color: #fff; margin: 0 0 1rem; }
+.cs-hero .cs-lead { font: italic 400 1.1rem/1.5 "IBM Plex Serif", Georgia, serif; color: #DCE7F2; margin: 0 0 1.6rem; }
+.cs-hero .cs-btns { display: flex; flex-wrap: wrap; gap: .8rem; }
+.cs-hero .cs-btn {
+  display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.2rem; border-radius: 10px;
+  font: 700 .92rem/1 var(--cs-head); letter-spacing: .3px; text-decoration: none; transition: transform .15s ease;
+}
+.cs-hero .cs-btn:hover { transform: translateY(-1px); }
+.cs-hero .cs-btn.primary { background: $cs-orange; color: #fff; }
+.cs-hero .cs-btn.primary:hover { background: #C9682A; }
+.cs-hero .cs-btn.ghost { color: #fff; border: 1.5px solid rgba(255,255,255,.55); }
+.cs-hero .cs-btn.ghost:hover { background: rgba(255,255,255,.1); }
+.cs-hero .cs-stats { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; margin: 2.2rem 0 0; padding: 0; list-style: none; }
+.cs-hero .cs-stats li { display: flex; flex-direction: column; }
+.cs-hero .cs-stats b { font: 900 1.9rem/1 var(--cs-head); }
+.cs-hero .cs-stats span { font: 400 .85rem/1.3 "IBM Plex Sans", sans-serif; color: #C9D6E3; margin-top: .35rem; }
+.cs-hero .cs-slant { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 70px; }
+.cs-hero .cs-cover {
+  position: absolute; right: 2.4rem; bottom: 3.2rem; width: 150px; border-radius: 3px;
+  box-shadow: 0 16px 36px -10px rgba(0,0,0,.5); transform: rotate(3deg);
+}
+@media (max-width: 991.98px) { .cs-hero .cs-cover { display: none; } .cs-hero canvas { width: 100%; opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .cs-hero .cs-btn { transition: none; } }
+
+// chapter number as a kicker above the title (the non-breaking space between them is collapsed)
+.quarto-title-banner h1.title:has(.chapter-title) { font-size: 0 !important; }
+.quarto-title-banner h1.title .chapter-title { font: 900 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--cs-head); }

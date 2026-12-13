@@ -168,7 +168,7 @@ def notebook(cells, title, nb_name, repo, branch, site):
     head = [
         md(f'<img src="{site.split("chapters/")[0]}assets/logo/pe-cimer-nevjel-fekvo-kek.png" '
            'alt="University of Pannonia" height="56">\n\n'
-           f"# {title}\n\n*János Abonyi: Data Mining – A Tool for Efficiency. Theory and Practice in Python "
+           f"# {title}\n\n*János Abonyi: Data Science – A Tool for Efficiency. Theory and Practice in Python "
            f"(2nd edition, 2026).* Web version of the chapter: <{site}>\n\n"
            f"[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)]"
            f"(https://colab.research.google.com/github/{repo}/blob/{branch}/notebooks/{nb_name}.ipynb)\n\n"

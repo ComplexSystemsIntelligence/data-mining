@@ -1,4 +1,4 @@
-# Teaching materials – Data Mining
+# Teaching materials – Data Science
 
 This folder contains the **lecture slides** and **self-check quizzes** belonging to the chapters of the textbook, together with the sources needed to produce them. The materials are generated from the text, figures and formulas of the textbook, so a single rerun keeps them in step with changes to the book.
 

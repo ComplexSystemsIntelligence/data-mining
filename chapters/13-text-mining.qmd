@@ -28,7 +28,7 @@ the benchmarks against which language models are evaluated.
 
 **By the end of the chapter, the reader** will be able to preprocess a text corpus; compute
 the document–term matrix and the TF-IDF weights by hand and in code; build and evaluate a
-text classifier; fit and interpret a topic model; and judge when a word-level and when a
+text classifier; fit and interpret a topic model; and judge whether a word-level or a
 character-level representation is the better choice.
 :::
 
@@ -55,7 +55,7 @@ The typical preprocessing steps are:
   words. What counts as a stop word depends on the task: in sentiment analysis, for
   instance, the negation *not* is essential.
 
-English morphology is relatively poor, so in English texts the same word occurs in only a
+English has relatively little inflection, so in English texts the same word occurs in only a
 few forms, and stemming is often enough. This is not true of every language. **Hungarian**,
 for example, is agglutinative: many suffixes can be attached to a word (*kávéfőzőnkkel*,
 “with our coffee maker”; *szállításról*, “about the delivery”; *megérkezett*, “it has
@@ -78,7 +78,7 @@ only once or twice – which is why text data have a sparse structure.
 ### Bag of words and TF-IDF
 
 Most classical methods rest on the **bag-of-words** model: a document is described by the
-vector of the occurrence counts of its words, ignoring word order. For $N$ documents and a
+vector of its word counts, ignoring word order. For $N$ documents and a
 vocabulary of $n$ words this gives the $N\times n$ **document–term matrix**, whose elements
 are the frequencies $\mathrm{tf}_{t,d}$. The matrix is extremely sparse: a short review
 contains only a handful of words out of a vocabulary of several thousand, so it is stored as
@@ -137,9 +137,9 @@ cos = normed @ normed.T
 pd.DataFrame(cos, index=[f"d{i+1}" for i in range(5)], columns=[f"d{i+1}" for i in range(5)]).round(3)
 ```
 
-The highest similarity is between the first and the fifth document (both are about fresh,
-aromatic coffee); the third and the fourth document are linked by the word *delivery*,
-while the second and the third document have no word in common.
+The highest similarity is between the first and fifth documents (both are about fresh,
+aromatic coffee); the third and fourth documents are linked by the word *delivery*,
+while the second and third documents have no word in common.
 
 ## Text classification {#sec-text-classification}
 
@@ -160,11 +160,11 @@ $$ {#eq-multinomial-naive-bayes}
 where $N_{t,c}$ is the number of occurrences of word $t$ in the training documents of class
 $c$, and the denominator contains Laplace smoothing. Logistic regression (@sec-logistic-regression) and
 the linear SVM (@sec-svm) are usually more accurate on TF-IDF features, and their
-coefficients show directly which words speak for or against each class.
+coefficients show directly which words count for or against each class.
 
 ## Text clustering and topic models {#sec-topic-models}
 
-Two approaches are widespread for exploring the structure of unlabelled corpora. **Text
+Two approaches are widely used to explore the structure of unlabelled corpora. **Text
 clustering** assigns every document to a single group, for example by $k$-means clustering
 of the normalised TF-IDF vectors. **Topic models**, by contrast, describe every document as
 a mixture of several topics, where a topic is a distribution over words – which is more
@@ -196,7 +196,7 @@ document is a topic distribution $\boldsymbol\theta_d$, and every word of the do
 “written” by first drawing a topic according to $\boldsymbol\theta_d$ and then drawing a
 word from the word distribution of that topic. The hidden topic and word distributions are
 estimated from the observed words by variational Bayes or Gibbs sampling. In all three
-methods the number of topics ($k$) has to be specified by us; the choice is determined
+methods we have to specify the number of topics ($k$); the choice is guided
 jointly by the interpretability of the topics, the fit measured on held-out documents and
 the intended use.
 
@@ -229,7 +229,7 @@ beyond the scope of the book.
 
 ## Keywords and summarisation {#sec-keyword-extraction}
 
-The simplest way of **keyword extraction** is to select the words with the highest TF-IDF
+The simplest approach to **keyword extraction** is to select the words with the highest TF-IDF
 weight in a document (or a group of documents). **TextRank** [@mihalcea2004] is a
 graph-based method: it treats words (for keyword extraction) or sentences (for extractive
 summarisation) as the nodes of a graph and their similarities as edge weights, and computes
@@ -240,10 +240,10 @@ S(v_i) = (1 - d) + d\sum_{v_j\in\mathrm{In}(v_i)}\frac{w_{ji}}{\sum_{v_k\in\math
 \qquad d = 0.85 .
 $$ {#eq-textrank}
 
-A sentence is the more important, the more other important sentences it resembles; the
+The more important sentences a sentence resembles, the more important it is; the
 highest-scoring sentences together give the most “characteristic” extract of the text (or
 group of texts). Extractive summarisation always returns sentences of the source, so it does
-not “invent” new statements – an advantage from the point of view of reliability.
+not “invent” new statements – an advantage for reliability.
 
 ## Practice: customer reviews and the shift log {#sec-text-mining-practice}
 
@@ -252,7 +252,7 @@ not “invent” new statements – an advantage from the point of view of relia
 ::: {.case-business}
 PannonShop has collected 3,000 customer reviews; each comes with a star rating, from which
 we derive a sentiment label (4–5 stars: positive, 3: neutral, 1–2: negative). The goal is
-twofold: first, a classifier that can also assign a sentiment to textual feedback without
+twofold: first, to build a classifier that can also assign a sentiment to textual feedback without
 stars (e-mails, social media posts); second, to discover what the reviews are about.
 :::
 
@@ -340,9 +340,9 @@ The neutral class is the hardest: three-star reviews are mixed in content – th
 price but complain about the delivery – and the star rating is itself a noisy label. The
 most important words are easy to interpret: the positive class is supported by the
 enthusiastic closing sentences and by words praising the quality, the negative class by
-words signalling disappointment, defects and expressions of the “I do not recommend it”
-type. Inspecting the coefficients is also a check – and here it immediately finds
-something: product names (*toaster*, *blender*) also receive large weights for the neutral
+words signalling disappointment and defects, and by expressions such as “I do not recommend
+it”. Inspecting the coefficients also serves as a check – and here it immediately turns
+something up: product names (*toaster*, *blender*) also receive large weights for the neutral
 class. These products are of medium quality, so their reviews are more often neutral; the
 model has therefore partly learned the product rather than the sentiment of the text. This
 knowledge does not generalise to a new product family, so filtering out product names or
@@ -375,7 +375,7 @@ courier, the parcel and its packaging (including the damaged box), the price (�
 (“highly recommended”, “never again”). Some topics are mixed – NMF may also merge sentence
 fragments that frequently occur together into one topic – so naming the topics, and merging
 them where necessary, is a task for the domain expert. Using the topic weights (the matrix
-$\mathbf{W}$) one can then follow, for example, how the share of delivery complaints
+$\mathbf{W}$) one can then track, for example, how the share of delivery complaints
 changes from month to month.
 :::
 
@@ -407,7 +407,7 @@ pd.Series({w: neighbours(w) for w in ["delivery", "expensive", "machine", "couri
 The embedding shows both faces of distributional representations well. Among the nearest
 neighbours of *expensive* we also find *cheap* – words of opposite meaning occur in similar
 contexts, so distributional similarity is not the same as synonymy – and the neighbours of
-*machine* are words of other product names (*decaf*, *beans*, *ground*, *cushion*), that is,
+*machine* are words from other product names (*decaf*, *beans*, *ground*, *cushion*), that is,
 the embedding has also learned the “role” of words. On the other hand, in this small,
 template-based corpus the words appearing in the same turn of phrase receive almost
 identical vectors: learning genuine semantic similarities requires a much larger and more
@@ -446,7 +446,7 @@ every statement of the extract can be traced back.
 ::: {.case-engineering}
 At the Pannon Plant the operators write short free-text entries in the shift log during
 every shift. The style of the entries is typical: abbreviations (CW = cooling water, conc.,
-temp), misspellings, clipped words. Analysing technical texts (maintenance tickets, shift
+temp), misspellings, truncated words. Analysing technical texts (maintenance tickets, shift
 logs) is a challenge of its own, because language pipelines were developed for general
 text; the literature calls this problem *technical language processing* [@brundage2021].
 :::
@@ -457,8 +457,8 @@ print(f"{len(log)} entries; distribution by event (for evaluation only): {log.ev
 log[["time", "shift", "text"]].sample(6, random_state=5)
 ```
 
-As a first task, let us find the entries pointing to valve stiction on the basis of a short
-search query. One variant is based on words, the other on character $n$-grams.
+As a first task, let us use a short search query to find the entries that point to valve
+stiction. One variant is based on words, the other on character $n$-grams.
 
 ```{python}
 query = "valve stick"
@@ -472,9 +472,9 @@ for name, vec in [("word", TfidfVectorizer()), ("character (2–4)", TfidfVector
 pd.DataFrame(res).T
 ```
 
-As a second task, we use the entries of the first half-year – which were labelled by event
-type afterwards, on the basis of the fault tickets – as the training set, and classify the
-entries of the second half-year automatically.
+As a second task, we use the entries of the first half-year – which were later labelled by event
+type using the fault tickets – as the training set, and classify the entries of the second
+half-year automatically.
 
 ```{python}
 from sklearn.metrics import f1_score
@@ -516,7 +516,7 @@ same advantage appears in search and classification as well. Unlabelled clusteri
 nevertheless recovers the event types only partially, even with character $n$-grams: the
 short entries contain few words, and operators describe the same phenomenon in many
 different ways. In practice the two approaches are therefore combined: clustering supports
-expert labelling, and a classifier trained on the labelled data assigns the further entries.
+expert labelling, and a classifier trained on the labelled data assigns the remaining entries.
 The log entries together with the alarms of @sec-anomaly give a complete picture of a
 process upset – we make use of this in @sec-process-analytics.
 :::
@@ -557,15 +557,15 @@ process upset – we make use of this in @sec-process-analytics.
 
 ## Exercises {.unnumbered}
 
-1. **TF-IDF by hand.** Compute by hand the cosine similarity of the second and the fifth
-   document of the worked example. How does the result change if the smoothed idf of
+1. **TF-IDF by hand.** Compute by hand the cosine similarity of the second and fifth
+   documents of the worked example. How does the result change if the smoothed idf of
    `scikit-learn` is used?
 2. **Negation.** Build a representation that merges the word “not” with the following word
    (*not_recommend*). Does the recognition of the negative class improve?
 3. **Number of topics.** Fit NMF and LDA to the sentences with $k = 4, 6, 8, 10, 12$ topics,
    and assess the interpretability of the topics. For which $k$ are delivery, price and
    customer service separated best?
-4. **Product-level analysis.** Compute for each product the share of negative reviews and the
+4. **Product-level analysis.** For each product, compute the share of negative reviews and the
    topic weight of quality complaints. Are the two measures consistent?
 5. **Log and alarms.** Link the shift log entries to the alarms of @sec-anomaly (alarms
    occurring in the 2 hours before the entry). Which alarm types go together with which
@@ -573,8 +573,9 @@ process upset – we make use of this in @sec-process-analytics.
 
 ## Further reading {.unnumbered}
 
-The classic textbook of text retrieval and classification is @manning2008. The founding
-papers of topic models are @deerwester1990, @lee1999 and @blei2003; on word embeddings
-@mikolov2013 and @levy2014 are recommended. The tools of Hungarian language processing are
-presented by @orosz2023; @brundage2021 gives an overview of the particularities of analysing
+The classic textbook on text retrieval and classification is @manning2008. The founding
+papers on topic models are @deerwester1990, @lee1999 and @blei2003; on word embeddings
+@mikolov2013 and @levy2014 are recommended. @orosz2023 presents the tools of Hungarian language
+processing; @brundage2021 gives an overview of the particular challenges of analysing
 technical texts.
+

@@ -1,4 +1,4 @@
-# Description of the datasets {#sec-app-datasets}
+# Description of the Datasets {#sec-app-datasets}
 
 ::: {.roadmap}
 The book's two running cases – the PannonShop online store and the Pannon Plant – are based on
@@ -18,7 +18,7 @@ are no data protection or licensing obstacles. Third, we **deliberately built in
 the phenomena – data quality errors, hidden segments, association rules, seasonality, slow
 degradation, rare faults – through which the lessons of the methods can be demonstrated. The
 price is simplification: real data are more varied, noisier and more surprising. This is why the
-chapters formulate their lessons cautiously, and why real-world datasets are also recommended at
+chapters state their lessons cautiously, and why real-world datasets are also recommended at
 the end of this appendix.
 
 The generators are in the `shop.py` and `plant.py` modules of the companion package; the data are
@@ -48,7 +48,7 @@ category preferences, the contents of the baskets are shaped by planted associat
 example, *coffee machine* ⇒ *coffee beans*, *teapot* ⇒ *green tea*). There is a seasonal peak at
 the end of the year, and promotional periods in weeks 2, 3, 47 and 48.
 
-For the practice in @sec-data-preparation, data quality errors were deliberately introduced into the
+For the practical work in @sec-data-preparation, data quality errors were deliberately introduced into the
 data: cancelled invoices (invoice numbers with a C prefix, negative quantities), postage lines,
 duplicate lines, product descriptions spelt in different ways, lines with zero prices and with
 prices mistyped by a factor of one hundred, and guest purchases without a customer ID. The data
@@ -125,5 +125,6 @@ waveforms for DTW (@sec-time-series) and the five documents for TF-IDF (@sec-tex
 : Public datasets for practising the methods of the book. {#tbl-app-real-datasets}
 
 The Palmer penguins dataset is also available from the companion package (`dm.load_penguins()`).
-When using real-world datasets, always check the licence terms and – in the case of personal
-data – the legal basis for data processing (@sec-introduction).
+When using real-world datasets, always check the licence terms and – for personal
+data – the legal basis
+ for data processing (@sec-introduction).

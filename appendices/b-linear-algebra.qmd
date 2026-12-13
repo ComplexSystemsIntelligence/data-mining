@@ -1,4 +1,4 @@
-# Linear algebra for data mining {#sec-app-linalg}
+# Linear Algebra for Data Mining {#sec-app-linalg}
 
 ```{python}
 #| include: false
@@ -7,7 +7,7 @@ np.set_printoptions(precision=3, suppress=True)
 ```
 
 ::: {.roadmap}
-Most data mining methods rest on linear algebraic operations: a data set is a matrix,
+Most data mining methods rest on linear algebraic operations: a dataset is a matrix,
 regression is a projection, principal component analysis is an eigenvalue problem, and a
 neural network is a sequence of matrix multiplications and nonlinear functions. This
 appendix summarises the concepts used in the book, from the basics up to the singular value
@@ -19,8 +19,8 @@ computed with NumPy. A more detailed treatment can be found in the books by @str
 ## Vectors {#sec-app-vectors}
 
 An $n$-dimensional **vector** is an ordered list of $n$ real numbers, written as a column
-vector: $\mathbf{x} = (x_1, \dots, x_n)^\top \in\mathbb{R}^n$. In data mining, the vector of
-the features of an object (a customer, a measurement time point) is a point in the
+vector: $\mathbf{x} = (x_1, \dots, x_n)^\top \in\mathbb{R}^n$. In data mining, the feature
+vector of an object (a customer, a measurement time point) is a point in the
 **feature space**. Vectors are added and multiplied by a scalar element-wise; geometrically,
 addition is the parallelogram rule, and multiplication by a scalar is stretching or shrinking.
 
@@ -55,7 +55,7 @@ print("cosine:", x @ y / (np.linalg.norm(x) * np.linalg.norm(y)))
 ```
 
 The **projection** of the vector $\mathbf{x}$ onto the direction $\mathbf{u}$ (a unit vector)
-is $(\mathbf{u}^\top\mathbf{x})\,\mathbf{u}$: this is the point of the line of $\mathbf{u}$
+is $(\mathbf{u}^\top\mathbf{x})\,\mathbf{u}$: this is the point on the line of $\mathbf{u}$
 closest to $\mathbf{x}$, and the remainder, $\mathbf{x} - (\mathbf{u}^\top\mathbf{x})\mathbf{u}$,
 is perpendicular to $\mathbf{u}$. Principal component analysis works with such projections.
 
@@ -245,7 +245,8 @@ $$ {#eq-app-gradients}
 
 Setting the last expression to zero yields the normal equations @eq-app-normal-equations. The
 derivative of a vector-valued function is the **Jacobian matrix** ($J_{ij} = \partial f_i/\partial x_j$);
-for composite functions the **chain rule** is the product of the Jacobian matrices,
+for composite functions the **chain rule** takes the form of a product of Jacobian matrices,
+
 $\partial(\mathbf{f}\circ\mathbf{g})/\partial\mathbf{x} =
 \mathbf{J}_{\mathbf{f}}\,\mathbf{J}_{\mathbf{g}}$. Backpropagation in neural networks
 (@sec-neural-networks) is an efficient application of this rule, proceeding from the output towards the

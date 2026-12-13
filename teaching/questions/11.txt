@@ -7,7 +7,7 @@ P: Match the type of anomaly with its example.
 ~ collective :: the “frozen”, long-constant signal of a sensor
 = The classification of Chandola et al. (2009).
 
-E: Which is the typical industrial situation as regards labels?
+E: What is the typical industrial situation with regard to labels?
 + semi-supervised: reliable examples exist only for normal operation, and we look for deviations from it
 - supervised: there are many labelled examples for every fault type
 - unsupervised: there are no data at all about normal operation
@@ -51,7 +51,7 @@ E: Why do EWMA and CUSUM give many false alarms with the theoretical limits on h
 - because the limits are too wide
 = Remedy: apply the chart to the residuals of a time-series model, or use empirical limits.
 
-S: Of twenty independent Shewhart charts, each with a false alarm probability of 0.0027, what is the probability that at least one gives a false alarm? (to three decimal places)
+S: Given twenty independent Shewhart charts, each with a false alarm probability of 0.0027, what is the probability that at least one of them gives a false alarm? (to three decimal places)
 > 0.053 ± 0.002
 = 1 − (1 − 0.0027)²⁰ ≈ 0.053: this is why multivariate monitoring is needed.
 
@@ -90,7 +90,7 @@ S: If the average path length of a point in the isolation forest is exactly c(ψ
 
 E: What is the weakness of the isolation forest?
 + because the splits are parallel to the axes, it is less sensitive to a breakdown of the correlation structure between the variables
-- it is slow on large data sets
+- it is slow on large datasets
 - it needs a lot of tuning
 - it does not scale to high dimensions
 = In comparative studies it is usually among the best.
@@ -104,7 +104,7 @@ E: What does the parameter ν of the one-class SVM mean?
 = With a radial kernel the boundary is a region of arbitrary shape that wraps closely around the normal data.
 
 @ sec-anomaly-evaluation
-E: Why is ROC AUC misleading when 0.1% of the observations are anomalies?
+E: Why is the ROC AUC misleading when 0.1% of the observations are anomalies?
 + because of the huge number of negatives, even a small false positive rate means many false alarms; average precision is more informative
 - because the AUC is then always 0.5
 - because anomalies cannot be ranked

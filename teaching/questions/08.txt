@@ -8,8 +8,8 @@ E: What are the normal equations?
 - y = Xθ + ε
 = If XᵀX is invertible, θ̂ = (XᵀX)⁻¹Xᵀy.
 
-E: Why is it not advisable to compute the formula (XᵀX)⁻¹Xᵀy directly, by matrix inversion?
-+ because the condition number of XᵀX is the square of that of X, so for nearly collinear variables the inversion is numerically unstable; the QR or SVD decomposition is the stable route
+E: Why is it inadvisable to evaluate the formula (XᵀX)⁻¹Xᵀy directly by matrix inversion?
++ because the condition number of XᵀX is the square of that of X, so for nearly collinear variables the inversion is numerically unstable; the QR decomposition or the SVD is the stable route
 - because it is slower but more accurate
 - because it works only for two variables
 - because the result is always biased
@@ -26,13 +26,13 @@ S: Three points: (1, 2), (2, 4), (3, 5). What is the slope of the least-squares 
 > 1.5 ± 0.001
 = x̄ = 2, ȳ = 11/3; S_xy = 3, S_xx = 2, θ̂₁ = S_xy/S_xx = 1.5.
 
-S: For the same data, what is the intercept? (three decimal places)
+S: For the same data, what is the intercept? (to three decimal places)
 > 0.667 ± 0.002
 = θ̂₀ = ȳ − θ̂₁x̄ = 3.667 − 3 = 0.667.
 
 @ sec-regression-diagnostics
 E: What does the Gauss–Markov theorem state?
-+ for errors with zero mean, uncorrelated and with equal variance, the least-squares estimate has the smallest variance among linear unbiased estimators
++ if the errors have zero mean, are uncorrelated and have equal variance, the least-squares estimate has the smallest variance among linear unbiased estimators
 - the least-squares estimate is always normally distributed
 - the errors are always normal
 - regression is always biased
@@ -46,7 +46,7 @@ S: Regressing a variable on the others gives R²ⱼ = 0.9. What is its variance 
 > 10 ± 0.01
 = VIF = 1/(1 − R²ⱼ) = 1/0.1 = 10: a value above 10 indicates strong collinearity.
 
-P: Match each diagnostic sign with the problem!
+P: Match each diagnostic sign with the problem.
 ~ curved pattern in the plot of residuals against fitted values :: nonlinearity
 ~ funnel-shaped residuals :: non-constant variance
 ~ large VIF values :: multicollinearity, unstable coefficients
@@ -55,7 +55,7 @@ P: Match each diagnostic sign with the problem!
 
 @ sec-regularisation
 E: How does ridge regression act on the principal directions of the singular value decomposition?
-+ it shrinks the j-th component by the factor σⱼ²/(σⱼ² + λ): directions of small spread, sensitive to noise, strongly, those of large spread hardly at all
++ it shrinks the j-th component by the factor σⱼ²/(σⱼ² + λ): directions of small spread, which are sensitive to noise, are shrunk strongly, those of large spread hardly at all
 - it shrinks every direction equally, by half
 - it sets the directions of large spread to zero
 - it does not act on the principal directions
@@ -66,7 +66,7 @@ S: The squared singular value of a principal direction is σ² = 4, and λ = 1. 
 = σ²/(σ² + λ) = 4/5 = 0.8.
 
 E: Why does the lasso set some coefficients exactly to zero, while ridge does not?
-+ because the contour lines of the error function are likely to touch the diamond-shaped L₁ region at a vertex, where one of the coordinates is zero, and the circular L₂ region at a general point
++ because the contour lines of the error function are likely to touch the diamond-shaped L₁ region at a vertex, where one of the coordinates is zero, and the circular L₂ region at a point in general position
 - because the lasso does not use squared error
 - because ridge does not regularise
 - because the lasso has a closed-form solution
@@ -87,7 +87,7 @@ E: How is the regularisation parameter (λ) chosen?
 = The regularisation path shows which variable stays in the model the longest.
 
 @ sec-nonlinear-regression
-P: Match each type of basis function with its characteristic!
+P: Match each type of basis function with its characteristic.
 ~ polynomials :: simple, but at high degree they oscillate near the edges of the range
 ~ B-splines :: small support, numerically stable, each parameter acts only locally
 ~ radial basis functions :: “bumps” around centres, which can often be chosen by k-means
@@ -98,12 +98,12 @@ E: What is the advantage of grey-box models (for example the Arrhenius kinetics 
 - they are always more accurate within the measured range
 - they require no parameter estimation
 - they are linear in their parameters
-= In the Pannon Plant soft sensor it achieved almost the same accuracy with two parameters.
+= In the Pannon Plant soft sensor, the grey-box model achieved almost the same accuracy with only two parameters.
 
 E: What does the Levenberg–Marquardt method do compared with the Gauss–Newton method?
 + it uses the matrix JᵀJ + μI and adapts μ: with small μ it takes a Gauss–Newton step, with large μ a gradient step
 - it drops the Jacobian
-- it searches the parameters at random
+- it searches for the parameters at random
 - it works only for linear models
 = This is the default algorithm of scipy.optimize.curve_fit.
 

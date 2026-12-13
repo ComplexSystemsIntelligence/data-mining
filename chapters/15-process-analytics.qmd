@@ -1,4 +1,4 @@
-# Industrial process analytics {#sec-process-analytics}
+# Industrial Process Analytics {#sec-process-analytics}
 
 ```{python}
 #| include: false
@@ -55,8 +55,8 @@ A few characteristics distinguish industrial data from business data
   results only every few hours and with a delay.
 - **Feedback control**: controllers mask disturbances – the controlled variable stays at
   its setpoint, and the disturbance appears in the manipulated variable or in other
-  variables. This is why, in the case of the sensor drift, we saw that the faulty
-  measurement itself barely deviates.
+  variables. This is why, with the sensor drift, we saw that the faulty measurement
+  itself barely deviates.
 - **Multiple operating modes**: grade changes, load changes, start-ups and shutdowns create
   different relationships.
 - **Slow changes**: equipment wear, fouling, catalyst ageing and the seasons mean that even
@@ -67,7 +67,7 @@ A few characteristics distinguish industrial data from business data
 These characteristics explain why process knowledge is so valuable in industrial analysis:
 features and grey-box models built on physical relationships consistently gave better
 results in earlier chapters than purely data-driven approaches. The concept of the
-**digital twin** [@tao2019] takes this idea to its full extent: a continuously updated,
+**digital twin** [@tao2019] takes this idea to its logical conclusion: a continuously updated,
 data-calibrated model of the physical system that can be used for monitoring, forecasting
 and optimisation alike.
 
@@ -84,10 +84,10 @@ values (and thus faster quality control), checking or replacing a physical instr
 
 The model of a soft sensor may be based on first principles (physical), data-driven, or a
 grey-box model combining the two (@sec-regression). Among data-driven models, the most
-widespread in the chemical industry is **partial least squares** (PLS) regression
+widely used in the chemical industry is **partial least squares** (PLS) regression
 [@wold2001]. Like PCA, PLS describes many strongly correlated inputs with a few latent
-variables, but it chooses the latent directions not by maximising the variance of the
-inputs but by maximising their covariance with the output:
+variables, but it chooses the latent directions by maximising their covariance with the
+output rather than the variance of the inputs:
 
 $$
 \mathbf{w}_1 = \arg\max_{\lVert\mathbf{w}\rVert = 1}\operatorname{cov}(\mathbf{X}\mathbf{w},\, \mathbf{y})^2 ,
@@ -102,14 +102,14 @@ In developing a soft sensor, *maintaining* the model is at least as important as
 initial accuracy [@kadlec2009]. Slow changes in the process (fouling, catalyst ageing, new
 raw material) degrade the model's accuracy, so the model must be updated regularly – with a
 moving window, recursive estimation or a bias correction adjusted to the new laboratory
-results. The difference between the laboratory result and the estimate is meanwhile a
+results. The difference between the laboratory result and the estimate is, moreover, a
 valuable diagnostic signal: if it suddenly grows, it points to the model losing its validity
 or to a measurement fault.
 
 ## Monitoring processes with multiple operating modes {#sec-multimode-monitoring}
 
 The PCA-based monitoring of @sec-anomaly assumes a single “normal” operation that is
-constant in time. For processes operating with several products, load levels or
+constant over time. For processes operating with several products, load levels or
 season-dependent conditions, this assumption is violated. The possible strategies
 [@ge2013] are: (1) a single global model that treats the differences between operating
 modes as “normal” too – this is simple but reduces sensitivity; (2) a separate (local)
@@ -118,7 +118,7 @@ model for each mode, identifying the mode from the production schedule or by clu
 and scaling before a common model; (4) adaptive models that track slow changes by recursive
 updating [@li2000]. Local models are in principle more sensitive, but each mode requires
 sufficient and representative normal data – if a mode has been observed in only one season,
-the model will give false alarms in the other.
+the model will give false alarms in the others.
 
 ## Fault diagnosis {#sec-fault-diagnosis}
 
@@ -143,8 +143,8 @@ The alarms of process control systems are the operator's primary source of infor
 about abnormal situations. A poorly designed alarm system, however, can do more harm than
 good: too many unnecessary, repeated alarms distract attention, and during an upset an
 “alarm flood” can leave the operator unable to act [@wang2016]. The alarm management
-standards – ANSI/ISA-18.2 [@isa2016] and EEMUA 191 [@eemua2013] – govern the entire life
-cycle of the alarm system (philosophy, identification, rationalisation, design,
+standards – ANSI/ISA-18.2 [@isa2016] and EEMUA 191 [@eemua2013] – govern the entire
+lifecycle of the alarm system (philosophy, identification, rationalisation, design,
 implementation, operation, monitoring, review) and provide measurable performance
 indicators. According to EEMUA 191, an operator should receive on average no more than a
 few alarms per hour (one every 10 minutes is already hard to manage), more than 10 alarms in
@@ -165,17 +165,17 @@ Maintenance strategies have evolved from **reactive** maintenance (repair after 
 equipment with a **health indicator** calculated from measurements, and schedule the
 intervention when the indicator – or its forecast – reaches a threshold
 (@fig-maintenance). Estimating the **remaining useful life** (RUL) is the central task of
-prognostics [@lei2018]; the estimate is always uncertain, so it is good practice to also
-give a probabilistic interval.
+prognostics [@lei2018]; the estimate is always uncertain, so it is good practice to give a
+probabilistic interval as well.
 
 ![Condition-based and predictive maintenance. The health indicator tracks the degradation of the equipment; extrapolating the current trend (with an uncertainty band) gives the time remaining until the maintenance threshold is reached.](../figures/build/15-maintenance.svg){#fig-maintenance width=80%}
 
 The health indicator may be a direct physical quantity (vibration level, temperature), the
 residual of a model (the deviation of the actual behaviour from the behaviour characteristic
 of the “fault-free state”) or a multivariate statistic (for example $Q$). In the Pannon
-Plant, fouling of the cooling jacket is the typical degradation process: after cleaning, heat
+Plant, fouling of the cooling jacket is the typical degradation process: after each cleaning, heat
 transfer deteriorates, the cooling demand grows, and in summer the saturation of cooling
-causes quality problems. We build the health indicator following the cooling demand model
+causes quality problems. We build the health indicator on the cooling demand model
 of @sec-neural-networks.
 
 ## Practice: the process analytics system of the Pannon Plant {#sec-process-practice}
@@ -236,14 +236,14 @@ knowledge is among the best even without any training – this is the value of k
 kinetics. The random forest is the least accurate, mainly during the feed disturbance, when
 the feed concentration falls outside the range of the training data. The most interesting
 feature is the pattern in the last columns: during the sensor drift, the error of *every*
-model grows several-fold. The soft sensor computes from the faulty temperature measurement,
+model grows several-fold. The soft sensor takes the faulty temperature measurement as input,
 so its estimate departs from the laboratory result – in other words, the soft sensor's
 residual is a sensitive indicator of the instrument fault.
 :::
 
 ```{python}
 #| label: fig-soft-sensor-drift
-#| fig-cap: "Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results."
+#| fig-cap: "Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs increasingly from the laboratory results."
 #| fig-width: 7.2
 #| fig-height: 2.8
 m10 = dm.plant_clean()
@@ -391,7 +391,7 @@ saturation, coolant flow oscillation), however, are linked to simultaneous, unre
 phenomena and give no hint at all of the cause – the faulty temperature measurement looks
 “normal” as far as the limits are concerned. Data-driven monitoring (@tbl-detection-delay)
 detected the abrupt faults similarly quickly, and the drifts after 10 and 50 hours
-respectively, on the basis of the broken correlations. The two systems are therefore
+respectively, from the broken correlations. The two systems are therefore
 complementary: limit-based alarms are simple and easy to understand, while data-driven
 monitoring also notices when the relationships between variables break down.
 :::
@@ -424,7 +424,7 @@ model_clean = make_pipeline(StandardScaler(), PolynomialFeatures(2), StandardSca
 h["HI"] = h.F_coolant / model_clean.predict(h[feats]) - 1          # relative excess demand
 daily = h[["HI", "days_since_cleaning"]].resample("1D").mean().dropna()
 daily["fouling"] = P.truth["fouling"].resample("1D").mean().reindex(daily.index)   # for checking only
-print(f"correlation of the health indicator with the (simulated, not measurable in reality) fouling: "
+print(f"correlation of the health indicator with fouling (simulated; not measurable in reality): "
       f"{daily.HI.corr(daily.fouling):.3f}")
 ```
 
@@ -566,8 +566,9 @@ most important questions in industrial applications are:
 ## Further reading {.unnumbered}
 
 On soft sensors, the book by @fortuna2007 and the review by @kadlec2009 are recommended, and
-on PLS, @wold2001. Reviews of data-driven process monitoring and diagnosis are
-@venkatasubramanian2003, @qin2012 and @ge2013; @qin2014 writes about the challenges of
+on PLS, @wold2001. Reviews of data-driven process monitoring and diagnosis include
+@venkatasubramanian2003,
+ @qin2012 and @ge2013; @qin2014 writes about the challenges of
 analysing process data. On alarm management, the review by @wang2016 and the ANSI/ISA-18.2
 [@isa2016] and EEMUA 191 [@eemua2013] standards are recommended, and on predictive
 maintenance, @jardine2006 and @lei2018.

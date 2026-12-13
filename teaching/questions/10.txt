@@ -1,8 +1,8 @@
-# 10. Neural networks and deep learning
+# 10. Neural Networks and Deep Learning
 
 @ sec-neuron
 E: Which function cannot be learned by a single perceptron?
-+ the exclusive or (XOR), because it can only represent a linear decision boundary
++ the exclusive or (XOR), because a perceptron can only represent a linear decision boundary
 - the AND function
 - the OR function
 - negation
@@ -13,14 +13,14 @@ I+: If the activation function of an artificial neuron is the sigmoid, the neuro
 
 @ sec-mlp
 E: Why is the nonlinear activation of the hidden layers essential?
-+ because with linear activations the layers collapse into a single linear mapping, and the deep network could do no more than a linear model
++ because with linear activations the layers collapse into a single linear mapping, and even a deep network could do no more than a linear model
 - because it speeds up the computation
 - because it reduces the number of parameters
 - it is not essential
 = The output function matches the task: identity, sigmoid or softmax.
 
 E: Why has ReLU replaced the sigmoid in hidden layers?
-+ because the derivative of the sigmoid is at most 0.25, so in deep networks the gradient vanishes; the derivative of ReLU is 1 on the positive range, and it is cheap to compute
++ because the derivative of the sigmoid is at most 0.25, so in deep networks the gradient vanishes; the derivative of ReLU is 1 for positive inputs, and it is cheap to compute
 - because ReLU is bounded
 - because ReLU is differentiable everywhere
 - because the sigmoid is not nonlinear
@@ -46,21 +46,21 @@ E: What is backpropagation?
 = The cost of the full gradient is of the same order as a single forward pass.
 
 E: Why is pairing a softmax output with a cross-entropy loss advantageous?
-+ because the gradient with respect to z before the output layer is simply ŷ − y, and it does not saturate
++ because the gradient with respect to z, the input of the output function, is simply ŷ − y, and it does not saturate
 - because the loss then becomes convex in the weights
 - because backpropagation is then unnecessary
 - because this is a regression task
 = The same holds for the sigmoid–cross-entropy pair.
 
 @ sec-backprop
-P: Match the optimisation concept with its role!
+P: Match the optimisation concept with its role.
 ~ mini-batch SGD :: a cheap, noisy gradient estimate that helps avoid poor stationary points
 ~ momentum :: steps with a moving average of the gradients, damping oscillation
 ~ Adam :: a per-parameter adaptive step size based on an estimate of the second moment
 ~ bias correction :: compensates for the initial underestimation of moving averages started from zero
 = The most important hyperparameter is the learning rate.
 
-P: Match the initialisation with the activation function!
+P: Match the initialisation with the activation function.
 ~ Glorot initialisation :: tanh, uniform distribution between ±√(6/(n_in + n_out))
 ~ He initialisation :: ReLU, with standard deviation √(2/n_in)
 ~ purpose of scaled initialisation :: the magnitude of signals and gradients should neither grow nor shrink from layer to layer
@@ -75,7 +75,7 @@ T: Which are regularisation tools for neural networks?
 = Batch normalisation mainly stabilises training, with a mild regularising effect.
 
 @ sec-deep-learning
-P: Match the architecture with its structural assumption (inductive bias)!
+P: Match the architecture with its structural assumption (inductive bias).
 ~ convolutional network :: local connectivity and weight sharing: translation equivariance
 ~ recurrent network :: a hidden state, with the same parameters at every time step
 ~ autoencoder :: reconstruction through a bottleneck
@@ -96,7 +96,7 @@ E: How does the LSTM solve the gradient problem of the simple RNN?
 = The forget, input and output gates regulate the flow of information.
 
 E: What does an autoencoder with linear activations trained with squared error learn?
-+ the subspace spanned by the first q principal components of principal component analysis
++ the subspace spanned by the first q principal components
 - the k-means centroids
 - a decision tree
 - the Fourier transform of the input
@@ -107,11 +107,11 @@ E: How can an autoencoder be used for anomaly detection?
 - the anomalies must be labelled for training
 - the size of the code layer indicates the anomaly
 - it cannot be used
-= We apply this to monitoring the Pannon Plant as well.
+= We also apply this to monitoring the Pannon Plant.
 
 E: When is a deep network not worth using?
 + on medium-sized tabular data, where gradient boosting and random forests are typically at least as accurate, faster and require less tuning
 - on images and audio
 - on raw signal sequences
-- on texts
+- on text
 = Deep learning brought its breakthrough on unstructured data.

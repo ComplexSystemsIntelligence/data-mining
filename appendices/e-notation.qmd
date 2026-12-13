@@ -41,7 +41,8 @@ this out explicitly.
 | $\mathcal{N}(\mu, \sigma^2)$ | normal distribution |
 | $\sigma(z) = 1/(1 + e^{-z})$ | sigmoid (logistic) function |
 | $\ell(\boldsymbol\theta)$ | log-likelihood |
-| $\chi^2_n$, $F(n_1, n_2)$ | chi-squared and $F$ distribution |
+| $\chi^2_n$, $F(n_1, n_2)$ | chi-squared and $F$ distributions |
+
 
 ## Models and learning {.unnumbered}
 
@@ -75,6 +76,6 @@ this out explicitly.
 
 ## Units and number formatting {.unnumbered}
 
-Both the text and the program code and outputs use a decimal point; in the text, thousands
+The text, the program code and the outputs all use a decimal point; in the text, thousands
 are separated by commas (2,176; 0.95). Monetary amounts are in Hungarian forints (HUF),
 temperatures in degrees Celsius, flows in m³/h and concentrations in mol/L.

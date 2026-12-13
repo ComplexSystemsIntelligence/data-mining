@@ -61,7 +61,7 @@ T: What are the limitations of the k-means algorithm?
 + it is sensitive to outliers
 + the number of clusters has to be specified in advance
 + it finds only a local minimum, which depends on the initial centres
-- it does not scale to large data sets
+- it does not scale to large datasets
 = k-means++ initialisation and multiple runs help.
 
 E: Why does Lloyd's algorithm converge in a finite number of steps?
@@ -101,7 +101,7 @@ E: What can the Gustafson–Kessel algorithm do that Euclidean FCM cannot?
 P: Match each step of the EM algorithm with its content.
 ~ E-step :: computing the responsibilities (component probabilities) with the current parameters
 ~ M-step :: re-estimating the weights, means and covariances weighted by the responsibilities
-~ BIC :: choosing the number of clusters: penalises a better fit by the number of parameters
+~ BIC :: choosing the number of clusters: offsets the better fit with a penalty on the number of parameters
 = If every covariance is fixed at σ²I and σ → 0, we obtain k-means.
 
 @ sec-dbscan

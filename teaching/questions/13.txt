@@ -23,7 +23,7 @@ E: What does Zipf's law state?
 = This is the reason for the sparse structure of text data.
 
 @ sec-vector-space-model
-S: The word “coffee” occurs in three out of five documents. What is its idf with the natural logarithm? (two decimal places)
+S: The word “coffee” occurs in three out of five documents. What is its idf, using the natural logarithm? (two decimal places)
 > 0.51 ± 0.01
 = idf = ln(N/df) = ln(5/3) ≈ 0.51; if it occurs twice in the first document, its weight there is ≈ 1.02.
 
@@ -54,7 +54,7 @@ E: Why do linear models perform well on TF-IDF features?
 - because text is always linearly separable
 - because deep networks cannot handle text
 - because they need no training
-= Their coefficients show which words speak for or against a class.
+= Their coefficients show which words count for or against a class.
 
 E: What does multinomial naive Bayes model in a document?
 + a sequence of independent draws of words, with per-class, Laplace-smoothed word probabilities
@@ -68,7 +68,7 @@ P: Match each topic model with its characteristic.
 ~ LSA :: truncated SVD of the TF-IDF matrix; hard to interpret because of negative weights
 ~ NMF :: non-negative factorisation; documents are additive mixtures of topics, and topics can be interpreted directly
 ~ LDA :: generative probabilistic model: a topic distribution per document, a word distribution per topic
-= In all three methods the number of topics has to be specified by us.
+= In all three methods we have to specify the number of topics.
 
 E: How do topic models differ from text clustering?
 + they describe every document as a mixture of several topics, whereas clustering assigns it to a single group
@@ -102,7 +102,7 @@ E: What is the reliability advantage of extractive summarisation (for example, T
 - it is shorter than the original
 - it requires no preprocessing
 - it always selects the very first sentence
-= A sentence is the more important, the more other important sentences it resembles.
+= The more important sentences a sentence resembles, the more important it is.
 
 @ sec-text-mining-practice
 E: What hidden problem did the coefficients of the sentiment classifier reveal?

@@ -1,3 +1,58 @@
+```{=html}
+<section class="cs-hero" aria-label="Data Science – A Tool for Efficiency">
+  <img class="cs-crest" src="assets/logo/pe-cimer-feher.svg" alt="" aria-hidden="true">
+  <canvas id="cs-net" aria-hidden="true"></canvas>
+  <div class="cs-inner">
+    <div class="cs-kicker">Open textbook · University of Pannonia</div>
+    <h1 class="cs-title">Data Science</h1>
+    <p class="cs-sub">A Tool for Efficiency – Theory and Practice in Python</p>
+    <p class="cs-lead">From raw data to models that work: the classic and modern methods of data mining and machine learning, worked through by hand, run in Python and tested on two realistic running cases – an online shop and a chemical plant.</p>
+    <div class="cs-btns">
+      <a class="cs-btn primary" href="chapters/01-introduction.html">Start reading <span aria-hidden="true">→</span></a>
+      <a class="cs-btn ghost" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/01-introduction.ipynb" target="_blank" rel="noopener">Run it in Colab <span aria-hidden="true">↗</span></a>
+      <a class="cs-btn ghost" href="teaching/">Slides and quizzes <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="cs-stats" aria-label="At a glance">
+      <li><b>15</b><span>chapters</span></li>
+      <li><b>15</b><span>Colab notebooks</span></li>
+      <li><b>14</b><span>browser apps</span></li>
+      <li><b>270</b><span>quiz questions</span></li>
+      <li><b>2</b><span>running cases</span></li>
+    </ul>
+  </div>
+  <svg class="cs-slant" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 1440,30 1440,40 0,110" fill="#E07B39"/><polygon points="0,110 1440,40 1440,110" fill="#fff"/></svg>
+</section>
+<script>
+(function(){
+  var c=document.getElementById('cs-net'); if(!c||!c.getContext) return;
+  var ctx=c.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2), W=0, H=0, nodes=[], edges=[], bridges=[], hubs=[];
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rnd(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+  function build(){
+    var r=c.getBoundingClientRect(); W=r.width; H=r.height; c.width=W*dpr; c.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    var R=rnd(7), centers=[[.32,.30],[.76,.26],[.58,.66]], sizes=[16,14,15]; nodes=[];
+    centers.forEach(function(cc,k){for(var i=0;i<sizes[k];i++){var a=R()*6.283,d=Math.sqrt(-2*Math.log(R()+1e-9))*.075;nodes.push({x:cc[0]+Math.cos(a)*d,y:cc[1]+Math.sin(a)*d*.85,c:k,r:2.2+R()*2.6,p:R()*6.283,s:.3+R()*.5});}});
+    edges=[]; var seen={};
+    nodes.forEach(function(n,i){nodes.map(function(m,j){return [(m.x-n.x)*(m.x-n.x)+(m.y-n.y)*(m.y-n.y),j];}).filter(function(e){return e[1]!==i;}).sort(function(a,b){return a[0]-b[0];}).slice(0,3).forEach(function(e){var k=Math.min(i,e[1])+'-'+Math.max(i,e[1]);if(!seen[k]){seen[k]=1;edges.push([i,e[1]]);}});});
+    bridges=[]; hubs=[];
+    [[0,1],[1,2],[0,2]].forEach(function(p){var best=[9,0,0];nodes.forEach(function(a,i){if(a.c!==p[0])return;nodes.forEach(function(b,j){if(b.c!==p[1])return;var d=(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);if(d<best[0])best=[d,i,j];});});bridges.push([best[1],best[2]]);hubs.push(best[1],best[2]);});
+  }
+  function pos(n,t){var a=still?0:t*.00025*n.s; return [(n.x+Math.cos(n.p+a)*.012)*W,(n.y+Math.sin(n.p+a*1.3)*.016)*H];}
+  function draw(t){
+    ctx.clearRect(0,0,W,H); var P=nodes.map(function(n){return pos(n,t);});
+    ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1.2; ctx.beginPath();
+    edges.forEach(function(e){ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);}); ctx.stroke();
+    ctx.strokeStyle='rgba(224,123,57,.9)'; ctx.lineWidth=1.8; ctx.setLineDash([5,5]); ctx.lineDashOffset=still?0:-t*.01; ctx.beginPath();
+    bridges.forEach(function(e){ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);}); ctx.stroke(); ctx.setLineDash([]);
+    nodes.forEach(function(n,i){ctx.beginPath(); var h=hubs.indexOf(i)>=0; ctx.fillStyle=h?'#E07B39':'rgba(255,255,255,.78)'; ctx.arc(P[i][0],P[i][1],h?5.5:n.r,0,6.283); ctx.fill();});
+    if(!still) requestAnimationFrame(draw);
+  }
+  build(); requestAnimationFrame(draw);
+  var to; window.addEventListener('resize',function(){clearTimeout(to);to=setTimeout(function(){build(); if(still) draw(0);},150);});
+})();
+</script>
+```
+
 # Preface {.unnumbered}
 
 Data mining – the discovery of previously unknown, useful and understandable relationships
@@ -33,10 +88,10 @@ detection. **Part IV** deals with two special data types, time series and text, 
 **Part V** brings the earlier methods together in the unified frameworks of customer
 analytics and industrial process analytics.
 
-![The organisation of the book and the two running cases that run through the chapters.](figures/build/00-structure.svg){#fig-book-structure width=100%}
+![The organisation of the book and the two running cases that recur throughout its chapters.](figures/build/00-structure.svg){#fig-book-structure width=100%}
 
 The chapters build on each other. The data of the two **running cases** – the PannonShop
-online store and the Pannon Plant – recur in every chapter and build on the steps carried
+online store and the Pannon Plant – recur in every chapter and rely on the steps carried
 out in earlier chapters (data cleaning, for example), so the methods appear not as isolated
 examples but as parts of a coherent analytical story. The data of the running cases are
 simulated but realistic; their advantage is that the ground truth is known, so the result
@@ -52,15 +107,15 @@ a small dataset, and the more important algorithms end with a **summary box**. I
 engineering case studies are marked by coloured boxes. Each chapter closes with a summary,
 review questions, exercises and suggestions for further reading.
 
-Every figure, table and numerical result in the book comes from code executed when the book
-is built, so the consistency between the text and the results is ensured automatically.
+Every figure, table and numerical result in the book is produced by code executed when the
+book is built, so the text and the results are automatically consistent.
 Where a method does not perform well on a given task, this is not concealed: such
 “negative” results are at least as instructive as the successful ones.
 
 ## Interactive materials {.unnumbered}
 
 In the web edition the chapters are accompanied by **browser-based applications** that let
-the reader explore the behaviour of the methods directly by changing their parameters (for
+readers explore the behaviour of the methods directly by changing their parameters (for
 example, the steps of the $k$-means algorithm, the rotation in PCA, the growing of a
 decision tree or the threshold of an ROC curve). The code of every chapter is also
 available as a **Google Colab notebook** that can be run and modified without any
@@ -101,7 +156,7 @@ International](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0) l
 commercial use requires the prior permission of the author. The program code is released
 under the MIT licence. Please cite the book as:
 
-> János Abonyi (2026): *Data Mining – A Tool for Efficiency. Theory and Practice in
+> János Abonyi (2026): *Data Science – A Tool for Efficiency. Theory and Practice in
 > Python.* 2nd, completely revised edition. University of Pannonia, Veszprém.
 > <https://complexsystemsintelligence.github.io/data-mining/>
 

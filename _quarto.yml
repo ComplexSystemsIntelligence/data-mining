@@ -18,7 +18,7 @@ project:
     - references.qmd
 
 book:
-  title: "Data Mining"
+  title: "Data Science"
   subtitle: "A Tool for Efficiency – Theory and Practice in Python"
   author: "János Abonyi"
   date: "2026-12-13"
@@ -35,11 +35,13 @@ book:
   page-navigation: true
   favicon: assets/logo/pe-betulogo-kek.svg
   cover-image: assets/cover.png
-  cover-image-alt: "Cover of the book Data Mining – A Tool for Efficiency"
+  cover-image-alt: "Cover of the book Data Science – A Tool for Efficiency"
   # Shared series bar: title → the book's opening page; on the right the teaching materials,
   # the Hungarian edition and the series home page
   navbar:
-    title: "Data Mining"
+    title: "Data Science"
+    logo: assets/logo/pe-cimer-nevjel-fekvo-feher.svg
+    logo-alt: "University of Pannonia"
     logo-href: https://complexsystemsintelligence.github.io/data-mining/
     right:
       - text: "Teaching materials"
@@ -129,8 +131,11 @@ jupyter: python3
 
 format:
   html:
+    include-in-header:
+      text: |
+        <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     theme:
-      light: [cosmo, _extensions/pannon/pannon.scss, assets/series.scss]
+      light: [cosmo, _extensions/pannon/pannon.scss, assets/series.scss, assets/portal.scss]
     css: assets/pannon-fonts.css
     toc: true
     toc-depth: 3

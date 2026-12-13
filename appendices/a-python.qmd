@@ -1,4 +1,4 @@
-# Python basics {#sec-app-python}
+# Python Basics {#sec-app-python}
 
 ```{python}
 #| include: false
@@ -16,8 +16,8 @@ This appendix summarises the Python knowledge needed to understand and extend th
 in the book, in a way that can be followed without prior programming experience. After the
 basic elements of the language, we introduce the four core libraries of scientific
 computing – NumPy, pandas, Matplotlib and `scikit-learn` – and then the book's own companion
-package and the practice of reproducible work. For a more thorough treatment, the books by
-@vanderplas2016 and @mckinney2022 are recommended.
+package and the practice of reproducible work. For a more thorough treatment, we recommend the books by
+@vanderplas2016 and @mckinney2022.
 :::
 
 ## The working environment {#sec-app-environment}
@@ -111,7 +111,8 @@ print(deviations)
 
 The basic object of NumPy [@harris2020] is the multidimensional array (`ndarray`) of
 elements of the same type. Operations are carried out element-wise and quickly, by loops
-written in C (**vectorisation**), so for computations on large arrays we use array
+written in C (**vectorisation**),
+ so for computations on large arrays we use array
 operations instead of Python loops.
 
 ```{python}

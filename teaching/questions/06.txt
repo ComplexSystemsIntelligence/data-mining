@@ -1,4 +1,4 @@
-# 6. Association rules
+# 6. Association Rules
 
 @ sec-association-basics
 S: Of eight baskets, 5 contain coffee, 5 milk and 4 both. What is the confidence of the rule “coffee ⇒ milk”?

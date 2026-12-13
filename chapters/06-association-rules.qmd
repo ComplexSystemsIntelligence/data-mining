@@ -1,4 +1,4 @@
-# Frequent patterns and association rules {#sec-association-rules}
+# Frequent Patterns and Association Rules {#sec-association-rules}
 
 ```{python}
 #| include: false
@@ -15,9 +15,9 @@ pd.set_option("display.max_colwidth", 60)
 ::: {.roadmap}
 Which products are bought together? Which alarms regularly follow one another in a plant?
 Questions like these are answered by mining frequent itemsets and association rules. The
-chapter introduces the basic concepts (support, confidence), presents the Apriori
-principle that makes the search efficient and the algorithms built on it (Apriori, Eclat,
-FP-growth), compact representations of frequent itemsets, and measures of the
+chapter introduces the basic concepts (support, confidence) and the Apriori principle
+that makes the search efficient, then presents the algorithms built on it (Apriori,
+Eclat, FP-growth), compact representations of frequent itemsets and measures of the
 interestingness of rules, and finally the extensions to multilevel, quantitative and
 sequential patterns.
 
@@ -63,7 +63,7 @@ computationally demanding part is the first step.
 ::: {.callout-note title="The size of the search space"}
 From $d$ items, $2^d - 1$ non-empty itemsets and $3^d - 2^{d+1} + 1$ possible rules can
 be formed (every item can go into the antecedent, into the consequent or into neither,
-and neither side may be empty). For the mere 60 products of PannonShop, this means
+and neither side may be empty). Even for the mere 60 products of PannonShop, this means
 $2^{60}\approx 10^{18}$ itemsets – exhaustive search is hopeless.
 :::
 
@@ -190,7 +190,7 @@ the search on that tree.
 
 ![The FP-tree of the mini basket example ($\sigma_{\min} = 3$, items sorted by frequency). The nodes show the item name and the number of transactions passing along the given path; the dashed chains of the header table link the nodes of the same item.](../figures/build/06-fptree.svg){#fig-fp-tree width=100%}
 
-The conditional pattern base of "sugar" can be read off the tree: the path {coffee, milk}
+The conditional pattern base of “sugar” can be read off the tree: the path {coffee, milk}
 leads to a sugar node twice, and the path {coffee} once (the sugar node starting directly
 from the root has no item before it). The only item that is frequent together with sugar
 is therefore coffee (3), so {coffee, sugar} is frequent and {milk, sugar} (2) is not – in
@@ -222,7 +222,7 @@ For a frequent itemset $Z$, every rule $X\Rightarrow Z\setminus X$
 computed. Confidence is not anti-monotone in general, but it is for rules formed from a
 fixed $Z$: if the consequent is enlarged (the antecedent shrunk), the confidence cannot
 increase, because $c = s(Z)/s(X)$ and the smaller $X$ has the larger support. Hence if a
-rule is not confident, neither are its "relatives" with larger consequents.
+rule is not confident, neither are its “relatives” with larger consequents.
 
 ### Measuring interestingness
 
@@ -238,7 +238,7 @@ The lift equals 1 if the occurrences of $X$ and $Y$ are independent (in the samp
 above 1 it indicates a positive association, and below 1 a negative one. Other common
 measures are **leverage** (also called the Piatetsky-Shapiro measure) [@piatetsky1991],
 which measures the difference from the independent case, and **conviction** [@brin1997],
-which measures how many times more often the rule would be "violated" ($X$ occurs but
+which measures how many times more often the rule would be “violated” ($X$ occurs but
 $Y$ does not) if $X$ and $Y$ were independent:
 
 $$
@@ -253,7 +253,7 @@ choosing among them.
 
 ::: {.callout-warning title="Pitfall: the confident but uninteresting rule"}
 If 80% of shoppers buy coffee and 75% of those who buy tea also buy coffee, the rule
-"tea ⇒ coffee" has a confidence of 75% – yet it indicates a *negative* association, since
+“tea ⇒ coffee” has a confidence of 75% – yet it indicates a *negative* association, since
 tea buyers are less likely to buy coffee than an average shopper
 (lift = 0.75/0.80 ≈ 0.94). Confidence must always be compared with the base frequency of
 the consequent.
@@ -261,7 +261,7 @@ the consequent.
 
 Association rules describe co-occurrence, **not causal relationships**. A strong rule
 may be due to a common third factor (for example, a promotion in which the two products
-featured together), and among the many rules tested, chance also produces "strong"
+featured together), and among the many rules tested, chance also produces “strong”
 rules; rules with very low support should therefore be treated with caution.
 
 ## Extensions {#sec-association-extensions}
@@ -273,7 +273,7 @@ detected, whereas at category level it is already strong. Generalised associatio
 that merely repeat a higher-level rule.
 
 **Quantitative rules.** For numerical attributes (age, purchase value, temperature), the
-values are divided into intervals, and statements of the form "attribute ∈ interval" are
+values are divided into intervals, and statements of the form “attribute ∈ interval” are
 treated as items [@srikant1996q]. The result depends strongly on the discretisation:
 intervals that are too narrow are rare, while intervals that are too wide blur the
 association.
@@ -284,7 +284,7 @@ successive purchases of a customer, the order of alarms in a plant), we look for
 sequences. The classic algorithms are GSP [@srikant1996s], which carries the Apriori
 principle over to sequences, and PrefixSpan [@pei2001], which, like FP-growth, works on
 projected databases. In industrial alarm logs, mining frequent alarm sequences is one of
-the tools for reducing alarm "floods" [@dorgo2018; @wang2016] (@fig-alarm-sequence).
+the tools for reducing alarm “floods” [@dorgo2018; @wang2016] (@fig-alarm-sequence).
 
 ![A frequent sequence in an alarm log. If the same order of events occurs repeatedly within a short time window, the alarms can probably be traced back to a common root cause.](../figures/build/06-alarms.svg){#fig-alarm-sequence width=100%}
 
@@ -329,7 +329,7 @@ rules[["rule", "support", "confidence", "lift", "leverage", "conviction"]] \
 ```
 
 ::: {.case-business}
-The rules with the highest lift include the associations "planted" by the simulator
+The rules with the highest lift include the associations “planted” by the simulator
 (coffee machine ⇒ coffee beans, descaler; teapot ⇒ green and black tea; dotted notebook ⇒
 pen set; scented candle ⇒ candle holder). Let us check systematically whether the
 algorithm has found all of them, and with what lift.
@@ -354,7 +354,7 @@ if the basket contains several antecedents, the rules reinforce one another.
 
 ```{python}
 #| label: fig-rules-scatter
-#| fig-cap: "Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting."
+#| fig-cap: "Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (points on the left with colours from the top of the scale) are the most interesting."
 #| fig-width: 6
 #| fig-height: 3.4
 fig, ax = plt.subplots()
@@ -416,7 +416,7 @@ can prevent the rest.
 
 A simple but effective method is to count **ordered pairs** and triples within a time
 window. For every alarm $A$, we look at which alarms followed it within the next $w = 3$
-hours; this gives the confidence of the sequential rule "$B$ within $w$ after $A$", which
+hours; this gives the confidence of the sequential rule “$B$ within $w$ after $A$”, which
 we compare with the base frequency of $B$ (to obtain its lift).
 
 ```{python}
@@ -455,9 +455,9 @@ give a clear picture and can be interpreted physically: hot coolant is followed 
 saturation of the cooling and a rise in reactor temperature, and high temperature by a
 quality deviation. Other pairs are due to measurement or control phenomena: when the
 coolant valve sticks, the oscillating valve position occasionally reaches its limit, so
-the "cooling saturated" and "coolant oscillation" alarms go together, even though the
+the “cooling saturated” and “coolant oscillation” alarms go together, even though the
 cooling is not actually saturated. Sequential patterns can thus be used not only to
-reduce alarm "floods" (by suppressing alarms that arise as consequences) but also to
+reduce alarm “floods” (by suppressing alarms that arise as consequences) but also to
 identify the root cause quickly and to uncover misleading alarms. In @sec-process-analytics this
 idea is linked to fault diagnosis.
 
@@ -472,7 +472,7 @@ idea is linked to fault diagnosis.
 - Support is anti-monotone: every superset of an infrequent itemset is infrequent. This
   makes the pruning of the Apriori algorithm possible.
 - Eclat works with vertical tid-lists and FP-growth with a compact prefix tree, without
-  candidate generation; these are the more efficient on large databases.
+  candidate generation; both are more efficient on large databases.
 - Closed frequent itemsets give a representation that preserves the supports, and maximal
   ones an even more compact but lossy representation.
 - Confidence ignores the base frequency of the consequent; lift, leverage and conviction
@@ -496,7 +496,7 @@ idea is linked to fault diagnosis.
    $\sigma_{\min} = 2$. Generate all rules that can be formed from the frequent itemset
    {coffee, milk, sugar}, and compute their confidence and lift.
 2. **FP-tree.** Draw the FP-tree of the mini example for $\sigma_{\min} = 2$. What is the
-   conditional pattern base of "biscuits"?
+   conditional pattern base of “biscuits”?
 3. **Effect of thresholds.** Plot the number of frequent itemsets and rules of PannonShop
    as a function of the support threshold. Where do the planted rules appear?
 4. **Seasonal rules.** Search for rules separately in the December baskets and in those of
@@ -509,7 +509,7 @@ idea is linked to fault diagnosis.
 
 The original descriptions of association rules and Apriori are @agrawal1993 and
 @agrawal1994. Pattern-growth methods are described by @han2000, and vertical algorithms by
-@zaki2000. A comparison of interestingness measures was carried out by @tan2004. A
+@zaki2000. @tan2004 compare interestingness measures. A
 comprehensive treatment of the field can be found in the two pattern mining chapters of
 @han2022. @dorgo2018 gives an overview of sequence mining in alarm logs, and @wang2016 of
 the problems of industrial alarm management.

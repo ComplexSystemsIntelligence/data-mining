@@ -6,7 +6,7 @@ P: Match each aspect with the characteristic of the operational (OLTP) or analyt
 ~ OLAP schema :: dimensional (star)
 ~ OLTP operation :: many short reads and writes
 ~ OLAP operation :: few queries reading many records
-= Working on the operational database, the analyst would slow down customer service and would not see the past either.
+= An analyst working on the operational database would slow down customer service and would not see the past either.
 
 @ sec-data-warehouse-concept
 T: Which four properties does Inmon use to characterise the data warehouse?
@@ -19,7 +19,7 @@ T: Which four properties does Inmon use to characterise the data warehouse?
 
 P: Match each data warehouse design approach with its characteristic.
 ~ Inmon (top-down) :: first a normalised enterprise data warehouse, from which the data marts are derived
-~ Kimball (bottom-up) :: dimensional data marts one after the other, with conformed dimensions
+~ Kimball (bottom-up) :: dimensional data marts built one at a time, with conformed dimensions
 ~ ELT :: the raw data are loaded unchanged into the central store, and the transformation takes place there
 = In practice a mixture of the two is often implemented.
 
@@ -46,11 +46,11 @@ E: What is the first and most important decision in dimensional design?
 
 P: Match each measure with how it can be aggregated.
 ~ revenue :: additive: can be summed along every dimension
-~ stock level :: semi-additive: across regions yes, over time no
+~ stock level :: semi-additive: summable across regions but not over time
 ~ average price :: non-additive: must be recomputed from the numerator and the denominator
 = Ratios and averages must always be recomputed by aggregating their numerator and denominator separately.
 
-S: In one region the average price of 100 items is 2,000 HUF, in another that of 10 items is 8,000 HUF. What is the combined average price of the two regions in HUF? (to the nearest integer)
+S: In one region the average price of 100 items is 2,000 HUF; in another, the average price of 10 items is 8,000 HUF. What is the combined average price of the two regions in HUF? (to the nearest integer)
 > 2545 ± 1 HUF
 = (100·2000 + 10·8000)/110 ≈ 2545 HUF, not (2000 + 8000)/2 = 5000 HUF.
 
@@ -68,7 +68,7 @@ P: Match each OLAP operation with its description.
 ~ drill-down :: we move towards a more detailed level
 = Pivot changes the order in which the dimensions are displayed.
 
-S: How many cuboids belong to a four-dimensional data cube if each dimension has four hierarchy levels?
+S: How many cuboids does a four-dimensional data cube have if each dimension has four hierarchy levels?
 > 625 ± 0
 = T = ∏(Lᵢ + 1) = 5⁴ = 625; the “+1” corresponds to summing out the dimension completely.
 

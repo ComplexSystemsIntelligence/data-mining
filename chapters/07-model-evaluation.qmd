@@ -21,17 +21,17 @@ cross-validation (including its time-series and grouped variants), regression an
 classification metrics, ROC and PR curves, cost-based choice of the decision threshold,
 calibration of probabilities and the handling of imbalanced classes.
 
-**By the end of the chapter, the reader** will be able to estimate the expected performance of
-a model without bias; choose a validation scheme that matches the structure of the data;
+**By the end of the chapter, the reader** will be able to obtain an unbiased estimate of the
+expected performance of a model; choose a validation scheme that matches the structure of the data;
 select and interpret a metric suited to the task; and set the decision threshold on the
 basis of business costs.
 :::
 
 ## The problem of generalisation {#sec-generalisation}
 
-In @sec-introduction we wrote supervised learning as the minimisation of the average loss
+In @sec-introduction we formulated supervised learning as the minimisation of the average loss
 computed on the training data (@eq-erm). The real goal, however, is not to reproduce the
-training data as accurately as possible but for the model to perform well on *new* data
+training data as accurately as possible but to perform well on *new* data
 coming from the same process. If the data are drawn from a joint distribution
 $p(\mathbf{x}, y)$, the **generalisation error** (expected risk) of the model is
 
@@ -69,16 +69,16 @@ $$ {#eq-bias-variance}
 
 The **bias** measures how far the *average* prediction of the model (over many possible
 training sets) is from the true function; the **variance** measures how much the
-prediction fluctuates from one training set to another. Simple models have large bias and
-small variance; flexible models the reverse. A good model strikes a balance between the
+prediction fluctuates from one training set to another. Simple models have high bias and
+low variance; flexible models the reverse. A good model strikes a balance between the
 two. To derive the decomposition (@eq-bias-variance), square the sum
 $y_0 - \hat f = (y_0 - g) + (g - \mathbb{E}\hat f) + (\mathbb{E}\hat f - \hat f)$;
 the cross terms have zero expectation because the noise is independent of the training
 set and $\mathbb{E}[\mathbb{E}\hat f - \hat f] = 0$.
 
-In practice the decomposition points in two directions. Bias can be reduced with a more
+In practice the decomposition points to two courses of action. Bias can be reduced with a more
 flexible model family or better features; variance with more data, a simpler model,
-**regularisation** (@sec-regression) or by averaging many models (ensemble models,
+**regularisation** (@sec-regression) or the averaging of many models (ensemble models,
 @sec-classification).
 
 ## Data splitting and validation {#sec-validation-schemes}
@@ -87,16 +87,16 @@ flexible model family or better features; variance with more data, a simpler mod
 
 Estimating the generalisation error requires data that the model did not see during
 training. The simplest approach is the **hold-out** method: the data are split at random
-into a training set and a test set (for example in an 80–20% ratio). If the model also has
+into a training set and a test set (for example in an 80:20 ratio). If the model also has
 **hyperparameters** to tune (for example the degree of a polynomial or the depth of a
-tree), the test set cannot be used for tuning, otherwise it too becomes optimistic. In this
+tree), the test set must not be used for tuning, otherwise its estimate too becomes optimistic. In this
 case the data are split three ways: the parameters are fitted on the **training set**, the
 hyperparameters are chosen on the **validation set**, and the **test set** is used only
 once, to evaluate the final model.
 
 ### Cross-validation
 
-On a small data set hold-out is wasteful, and the estimate depends strongly on the random
+On a small dataset hold-out is wasteful, and the estimate depends strongly on the random
 split. **$K$-fold cross-validation** [@stone1974] divides the data into $K$ parts (folds) of
 roughly equal size and trains $K$ times, each time using one part as the validation set
 and the rest as the training set (@fig-cross-validation). The estimate of the generalisation error is
@@ -119,12 +119,12 @@ imbalanced classes.
 Cross-validation assumes that the observations are independent. If they are not, random
 splitting gives an optimistic estimate:
 
-- **In time series** neighbouring time points are highly similar; with a random split the
+- **In time series**, neighbouring time points are highly similar; with a random split the
   model “interpolates” between nearby points of the training set, whereas in production it
   has to forecast *ahead*. Here expanding-window validation must be used, in which the
   model always learns from the past only (@fig-cross-validation (b)) [@bergmeir2012].
 - **In grouped data** (several records of one customer, several measurements of one
-  machine) records of the same group must not end up in both the training and the
+  machine), records of the same group must not end up in both the training and the
   validation set; grouped cross-validation ensures this.
 :::
 
@@ -193,7 +193,7 @@ Lowering the threshold flags more cases as positive: recall increases, but so do
 false positive rate. The **ROC curve** (receiver operating characteristic) plots the true
 positive rate against the false positive rate ($1 -$ specificity) for every possible
 threshold [@fawcett2006]. Random guessing gives the diagonal, and a perfect classifier
-passes through the top left corner.
+passes through the top-left corner.
 
 The area under the curve (**AUC**) summarises the ranking ability of the classifier in a
 single number. It has an important interpretation: the AUC is the probability that the
@@ -235,10 +235,10 @@ minimising the expected cost directly.
 A classifier is **calibrated** if its estimated probabilities reflect the true relative
 frequencies: of the cases for which it estimates 0.3, roughly 30% should be positive.
 Calibration is checked with a **reliability diagram** (the actual positive rate plotted
-within intervals of the estimated probability), and the overall quality of the
+within bins of the estimated probability), and the overall quality of the
 probabilities with the **Brier score**, $\frac1N\sum_k(\hat p_k - y_k)^2$ [@brier1950].
 Many popular models (for example decision trees, support vector machines and naive Bayes)
-produce poorly calibrated probabilities; these can be calibrated afterwards (Platt
+produce poorly calibrated probabilities; these can be recalibrated afterwards (Platt
 scaling, isotonic regression) [@niculescu2005].
 
 ### Imbalanced classes
@@ -257,7 +257,7 @@ resampling.
 The difference between the cross-validation results of two models may be due to chance.
 Results of models evaluated on the same folds can be compared pairwise, but the fold
 results are not independent (the training sets overlap), so the usual $t$-test detects a
-“significant” difference too often. For comparisons across several data sets,
+“significant” difference too often. For comparisons across several datasets,
 non-parametric tests are recommended [@demsar2006]. The most important practical rule is
 simpler, however: **always compare with a simple baseline model** (majority class, mean,
 previous value), because only then does it become clear how much the complex model is
@@ -271,8 +271,8 @@ worth.
 The first and most important step in churn prediction is a precise definition of the
 target variable. We choose 1 July 2025 as the cutoff date: the features are computed only
 from purchases made before it, and a customer is considered to have churned if they bought
-in the preceding year but not in the half year following the cutoff. In this way the
-model receives during training exactly the information that would be available for a real
+in the preceding year but not in the half year following the cutoff. In this way, during training the
+model receives exactly the information that would be available for a real
 decision taken on 1 July.
 :::
 
@@ -308,7 +308,7 @@ pd.DataFrame({name: {m: cross_validate(mod, X, y, cv=cv, scoring=metrics)[f"test
                      for m in metrics} for name, mod in models.items()}).round(3)
 ```
 
-The accuracy of the majority-class model is substantial, because most customers do not
+The accuracy of the majority-class model is high, because most customers do not
 churn; its recall and precision, however, are zero. Logistic regression is better on every
 metric, and its AUC indicates good ranking ability.
 
@@ -362,12 +362,12 @@ print(f"optimal threshold: {t_opt:.2f};  cost: {cost.min():,.0f} HUF/customer "
 ```
 
 The cost-optimal threshold is much lower than 0.5, and the saving per customer is
-noticeable. The same model can thus give very different business results depending on the
+appreciable. The same model can thus give very different business results depending on the
 threshold, so a model must always be evaluated together with the decision it will support.
 
 ```{python}
 #| label: fig-calibration
-#| fig-cap: "Reliability diagram of the churn probabilities: the actual churn rate within deciles of the estimated probability. The logistic regression is well calibrated; the points lie close to the diagonal."
+#| fig-cap: "Reliability diagram of the churn probabilities: the actual churn rate within deciles of the estimated probability. The logistic regression model is well calibrated; the points lie close to the diagonal."
 #| fig-width: 4.2
 #| fig-height: 3.4
 from sklearn.calibration import calibration_curve
@@ -385,7 +385,7 @@ fig.tight_layout()
 ::: {.case-engineering}
 About 9% of the laboratory samples are out of specification. We would like to predict the
 off-spec batches from the process variables before the laboratory result arrives. This is
-an imbalanced classification problem in which, moreover, the temporal order of the data
+an imbalanced classification problem in which the temporal order of the data
 also matters.
 :::
 
@@ -415,17 +415,17 @@ for name_m, mod in {"logistic regression": classifier, "random forest": forest}.
 pd.DataFrame(rows).T.round(3)
 ```
 
-The table yields two lessons. First, the random forest (@sec-classification) looks
+Two lessons emerge from the table. First, the random forest (@sec-classification) looks
 considerably better with random splitting than with time-series validation. The reason is
-temporal dependence: with a random split, samples taken next to a validation sample, under
-almost identical conditions, are in the training set, and the flexible model “memorises”
+temporal dependence: with a random split, samples taken close in time to a validation sample, under
+almost identical conditions, end up in the training set, and the flexible model “memorises”
 these conditions. Time-series validation reflects the real application: the model has to
 predict for future, possibly previously unseen situations. Second, logistic regression is
 weak here: the quality deviation from the target can occur in both directions (conversion
 too low or too high, or overheating), which a single linear decision boundary cannot
 describe; the nonlinear models of @sec-classification offer a solution.
 
-Finally, we examine the handling of the imbalance with the random forest. The data of the
+Finally, we use the random forest to examine ways of handling the imbalance. The data of the
 last quarter form the test set, and the model is trained on the preceding period:
 
 ```{python}
@@ -461,7 +461,7 @@ more expensive than an unnecessary extra laboratory test.
   variance (@eq-bias-variance).
 - Hyperparameters should be tuned on a validation set or by cross-validation, and the final
   evaluation should use an untouched test set or nested cross-validation.
-- In time series and grouped data random splitting is optimistic; time-series or grouped
+- In time series and grouped data, random splitting is optimistic; time-series or grouped
   validation is needed instead.
 - With imbalanced classes accuracy is misleading; recall, precision, F1, the PR curve and
   cost-based evaluation are more informative.
@@ -486,7 +486,7 @@ more expensive than an unnecessary extra laboratory test.
 2. **Spread of the cross-validation estimate.** Run the 5-fold cross-validation of the
    churn model with 20 different random splits. What is the standard deviation of the AUC
    estimate? How does it change with 10-fold cross-validation?
-3. **Grouped validation.** Build a churn table in which the same customer appears for
+3. **Grouped validation.** Build a churn table in which the same customer appears at
    several cutoff dates (1 January, 1 April and 1 July 2025). Compare the results of random
    cross-validation and of cross-validation grouped by customer (`GroupKFold`).
 4. **Calibration.** Examine the calibration of the random forest's probabilities on the
@@ -500,5 +500,5 @@ The theory of the bias–variance decomposition and of model selection is covere
 @hastie2009 and @james2023. @kohavi1995 surveys cross-validation and @bergmeir2012
 time-series validation. @fawcett2006 is an introduction to ROC analysis, and @saito2015
 discusses the advantages of PR curves. Calibration is treated by @niculescu2005 and
-imbalanced learning by @he2009. The methodology of statistical comparison of classifiers is
+imbalanced learning by @he2009. The methodology for the statistical comparison of classifiers is
 summarised by @demsar2006.

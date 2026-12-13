@@ -1,4 +1,4 @@
-# Neural networks and deep learning {#sec-neural-networks}
+# Neural Networks and Deep Learning {#sec-neural-networks}
 
 ```{python}
 #| include: false
@@ -83,9 +83,9 @@ lies in the derivatives: the derivative of the sigmoid is at most 0.25, and clos
 the saturating parts of the function. During backpropagation the gradient is multiplied by
 such factors layer by layer, so in deep networks the gradient of the layers near the input
 can become exponentially small (the **vanishing gradient**). The derivative of ReLU is 1 on
-the positive range, so it largely avoids this problem, and it is also cheap to compute.
+positive inputs, so it largely avoids this problem, and it is also cheap to compute.
 
-![Common activation functions (solid line) and their derivatives (dashed line). The derivatives of the sigmoid and $\tanh$ tend to zero in the saturating ranges, whereas the derivative of ReLU is constant on the positive range.](../figures/build/10-activation.svg){#fig-activation width=100%}
+![Common activation functions (solid line) and their derivatives (dashed line). The derivatives of the sigmoid and $\tanh$ tend to zero in the saturating ranges, whereas the derivative of ReLU is constant for positive inputs.](../figures/build/10-activation.svg){#fig-activation width=100%}
 
 ### Universal approximation
 
@@ -93,9 +93,9 @@ According to the universal approximation theorem [@cybenko1989; @hornik1991], a 
 hidden layer with sufficiently many neurons can approximate any continuous function on a
 compact set to arbitrary accuracy. The theorem asserts *existence*: it does not claim that
 the required number of neurons is small, nor that gradient-based training will actually
-find suitable weights, and it says nothing about generalisation. In practice, deeper
-networks (with more layers) represent hierarchically structured relationships more
-efficiently in many tasks than wide, shallow networks with the same number of parameters
+find suitable weights, and it says nothing about generalisation. In practice, in many tasks
+deeper networks (with more layers) represent hierarchically structured relationships more
+efficiently than wide, shallow networks with the same number of parameters
 [@goodfellow2016; @prince2023].
 
 ## Training neural networks {#sec-backprop}
@@ -211,8 +211,8 @@ number of training samples, so regularisation is indispensable [@goodfellow2016]
 - **Batch normalisation** [@ioffe2015] standardises the inputs of the layers for each
   mini-batch; it primarily stabilises and speeds up training, and it also has a mild
   regularising effect.
-- **Data augmentation** multiplies the training data with transformations that are
-  irrelevant to the task (mirroring images, small shifts of time series, adding noise).
+- **Data augmentation** enlarges the training set with transformations to which the task
+  is insensitive (mirroring images, small shifts of time series, adding noise).
 
 ## Deep learning architectures {#sec-deep-learning}
 
@@ -220,13 +220,13 @@ The adjective “deep” refers to the many stacked layers, which learn increasi
 features from the raw data step by step [@lecun2015]. In classical data mining we designed
 the features ourselves (see, for example, the fault diagnosis features of
 @sec-classification); the promise of deep learning is that, given enough data, the features
-themselves are also learned. The price is the large demand for data and computation, and
+themselves are also learned. The price is a heavy demand for data and computation, and
 reduced interpretability. Architectures differ in the structural assumptions about the data
 (the **inductive bias**) that they build in.
 
 ### Convolutional networks
 
-**Convolutional neural networks** (CNN) [@lecun1998] recognise local patterns in grid-like
+**Convolutional neural networks** (CNNs) [@lecun1998] recognise local patterns in grid-like
 data such as images, time series and signal sequences. In the one-dimensional case, a
 filter of length $K$ computes a weighted sum with the same weights at every position of the
 input sequence (@fig-cnn1d):
@@ -251,7 +251,7 @@ time-series classification and machine condition monitoring
 
 ### Recurrent networks
 
-**Recurrent neural networks** (RNN) process sequences element by element and summarise the
+**Recurrent neural networks** (RNNs) process sequences element by element and summarise the
 past in a hidden state $\mathbf{h}_t$ (@fig-rnn):
 
 $$
@@ -296,7 +296,7 @@ input to a low-dimensional code, and the decoder ($\hat{\mathbf{x}} = g_\phi(\ma
 reconstructs the input from it; training minimises the reconstruction error
 $\sum_k\lVert\mathbf{x}_k - g_\phi(f_\theta(\mathbf{x}_k))\rVert^2$. With linear
 activations and squared error, the optimal autoencoder learns exactly the subspace spanned
-by the first $q$ principal components of principal component analysis [@baldi1989]; with
+by the first $q$ principal components [@baldi1989]; with
 nonlinear activations the autoencoder is a nonlinear generalisation of PCA
 [@kramer1991; @hinton2006]. Its two main applications are dimensionality reduction (the code
 as features) and **anomaly detection**: an autoencoder trained only on normal operation
@@ -309,14 +309,14 @@ score [@pang2021].
 
 Deep learning has brought a breakthrough in processing unstructured data (images, audio,
 text, raw signal sequences), where good features are hard to design by hand and plenty of
-data are available. On tabular data the situation is different: on medium-sized data sets,
+data are available. On tabular data the situation is different: on medium-sized datasets,
 gradient boosting and random forests are typically at least as accurate, faster to train
 and require less tuning [@grinsztajn2022]. Neural networks are favoured when the
 relationship is smooth and the model must also behave sensibly outside the range of the
 training data (trees give a constant value there), when the input is a raw time series or
 an image, when several tasks must be solved with a single model, or when the model has to be
-embedded in other gradient-based systems (in control, for example). Against them speak small
-amounts of data, the need for interpretability and the cost of tuning. The practice
+embedded in other gradient-based systems (in control, for example). Small amounts of data,
+the need for interpretability and the cost of tuning argue against them. The practice
 sections below give examples of both cases.
 
 ## Practice: networks in NumPy, `scikit-learn` and PyTorch {#sec-neural-networks-practice}
@@ -326,7 +326,7 @@ sections below give examples of both cases.
 The code below implements a network with two hidden layers ($2\to16\to16\to1$) in NumPy:
 $\tanh$ activation in the hidden layers and sigmoid activation at the output, with
 cross-entropy loss, Glorot initialisation and the Adam optimiser. The task is the
-“two moons” data set, a nonlinearly separable two-class toy data set.
+“two moons” dataset, a nonlinearly separable two-class toy dataset.
 
 ```{python}
 from sklearn.datasets import make_moons
@@ -390,7 +390,7 @@ print(f"analytical: {dW[1][3, 5]:.10f}   numerical: {(Jp - Jm) / (2 * h):.10f}")
 ```
 
 Training uses mini-batches of 32 samples and the Adam rule (@eq-adam); at the end of every
-epoch we record the loss on the training and the test set.
+epoch we record the loss on the training and test sets.
 
 ```{python}
 eta, beta1, beta2, eps = 0.01, 0.9, 0.999, 1e-8
@@ -419,7 +419,7 @@ print(f"lowest test loss: {history[:, 1].min():.3f} at epoch {history[:, 1].argm
 
 ```{python}
 #| label: fig-moons
-#| fig-cap: "Learning of the network programmed in NumPy. Left: the loss on the training and the test set as a function of the epochs; the test loss reaches its minimum early and then increases (overfitting). Right: the decision boundary after 300 epochs, with the points of the test set."
+#| fig-cap: "Training the network programmed in NumPy. Left: the training and test loss as a function of the epoch; the test loss reaches its minimum early and then increases (overfitting). Right: the decision boundary after 300 epochs, with the points of the test set."
 #| fig-width: 7.2
 #| fig-height: 3
 fig, ax = plt.subplots(1, 2, gridspec_kw={"width_ratios": [1, 1.1]})
@@ -439,8 +439,8 @@ fig.tight_layout()
 ```
 
 The training loss decreases steadily, but the test loss reaches its minimum after a few
-dozen epochs and then starts to grow: the network tries to classify correctly even the
-noisy, overlapping points of the training samples, and the decision boundary becomes
+dozen epochs and then starts to grow: the network tries to classify even the noisy,
+overlapping training points correctly, and the decision boundary becomes
 increasingly irregular. Early stopping exploits exactly this: it monitors the loss on a
 validation set and stops training in the best state.
 
@@ -529,7 +529,7 @@ This is the situation in which the neural network performs best: the relationshi
 smooth and strongly nonlinear (the heat transfer coefficient and the temperature difference
 act as a product), the number of inputs is small, and the evaluation period lies partly
 outside the range of the training data. The linear model cannot describe the interactions,
-whereas the quadratic polynomial expansion already improves a lot. Tree-based models
+whereas the quadratic polynomial expansion already brings a marked improvement. Tree-based models
 approximate a smooth, product-like interaction with a piecewise constant function, which is
 inaccurate with this amount of data, and outside the range of the training data they give a
 constant value: their error there is several times larger than within the range. Outside
@@ -704,10 +704,10 @@ feed disturbance and the valve stiction with an accuracy similar to that of the 
 on hand-designed features; it recognised the feed disturbance even though the comparison
 with the nominal concentration was not given to it, since the setpoint in the window also
 identifies the product grade. For the coolant failure, however, it gave more false alarms,
-and it likewise recognised the slowly developing sensor drift only to a small extent: with
+and it recognised the slowly developing sensor drift only to a limited extent: with
 one to three training events per fault type, the network cannot work miracles either. The
 result also depends on the random initialisation and the length of training, which is worth
-trying with several random seeds in the notebook.
+checking with several random seeds in the notebook.
 
 {{< app neural-network title="Training a neural network in the browser: layers, activation, learning rate" height=620 >}}
 
@@ -754,7 +754,7 @@ trying with several random seeds in the notebook.
    early stopping (patience: 20 epochs). Compare the test accuracy with that of the
    300-epoch training.
 3. **Activations and initialisation.** Replace the $\tanh$ activation with ReLU, and study
-   learning with Glorot, He and too large ($\sigma = 2$) initialisation. Plot the layer-wise
+   learning with Glorot, He and an overly large ($\sigma = 2$) initialisation. Plot the layer-wise
    gradient norms in the first epochs.
 4. **Cooling demand.** Remove the time since the last shutdown from the inputs of the model,
    and plot the residual of the neural model in the second half of the year. What does the

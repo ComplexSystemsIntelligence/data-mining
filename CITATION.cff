@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use the book or its code, please cite it as below."
-title: "Data Mining – A Tool for Efficiency: Theory and Practice in Python"
+title: "Data Science – A Tool for Efficiency: Theory and Practice in Python"
 version: "2.0.0"
 date-released: "2026-12-13"
 authors:
@@ -26,7 +26,7 @@ identifiers:
     description: "Web book"
 preferred-citation:
   type: book
-  title: "Data Mining – A Tool for Efficiency: Theory and Practice in Python"
+  title: "Data Science – A Tool for Efficiency: Theory and Practice in Python"
   authors:
     - family-names: "Abonyi"
       given-names: "János"

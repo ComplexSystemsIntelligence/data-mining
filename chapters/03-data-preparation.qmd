@@ -27,10 +27,10 @@ search for outliers with robust methods; transform and encode features onto a sc
 suits the model; and organise preprocessing into a leakage-free `scikit-learn` pipeline.
 :::
 
-## Data Types and Measurement Scales {#sec-measurement-scales}
+## Data types and measurement scales {#sec-measurement-scales}
 
-The operations that can be performed on a variable depend on the **measurement scale** on
-which it was measured. The classical classification of @stevens1946 distinguishes four
+The operations that can meaningfully be performed on a variable depend on its
+**measurement scale**. The classical classification of @stevens1946 distinguishes four
 scales:
 
 | Scale | Permitted comparison | Example | Meaningful central value |
@@ -60,7 +60,7 @@ tx = shop.transactions
 tx.dtypes
 ```
 
-## Assessing Data Quality {#sec-data-quality}
+## Assessing data quality {#sec-data-quality}
 
 Data quality is not a single property. According to a classical result of user-centred
 data quality research, data users regard not only accuracy but also completeness,
@@ -125,9 +125,9 @@ The mistyped unit prices affect only a tiny fraction of the rows, yet they accou
 distorted the reports of @sec-data-warehouses. This is one of the basic laws of data quality:
 a few errors of large value can substantially distort aggregates.
 
-## Missing Data {#sec-missing-data}
+## Missing data {#sec-missing-data}
 
-### Mechanisms of Missingness
+### Mechanisms of missingness
 
 The first question in handling missing data is not *what* to replace them with, but *why*
 they are missing. Following @rubin1976, we distinguish three mechanisms
@@ -136,7 +136,7 @@ variables, and $R$ the missingness indicator ($R=1$ if the value of $Y$ is missi
 
 - **Missing completely at random** (MCAR): the probability of missingness depends on
   neither the observed nor the missing values, $P(R=1\mid X, Y) = P(R=1)$. An example is
-  the random, short data transmission dropouts of a sensor.
+  short, random dropouts in a sensor's data transmission.
 - **Missing at random** (MAR): missingness depends only on the *observed* variables,
   $P(R=1\mid X, Y) = P(R=1\mid X)$. For example, if the laboratory technician takes
   samples less often at weekends, missingness depends on the (observed) day, not on the
@@ -185,7 +185,7 @@ Under MAR, however, the bias can be corrected, because the ambient temperature t
 drives the missingness is known, and the coolant temperature can be estimated well from
 it (see the exercise below). Under MNAR this option does not exist.
 
-### Treatment Strategies
+### Treatment strategies
 
 The main options for handling missing data are:
 
@@ -199,9 +199,9 @@ The main options for handling missing data are:
 4. **Model-based imputation**: the missing value is estimated from the other variables.
    The $k$-nearest neighbour method uses the mean of the values of similar rows
    [@troyanskaya2001]; iterative (chained equations) imputation fits a regression model
-   for each incomplete variable from the other variables and repeats this in turn
+   for each incomplete variable on the other variables, cycling through them repeatedly
    [@vanbuuren2011].
-5. **In time series**, from the values at neighbouring time points: by linear
+5. **In time series**, missing values can be filled in from neighbouring time points: by linear
    interpolation or by carrying the last known value forward, but only for short gaps.
 
 Let us compare these methods on the 10-minute data of the Pannon Plant. To do so, we
@@ -239,7 +239,7 @@ performs worst, because it ignores the fact that the variables are strongly rela
 one another and to their own past values. Model-based imputation, which exploits the
 relationships between variables, and interpolation, which uses temporal neighbours, are
 far more accurate. In practice the two can be combined: interpolation for short dropouts
-and model-based estimation for longer gaps, which already leads to the soft sensors of
+and model-based estimation for longer gaps, which leads on to the soft sensors of
 @sec-regression.
 :::
 
@@ -251,9 +251,9 @@ appear in the result, and (c) estimate the parameters of the imputation model fr
 training data only (@sec-data-leakage).
 :::
 
-## Noise and Outliers {#sec-outliers}
+## Noise and outliers {#sec-outliers}
 
-### Noise and Smoothing
+### Noise and smoothing
 
 **Noise** is the random fluctuation of the measured value around the true value. Noise
 is not an error but a natural part of measurement; it can be reduced by smoothing. The
@@ -263,17 +263,17 @@ $$
 \tilde{x}_t = \frac{1}{m}\sum_{i=-(m-1)/2}^{(m-1)/2} x_{t+i}
 $$ {#eq-moving-average}
 
-(for odd $m$). The moving average reduces noise but smears sudden changes and is
+(for odd $m$). The moving average reduces noise but blurs sudden changes and is
 sensitive to outliers: a single erroneous value spoils $m$ neighbouring smoothed values.
 The **moving median** takes the median over the same window, so it ignores an isolated
 outlier completely and preserves step changes sharply.
 
-### Detecting Outliers
+### Detecting outliers
 
 An **outlier** is an observation that deviates so much from the others that it raises the
 suspicion that it was generated by a different mechanism: a measurement error, a
-recording error, or indeed an interesting, rare event. In the latter case the outlier is
-not to be removed but is the very target of the analysis (@sec-anomaly).
+recording error, or indeed an interesting, rare event. In the latter case the outlier should
+not be removed: it is the very target of the analysis (@sec-anomaly).
 
 The simplest method is the **standardised value** (z-score):
 
@@ -285,7 +285,7 @@ where $\bar{x}$ is the sample mean and $s$ the sample standard deviation; values
 $|z_k| > 3$ are regarded as outliers. The weakness of the method is that the mean and the
 standard deviation are themselves sensitive to outliers: a large error can inflate the
 standard deviation so much that it no longer looks like an outlier itself (the
-phenomenon of *masking*). The **robust z-score** is therefore recommended, which uses
+phenomenon of *masking*). It is therefore advisable to use the **robust z-score**, which takes
 the median instead of the mean and the median absolute deviation from the median (MAD)
 instead of the standard deviation [@leys2013]:
 
@@ -306,7 +306,7 @@ level of the process changes. The **Hampel filter** applies @eq-robust-z-score i
 window: it flags the points that deviate from the moving median by more than $k$ times
 the MAD (@fig-hampel).
 
-![The Hampel filter applied to the reactor temperature of the Pannon Plant (9-point window, $k=3$). At hour 8 there is a spike caused by a data transmission error, lying outside the axis range (146.2 °C); in addition, the filter flags four points that only barely cross the band. Choosing the threshold is always a compromise between false alarms and missed errors.](../figures/build/03-hampel.svg){#fig-hampel width=100%}
+![The Hampel filter applied to the reactor temperature of the Pannon Plant (9-point window, $k=3$). At hour 8 there is a spike caused by a data transmission error, lying outside the axis range (146.2 °C); in addition, the filter flags four points that only just cross the band. Choosing the threshold is always a compromise between false alarms and missed errors.](../figures/build/03-hampel.svg){#fig-hampel width=100%}
 
 ```{python}
 m = plant.measurements.set_index("time")
@@ -335,7 +335,7 @@ because of a grade change or a slow fluctuation. The lesson is twofold. First, t
 method has to be chosen to match the type of error sought: for gross errors, the global
 robust rules are sufficient, whereas the local method is useful where the deviation is
 large relative to the *local* level of the process but small relative to the spread of
-the whole data set. Second, the threshold has to be calibrated against known errors;
+the whole dataset. Second, the threshold has to be calibrated against known errors;
 this is why the book's companion package uses the more conservative value $k=5$ for
 cleaning.
 
@@ -360,7 +360,7 @@ variant of the second formula of @eq-scaling that is insensitive to outliers. Mi
 scaling maps onto the interval $[0, 1]$, but a single outlier can squeeze all the other
 values into a narrow band.
 
-### Distribution Transformations
+### Distribution transformations
 
 The distribution of monetary and quantity variables (purchase value, number of orders) is
 often strongly **right-skewed**: most values are small, while a few customers have very
@@ -397,7 +397,7 @@ for a in ax: a.set_yticks([])
 fig.tight_layout()
 ```
 
-### Encoding Categorical Variables {#sec-categorical-encoding}
+### Encoding categorical variables {#sec-categorical-encoding}
 
 For most models, nominal variables are converted into numerical form by **one-hot
 encoding**: a variable taking $C$ values is replaced by $C$ indicator variables with
@@ -443,7 +443,7 @@ pd.DataFrame({
 }).T.rename(columns={0: "bin edges (days)"})
 ```
 
-### Constructing New Features
+### Constructing new features
 
 Perhaps the part of data preparation that demands the most expertise is the construction
 of new features that are informative for the task at hand. From the invoice lines we
@@ -466,7 +466,7 @@ cooling duty as the product of the coolant flow and the temperature difference).
 features, built on domain knowledge, often improve a model more than switching to a
 different model family.
 
-## Feature Selection {#sec-feature-selection}
+## Feature selection {#sec-feature-selection}
 
 More features are not necessarily better: irrelevant features bring noise into the model,
 increase the computational cost and the risk of overfitting, and make the model harder
@@ -499,7 +499,7 @@ are independent.
 ::: {.case-engineering}
 Which measured process variables carry information about the product concentration
 measured in the laboratory? Filter methods give a quick answer. (The target variable is
-known only every 4 hours, so we work only at the times of the laboratory samples.)
+known only every 4 hours, so we use only the time points of the laboratory samples.)
 :::
 
 ```{python}
@@ -519,26 +519,26 @@ filter_scores.round(3)
 According to mutual information, the feed concentration and the reactor temperature
 come first, which is to be expected from the conversion model of the simulator, since
 the product concentration is the product of the feed concentration and a
-temperature-dependent conversion. It is noteworthy that the Pearson correlation of the
+temperature-dependent conversion. Notably, the Pearson correlation of the
 reactor temperature is close to zero: the relationship is not simply linear, because the
 temperature setpoint and the feed concentration change together from grade to grade. The
 strong correlation between the mixer power and the feed flow arises because both depend
 on the grade being produced: they are mediating variables, not causes. The result also
-warns of a limitation of filter methods: they rank the variables one at a time, so they
+highlights a limitation of filter methods: they rank the variables one at a time, so they
 notice neither redundancy (several variables carry the same information) nor
 interactions (two variables are informative only together).
 
-## Data Leakage and the Leakage-Free Pipeline {#sec-data-leakage}
+## Data leakage and the leakage-free pipeline {#sec-data-leakage}
 
 We speak of **data leakage** when information enters the model during training that
 would not be available at the time the model is applied [@kaufman2012]. The consequence
-of leakage is always the same: the model performs excellently at evaluation and
+of leakage is always the same: the model performs excellently in evaluation but
 disappoints in production. Its most common forms are:
 
 - **Future information** among the features: for example, in a churn prediction model, the
   variable “unsubscribed from the newsletter”, which the customer sets precisely when
   defecting.
-- **Preprocessing on the full data set**: if the parameters of scaling, imputation or
+- **Preprocessing on the full dataset**: if the parameters of scaling, imputation or
   feature selection are estimated together with the test set, information from the test
   set leaks into training.
 - **Duplicates and overlapping groups**: if records of the same customer end up in both
@@ -550,7 +550,7 @@ The second type is particularly insidious, because it arises from well-intention
 “standard” steps. The following experiment demonstrates this. We generate purely random
 data, in which the features have no relationship whatsoever with the target variable, so
 no model can do better than random guessing (50%). We then select the 20 “best” features
-*on the full data set* and only afterwards evaluate the model by cross-validation.
+*on the full dataset* and only afterwards evaluate the model by cross-validation.
 
 ```{python}
 from sklearn.feature_selection import SelectKBest, f_classif
@@ -572,8 +572,7 @@ correct = cross_val_score(pipe, Xz, yz, cv=5).mean()
 print(f"with leakage:    {leaky:.2f}\nwithout leakage: {correct:.2f}")
 ```
 
-The leaky version shows a result considerably better than chance, on completely noisy
-data. The explanation is that the 20 features selected on the full data set were selected
+On pure noise, the leaky version achieves a result considerably better than chance. The explanation is that the 20 features selected on the full dataset were selected
 precisely because, *in this sample*, they happen to move together with the labels, and
 this chance co-movement is also present in the validation folds. This error has also been
 documented in the biomedical literature [@ambroise2002].
@@ -581,8 +580,8 @@ documented in the biomedical literature [@ambroise2002].
 The solution is the **Pipeline** object of `scikit-learn` (@fig-leakage-free-pipeline): it chains the
 preprocessing steps and the model into a single unit whose `fit` call estimates the
 parameters of every step from the (training) data it receives only, while the `predict`
-call transforms new data with the same parameters. Different treatment of columns of
-different types is made possible by the `ColumnTransformer`.
+call transforms new data with the same parameters. The `ColumnTransformer` allows columns of
+different types to be treated differently.
 
 ![The leakage-free data processing pipeline. The parameters of the imputer, the scaler and the model are estimated from the training data only; test and production data are transformed with the same, fixed parameters.](../figures/build/03-pipeline.svg){#fig-leakage-free-pipeline width=100%}
 
@@ -604,7 +603,7 @@ print(Xp.shape)
 print(preprocessor.get_feature_names_out()[:8])
 ```
 
-## Practice: Cleaning the Running Cases {#sec-data-preparation-practice}
+## Practice: cleaning the running cases {#sec-data-preparation-practice}
 
 The book's companion package wraps the steps developed in this chapter into functions,
 so that the later chapters can all start from the same cleaned data:

@@ -15,7 +15,7 @@ pd.set_option("display.float_format", lambda v: f"{v:,.1f}")
 
 ::: {.roadmap}
 Data mining requires reliable, consistent and easily accessible data. Corporate data,
-however, are generated scattered across many systems that serve day-to-day operations.
+however, are scattered across the many systems that serve day-to-day operations.
 This chapter shows how such data can be organised into a form suitable for analysis: what
 a data warehouse is, how the dimensional data model (star, snowflake and galaxy schemas) is
 built, what operations can be performed on the multidimensional data cube, and how
@@ -32,7 +32,7 @@ architecture.
 ## Operational and analytical data management {#sec-oltp-olap}
 
 The database of an online store serves many small transactions every second: it records
-orders, decreases stock levels and modifies delivery addresses. Such **operational**
+orders, reduces stock levels and modifies delivery addresses. Such **operational**
 systems, also called OLTP (On-Line Transaction Processing) systems, are designed so that
 many concurrent users can read and write a few records quickly and consistently. The
 normalised schemas of the relational data model suit this purpose [@codd1970]: every fact
@@ -75,7 +75,7 @@ structure optimised for analysis [@codd1993].
 The typical structure of a data warehouse is shown in @fig-dw-architecture. An
 integration process (ETL) collects the data from the source systems, cleans them and loads
 them into the data warehouse. Subject-specific **data marts** derived from the data
-warehouse serve the individual user groups, which build reports, OLAP analyses,
+warehouse serve the individual user groups, who build reports, OLAP analyses,
 dashboards and data mining models on them. The whole is accompanied by **metadata**: what a
 field means, where it comes from and when it was last updated.
 
@@ -84,7 +84,7 @@ field means, where it comes from and when it was last updated.
 There are two classic schools of data warehouse design. In the *top-down* approach of
 @inmon2005, a normalised, enterprise-wide data warehouse is built first, and the data marts
 are derived from it. In the *bottom-up* approach of @kimball2013, the data marts are built
-one after the other as dimensional models, and consistency is ensured by shared,
+one at a time as dimensional models, and consistency is ensured by shared,
 so-called **conformed dimensions**. In practice a mixture of the two is often implemented;
 from the analyst's point of view, the essential element in both cases is the dimensional
 model, which we discuss in the next section.
@@ -96,7 +96,7 @@ source data [@kimball2004]. Transformation includes cleaning (handling erroneous
 missing values, @sec-data-preparation), standardisation (uniform coding, units and date
 formats), removal of duplicates, assignment of surrogate keys and aggregation. In modern
 cloud-based systems the **ELT** variant is common: the raw data are first loaded unchanged
-into the central store, and the transformation takes place there, using SQL queries. This
+into the central store, and the transformation takes place there, using SQL queries. In this
 way the raw data are preserved, and the transformation rules can be modified later.
 
 ### Handling changing dimensions
@@ -135,10 +135,10 @@ The first and most important design decision is to determine the **grain**
 (granularity): what does one row of the fact table represent? For PannonShop the finest
 grain is the invoice line; for the Pannon Plant it is the hourly average. A finer grain is
 more flexible (any aggregate can be produced from it) but requires more storage. The rule
-of thumb: store the finest grain that is still meaningful, because one can always
+of thumb is to store the finest grain that is still meaningful, because one can always
 aggregate later but never disaggregate.
 
-According to how they can be aggregated, measures are of three kinds:
+Measures fall into three kinds according to how they can be aggregated:
 
 - **additive** measures can be summed along every dimension (revenue, quantity);
 - **semi-additive** measures can be summed along some dimensions only (a stock level can
@@ -156,7 +156,7 @@ recomputed by aggregating their numerator and denominator separately.
 
 ### Star, snowflake and galaxy schemas
 
-In a **star schema** the fact table stands in the centre and is linked directly to every
+In a **star schema** the fact table sits at the centre and is linked directly to every
 dimension table (@fig-star-schema). The dimension tables are deliberately *not
 normalised*: the product dimension, for example, contains the product, the subcategory and
 the category in a single table, so few joins are needed for a query. The redundancy caused
@@ -340,7 +340,7 @@ quarterly.head(6)
 ### OLAP operations with the pandas pivot table
 
 The `pandas` function `pivot_table` produces a two-dimensional view of the data cube; the
-setting `margins=True` also adds the total rows and columns, that is, it shows two cuboid
+setting `margins=True` also adds total rows and columns, that is, it shows two cuboid
 levels at once. The three dimensions of the cube here are time (quarter), product category
 and region.
 
@@ -394,7 +394,7 @@ rollup
 ```
 
 ::: {.case-business}
-The reports already reveal two characteristics of PannonShop's sales: the outstanding
+The reports already reveal two characteristics of PannonShop's sales: the exceptionally strong
 sales of the fourth quarter (the Christmas season) and the high share of home appliances
 in revenue, which stems from their high unit prices. The first will be an important input
 for the seasonal models of @sec-time-series, and the second for the customer value calculations
@@ -434,7 +434,7 @@ numerator and the denominator must be summed separately when aggregating.
 ```{python}
 plant = dm.load_plant()
 h = plant.hourly.dropna(subset=["F_feed", "E_power"]).copy()
-h = h[h.F_feed > 1.0]                                # leave out the cleaning shutdowns
+h = h[h.F_feed > 1.0]                                # exclude the cleaning shutdowns
 h["month"] = h.time.dt.to_period("M").astype(str)
 h["energy_kWh"] = h.E_power * 1.0                    # hourly mean power × 1 hour
 h["feed_m3"] = h.F_feed * 1.0
@@ -492,7 +492,7 @@ print(f"CSV:     {os.path.getsize(csv_f)/1e6:5.1f} MB, reading one column {t_csv
 print(f"Parquet: {os.path.getsize(pq_f)/1e6:5.1f} MB, reading one column {t_pq*1000:6.1f} ms")
 ```
 
-The exact values depend on the machine, but the difference in order of magnitude is
+The exact values depend on the machine, but the order-of-magnitude difference is
 typical: the columnar format is smaller, and only the requested column has to be read
 from it.
 
@@ -537,9 +537,9 @@ from it.
    at weekends or on weekdays. (Caution: basket value is an invoice-level measure, so you
    must first sum by invoice.)
 3. **Drill-down.** In @fig-quarterly-revenue the fourth quarter of 2024 stands out. Drill down to
-   monthly and then weekly level, and determine in which weeks the sales are concentrated.
+   the monthly and then the weekly level, and determine in which weeks the sales are concentrated.
 4. **Composition effect.** Compute the monthly specific energy consumption of the Pannon
-   Plant without a breakdown by product grade as well. Show with an example that the
+   Plant also without a breakdown by product grade. Show with an example that the
    aggregate indicator can change even if the values for the individual grades remain
    unchanged.
 5. **SCD.** Suppose that on 1 July 2025 the product “Teapot” is moved from the

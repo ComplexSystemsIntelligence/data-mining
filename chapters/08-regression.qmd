@@ -12,11 +12,11 @@ pd.set_option("display.width", 110)
 ```
 
 ::: {.roadmap}
-Regression is the prediction of a continuous target variable from explanatory variables.
+Regression predicts a continuous target variable from explanatory variables.
 The chapter begins with the derivation and geometric interpretation of least-squares
 linear regression, and then discusses the statistical properties of the estimate and model
-diagnostics. Next, for the problem of many mutually correlated variables, it presents
-regularised regression (ridge, lasso, elastic net), and finally, for describing nonlinear
+diagnostics. Next, to handle many mutually correlated variables, it presents
+regularised regression (ridge, lasso, elastic net), and finally, to describe nonlinear
 relationships, basis-function (polynomial and spline) regression and models that are
 nonlinear in their parameters and incorporate physical knowledge (“grey-box” models). In
 the practical part we build a soft sensor for the product concentration of the Pannon
@@ -99,7 +99,7 @@ the subspace closest to $\mathbf{y}$.
 With a single explanatory variable the normal equations can be solved in closed form: the
 slope is $\hat\theta_1 = S_{xy}/S_{xx}$, where $S_{xy} = \sum_k (x_k-\bar x)(y_k-\bar y)$ and
 $S_{xx} = \sum_k (x_k-\bar x)^2$, and the intercept is $\hat\theta_0 = \bar y -
-\hat\theta_1\bar x$. The six measurements in the companion package contain the coolant
+\hat\theta_1\bar x$. The companion package contains six measurements of the coolant
 flow and the electric power consumption of the Pannon Plant:
 
 ```{python}
@@ -209,8 +209,8 @@ sections address these problems.
 With many mutually correlated explanatory variables, the variance of the least-squares
 estimate is large (@eq-ols-cov): $\mathbf{X}^\top\mathbf{X}$ is nearly singular, and the
 inverses of its small eigenvalues inflate the variance of the coefficients.
-**Regularisation** adds to the objective function a term that penalises the size of the
-parameters, and thereby reduces the variance substantially at the cost of a small bias
+**Regularisation** adds a term that penalises the size of the parameters to the objective
+function, thereby reducing the variance substantially at the cost of a small bias
 (@sec-generalisation).
 
 ### Ridge regression
@@ -312,7 +312,7 @@ taking the place of $\mathbf{X}$. Typical bases are:
 
 ![Cubic B-spline basis functions with uniform knots (the tick marks on the horizontal axis) and a smooth function obtained as their weighted sum.](../figures/build/08-bspline.svg){#fig-bspline width=100%}
 
-With several variables the number of basis functions grows rapidly with the number of
+With several variables, the number of basis functions grows rapidly with the number of
 variables. A common compromise is the **additive model**, which fits a separate spline to
 each variable and sums them; the effects of the variables can thus be described and plotted
 one by one, even when they are nonlinear. Such models with many parameters have to be kept
@@ -321,7 +321,7 @@ in check by regularisation.
 ### Models nonlinear in their parameters
 
 When the model structure follows from physical, chemical or economic knowledge, the model
-is often nonlinear in its parameters as well. In the case of the Pannon Plant, reaction
+is often nonlinear in its parameters as well. For the Pannon Plant, reaction
 kinetics gives the steady-state conversion of a first-order reaction in a continuous
 stirred-tank reactor as
 
@@ -342,7 +342,7 @@ extrapolate more reliably outside the measured range.
 
 The parameters are estimated iteratively by nonlinear least squares. The
 **Gauss–Newton method** linearises the model around the current parameter estimate at each
-step and steps to the least-squares solution of the linearised problem:
+step and moves to the least-squares solution of the linearised problem:
 $\Delta\boldsymbol\theta = (\mathbf{J}^\top\mathbf{J})^{-1}\mathbf{J}^\top\mathbf{e}$, where
 $\mathbf{J}$ is the Jacobian of the model with respect to the parameters and $\mathbf{e}$ is
 the residual vector. The **Levenberg–Marquardt method** [@levenberg1944; @marquardt1963]
@@ -355,7 +355,7 @@ large $\mu$ a gradient step. This is the default algorithm of `scipy.optimize.cu
 ### A soft sensor for the product concentration
 
 ::: {.case-engineering}
-The laboratory result arrives every 4 hours with a delay of an hour; a **soft sensor**
+The laboratory result arrives every 4 hours with a one-hour delay; a **soft sensor**
 estimates the product concentration in real time from the continuously measured variables
 [@kadlec2009; @fortuna2007]. Below we compare five models: linear, ridge and lasso
 regression, an additive spline model and the grey-box model (@eq-cstr). The models are
@@ -437,7 +437,7 @@ pd.DataFrame({name: {"RMSE": np.sqrt(mean_squared_error(te2.c_product, p)), "R²
 For the unseen grade the physical model extrapolates best, whereas the flexible spline
 model becomes completely useless: outside the training range nothing constrains the
 behaviour of the splines. This is the main argument for grey-box modelling: the physical
-structure brings into the model knowledge that is not contained in the data.
+structure brings knowledge into the model that the data do not contain.
 
 ```{python}
 #| label: fig-soft-sensor-comparison
@@ -457,7 +457,7 @@ fig.autofmt_xdate(); fig.tight_layout()
 
 ::: {.case-business}
 An important question for PannonShop is how much a customer is expected to spend in the
-next half year, a simplified, short-term version of customer lifetime value
+next half year – a simplified, short-term version of customer lifetime value
 (@sec-customer-analytics). The features are computed from purchases made before 1 July 2025, and the
 target variable is the net purchase value over the following 183 days.
 :::
@@ -484,8 +484,8 @@ for name, mod in {"mean (baseline)": make_pipeline(prep, Ridge(alpha=1e9)),
 
 The purchase value is modelled on a logarithmic scale, because it is strongly right-skewed
 and zero for many customers (who do not buy). The linear model explains part of the
-variance, but because of the large share of zeros a two-stage model, first a classification
-(does the customer buy at all?) and then a regression among the buyers, suits the task
+variance, but because of the large share of zeros a two-stage model – first a classification
+(does the customer buy at all?), then a regression among the buyers – suits the task
 better; we implement it in @sec-customer-analytics.
 
 {{< app regression title="Polynomial regression and regularisation: bias and variance" height=600 >}}
@@ -497,8 +497,8 @@ better; we implement it in @sec-customer-analytics.
 - The least-squares estimate is the solution of the normal equations; geometrically it is
   the orthogonal projection of the target onto the subspace of the explanatory variables.
 - The properties of the estimate depend on the assumptions made about the errors; these are
-  checked with residual plots, multicollinearity with the VIF, and influential points with
-  the diagonal of the hat matrix.
+  checked with residual plots, multicollinearity is assessed with the VIF, and influential
+  points with the diagonal of the hat matrix.
 - Ridge regression reduces the variance with a squared penalty, the lasso with an
   absolute-value penalty; the lasso also selects variables. The strength of the penalty is
   chosen by cross-validation.
@@ -520,7 +520,7 @@ better; we implement it in @sec-customer-analytics.
 
 ## Exercises {.unnumbered}
 
-1. **Calculation by hand.** Compute $R^2$ of the worked example and the standard error of
+1. **Calculation by hand.** Compute $R^2$ for the worked example and the standard error of
    the slope (@eq-ols-cov). Give a 95% confidence interval for the slope.
 2. **Ridge in closed form.** Implement formula (@eq-ridge) in NumPy and check it against the
    `Ridge` class of `scikit-learn` (take care with the treatment of the intercept).
@@ -538,5 +538,5 @@ better; we implement it in @sec-customer-analytics.
 
 The statistical theory and diagnostics of linear regression are treated in detail by
 @montgomery2021. A unified treatment of regularised and basis-function regression is given
-in the books of @hastie2009 and @james2023. @deboor2001 is the classic reference on splines.
+in the books by @hastie2009 and @james2023. @deboor2001 is the classic reference on splines.
 @kadlec2009 and @fortuna2007 survey industrial applications of data-driven soft sensors.

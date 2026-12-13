@@ -1,14 +1,14 @@
-# 7. Model evaluation
+# 7. Model Evaluation
 
 @ sec-generalisation
 E: Why is the training error an optimistic estimate of the generalisation error?
-+ because the model's parameters were tuned to exactly these data; the more flexible the model family, the larger the gap
++ because the model's parameters were tuned precisely to these data; the more flexible the model family, the larger the gap
 - because the training set is always smaller
 - because the training error is always zero
 - because the test data are noisier
 = A high-degree polynomial can pass through every point and still generalise poorly.
 
-P: Match each concept with its description!
+P: Match each concept with its description.
 ~ underfitting :: the model cannot describe the true relationship (high bias)
 ~ overfitting :: the model learns the noise as well (high variance)
 ~ irreducible noise :: the σ² term, which no model can remove
@@ -44,16 +44,16 @@ E: What is nested cross-validation for?
 - to preserve the class proportions
 = The plain cross-validation error of the selected model is optimistic, because we picked the best of many.
 
-P: Match each validation scheme with the situation!
+P: Match each validation scheme with the appropriate situation.
 ~ stratified cross-validation :: imbalanced classes, preserving the class proportions
 ~ grouped cross-validation :: several records of one customer must not end up in both sets
 ~ random search :: efficient tuning of many hyperparameters
 = K = 5 or 10 is a good compromise between the bias and the variance of the estimate.
 
 @ sec-regression-metrics
-S: The errors of three predictions are +1, −1 and +2. What is the RMSE? (three decimal places)
+S: The errors of three predictions are +1, −1 and +2. What is the RMSE? (to three decimal places)
 > 1.414 ± 0.002
-= RMSE = √((1 + 1 + 4)/3) = √2 ≈ 1.414; the MAE = 4/3 ≈ 1.333.
+= RMSE = √((1 + 1 + 4)/3) = √2 ≈ 1.414; the MAE is 4/3 ≈ 1.333.
 
 I+: On new data the coefficient of determination (R²) can even be negative.
 = Predicting the mean gives R² = 0; a model worse than that gets a negative R².
@@ -63,9 +63,9 @@ S: Confusion matrix: TP = 40, FN = 10, FP = 20, TN = 930. What is the recall (se
 > 0.8 ± 0.001
 = Recall = TP/(TP + FN) = 40/50 = 0.8.
 
-S: For the same matrix, what is the precision? (three decimal places)
+S: For the same matrix, what is the precision? (to three decimal places)
 > 0.667 ± 0.002
-= Precision = TP/(TP + FP) = 40/60 ≈ 0.667; the F1 ≈ 0.727.
+= Precision = TP/(TP + FP) = 40/60 ≈ 0.667; F1 ≈ 0.727.
 
 E: If 9% of the products are defective, what accuracy does the trivial classifier “every product is good” achieve, and why is this misleading?
 + 91%, while it finds not a single defective product; with imbalanced classes accuracy is misleading
@@ -88,12 +88,12 @@ E: Why is the precision–recall (PR) curve more informative than the ROC curve 
 - it is not more informative
 = On the PR curve the level of a random classifier is the proportion of the positive class.
 
-S: A missed churning customer costs ten times as much as an unnecessary offer (C_FN = 10, C_FP = 1). What is the optimal decision threshold for well-calibrated probabilities? (three decimal places)
+S: A missed churning customer costs ten times as much as an unnecessary offer (C_FN = 10, C_FP = 1). What is the optimal decision threshold for well-calibrated probabilities? (to three decimal places)
 > 0.091 ± 0.002
 = Threshold = C_FP/(C_FP + C_FN) = 1/11 ≈ 0.091, far below 0.5.
 
 E: What does it mean for a classifier to be calibrated?
-+ its estimated probabilities reflect the true relative frequencies: about 30% of the cases that receive 0.3 are positive
++ its estimated probabilities reflect the true relative frequencies: about 30% of the cases assigned 0.3 are positive
 - its accuracy is 100%
 - its AUC is 1
 - it predicts every class in equal proportion

@@ -12,7 +12,7 @@ pd.set_option("display.width", 110)
 ```
 
 ::: {.roadmap}
-Classification is the prediction of a categorical target variable: will a customer churn,
+Classification predicts a categorical target variable: will a customer churn,
 does a product meet its specification, what kind of fault has occurred in the process. The
 chapter covers the most important model families – logistic regression, decision trees,
 Bayesian classifiers, the nearest neighbour method, support vector machines and ensemble
@@ -31,7 +31,7 @@ interpret a model's decisions with permutation importance and partial dependence
 A classifier is a mapping $f: \mathbb{R}^n \to \{1,\dots,C\}$ that assigns a class to
 every point of the feature space. The surfaces separating the classes are called
 **decision boundaries**. Models differ in the shape of the decision boundaries they can
-represent (linear, piecewise axis-parallel, arbitrary smooth) and in how they find these
+represent (linear, piecewise axis-parallel or any smooth shape) and in how they find these
 boundaries from data.
 
 Probabilistic classifiers estimate the conditional probabilities $P(y = c\mid\mathbf{x})$
@@ -86,10 +86,10 @@ $P(y = c\mid\mathbf{x}) = e^{z_c}/\sum_{j}e^{z_j}$, where $z_c = \mathbf{w}_c^\t
 
 A **decision tree** partitions the feature space into boxes by axis-parallel splits and
 assigns a class to each box. Every internal node contains a test on one variable (for
-example "Temperature = high?" or "$x_j \le 3.5$?"), and the leaves contain the class
+example “Temperature = high?” or “$x_j \le 3.5$?”), and the leaves contain the class
 labels. To classify a new object, we follow the outcomes of the tests from the root to a
 leaf. The greatest advantage of trees is their **interpretability**: every path to a leaf
-is an "if … and … then …" rule.
+is an “if … and … then …” rule.
 
 The tree is built top-down by greedy recursive partitioning [@quinlan1986; @breiman1984]:
 at each node we choose the test that makes the child nodes as pure as possible, and then
@@ -121,7 +121,7 @@ IG(S, A) = H(S) - \sum_{v\in\mathrm{values}(A)}\frac{|S_v|}{|S|}\,H(S_v),
 $$ {#eq-information-gain}
 
 where $S_v$ is the subset of $S$ in which $A = v$. Information gain favours variables
-with many values (an identifier-like variable gives a perfectly "pure" but meaningless
+with many values (an identifier-like variable gives a perfectly “pure” but meaningless
 split); the C4.5 algorithm [@quinlan1993] corrects this with the **gain ratio**, which
 divides the information gain by the split's own entropy
 ($-\sum_v \frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}$). The CART algorithm [@breiman1984]
@@ -130,7 +130,7 @@ possible threshold (the midpoints between consecutive sorted values).
 
 ### Hand-worked example
 
-The grading of the companion package's 14 production batches is described by four
+In the companion package, the quality grading of 14 production batches is described by four
 categorical variables (@tbl-quality-mini). Let us build the decision tree using information
 gain.
 
@@ -170,8 +170,8 @@ pd.Series({a: info_gain(d, a) for a in ["Temperature", "Material", "Shift", "Mai
           name="information gain").round(3).to_frame()
 ```
 
-Temperature goes into the root. The normal branch is pure (leaf: good). In the low branch
-Maintained, and in the high branch Shift gives the largest (perfect) gain, so the tree
+Temperature is placed at the root. The normal branch is pure (leaf: good). In the low branch
+Maintained gives the largest (perfect) gain, and in the high branch Shift does, so the tree
 reaches pure leaves after two further levels (@fig-decision-tree-example). The rules of the tree are easy to
 read: at high temperature the batches produced on the day shift are scrap, and at low
 temperature the batches produced after maintenance are scrap. Of course, no general
@@ -232,7 +232,7 @@ probabilities, however, are usually poorly calibrated.
 
 ### Hand-worked example
 
-Let us classify with the naive Bayes classifier a new batch produced at high temperature,
+Let us use the naive Bayes classifier to classify a new batch produced at high temperature,
 from material B, on the night shift, after maintenance. The frequencies can be computed
 from @tbl-quality-mini (with Laplace smoothing):
 
@@ -253,7 +253,7 @@ total = sum(score.values())
 print({c: round(v / total, 3) for c, v in score.items()})
 ```
 
-According to naive Bayes the batch is more likely good than scrap – in agreement with the
+According to naive Bayes, the batch is more likely to be good than scrap – in agreement with the
 decision tree, which classifies high-temperature batches from the night shift as good.
 
 ### Bayesian networks
@@ -270,14 +270,14 @@ and risk analysis applications (medical diagnosis, fault tree analysis).
 
 The **$k$-nearest neighbour** ($k$-NN) method [@cover1967] builds no explicit model: it
 assigns a new object to the majority class of the $k$ training examples closest to it (in
-regression it averages their values). Training such "lazy" methods consists merely of
+regression it averages their values). Training such “lazy” methods consists merely of
 storing the data, but prediction requires scanning the entire training set for every new
 object (which suitable data structures can speed up). With small $k$ the decision boundary
 is very irregular (high variance); with large $k$ it is smoothed out (high bias); $k$ is
 chosen by cross-validation. A classical result states that with infinitely many training
 examples the error of 1-NN is at most twice the smallest possible (Bayes) error.
 
-The method stands or falls with the distance measure: the variables must be standardised,
+The method stands or falls on the distance measure: the variables must be standardised,
 and in many dimensions – especially with many irrelevant variables – distances increasingly
 fail to distinguish near points from distant ones (the **curse of dimensionality**). The
 same phenomenon caused the blurring of FCM in @sec-clustering.
@@ -329,7 +329,7 @@ infinite-dimensional) feature space, which corresponds to a nonlinear decision b
 the original space – without the feature space ever having to be computed explicitly (the
 **kernel trick**). The most common choice is the radial (Gaussian) kernel,
 $K(\mathbf{x}_i,\mathbf{x}_j) = \exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)$, whose
-parameter $\gamma$ controls the "flexibility" of the decision boundary. SVMs are
+parameter $\gamma$ controls the “flexibility” of the decision boundary. SVMs are
 particularly strong on medium-sized problems with many features (for example in text
 classification, @sec-text-mining); with very many observations, training a kernel SVM is slow.
 
@@ -356,9 +356,9 @@ Increasing the number of models drives the second term to zero but not the first
 correlated models reduces the variance only to a limited extent. The **random forest**
 [@breiman2001] therefore also reduces the correlation between the trees: at each split it
 may choose only from a random subset of the variables (typically $\sqrt{n}$ variables for
-classification). The observations left out of the bootstrap samples ("out-of-bag"
+classification). The observations left out of the bootstrap samples (“out-of-bag”
 observations) provide a free validation set. Random forests work well with little tuning,
-which makes them one of the most reliable "default" models for tabular data.
+which makes them one of the most reliable “default” models for tabular data.
 
 ### Boosting
 
@@ -367,12 +367,12 @@ weaknesses of the previous ones. **AdaBoost** [@freund1997] increases the weight
 misclassified observations and combines the models weighted by their accuracy. **Gradient
 boosting** [@friedman2001] is more general: the model is an additive function,
 $F_M(\mathbf{x}) = \sum_{m=1}^{M}\nu\,h_m(\mathbf{x})$, where each $h_m$ is a small tree
-fitted to the current negative gradient of the loss function (its "pseudo-residuals"), and
+fitted to the current negative gradient of the loss function (its “pseudo-residuals”), and
 $\nu$ is a small learning rate. For squared loss the pseudo-residual is simply the ordinary
 residual: each new tree approximates the errors of the model so far. Modern
 histogram-based implementations of gradient boosting (XGBoost, LightGBM, the
 `HistGradientBoostingClassifier` class of `scikit-learn`) are fast even on large datasets
-[@chen2016; @ke2017]. Extensive benchmark studies show that on medium-sized tabular data
+[@chen2016; @ke2017]. Extensive benchmark studies show that on medium-sized tabular data,
 tree-based ensemble models are still typically at least as good as deep neural networks
 [@grinsztajn2022].
 
@@ -458,7 +458,7 @@ worth more than a more complex model. (Since every model was evaluated on the sa
 the reliability of the differences is shown more precisely by the paired, fold-by-fold
 differences – see the exercises.)
 
-The coefficients of logistic regression can be interpreted as odds ratios. Since the
+The logistic regression coefficients can be interpreted as odds ratios. Since the
 variables were standardised after the logarithmic transformation, a coefficient shows by
 what factor the odds of churning change when the variable (its logarithm) increases by one
 standard deviation:
@@ -469,10 +469,10 @@ odds = pd.Series(np.exp(lr[-1].coef_[0]), index=feats, name="odds ratio (1 std)"
 odds.sort_values().round(2).to_frame()
 ```
 
-The variable with the strongest effect is purchase frequency: with purchases one standard
-deviation more frequent (on the logarithmic scale), the odds of churning fall to less than
+The variable with the strongest effect is purchase frequency: when frequency increases by one
+standard deviation (on the logarithmic scale), the odds of churning fall to less than
 half. The time since the last purchase increases the risk – the classical observation
-behind the "recency" component of the RFM model – and the share of appliance purchases has
+behind the “recency” component of the RFM model – and the share of appliance purchases has
 a similarly strong effect: customers who mainly bought a one-off, high-value appliance
 return less often. The coefficients must nevertheless be interpreted with care, because
 they describe *conditional* effects: the odds ratio of purchase value (M), for example, is
@@ -504,14 +504,14 @@ ax[1].set_ylabel("partial dependence (log-odds)"); ax[2].set_ylabel("")
 fig.tight_layout()
 ```
 
-In the decisions of the gradient boosting model the time since the last purchase is by far
+For the gradient boosting model, the time since the last purchase is by far
 the most important variable: according to the partial dependence, the log-odds of churning
 start to rise steeply after roughly three months of inactivity. Remarkably, purchase
 frequency, the strongest variable in logistic regression, is not even among the top eight
-variables here. This is not a contradiction but the limitation of permutation importance
-mentioned above: frequency is strongly correlated with purchase value (Spearman's
+variables here. This is not a contradiction but a consequence of the limitation of permutation
+importance mentioned above: frequency is strongly correlated with purchase value (Spearman's
 $\rho \approx 0.74$) and moderately with recency ($\rho \approx -0.47$), so the trees
-largely "pick up" the information through these variables, and shuffling frequency hardly
+largely “pick up” the information through these variables, and shuffling frequency hardly
 harms the model. The interpretations of the two models are therefore correct when read
 together, in the light of the relationships between the variables.
 
@@ -551,7 +551,7 @@ the two-sided deviations around the grade-specific target value and the temperat
 excursions. The comparison of the two decision trees is instructive. The tree of depth 5
 is barely better than chance, because the scrap condition corresponds to a different
 concentration and temperature range for each grade, and describing it requires many nested
-splits. Instead of limiting the depth, a tree that prescribes a minimum leaf size – it may
+splits. A tree that prescribes a minimum leaf size instead of limiting the depth – it may
 grow deep but cannot create tiny leaves that fit the noise – comes close to the ensemble
 models. The *form* of regularisation therefore matters at least as much as its strength.
 
@@ -562,7 +562,7 @@ Finally, a multi-class task: from the 10-minute process data we want to recognis
 fault (if any) is currently present. The model is trained on the data of the first half of
 the year and evaluated on the second half – the faults of the second half are therefore new
 events for the model. Instead of the raw measured values, we compute features that
-describe the physical "fingerprint" of the faults:
+describe the physical “fingerprint” of the faults:
 
 - the deviation of the temperature from the setpoint and the coolant temperature (coolant
   failure);
@@ -639,16 +639,16 @@ fig.tight_layout()
 ::: {.case-engineering}
 The table shows the value of domain knowledge. Coolant heating and valve stiction can
 already be recognised well from the generic features, but feed disturbance only when the
-concentration is related to the *grade's nominal value*: the 15% drop in concentration is of
+concentration is expressed relative to the *grade's nominal value*: the 15% drop in concentration is of
 the same order of magnitude as the differences between the nominal values of the grades, so
 from the raw concentration the model cannot distinguish it from a grade change. Sensor drift
 is the hardest case: the measurement error grows gradually from zero over five days, and
-the controller "follows" the faulty measurement, so in the first half of the episode the
-signals are still within the noise level; the pressure residual signals only in the later
+the controller “follows” the faulty measurement, so in the first half of the episode the
+signals are still within the noise level; the pressure residual responds only in the later
 stage of the drift. Another limitation of supervised fault diagnosis is that it can only
 recognise fault types that have already occurred in the training data – here only one to
 three events of each fault type are available for training – and an entirely new fault ends
-up in the "normal" class or in a wrong class. In practice, therefore, supervised diagnosis
+up in the “normal” class or in a wrong class. In practice, therefore, supervised diagnosis
 is combined with the unsupervised anomaly detection of @sec-anomaly.
 :::
 
@@ -679,7 +679,7 @@ is combined with the unsupervised anomaly detection of @sec-anomaly.
    correct this?
 3. Why is Laplace smoothing useful in the naive Bayes classifier?
 4. How does the value of $k$ affect the bias and variance of $k$-NN?
-5. What are support vectors, and why is it enough to know only them to make a decision?
+5. What are support vectors, and why is knowing them alone enough to make a decision?
 6. Why does splitting on a random subset of the variables reduce the correlation between the
    trees in a random forest, and why does this help according to @eq-bagging-variance?
 7. How do the strategies of bagging and boosting differ?
@@ -688,7 +688,7 @@ is combined with the unsupervised anomaly detection of @sec-anomaly.
 
 1. **Tree by hand.** For the root split of the hand-worked example, also compute the gain
    based on the Gini index. Does the same variable go into the root?
-2. **Gain ratio.** Extend @tbl-quality-mini with a "Batch number" column (1–14). What are its
+2. **Gain ratio.** Extend @tbl-quality-mini with a “Batch number” column (1–14). What are its
    information gain and gain ratio? What is the lesson?
 3. **Pruning.** Train a full-depth decision tree on the churn data, then determine the
    $\alpha$ parameter of cost-complexity pruning by cross-validation
@@ -705,6 +705,6 @@ is combined with the unsupervised anomaly detection of @sec-anomaly.
 Comprehensive treatments of classification methods can be found in the books by
 @hastie2009 and @james2023, and of the probabilistic approach in @bishop2006. The seminal
 works on decision trees are @quinlan1986, @quinlan1993 and @breiman1984; on support vector
-machines, @cortes1995. On ensemble models the original papers by @breiman1996,
-@breiman2001 and @friedman2001, and on model interpretation the book by @molnar2022 are
-recommended.
+machines, @cortes1995. For ensemble models, the original papers by @breiman1996,
+@breiman2001 and @friedman2001 are recommended, and for model interpretation, the book by
+@molnar2022.
