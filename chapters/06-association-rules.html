@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Frequent patterns and association rules – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/07-model-evaluation.html" rel="next">
+<link href="../chapters/05-clustering.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="6&nbsp; Frequent patterns and association rules – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="6&nbsp; Frequent patterns and association rules – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-association-rules" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-association-basics" id="toc-sec-association-basics" class="nav-link active" data-scroll-target="#sec-association-basics"><span class="header-section-number">6.1</span> Basic concepts</a></li>
+  <li><a href="#sec-apriori" id="toc-sec-apriori" class="nav-link" data-scroll-target="#sec-apriori"><span class="header-section-number">6.2</span> The Apriori principle and the Apriori algorithm</a>
+  <ul class="collapse">
+  <li><a href="#the-apriori-principle" id="toc-the-apriori-principle" class="nav-link" data-scroll-target="#the-apriori-principle"><span class="header-section-number">6.2.1</span> The Apriori principle</a></li>
+  <li><a href="#the-algorithm" id="toc-the-algorithm" class="nav-link" data-scroll-target="#the-algorithm"><span class="header-section-number">6.2.2</span> The algorithm</a></li>
+  <li><a href="#a-worked-example" id="toc-a-worked-example" class="nav-link" data-scroll-target="#a-worked-example"><span class="header-section-number">6.2.3</span> A worked example</a></li>
+  <li><a href="#improvements-to-apriori" id="toc-improvements-to-apriori" class="nav-link" data-scroll-target="#improvements-to-apriori"><span class="header-section-number">6.2.4</span> Improvements to Apriori</a></li>
+  </ul></li>
+  <li><a href="#sec-fp-growth" id="toc-sec-fp-growth" class="nav-link" data-scroll-target="#sec-fp-growth"><span class="header-section-number">6.3</span> Depth-first and pattern-growth algorithms</a>
+  <ul class="collapse">
+  <li><a href="#vertical-data-layout-eclat" id="toc-vertical-data-layout-eclat" class="nav-link" data-scroll-target="#vertical-data-layout-eclat"><span class="header-section-number">6.3.1</span> Vertical data layout: Eclat</a></li>
+  <li><a href="#fp-growth" id="toc-fp-growth" class="nav-link" data-scroll-target="#fp-growth"><span class="header-section-number">6.3.2</span> FP-growth</a></li>
+  </ul></li>
+  <li><a href="#sec-closed-maximal" id="toc-sec-closed-maximal" class="nav-link" data-scroll-target="#sec-closed-maximal"><span class="header-section-number">6.4</span> Compact representations: closed and maximal itemsets</a></li>
+  <li><a href="#sec-rule-generation" id="toc-sec-rule-generation" class="nav-link" data-scroll-target="#sec-rule-generation"><span class="header-section-number">6.5</span> Generating and evaluating rules</a>
+  <ul class="collapse">
+  <li><a href="#rules-from-frequent-itemsets" id="toc-rules-from-frequent-itemsets" class="nav-link" data-scroll-target="#rules-from-frequent-itemsets"><span class="header-section-number">6.5.1</span> Rules from frequent itemsets</a></li>
+  <li><a href="#measuring-interestingness" id="toc-measuring-interestingness" class="nav-link" data-scroll-target="#measuring-interestingness"><span class="header-section-number">6.5.2</span> Measuring interestingness</a></li>
+  </ul></li>
+  <li><a href="#sec-association-extensions" id="toc-sec-association-extensions" class="nav-link" data-scroll-target="#sec-association-extensions"><span class="header-section-number">6.6</span> Extensions</a></li>
+  <li><a href="#sec-association-practice" id="toc-sec-association-practice" class="nav-link" data-scroll-target="#sec-association-practice"><span class="header-section-number">6.7</span> Practice: market basket analysis and alarm sequences</a>
+  <ul class="collapse">
+  <li><a href="#the-pannonshop-baskets" id="toc-the-pannonshop-baskets" class="nav-link" data-scroll-target="#the-pannonshop-baskets"><span class="header-section-number">6.7.1</span> The PannonShop baskets</a></li>
+  <li><a href="#category-level-rules" id="toc-category-level-rules" class="nav-link" data-scroll-target="#category-level-rules"><span class="header-section-number">6.7.2</span> Category-level rules</a></li>
+  <li><a href="#closed-and-maximal-itemsets" id="toc-closed-and-maximal-itemsets" class="nav-link" data-scroll-target="#closed-and-maximal-itemsets"><span class="header-section-number">6.7.3</span> Closed and maximal itemsets</a></li>
+  <li><a href="#alarm-sequences-in-the-pannon-plant" id="toc-alarm-sequences-in-the-pannon-plant" class="nav-link" data-scroll-target="#alarm-sequences-in-the-pannon-plant"><span class="header-section-number">6.7.4</span> Alarm sequences in the Pannon Plant</a></li>
+  </ul></li>
+  <li><a href="#sec-association-summary" id="toc-sec-association-summary" class="nav-link" data-scroll-target="#sec-association-summary"><span class="header-section-number">6.8</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/06-association-rules.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/06-association-rules.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Which products are bought together? Which alarms regularly follow one another in a plant? Questions like these are answered by mining frequent itemsets and association rules. The chapter introduces the basic concepts (support, confidence), presents the Apriori principle that makes the search efficient and the algorithms built on it (Apriori, Eclat, FP-growth), compact representations of frequent itemsets, and measures of the interestingness of rules, and finally the extensions to multilevel, quantitative and sequential patterns.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to carry out the Apriori algorithm by hand on a small transaction database; find frequent itemsets and rules in a large database with FP-growth; evaluate rules critically on the basis of lift, leverage and conviction; and discover frequent sequences in event logs.</p>
+</div>
+<section id="sec-association-basics" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-association-basics"><span class="header-section-number">6.1</span> Basic concepts</h2>
+<p>The task was formulated by <span class="citation" data-cites="agrawal1993">Agrawal et al. (<a href="../references.html#ref-agrawal1993" role="doc-biblioref">1993</a>)</span> for the analysis of shopping baskets. Let <span class="math inline">\(\mathcal{I} = \{i_1, \dots, i_d\}\)</span> be the set of <strong>items</strong> (products), and let the database be a collection of <span class="math inline">\(N\)</span> <strong>transactions</strong> (baskets) <span class="math inline">\(\mathcal{T} = \{T_1, \dots,
+T_N\}\)</span>, where every <span class="math inline">\(T_k \subseteq \mathcal{I}\)</span>. A set of items <span class="math inline">\(X\subseteq\mathcal{I}\)</span> is called an <strong>itemset</strong>, and an itemset of <span class="math inline">\(k\)</span> items a <span class="math inline">\(k\)</span>-itemset.</p>
+<p>The <strong>support</strong> of an itemset is the proportion of transactions that contain it:</p>
+<p><span id="eq-support"><span class="math display">\[
+s(X) = \frac{\sigma(X)}{N},
+\qquad
+\sigma(X) = \bigl|\{T_k\in\mathcal{T} : X\subseteq T_k\}\bigr| .
+\tag{6.1}\]</span></span></p>
+<p>The itemset <span class="math inline">\(X\)</span> is <strong>frequent</strong> if its support reaches the user-specified threshold <span class="math inline">\(s_{\min}\)</span>.</p>
+<p>An <strong>association rule</strong> has the form <span class="math inline">\(X\Rightarrow Y\)</span>, where <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are disjoint itemsets (<span class="math inline">\(X\)</span> is the antecedent and <span class="math inline">\(Y\)</span> the consequent). The support of the rule is <span class="math inline">\(s(X\Rightarrow Y) = s(X\cup Y)\)</span>, and its <strong>confidence</strong> is the estimated conditional probability that a basket containing <span class="math inline">\(X\)</span> also contains <span class="math inline">\(Y\)</span>:</p>
+<p><span id="eq-confidence"><span class="math display">\[
+c(X\Rightarrow Y) = \frac{s(X\cup Y)}{s(X)} \approx P(Y\mid X).
+\tag{6.2}\]</span></span></p>
+<p>The task of association rule mining is to find all rules whose support is at least <span class="math inline">\(s_{\min}\)</span> and whose confidence is at least <span class="math inline">\(c_{\min}\)</span>. The task is split into two steps: (1) find the frequent itemsets, (2) generate the confident rules from each of them. The computationally demanding part is the first step.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The size of the search space
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>From <span class="math inline">\(d\)</span> items, <span class="math inline">\(2^d - 1\)</span> non-empty itemsets and <span class="math inline">\(3^d - 2^{d+1} + 1\)</span> possible rules can be formed (every item can go into the antecedent, into the consequent or into neither, and neither side may be empty). For the mere 60 products of PannonShop, this means <span class="math inline">\(2^{60}\approx 10^{18}\)</span> itemsets – exhaustive search is hopeless.</p>
+</div>
+</div>
+</section>
+<section id="sec-apriori" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-apriori"><span class="header-section-number">6.2</span> The Apriori principle and the Apriori algorithm</h2>
+<section id="the-apriori-principle" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="the-apriori-principle"><span class="header-section-number">6.2.1</span> The Apriori principle</h3>
+<p>The key to traversing the search space efficiently is a simple observation: if an itemset is frequent, then all of its subsets are also frequent, since every basket that contains the itemset also contains its subsets. Formally, support is <strong>anti-monotone</strong>:</p>
+<p><span id="eq-anti-monotone"><span class="math display">\[
+X\subseteq Y \quad\Longrightarrow\quad s(X)\ge s(Y).
+\tag{6.3}\]</span></span></p>
+<p>The contrapositive is the form that is useful in practice: <strong>if an itemset is infrequent, all of its supersets are infrequent too</strong>, so their support need not even be counted (<a href="#fig-itemset-lattice" class="quarto-xref">Figure&nbsp;<span>6.1</span></a>).</p>
+<div id="fig-itemset-lattice" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-itemset-lattice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/06-lattice.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;6.1: The lattice of itemsets for the four products of the mini basket example (the numbers give the support count, \sigma_{\min} = 3). {milk, sugar} and {sugar, biscuits} are infrequent, so none of their supersets can be frequent; {coffee, milk, biscuits} is a candidate, but turns out to be infrequent after counting."><img src="../figures/build/06-lattice.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-itemset-lattice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: The lattice of itemsets for the four products of the mini basket example (the numbers give the support count, <span class="math inline">\(\sigma_{\min} = 3\)</span>). {milk, sugar} and {sugar, biscuits} are infrequent, so none of their supersets can be frequent; {coffee, milk, biscuits} is a candidate, but turns out to be infrequent after counting.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-algorithm" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="the-algorithm"><span class="header-section-number">6.2.2</span> The algorithm</h3>
+<p>The <strong>Apriori algorithm</strong> <span class="citation" data-cites="agrawal1994">(<a href="../references.html#ref-agrawal1994" role="doc-biblioref">Agrawal &amp; Srikant, 1994</a>)</span> proceeds level by level: it first finds the frequent 1-itemsets, then at level <span class="math inline">\(k\)</span> it generates the <span class="math inline">\(k\)</span>-item <strong>candidates</strong> from the frequent <span class="math inline">\((k-1)\)</span>-itemsets and counts their support in a single pass over the database. Candidate generation consists of two steps:</p>
+<ol type="1">
+<li><strong>Join</strong>: two frequent <span class="math inline">\((k-1)\)</span>-itemsets that agree (in sorted form) in their first <span class="math inline">\(k-2\)</span> items are merged into a <span class="math inline">\(k\)</span>-item candidate.</li>
+<li><strong>Prune</strong>: candidates that have an infrequent <span class="math inline">\((k-1)\)</span>-item subset are discarded (<a href="#eq-anti-monotone" class="quarto-xref">Equation&nbsp;<span>6.3</span></a>).</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Algorithm summary: Apriori
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Count the support of the individual items; <span class="math inline">\(F_1\)</span> is the set of frequent items.</li>
+<li>For <span class="math inline">\(k = 2, 3, \dots\)</span>, as long as <span class="math inline">\(F_{k-1}\)</span> is not empty:
+<ol type="a">
+<li>generate the candidate set <span class="math inline">\(C_k\)</span> by joining the elements of <span class="math inline">\(F_{k-1}\)</span> and pruning;</li>
+<li>count the support of the candidates in one pass over the database;</li>
+<li><span class="math inline">\(F_k\)</span> is the set of frequent elements of <span class="math inline">\(C_k\)</span>.</li>
+</ol></li>
+<li>The frequent itemsets are <span class="math inline">\(F_1\cup F_2\cup\dots\)</span></li>
+</ol>
+</div>
+</div>
+</section>
+<section id="a-worked-example" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="a-worked-example"><span class="header-section-number">6.2.3</span> A worked example</h3>
+<p>Let us follow the algorithm on the eight baskets of the companion package with <span class="math inline">\(\sigma_{\min} = 3\)</span> (that is, <span class="math inline">\(s_{\min} = 37.5\%\)</span>).</p>
+<div id="7c8f283e" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>baskets <span class="op">=</span> dm.basket_mini()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, k <span class="kw">in</span> <span class="bu">enumerate</span>(baskets, <span class="dv">1</span>):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"T</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(k)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>T1: coffee, milk, sugar
+T2: coffee, milk
+T3: tea, lemon, sugar
+T4: coffee, milk, biscuits
+T5: tea, lemon
+T6: coffee, sugar, biscuits
+T7: coffee, milk, sugar, biscuits
+T8: tea, milk, biscuits</code></pre>
+</div>
+</div>
+<p>From the supports of the items, <span class="math inline">\(F_1 = \{\)</span>coffee (5), milk (5), sugar (4), biscuits (4), tea (3)<span class="math inline">\(\}\)</span>; lemon (2) is infrequent. The <span class="math inline">\(C_2\)</span> candidates are all pairs of <span class="math inline">\(F_1\)</span> (10 in total); of these, {coffee, milk} (4), {coffee, sugar} (3), {coffee, biscuits} (3) and {milk, biscuits} (3) are frequent. Joining gives the <span class="math inline">\(C_3\)</span> candidates {coffee, milk, sugar}, {coffee, milk, biscuits} and {coffee, sugar, biscuits}. Pruning discards the first (since {milk, sugar} is infrequent) and the third as well (since {sugar, biscuits} is infrequent), so only {coffee, milk, biscuits} remains; its support is 2, so it is infrequent. <span class="math inline">\(F_3\)</span> is empty, and the algorithm stops.</p>
+<p>Let us write the algorithm in Python – the code follows the summary almost word for word:</p>
+<div id="6585e9b2" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> apriori_own(transactions, min_sigma):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> [<span class="bu">frozenset</span>(t) <span class="cf">for</span> t <span class="kw">in</span> transactions]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> count(candidates):</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {c: <span class="bu">sum</span>(c <span class="op">&lt;=</span> t <span class="cf">for</span> t <span class="kw">in</span> T) <span class="cf">for</span> c <span class="kw">in</span> candidates}</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    items <span class="op">=</span> {<span class="bu">frozenset</span>([i]) <span class="cf">for</span> t <span class="kw">in</span> T <span class="cf">for</span> i <span class="kw">in</span> t}</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    F <span class="op">=</span> {c: s <span class="cf">for</span> c, s <span class="kw">in</span> count(items).items() <span class="cf">if</span> s <span class="op">&gt;=</span> min_sigma}</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    all_frequent, k <span class="op">=</span> <span class="bu">dict</span>(F), <span class="dv">2</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> F:</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        prev <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">tuple</span>(<span class="bu">sorted</span>(c)) <span class="cf">for</span> c <span class="kw">in</span> F)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        candidates <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> a, b <span class="kw">in</span> combinations(prev, <span class="dv">2</span>):                  <span class="co"># join</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> a[:k <span class="op">-</span> <span class="dv">2</span>] <span class="op">==</span> b[:k <span class="op">-</span> <span class="dv">2</span>]:</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                c <span class="op">=</span> <span class="bu">frozenset</span>(a) <span class="op">|</span> <span class="bu">frozenset</span>(b)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">all</span>(<span class="bu">frozenset</span>(r) <span class="kw">in</span> F <span class="cf">for</span> r <span class="kw">in</span> combinations(<span class="bu">sorted</span>(c), k <span class="op">-</span> <span class="dv">1</span>)):   <span class="co"># prune</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>                    candidates.add(c)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        F <span class="op">=</span> {c: s <span class="cf">for</span> c, s <span class="kw">in</span> count(candidates).items() <span class="cf">if</span> s <span class="op">&gt;=</span> min_sigma}</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        all_frequent.update(F)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        k <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> all_frequent</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>frequent <span class="op">=</span> apriori_own(baskets, min_sigma<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, s <span class="kw">in</span> <span class="bu">sorted</span>(frequent.items(), key<span class="op">=</span><span class="kw">lambda</span> x: (<span class="bu">len</span>(x[<span class="dv">0</span>]), <span class="op">-</span>x[<span class="dv">1</span>])):</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">set</span>(c)<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'milk'}: 5
+{'coffee'}: 5
+{'biscuits'}: 4
+{'sugar'}: 4
+{'tea'}: 3
+{'milk', 'coffee'}: 4
+{'biscuits', 'coffee'}: 3
+{'sugar', 'coffee'}: 3
+{'milk', 'biscuits'}: 3</code></pre>
+</div>
+</div>
+</section>
+<section id="improvements-to-apriori" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="improvements-to-apriori"><span class="header-section-number">6.2.4</span> Improvements to Apriori</h3>
+<p>The main costs of Apriori are the large number of candidates and the repeated passes over the database. The classic improvements reduce these: <strong>DHP</strong> <span class="citation" data-cites="park1995">(<a href="../references.html#ref-park1995" role="doc-biblioref">Park et al., 1995</a>)</span> filters the <span class="math inline">\(C_2\)</span> candidates with a hash table and shrinks the database pass by pass; <strong>DIC</strong> <span class="citation" data-cites="brin1997">(<a href="../references.html#ref-brin1997" role="doc-biblioref">Brin et al., 1997</a>)</span> starts new candidates on the fly during a pass, so fewer passes are needed. The algorithms used today, however, work on different principles.</p>
+</section>
+</section>
+<section id="sec-fp-growth" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-fp-growth"><span class="header-section-number">6.3</span> Depth-first and pattern-growth algorithms</h2>
+<section id="vertical-data-layout-eclat" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="vertical-data-layout-eclat"><span class="header-section-number">6.3.1</span> Vertical data layout: Eclat</h3>
+<p><strong>Eclat</strong> <span class="citation" data-cites="zaki2000">(<a href="../references.html#ref-zaki2000" role="doc-biblioref">Zaki, 2000</a>)</span> stores the transaction database <em>vertically</em>: to every item it assigns the list of identifiers of the transactions containing it (its tid-list). The support of an itemset is thus the length of the intersection of the tid-lists – the database need not be scanned again. In the mini example, the tid-list of coffee is <span class="math inline">\(\{1,2,4,6,7\}\)</span> and that of milk <span class="math inline">\(\{1,2,4,7,8\}\)</span>; their intersection is <span class="math inline">\(\{1,2,4,7\}\)</span>, so <span class="math inline">\(\sigma(\{\text{coffee, milk}\}) = 4\)</span>. Eclat traverses the lattice depth-first and narrows the intersections step by step.</p>
+</section>
+<section id="fp-growth" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="fp-growth"><span class="header-section-number">6.3.2</span> FP-growth</h3>
+<p><strong>FP-growth</strong> <span class="citation" data-cites="han2000">(<a href="../references.html#ref-han2000" role="doc-biblioref">Han et al., 2000</a>)</span> generates no candidates at all. In two passes it builds a compact prefix tree, the <strong>FP-tree</strong> (<a href="#fig-fp-tree" class="quarto-xref">Figure&nbsp;<span>6.2</span></a>): the first pass counts the frequencies of the items, and the second sorts the frequent items of every transaction in decreasing order of frequency and inserts them into the tree. Transactions with a common prefix share a common path, so the tree is often much smaller than the database. The frequent itemsets are then mined recursively: for every item we collect the paths leading to it in the tree (its <strong>conditional pattern base</strong>), build a conditional FP-tree from these, and continue the search on that tree.</p>
+<div id="fig-fp-tree" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fp-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/06-fptree.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;6.2: The FP-tree of the mini basket example (\sigma_{\min} = 3, items sorted by frequency). The nodes show the item name and the number of transactions passing along the given path; the dashed chains of the header table link the nodes of the same item."><img src="../figures/build/06-fptree.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fp-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: The FP-tree of the mini basket example (<span class="math inline">\(\sigma_{\min} = 3\)</span>, items sorted by frequency). The nodes show the item name and the number of transactions passing along the given path; the dashed chains of the header table link the nodes of the same item.
+</figcaption>
+</figure>
+</div>
+<p>The conditional pattern base of “sugar” can be read off the tree: the path {coffee, milk} leads to a sugar node twice, and the path {coffee} once (the sugar node starting directly from the root has no item before it). The only item that is frequent together with sugar is therefore coffee (3), so {coffee, sugar} is frequent and {milk, sugar} (2) is not – in agreement with the result obtained from the lattice.</p>
+</section>
+</section>
+<section id="sec-closed-maximal" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-closed-maximal"><span class="header-section-number">6.4</span> Compact representations: closed and maximal itemsets</h2>
+<p>At a low support threshold, the number of frequent itemsets can be huge, since every subset of a frequent <span class="math inline">\(k\)</span>-itemset is also frequent. Two compact representations reduce this redundancy:</p>
+<ul>
+<li>A frequent itemset is <strong>maximal</strong> if none of its proper supersets is frequent <span class="citation" data-cites="bayardo1998">(<a href="../references.html#ref-bayardo1998" role="doc-biblioref">Bayardo, 1998</a>)</span>. All frequent itemsets can be derived from the maximal frequent itemsets (as their subsets), but their supports cannot.</li>
+<li>An itemset is <strong>closed</strong> if none of its proper supersets has the same support <span class="citation" data-cites="pasquier1999">(<a href="../references.html#ref-pasquier1999" role="doc-biblioref">Pasquier et al., 1999</a>)</span>. From the closed frequent itemsets, both the frequent itemsets <em>and</em> their supports can be recovered: the support of an itemset is the support of the smallest closed set containing it.</li>
+</ul>
+<p>The relationship between the two: every maximal frequent itemset is also closed, so <span class="math inline">\(\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}\)</span>.</p>
+</section>
+<section id="sec-rule-generation" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-rule-generation"><span class="header-section-number">6.5</span> Generating and evaluating rules</h2>
+<section id="rules-from-frequent-itemsets" class="level3" data-number="6.5.1">
+<h3 data-number="6.5.1" class="anchored" data-anchor-id="rules-from-frequent-itemsets"><span class="header-section-number">6.5.1</span> Rules from frequent itemsets</h3>
+<p>For a frequent itemset <span class="math inline">\(Z\)</span>, every rule <span class="math inline">\(X\Rightarrow Z\setminus X\)</span> (<span class="math inline">\(\emptyset\ne X\subset Z\)</span>) has the same support, <span class="math inline">\(s(Z)\)</span>; only the confidence has to be computed. Confidence is not anti-monotone in general, but it is for rules formed from a fixed <span class="math inline">\(Z\)</span>: if the consequent is enlarged (the antecedent shrunk), the confidence cannot increase, because <span class="math inline">\(c = s(Z)/s(X)\)</span> and the smaller <span class="math inline">\(X\)</span> has the larger support. Hence if a rule is not confident, neither are its “relatives” with larger consequents.</p>
+</section>
+<section id="measuring-interestingness" class="level3" data-number="6.5.2">
+<h3 data-number="6.5.2" class="anchored" data-anchor-id="measuring-interestingness"><span class="header-section-number">6.5.2</span> Measuring interestingness</h3>
+<p>Support and confidence alone can be misleading. If a product is very popular, every rule with it as the consequent will have high confidence – even if the antecedent has nothing to do with it. <strong>Lift</strong> relates the confidence to the base frequency of the consequent:</p>
+<p><span id="eq-lift"><span class="math display">\[
+\mathrm{lift}(X\Rightarrow Y) = \frac{c(X\Rightarrow Y)}{s(Y)} = \frac{s(X\cup Y)}{s(X)\,s(Y)} .
+\tag{6.4}\]</span></span></p>
+<p>The lift equals 1 if the occurrences of <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are independent (in the sample); above 1 it indicates a positive association, and below 1 a negative one. Other common measures are <strong>leverage</strong> (also called the Piatetsky-Shapiro measure) <span class="citation" data-cites="piatetsky1991">(<a href="../references.html#ref-piatetsky1991" role="doc-biblioref">Piatetsky-Shapiro, 1991</a>)</span>, which measures the difference from the independent case, and <strong>conviction</strong> <span class="citation" data-cites="brin1997">(<a href="../references.html#ref-brin1997" role="doc-biblioref">Brin et al., 1997</a>)</span>, which measures how many times more often the rule would be “violated” (<span class="math inline">\(X\)</span> occurs but <span class="math inline">\(Y\)</span> does not) if <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> were independent:</p>
+<p><span id="eq-leverage"><span class="math display">\[
+\mathrm{leverage}(X\Rightarrow Y) = s(X\cup Y) - s(X)\,s(Y),
+\qquad
+\mathrm{conviction}(X\Rightarrow Y) = \frac{1 - s(Y)}{1 - c(X\Rightarrow Y)} .
+\tag{6.5}\]</span></span></p>
+<p>The measures have different properties (whether they are symmetric, how they behave for rare items, how they depend on the number of baskets); <span class="citation" data-cites="tan2004">Tan et al. (<a href="../references.html#ref-tan2004" role="doc-biblioref">2004</a>)</span> gives criteria for choosing among them.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pitfall: the confident but uninteresting rule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If 80% of shoppers buy coffee and 75% of those who buy tea also buy coffee, the rule “tea ⇒ coffee” has a confidence of 75% – yet it indicates a <em>negative</em> association, since tea buyers are less likely to buy coffee than an average shopper (lift = 0.75/0.80 ≈ 0.94). Confidence must always be compared with the base frequency of the consequent.</p>
+</div>
+</div>
+<p>Association rules describe co-occurrence, <strong>not causal relationships</strong>. A strong rule may be due to a common third factor (for example, a promotion in which the two products featured together), and among the many rules tested, chance also produces “strong” rules; rules with very low support should therefore be treated with caution.</p>
+</section>
+</section>
+<section id="sec-association-extensions" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="sec-association-extensions"><span class="header-section-number">6.6</span> Extensions</h2>
+<p><strong>Multilevel rules.</strong> Products are often organised into a hierarchy (product → subcategory → category). At product level, an association may be too rare to be detected, whereas at category level it is already strong. Generalised association rules <span class="citation" data-cites="srikant1995">(<a href="../references.html#ref-srikant1995" role="doc-biblioref">Srikant &amp; Agrawal, 1995</a>)</span> search at several levels simultaneously and filter out lower-level rules that merely repeat a higher-level rule.</p>
+<p><strong>Quantitative rules.</strong> For numerical attributes (age, purchase value, temperature), the values are divided into intervals, and statements of the form “attribute ∈ interval” are treated as items <span class="citation" data-cites="srikant1996q">(<a href="../references.html#ref-srikant1996q" role="doc-biblioref">Srikant &amp; Agrawal, 1996a</a>)</span>. The result depends strongly on the discretisation: intervals that are too narrow are rare, while intervals that are too wide blur the association.</p>
+<p><strong>Sequential patterns.</strong> If the temporal order of the transactions also matters (the successive purchases of a customer, the order of alarms in a plant), we look for <strong>frequent sequences</strong>: sequences of events that occur in the same order in many sequences. The classic algorithms are GSP <span class="citation" data-cites="srikant1996s">(<a href="../references.html#ref-srikant1996s" role="doc-biblioref">Srikant &amp; Agrawal, 1996b</a>)</span>, which carries the Apriori principle over to sequences, and PrefixSpan <span class="citation" data-cites="pei2001">(<a href="../references.html#ref-pei2001" role="doc-biblioref">Pei et al., 2001</a>)</span>, which, like FP-growth, works on projected databases. In industrial alarm logs, mining frequent alarm sequences is one of the tools for reducing alarm “floods” <span class="citation" data-cites="dorgo2018 wang2016">(<a href="../references.html#ref-dorgo2018" role="doc-biblioref">Dorgo &amp; Abonyi, 2018</a>; <a href="../references.html#ref-wang2016" role="doc-biblioref">Wang et al., 2016</a>)</span> (<a href="#fig-alarm-sequence" class="quarto-xref">Figure&nbsp;<span>6.3</span></a>).</p>
+<div id="fig-alarm-sequence" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alarm-sequence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/06-alarms.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;6.3: A frequent sequence in an alarm log. If the same order of events occurs repeatedly within a short time window, the alarms can probably be traced back to a common root cause."><img src="../figures/build/06-alarms.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alarm-sequence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: A frequent sequence in an alarm log. If the same order of events occurs repeatedly within a short time window, the alarms can probably be traced back to a common root cause.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-association-practice" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="sec-association-practice"><span class="header-section-number">6.7</span> Practice: market basket analysis and alarm sequences</h2>
+<section id="the-pannonshop-baskets" class="level3" data-number="6.7.1">
+<h3 data-number="6.7.1" class="anchored" data-anchor-id="the-pannonshop-baskets"><span class="header-section-number">6.7.1</span> The PannonShop baskets</h3>
+<p>The <code>mlxtend</code> package <span class="citation" data-cites="raschka2018">(<a href="../references.html#ref-raschka2018" role="doc-biblioref">Raschka, 2018</a>)</span> searches for frequent itemsets in <code>pandas</code> data frames in which every row is a basket and every column a Boolean indicator of a product. We start from the cleaned invoice lines without the cancelled invoices (<a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
+<div id="b647d22d" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlxtend.preprocessing <span class="im">import</span> TransactionEncoder</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlxtend.frequent_patterns <span class="im">import</span> fpgrowth, apriori, association_rules</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> dm.shop_clean()</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>basket <span class="op">=</span> clean.groupby(<span class="st">"Invoice"</span>).Description.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="bu">sorted</span>(<span class="bu">set</span>(s)))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"baskets: </span><span class="sc">{</span><span class="bu">len</span>(basket)<span class="sc">:,}</span><span class="ss">, average basket size: </span><span class="sc">{</span>basket<span class="sc">.</span><span class="bu">str</span><span class="sc">.</span><span class="bu">len</span>()<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>te <span class="op">=</span> TransactionEncoder()</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> pd.DataFrame(te.fit_transform(basket), columns<span class="op">=</span>te.columns_)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>B.iloc[:<span class="dv">3</span>, :<span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>baskets: 15,295, average basket size: 4.16</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Advent wreath</th>
+<th data-quarto-table-cell-role="th">Black tea 50 bags</th>
+<th data-quarto-table-cell-role="th">Blender</th>
+<th data-quarto-table-cell-role="th">Candle holder</th>
+<th data-quarto-table-cell-role="th">Cast-iron frying pan</th>
+<th data-quarto-table-cell-role="th">Ceramic fridge magnet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>True</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>True</td>
+<td>False</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="e231f820" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> alg, f <span class="kw">in</span> [(<span class="st">"Apriori"</span>, apriori), (<span class="st">"FP-growth"</span>, fpgrowth)]:</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    fr <span class="op">=</span> f(B, min_support<span class="op">=</span><span class="fl">0.005</span>, use_colnames<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>alg<span class="sc">:10s}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(fr)<span class="sc">:5d}</span><span class="ss"> frequent itemsets, </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> t0<span class="sc">:6.2f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Apriori   :   919 frequent itemsets,   0.73 s
+FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
+</div>
+</div>
+<p>Both algorithms give the same frequent itemsets; FP-growth is typically faster, especially at low thresholds. The rules are sorted by lift:</p>
+<div id="1095425e" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fr <span class="op">=</span> fpgrowth(B, min_support<span class="op">=</span><span class="fl">0.005</span>, use_colnames<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> association_rules(fr, metric<span class="op">=</span><span class="st">"confidence"</span>, min_threshold<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>rules[<span class="st">"rule"</span>] <span class="op">=</span> rules.antecedents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s))) <span class="op">+</span> <span class="st">"  ⇒  "</span> <span class="op">+</span> rules.consequents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s)))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>rules[[<span class="st">"rule"</span>, <span class="st">"support"</span>, <span class="st">"confidence"</span>, <span class="st">"lift"</span>, <span class="st">"leverage"</span>, <span class="st">"conviction"</span>]] <span class="op">\</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  .sort_values(<span class="st">"lift"</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">12</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">rule</th>
+<th data-quarto-table-cell-role="th">support</th>
+<th data-quarto-table-cell-role="th">confidence</th>
+<th data-quarto-table-cell-role="th">lift</th>
+<th data-quarto-table-cell-role="th">leverage</th>
+<th data-quarto-table-cell-role="th">conviction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">93</th>
+<td>Coffee beans 1 kg, Teapot&nbsp;&nbsp;⇒&nbsp;&nbsp;Black tea 50 bags, Green t...</td>
+<td>0.006</td>
+<td>0.312</td>
+<td>8.309</td>
+<td>0.005</td>
+<td>1.399</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">92</th>
+<td>Black tea 50 bags, Coffee beans 1 kg, Green tea 50 bags ...</td>
+<td>0.006</td>
+<td>0.649</td>
+<td>7.913</td>
+<td>0.005</td>
+<td>2.617</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">103</th>
+<td>Coffee beans 1 kg, Descaler 500 ml&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee machine</td>
+<td>0.023</td>
+<td>0.485</td>
+<td>7.908</td>
+<td>0.020</td>
+<td>1.823</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">106</th>
+<td>Coffee machine&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee beans 1 kg, Descaler 500 ml</td>
+<td>0.023</td>
+<td>0.378</td>
+<td>7.908</td>
+<td>0.020</td>
+<td>1.532</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">75</th>
+<td>Black tea 50 bags, Green tea 50 bags&nbsp;&nbsp;⇒&nbsp;&nbsp;Teapot</td>
+<td>0.024</td>
+<td>0.632</td>
+<td>7.707</td>
+<td>0.021</td>
+<td>2.497</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">125</th>
+<td>Coffee capsules 30 pcs, Pen set&nbsp;&nbsp;⇒&nbsp;&nbsp;Dotted notebook A5</td>
+<td>0.005</td>
+<td>0.440</td>
+<td>6.304</td>
+<td>0.005</td>
+<td>1.661</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">124</th>
+<td>Coffee capsules 30 pcs, Dotted notebook A5&nbsp;&nbsp;⇒&nbsp;&nbsp;Pen set</td>
+<td>0.005</td>
+<td>0.609</td>
+<td>5.964</td>
+<td>0.005</td>
+<td>2.295</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">127</th>
+<td>Fruit tea 40 g, Pen set&nbsp;&nbsp;⇒&nbsp;&nbsp;Dotted notebook A5</td>
+<td>0.006</td>
+<td>0.413</td>
+<td>5.915</td>
+<td>0.005</td>
+<td>1.584</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">126</th>
+<td>Dotted notebook A5, Fruit tea 40 g&nbsp;&nbsp;⇒&nbsp;&nbsp;Pen set</td>
+<td>0.006</td>
+<td>0.578</td>
+<td>5.666</td>
+<td>0.005</td>
+<td>2.129</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">23</th>
+<td>Coffee beans 1 kg, Scented candle&nbsp;&nbsp;⇒&nbsp;&nbsp;Candle holder</td>
+<td>0.008</td>
+<td>0.467</td>
+<td>5.661</td>
+<td>0.006</td>
+<td>1.723</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">22</th>
+<td>Candle holder, Coffee beans 1 kg&nbsp;&nbsp;⇒&nbsp;&nbsp;Scented candle</td>
+<td>0.008</td>
+<td>0.380</td>
+<td>5.603</td>
+<td>0.006</td>
+<td>1.503</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">122</th>
+<td>Descaler 500 ml, Dotted notebook A5&nbsp;&nbsp;⇒&nbsp;&nbsp;Pen set</td>
+<td>0.006</td>
+<td>0.565</td>
+<td>5.535</td>
+<td>0.005</td>
+<td>2.064</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>The rules with the highest lift include the associations “planted” by the simulator (coffee machine ⇒ coffee beans, descaler; teapot ⇒ green and black tea; dotted notebook ⇒ pen set; scented candle ⇒ candle holder). Let us check systematically whether the algorithm has found all of them, and with what lift.</p>
+</div>
+<div id="d500c4e9" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>planted <span class="op">=</span> dm.load_shop().truth[<span class="st">"planted_rules"</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ante, cons, p <span class="kw">in</span> planted:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> rules[(rules.antecedents <span class="op">==</span> <span class="bu">frozenset</span>(ante)) <span class="op">&amp;</span> (rules.consequents <span class="op">==</span> <span class="bu">frozenset</span>([cons]))]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"rule"</span>: <span class="ss">f"</span><span class="sc">{</span>ante[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> ⇒ </span><span class="sc">{</span>cons<span class="sc">}</span><span class="ss">"</span>, <span class="st">"planted probability"</span>: p,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"found"</span>: <span class="bu">len</span>(m) <span class="op">&gt;</span> <span class="dv">0</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"confidence"</span>: m.confidence.iat[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(m) <span class="cf">else</span> np.nan,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"lift"</span>: m.lift.iat[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(m) <span class="cf">else</span> np.nan})</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">rule</th>
+<th data-quarto-table-cell-role="th">planted probability</th>
+<th data-quarto-table-cell-role="th">found</th>
+<th data-quarto-table-cell-role="th">confidence</th>
+<th data-quarto-table-cell-role="th">lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Coffee machine ⇒ Coffee beans 1 kg</td>
+<td>0.70</td>
+<td>True</td>
+<td>0.745</td>
+<td>3.306</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Coffee machine ⇒ Descaler 500 ml</td>
+<td>0.45</td>
+<td>True</td>
+<td>0.498</td>
+<td>3.672</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Coffee grinder ⇒ Coffee beans 1 kg</td>
+<td>0.60</td>
+<td>True</td>
+<td>0.635</td>
+<td>2.816</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Teapot ⇒ Green tea 50 bags</td>
+<td>0.55</td>
+<td>True</td>
+<td>0.604</td>
+<td>4.111</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Teapot ⇒ Black tea 50 bags</td>
+<td>0.40</td>
+<td>True</td>
+<td>0.466</td>
+<td>3.433</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>Dotted notebook A5 ⇒ Pen set</td>
+<td>0.50</td>
+<td>True</td>
+<td>0.532</td>
+<td>5.216</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>Milk frothing jug ⇒ Coffee beans 1 kg</td>
+<td>0.50</td>
+<td>True</td>
+<td>0.592</td>
+<td>2.625</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>Scented candle ⇒ Candle holder</td>
+<td>0.35</td>
+<td>True</td>
+<td>0.412</td>
+<td>4.991</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The confidences of the rules found do not exactly match the planted probabilities. There are two reasons for this: the consequent sometimes ends up in the basket independently of the rule, because of the customer’s own preferences (which increases the confidence), and if the basket contains several antecedents, the rules reinforce one another.</p>
+<div id="cell-fig-rules-scatter" class="cell" data-fig-height="3.4" data-fig-width="6" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>sc <span class="op">=</span> ax.scatter(rules.support, rules.confidence, c<span class="op">=</span>rules.lift, cmap<span class="op">=</span><span class="st">"viridis"</span>, s<span class="op">=</span><span class="dv">12</span> <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> rules.lift, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>fig.colorbar(sc, ax<span class="op">=</span>ax, label<span class="op">=</span><span class="st">"lift"</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ax.set_xscale(<span class="st">"log"</span>)<span class="op">;</span> ax.set_xlabel(<span class="st">"support (log)"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"confidence"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-rules-scatter" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rules-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting."><img src="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" width="657" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rules-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="category-level-rules" class="level3" data-number="6.7.2">
+<h3 data-number="6.7.2" class="anchored" data-anchor-id="category-level-rules"><span class="header-section-number">6.7.2</span> Category-level rules</h3>
+<p>Replacing the products by their categories gives category-level baskets; between categories, more frequent but weaker associations can be detected:</p>
+<div id="daa2c38b" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>product_cat <span class="op">=</span> dm.load_shop().products.set_index(<span class="st">"Description"</span>).Category</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>cat_basket <span class="op">=</span> clean.assign(cat<span class="op">=</span>clean.Description.<span class="bu">map</span>(product_cat)).groupby(<span class="st">"Invoice"</span>).cat.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="bu">sorted</span>(<span class="bu">set</span>(s)))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>te2 <span class="op">=</span> TransactionEncoder()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>BK <span class="op">=</span> pd.DataFrame(te2.fit_transform(cat_basket), columns<span class="op">=</span>te2.columns_)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>rules_cat <span class="op">=</span> association_rules(fpgrowth(BK, min_support<span class="op">=</span><span class="fl">0.03</span>, use_colnames<span class="op">=</span><span class="va">True</span>), metric<span class="op">=</span><span class="st">"lift"</span>, min_threshold<span class="op">=</span><span class="fl">1.05</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>rules_cat[<span class="st">"rule"</span>] <span class="op">=</span> rules_cat.antecedents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s))) <span class="op">+</span> <span class="st">"  ⇒  "</span> <span class="op">+</span> rules_cat.consequents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s)))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>rules_cat[[<span class="st">"rule"</span>, <span class="st">"support"</span>, <span class="st">"confidence"</span>, <span class="st">"lift"</span>]].sort_values(<span class="st">"lift"</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">8</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">rule</th>
+<th data-quarto-table-cell-role="th">support</th>
+<th data-quarto-table-cell-role="th">confidence</th>
+<th data-quarto-table-cell-role="th">lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">36</th>
+<td>Gifts, Home appliances&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee &amp; tea, Decoration</td>
+<td>0.035</td>
+<td>0.376</td>
+<td>1.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">33</th>
+<td>Coffee &amp; tea, Decoration&nbsp;&nbsp;⇒&nbsp;&nbsp;Gifts, Home appliances</td>
+<td>0.035</td>
+<td>0.156</td>
+<td>1.666</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">29</th>
+<td>Coffee &amp; tea, Gifts, Home appliances&nbsp;&nbsp;⇒&nbsp;&nbsp;Decoration</td>
+<td>0.035</td>
+<td>0.528</td>
+<td>1.360</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">40</th>
+<td>Decoration&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee &amp; tea, Gifts, Home appliances</td>
+<td>0.035</td>
+<td>0.091</td>
+<td>1.360</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">53</th>
+<td>Coffee &amp; tea, Gifts&nbsp;&nbsp;⇒&nbsp;&nbsp;Decoration, Stationery</td>
+<td>0.034</td>
+<td>0.144</td>
+<td>1.354</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">54</th>
+<td>Decoration, Stationery&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee &amp; tea, Gifts</td>
+<td>0.034</td>
+<td>0.318</td>
+<td>1.354</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">26</th>
+<td>Gifts, Home appliances&nbsp;&nbsp;⇒&nbsp;&nbsp;Decoration</td>
+<td>0.048</td>
+<td>0.517</td>
+<td>1.332</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">27</th>
+<td>Decoration&nbsp;&nbsp;⇒&nbsp;&nbsp;Gifts, Home appliances</td>
+<td>0.048</td>
+<td>0.125</td>
+<td>1.332</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="closed-and-maximal-itemsets" class="level3" data-number="6.7.3">
+<h3 data-number="6.7.3" class="anchored" data-anchor-id="closed-and-maximal-itemsets"><span class="header-section-number">6.7.3</span> Closed and maximal itemsets</h3>
+<div id="383bbe63" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> closed_maximal(fr):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    itemsets <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(fr.itemsets, fr.support))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    closed <span class="op">=</span> maximal <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> X, s <span class="kw">in</span> itemsets.items():</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        supersets <span class="op">=</span> [Y <span class="cf">for</span> Y <span class="kw">in</span> itemsets <span class="cf">if</span> <span class="bu">len</span>(Y) <span class="op">==</span> <span class="bu">len</span>(X) <span class="op">+</span> <span class="dv">1</span> <span class="kw">and</span> X <span class="op">&lt;</span> Y]</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        closed <span class="op">+=</span> <span class="bu">all</span>(<span class="bu">abs</span>(itemsets[Y] <span class="op">-</span> s) <span class="op">&gt;</span> <span class="fl">1e-12</span> <span class="cf">for</span> Y <span class="kw">in</span> supersets)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        maximal <span class="op">+=</span> <span class="bu">len</span>(supersets) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> closed, maximal</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s_min <span class="kw">in</span> [<span class="fl">0.02</span>, <span class="fl">0.01</span>, <span class="fl">0.005</span>, <span class="fl">0.002</span>]:</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> fpgrowth(B, min_support<span class="op">=</span>s_min, use_colnames<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    z, m <span class="op">=</span> closed_maximal(g)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"s_min = </span><span class="sc">{</span>s_min<span class="sc">:&lt;6}</span><span class="ss">: frequent </span><span class="sc">{</span><span class="bu">len</span>(g)<span class="sc">:5d}</span><span class="ss">   closed </span><span class="sc">{</span>z<span class="sc">:5d}</span><span class="ss">   maximal </span><span class="sc">{</span>m<span class="sc">:5d}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>s_min = 0.02  : frequent    81   closed    81   maximal    56
+s_min = 0.01  : frequent   282   closed   282   maximal   217
+s_min = 0.005 : frequent   919   closed   919   maximal   736
+s_min = 0.002 : frequent  2781   closed  2781   maximal  1863</code></pre>
+</div>
+</div>
+<p>(It is enough to examine the frequent supersets with one more item: if an itemset has a superset with the same support, it also has one with exactly one more item, and an infrequent superset cannot have the same support.) On these data every frequent itemset is also closed – with relatively small, varied baskets it is rare for a superset to occur in exactly the same number of baskets – whereas the maximal itemsets are considerably fewer. On data containing strongly correlated items (for example, product bundles that belong together), closed sets also give substantial compression.</p>
+</section>
+<section id="alarm-sequences-in-the-pannon-plant" class="level3" data-number="6.7.4">
+<h3 data-number="6.7.4" class="anchored" data-anchor-id="alarm-sequences-in-the-pannon-plant"><span class="header-section-number">6.7.4</span> Alarm sequences in the Pannon Plant</h3>
+<div class="case-engineering">
+<p>The alarm log of the Pannon Plant consists of time-stamped events. We want to know which alarms regularly follow one another within a short time, because such chains may point to a common root cause, and by reacting to the first element of the chain the operator can prevent the rest.</p>
+</div>
+<p>A simple but effective method is to count <strong>ordered pairs</strong> and triples within a time window. For every alarm <span class="math inline">\(A\)</span>, we look at which alarms followed it within the next <span class="math inline">\(w = 3\)</span> hours; this gives the confidence of the sequential rule “<span class="math inline">\(B\)</span> within <span class="math inline">\(w\)</span> after <span class="math inline">\(A\)</span>”, which we compare with the base frequency of <span class="math inline">\(B\)</span> (to obtain its lift).</p>
+<div id="ece15064" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> dm.load_plant()</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> plant.alarms.copy()</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>time_, name <span class="op">=</span> R.time.to_numpy(), R.alarm.to_numpy()</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> []</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(R)):</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    followers <span class="op">=</span> <span class="bu">set</span>(name[(time_ <span class="op">&gt;</span> time_[i]) <span class="op">&amp;</span> (time_ <span class="op">&lt;=</span> time_[i] <span class="op">+</span> w)]) <span class="op">-</span> {name[i]}</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    pairs <span class="op">+=</span> [(name[i], b) <span class="cf">for</span> b <span class="kw">in</span> followers]</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> pd.DataFrame(pairs, columns<span class="op">=</span>[<span class="st">"A"</span>, <span class="st">"B"</span>])</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>nA <span class="op">=</span> R.alarm.value_counts()</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co"># base frequency of B: the share of 3-hour windows in which B occurs</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>windows <span class="op">=</span> pd.date_range(R.time.<span class="bu">min</span>().floor(<span class="st">"3h"</span>), R.time.<span class="bu">max</span>(), freq<span class="op">=</span><span class="st">"3h"</span>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> {b: np.isin(windows, R.loc[R.alarm <span class="op">==</span> b, <span class="st">"time"</span>].dt.floor(<span class="st">"3h"</span>).unique()).mean() <span class="cf">for</span> b <span class="kw">in</span> nA.index}</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>sequences <span class="op">=</span> (pairs.value_counts().rename(<span class="st">"count"</span>).reset_index()</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>             .assign(confidence<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"count"</span>] <span class="op">/</span> d.A.<span class="bu">map</span>(nA),</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>                     lift<span class="op">=</span><span class="kw">lambda</span> d: d.confidence <span class="op">/</span> d.B.<span class="bu">map</span>(base)))</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>sequences[sequences[<span class="st">"count"</span>] <span class="op">&gt;=</span> <span class="dv">8</span>].sort_values(<span class="st">"count"</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">10</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">A</th>
+<th data-quarto-table-cell-role="th">B</th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">confidence</th>
+<th data-quarto-table-cell-role="th">lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>COOLANT_HOT</td>
+<td>COOLING_SATURATED</td>
+<td>17</td>
+<td>0.24</td>
+<td>8.65</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>T_HIGH</td>
+<td>QUALITY_DEVIATION</td>
+<td>16</td>
+<td>0.22</td>
+<td>3.31</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>COOLING_SATURATED</td>
+<td>COOLANT_OSCILLATION</td>
+<td>13</td>
+<td>0.14</td>
+<td>4.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>COOLING_SATURATED</td>
+<td>COOLANT_HOT</td>
+<td>13</td>
+<td>0.14</td>
+<td>6.96</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>T_HIGH</td>
+<td>COOLANT_OSCILLATION</td>
+<td>12</td>
+<td>0.16</td>
+<td>4.65</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>COOLANT_OSCILLATION</td>
+<td>COOLING_SATURATED</td>
+<td>9</td>
+<td>0.09</td>
+<td>3.20</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>COOLANT_HOT</td>
+<td>T_HIGH</td>
+<td>9</td>
+<td>0.12</td>
+<td>5.50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>COOLING_SATURATED</td>
+<td>QUALITY_DEVIATION</td>
+<td>9</td>
+<td>0.10</td>
+<td>1.48</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>COOLANT_OSCILLATION</td>
+<td>QUALITY_DEVIATION</td>
+<td>8</td>
+<td>0.08</td>
+<td>1.17</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>QUALITY_DEVIATION</td>
+<td>T_HIGH</td>
+<td>8</td>
+<td>0.04</td>
+<td>1.86</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="da2db50c" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>triples <span class="op">=</span> []</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(R)):</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> R[(R.time <span class="op">&gt;</span> R.time.iat[i]) <span class="op">&amp;</span> (R.time <span class="op">&lt;=</span> R.time.iat[i] <span class="op">+</span> w)].alarm.tolist()</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, b <span class="kw">in</span> <span class="bu">enumerate</span>(after):</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> after[j <span class="op">+</span> <span class="dv">1</span>:]:</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">len</span>({name[i], b, c}) <span class="op">==</span> <span class="dv">3</span>:</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>                triples.append((name[i], b, c))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>pd.Series([<span class="st">" → "</span>.join(h) <span class="cf">for</span> h <span class="kw">in</span> triples]).value_counts().head(<span class="dv">6</span>).to_frame(<span class="st">"occurrences"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">occurrences</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QUALITY_DEVIATION → COOLANT_HOT → T_HIGH</th>
+<td>3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">COOLANT_OSCILLATION → COOLING_SATURATED → T_HIGH</th>
+<td>3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">COOLANT_HOT → COOLING_SATURATED → T_HIGH</th>
+<td>3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">COOLANT_HOT → T_HIGH → COOLING_SATURATED</th>
+<td>3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">COOLING_SATURATED → COOLANT_OSCILLATION → FEED_CONC_LOW</th>
+<td>2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">COOLANT_HOT → T_HIGH → QUALITY_DEVIATION</th>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Triple sequences are rare – only a few complete chains occur in a year – but the pairs give a clear picture and can be interpreted physically: hot coolant is followed by saturation of the cooling and a rise in reactor temperature, and high temperature by a quality deviation. Other pairs are due to measurement or control phenomena: when the coolant valve sticks, the oscillating valve position occasionally reaches its limit, so the “cooling saturated” and “coolant oscillation” alarms go together, even though the cooling is not actually saturated. Sequential patterns can thus be used not only to reduce alarm “floods” (by suppressing alarms that arise as consequences) but also to identify the root cause quickly and to uncover misleading alarms. In <a href="15-process-analytics.html" class="quarto-xref"><span>Chapter 15</span></a> this idea is linked to fault diagnosis.</p>
+<div class="pe-app"><div class="pe-app-bar"><span>Apriori step by step: support, confidence, lift</span><a href="../apps/apriori.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/apriori.html" style="height:600px" loading="lazy" title="Apriori step by step: support, confidence, lift"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/06-association-rules.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 6 – association rules</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/06-association-rules.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-association-summary" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="sec-association-summary"><span class="header-section-number">6.8</span> Summary</h2>
+<ul>
+<li>Association rule mining consists of two steps: finding the frequent itemsets and generating the confident rules; the computationally demanding part is the first.</li>
+<li>Support is anti-monotone: every superset of an infrequent itemset is infrequent. This makes the pruning of the Apriori algorithm possible.</li>
+<li>Eclat works with vertical tid-lists and FP-growth with a compact prefix tree, without candidate generation; these are the more efficient on large databases.</li>
+<li>Closed frequent itemsets give a representation that preserves the supports, and maximal ones an even more compact but lossy representation.</li>
+<li>Confidence ignores the base frequency of the consequent; lift, leverage and conviction correct for this. Rules describe co-occurrence, not causation.</li>
+<li>The method can be extended to concept hierarchies, numerical attributes and time-ordered event sequences.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>What does it mean that support is anti-monotone? Why is confidence not, in general?</li>
+<li>How many candidates does Apriori generate at the second level if <span class="math inline">\(|F_1| = 40\)</span>?</li>
+<li>What is the difference between a closed and a maximal frequent itemset? From which can the supports be recovered?</li>
+<li>When can a rule with 90% confidence be uninteresting?</li>
+<li>Why does it not follow from a strong association rule that recommending one product will increase sales of the other?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Apriori by hand.</strong> Work through the mini example with the threshold <span class="math inline">\(\sigma_{\min} = 2\)</span>. Generate all rules that can be formed from the frequent itemset {coffee, milk, sugar}, and compute their confidence and lift.</li>
+<li><strong>FP-tree.</strong> Draw the FP-tree of the mini example for <span class="math inline">\(\sigma_{\min} = 2\)</span>. What is the conditional pattern base of “biscuits”?</li>
+<li><strong>Effect of thresholds.</strong> Plot the number of frequent itemsets and rules of PannonShop as a function of the support threshold. Where do the planted rules appear?</li>
+<li><strong>Seasonal rules.</strong> Search for rules separately in the December baskets and in those of the other months. Which rules are characteristic only of the Christmas period?</li>
+<li><strong>Time window.</strong> Examine how the confidences and lifts of the alarm sequences change with time windows of 30 minutes, 2 hours and 6 hours. Which window gives the most physically interpretable chains?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The original descriptions of association rules and Apriori are <span class="citation" data-cites="agrawal1993">Agrawal et al. (<a href="../references.html#ref-agrawal1993" role="doc-biblioref">1993</a>)</span> and <span class="citation" data-cites="agrawal1994">Agrawal &amp; Srikant (<a href="../references.html#ref-agrawal1994" role="doc-biblioref">1994</a>)</span>. Pattern-growth methods are described by <span class="citation" data-cites="han2000">Han et al. (<a href="../references.html#ref-han2000" role="doc-biblioref">2000</a>)</span>, and vertical algorithms by <span class="citation" data-cites="zaki2000">Zaki (<a href="../references.html#ref-zaki2000" role="doc-biblioref">2000</a>)</span>. A comparison of interestingness measures was carried out by <span class="citation" data-cites="tan2004">Tan et al. (<a href="../references.html#ref-tan2004" role="doc-biblioref">2004</a>)</span>. A comprehensive treatment of the field can be found in the two pattern mining chapters of <span class="citation" data-cites="han2022">Han et al. (<a href="../references.html#ref-han2022" role="doc-biblioref">2022</a>)</span>. <span class="citation" data-cites="dorgo2018">Dorgo &amp; Abonyi (<a href="../references.html#ref-dorgo2018" role="doc-biblioref">2018</a>)</span> gives an overview of sequence mining in alarm logs, and <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> of the problems of industrial alarm management.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-agrawal1993" class="csl-entry" role="listitem">
+Agrawal, R., Imieliński, T., &amp; Swami, A. (1993). Mining association rules between sets of items in large databases. <em>Proceedings of the 1993 ACM SIGMOD International Conference on Management of Data</em>, 207–216.
+</div>
+<div id="ref-agrawal1994" class="csl-entry" role="listitem">
+Agrawal, R., &amp; Srikant, R. (1994). Fast algorithms for mining association rules. <em>Proceedings of the 20th International Conference on Very Large Data Bases</em>, 487–499.
+</div>
+<div id="ref-bayardo1998" class="csl-entry" role="listitem">
+Bayardo, R. J. (1998). Efficiently mining long patterns from databases. <em>Proceedings of the 1998 ACM SIGMOD International Conference on Management of Data</em>, 85–93.
+</div>
+<div id="ref-brin1997" class="csl-entry" role="listitem">
+Brin, S., Motwani, R., Ullman, J. D., &amp; Tsur, S. (1997). Dynamic itemset counting and implication rules for market basket data. <em>Proceedings of the 1997 ACM SIGMOD International Conference on Management of Data</em>, 255–264.
+</div>
+<div id="ref-dorgo2018" class="csl-entry" role="listitem">
+Dorgo, G., &amp; Abonyi, J. (2018). Sequence mining based alarm suppression. <em>IEEE Access</em>, <em>6</em>.
+</div>
+<div id="ref-han2022" class="csl-entry" role="listitem">
+Han, J., Pei, J., &amp; Tong, H. (2022). <em>Data mining: Concepts and techniques</em> (4th edn). Morgan Kaufmann.
+</div>
+<div id="ref-han2000" class="csl-entry" role="listitem">
+Han, J., Pei, J., &amp; Yin, Y. (2000). Mining frequent patterns without candidate generation. <em>Proceedings of the 2000 ACM SIGMOD International Conference on Management of Data</em>, 1–12.
+</div>
+<div id="ref-park1995" class="csl-entry" role="listitem">
+Park, J. S., Chen, M.-S., &amp; Yu, P. S. (1995). An effective hash-based algorithm for mining association rules. <em>Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data</em>, 175–186.
+</div>
+<div id="ref-pasquier1999" class="csl-entry" role="listitem">
+Pasquier, N., Bastide, Y., Taouil, R., &amp; Lakhal, L. (1999). Discovering frequent closed itemsets for association rules. <em>Database Theory – ICDT’99, Lecture Notes in Computer Science</em>, <em>1540</em>, 398–416.
+</div>
+<div id="ref-pei2001" class="csl-entry" role="listitem">
+Pei, J., Han, J., Mortazavi-Asl, B., Pinto, H., Chen, Q., Dayal, U., &amp; Hsu, M.-C. (2001). <span>PrefixSpan</span>: Mining sequential patterns efficiently by prefix-projected pattern growth. <em>Proceedings of the 17th International Conference on Data Engineering</em>, 215–224.
+</div>
+<div id="ref-piatetsky1991" class="csl-entry" role="listitem">
+Piatetsky-Shapiro, G. (1991). Discovery, analysis, and presentation of strong rules. In G. Piatetsky-Shapiro &amp; W. J. Frawley (Eds), <em>Knowledge discovery in databases</em> (pp. 229–248). AAAI/MIT Press.
+</div>
+<div id="ref-raschka2018" class="csl-entry" role="listitem">
+Raschka, S. (2018). <span>MLxtend</span>: Providing machine learning and data science utilities and extensions to python’s scientific computing stack. <em>Journal of Open Source Software</em>, <em>3</em>(24), 638.
+</div>
+<div id="ref-srikant1995" class="csl-entry" role="listitem">
+Srikant, R., &amp; Agrawal, R. (1995). Mining generalized association rules. <em>Proceedings of the 21st International Conference on Very Large Data Bases</em>, 407–419.
+</div>
+<div id="ref-srikant1996q" class="csl-entry" role="listitem">
+Srikant, R., &amp; Agrawal, R. (1996a). Mining quantitative association rules in large relational tables. <em>Proceedings of the 1996 ACM SIGMOD International Conference on Management of Data</em>, 1–12.
+</div>
+<div id="ref-srikant1996s" class="csl-entry" role="listitem">
+Srikant, R., &amp; Agrawal, R. (1996b). Mining sequential patterns: Generalizations and performance improvements. <em>Advances in Database Technology – EDBT’96, Lecture Notes in Computer Science</em>, <em>1057</em>, 3–17.
+</div>
+<div id="ref-tan2004" class="csl-entry" role="listitem">
+Tan, P.-N., Kumar, V., &amp; Srivastava, J. (2004). Selecting the right objective measure for association analysis. <em>Information Systems</em>, <em>29</em>(4), 293–313.
+</div>
+<div id="ref-wang2016" class="csl-entry" role="listitem">
+Wang, J., Yang, F., Chen, T., &amp; Shah, S. L. (2016). An overview of industrial alarm systems: Main causes for alarm overloading, research status, and open problems. <em>IEEE Transactions on Automation Science and Engineering</em>, <em>13</em>(2), 1045–1061.
+</div>
+<div id="ref-zaki2000" class="csl-entry" role="listitem">
+Zaki, M. J. (2000). Scalable algorithms for association mining. <em>IEEE Transactions on Knowledge and Data Engineering</em>, <em>12</em>(3), 372–390.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/05-clustering.html" class="pagination-link" aria-label="Clustering">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/07-model-evaluation.html" class="pagination-link" aria-label="Foundations of Supervised Learning and Model Evaluation">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/06-association-rules.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/06-association-rules.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

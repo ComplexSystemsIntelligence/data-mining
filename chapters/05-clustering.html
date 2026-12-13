@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Clustering – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/06-association-rules.html" rel="next">
+<link href="../chapters/04-exploratory-analysis.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="5&nbsp; Clustering – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="5&nbsp; Clustering – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/05-clustering.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/05-clustering.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-clustering" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-cluster-concept" id="toc-sec-cluster-concept" class="nav-link active" data-scroll-target="#sec-cluster-concept"><span class="header-section-number">5.1</span> What is a cluster?</a></li>
+  <li><a href="#sec-distances" id="toc-sec-distances" class="nav-link" data-scroll-target="#sec-distances"><span class="header-section-number">5.2</span> Similarity and distance</a>
+  <ul class="collapse">
+  <li><a href="#continuous-variables" id="toc-continuous-variables" class="nav-link" data-scroll-target="#continuous-variables"><span class="header-section-number">5.2.1</span> Continuous variables</a></li>
+  <li><a href="#categorical-and-mixed-variables" id="toc-categorical-and-mixed-variables" class="nav-link" data-scroll-target="#categorical-and-mixed-variables"><span class="header-section-number">5.2.2</span> Categorical and mixed variables</a></li>
+  <li><a href="#distance-between-clusters" id="toc-distance-between-clusters" class="nav-link" data-scroll-target="#distance-between-clusters"><span class="header-section-number">5.2.3</span> Distance between clusters</a></li>
+  </ul></li>
+  <li><a href="#sec-hierarchical" id="toc-sec-hierarchical" class="nav-link" data-scroll-target="#sec-hierarchical"><span class="header-section-number">5.3</span> Hierarchical methods</a>
+  <ul class="collapse">
+  <li><a href="#the-agglomerative-procedure" id="toc-the-agglomerative-procedure" class="nav-link" data-scroll-target="#the-agglomerative-procedure"><span class="header-section-number">5.3.1</span> The agglomerative procedure</a></li>
+  <li><a href="#a-worked-example" id="toc-a-worked-example" class="nav-link" data-scroll-target="#a-worked-example"><span class="header-section-number">5.3.2</span> A worked example</a></li>
+  </ul></li>
+  <li><a href="#sec-partitioning" id="toc-sec-partitioning" class="nav-link" data-scroll-target="#sec-partitioning"><span class="header-section-number">5.4</span> Partitioning methods</a>
+  <ul class="collapse">
+  <li><a href="#the-k-means-algorithm" id="toc-the-k-means-algorithm" class="nav-link" data-scroll-target="#the-k-means-algorithm"><span class="header-section-number">5.4.1</span> The <span class="math inline">\(k\)</span>-means algorithm</a></li>
+  <li><a href="#the-k-medoids-algorithm" id="toc-the-k-medoids-algorithm" class="nav-link" data-scroll-target="#the-k-medoids-algorithm"><span class="header-section-number">5.4.2</span> The <span class="math inline">\(k\)</span>-medoids algorithm</a></li>
+  </ul></li>
+  <li><a href="#sec-fcm" id="toc-sec-fcm" class="nav-link" data-scroll-target="#sec-fcm"><span class="header-section-number">5.5</span> Fuzzy clustering</a>
+  <ul class="collapse">
+  <li><a href="#the-fuzzy-partition-and-the-c-means-objective-function" id="toc-the-fuzzy-partition-and-the-c-means-objective-function" class="nav-link" data-scroll-target="#the-fuzzy-partition-and-the-c-means-objective-function"><span class="header-section-number">5.5.1</span> The fuzzy partition and the <span class="math inline">\(c\)</span>-means objective function</a></li>
+  <li><a href="#conditions-for-the-optimum" id="toc-conditions-for-the-optimum" class="nav-link" data-scroll-target="#conditions-for-the-optimum"><span class="header-section-number">5.5.2</span> Conditions for the optimum</a></li>
+  </ul></li>
+  <li><a href="#sec-gmm" id="toc-sec-gmm" class="nav-link" data-scroll-target="#sec-gmm"><span class="header-section-number">5.6</span> Model-based clustering: Gaussian mixture models</a></li>
+  <li><a href="#sec-dbscan" id="toc-sec-dbscan" class="nav-link" data-scroll-target="#sec-dbscan"><span class="header-section-number">5.7</span> Density-based clustering: DBSCAN</a></li>
+  <li><a href="#sec-som" id="toc-sec-som" class="nav-link" data-scroll-target="#sec-som"><span class="header-section-number">5.8</span> Self-organising maps</a></li>
+  <li><a href="#sec-cluster-validation" id="toc-sec-cluster-validation" class="nav-link" data-scroll-target="#sec-cluster-validation"><span class="header-section-number">5.9</span> Evaluating a clustering</a></li>
+  <li><a href="#sec-clustering-practice" id="toc-sec-clustering-practice" class="nav-link" data-scroll-target="#sec-clustering-practice"><span class="header-section-number">5.10</span> Practice: customer segmentation and operating states</a>
+  <ul class="collapse">
+  <li><a href="#segmenting-the-pannonshop-customers" id="toc-segmenting-the-pannonshop-customers" class="nav-link" data-scroll-target="#segmenting-the-pannonshop-customers"><span class="header-section-number">5.10.1</span> Segmenting the PannonShop customers</a></li>
+  <li><a href="#operating-states-of-the-pannon-plant" id="toc-operating-states-of-the-pannon-plant" class="nav-link" data-scroll-target="#operating-states-of-the-pannon-plant"><span class="header-section-number">5.10.2</span> Operating states of the Pannon Plant</a></li>
+  <li><a href="#a-self-organising-map-of-the-customers" id="toc-a-self-organising-map-of-the-customers" class="nav-link" data-scroll-target="#a-self-organising-map-of-the-customers"><span class="header-section-number">5.10.3</span> A self-organising map of the customers</a></li>
+  </ul></li>
+  <li><a href="#sec-clustering-summary" id="toc-sec-clustering-summary" class="nav-link" data-scroll-target="#sec-clustering-summary"><span class="header-section-number">5.11</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/05-clustering.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/05-clustering.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Clustering is the grouping of similar objects without class labels known in advance. This unsupervised learning task lies behind many practical problems, from customer segmentation to the identification of operating states of a plant. The chapter starts from the measurement of similarity and then presents the main families of methods: hierarchical, partitioning (<span class="math inline">\(k\)</span>-means, <span class="math inline">\(k\)</span>-medoids), fuzzy (<span class="math inline">\(c\)</span>-means), model-based (Gaussian mixtures, the EM algorithm), density-based (DBSCAN) and neural network (self-organising map) methods. Finally, we discuss how the quality of a clustering can be judged and how the number of clusters can be chosen.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to choose a distance measure suited to the task and the data type; write down and implement the objective function and the steps of the main clustering algorithms; choose the number of clusters using internal validity indices; and interpret the result of a segmentation in business terms.</p>
+</div>
+<section id="sec-cluster-concept" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-cluster-concept"><span class="header-section-number">5.1</span> What is a cluster?</h2>
+<p>Intuitively, a cluster is a set of objects that are more similar to one another than to objects belonging to other clusters. This definition is deliberately vague: the meaning of “similarity” and of “cluster” depends on the task. <a href="#fig-cluster-shapes" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> shows four typical situations. Compact, spherical clusters are found by almost every method; elongated clusters call for methods that also take the shape of the clusters into account (for example, by using the Mahalanobis distance or a covariance matrix); non-convex, intertwined shapes are recognised by density-based methods or by single-linkage hierarchical clustering; and clusters of different density, together with noise, pose a challenge of their own.</p>
+<div id="fig-cluster-shapes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cluster-shapes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-shapes.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;5.1: Typical cluster shapes: (a) compact, (b) elongated, (c) non-convex, (d) clusters of different density with noise (red points). No single method works well in all four situations."><img src="../figures/build/05-shapes.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cluster-shapes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: Typical cluster shapes: (a) compact, (b) elongated, (c) non-convex, (d) clusters of different density with noise (red points). No single method works well in all four situations.
+</figcaption>
+</figure>
+</div>
+<p>The result of clustering can also take several forms. In <strong>hard</strong> (crisp) clustering, every object belongs to exactly one cluster; in <strong>fuzzy</strong> clustering, every object belongs to every cluster with a membership value between 0 and 1; <strong>probabilistic</strong> clustering yields cluster membership probabilities; and <strong>hierarchical</strong> clustering produces a tree of nested clusters.</p>
+</section>
+<section id="sec-distances" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-distances"><span class="header-section-number">5.2</span> Similarity and distance</h2>
+<section id="continuous-variables" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="continuous-variables"><span class="header-section-number">5.2.1</span> Continuous variables</h3>
+<p>Dissimilarity between objects is most often measured by a <strong>distance function</strong> <span class="math inline">\(d(\mathbf{x}_i,\mathbf{x}_j)\)</span>, which is non-negative, symmetric, zero only for identical points, and satisfies the triangle inequality. The best known is the family of <strong>Minkowski distances</strong>:</p>
+<p><span id="eq-minkowski"><span class="math display">\[
+d_p(\mathbf{x}_i,\mathbf{x}_j) = \left(\sum_{l=1}^{n}\lvert x_{il}-x_{jl}\rvert^{p}\right)^{1/p},
+\tag{5.1}\]</span></span></p>
+<p>whose special cases are the Euclidean distance for <span class="math inline">\(p=2\)</span>, the city-block (Manhattan) distance for <span class="math inline">\(p=1\)</span> and the Chebyshev distance, <span class="math inline">\(\max_l\lvert x_{il}-x_{jl}\rvert\)</span>, for <span class="math inline">\(p\to\infty\)</span>. Minkowski distances are sensitive to the scale of the variables, so the variables usually have to be standardised before they are used (see <a href="03-data-preparation.html#sec-transformations" class="quarto-xref"><span>Section 3.5</span></a>).</p>
+<p>The <strong>Mahalanobis distance</strong> <span class="citation" data-cites="mahalanobis1936">(<a href="../references.html#ref-mahalanobis1936" role="doc-biblioref">Mahalanobis, 1936</a>)</span> also takes into account the standard deviations of the variables and their correlations with one another:</p>
+<p><span id="eq-mahalanobis"><span class="math display">\[
+d_M(\mathbf{x}_i,\mathbf{x}_j) = \sqrt{(\mathbf{x}_i-\mathbf{x}_j)^\top\mathbf{C}^{-1}(\mathbf{x}_i-\mathbf{x}_j)},
+\tag{5.2}\]</span></span></p>
+<p>where <span class="math inline">\(\mathbf{C}\)</span> is the covariance matrix. If <span class="math inline">\(\mathbf{C}\)</span> is the identity matrix, we obtain the Euclidean distance; if it is diagonal, the standardised Euclidean distance. The Mahalanobis distance turns elongated, correlated clusters into “spheres”, and it also underlies the anomaly detection methods of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>.</p>
+<p>For texts, shopping baskets and other objects described by many variables that are mostly zero, the usual choice is the <strong>cosine similarity</strong>, the cosine of the angle between the two vectors, <span class="math inline">\(\cos\theta = \mathbf{x}_i^\top\mathbf{x}_j /
+(\lVert\mathbf{x}_i\rVert\lVert\mathbf{x}_j\rVert)\)</span>; it does not depend on the length of the vectors and compares only their “direction”.</p>
+</section>
+<section id="categorical-and-mixed-variables" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="categorical-and-mixed-variables"><span class="header-section-number">5.2.2</span> Categorical and mixed variables</h3>
+<p>For binary variables (for example, whether a customer bought a given product), the comparison of two objects can be described by a <span class="math inline">\(2\times 2\)</span> frequency table: <span class="math inline">\(a\)</span> is the number of variables equal to 1 in both objects, <span class="math inline">\(d\)</span> the number equal to 0 in both, and <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span> the numbers of mismatches. The <strong>simple matching coefficient</strong> <span class="math inline">\((a+d)/(a+b+c+d)\)</span> also counts shared zeros as matches. For shopping baskets this is misleading – two customers do not become similar because neither of them bought an Advent wreath – so the appropriate measure here is the <strong>Jaccard coefficient</strong>, <span class="math inline">\(a/(a+b+c)\)</span>, which ignores joint absences.</p>
+<p>For variables of mixed types, <strong>Gower’s similarity</strong> <span class="citation" data-cites="gower1971">(<a href="../references.html#ref-gower1971" role="doc-biblioref">Gower, 1971</a>)</span> computes a similarity in <span class="math inline">\([0,1]\)</span> for each variable – <span class="math inline">\(1 - \lvert x_{il}-x_{jl}\rvert / R_l\)</span> for a numerical variable, where <span class="math inline">\(R_l\)</span> is the range of the variable, and 1 for a match and 0 for a mismatch for a categorical one – and averages these (with weights).</p>
+</section>
+<section id="distance-between-clusters" class="level3" data-number="5.2.3">
+<h3 data-number="5.2.3" class="anchored" data-anchor-id="distance-between-clusters"><span class="header-section-number">5.2.3</span> Distance between clusters</h3>
+<p>Hierarchical methods also require a definition of the distance between two <em>clusters</em> (<a href="#fig-linkage" class="quarto-xref">Figure&nbsp;<span>5.2</span></a>). <strong>Single linkage</strong> uses the closest pair of points, <strong>complete linkage</strong> the most distant pair, <strong>average linkage</strong> the average distance over all pairs of points, and the <strong>centroid</strong> method the distance between the cluster centres. <strong>Ward’s method</strong> <span class="citation" data-cites="ward1963">(<a href="../references.html#ref-ward1963" role="doc-biblioref">Ward, 1963</a>)</span> merges the two clusters whose merger increases the within-cluster sum of squared deviations the least.</p>
+<div id="fig-linkage" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-linkage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-linkage.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;5.2: Distances between clusters. Single linkage tends to form long, chain-like clusters, complete linkage favours compact clusters, and average linkage is a compromise between the two."><img src="../figures/build/05-linkage.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-linkage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: Distances between clusters. Single linkage tends to form long, chain-like clusters, complete linkage favours compact clusters, and average linkage is a compromise between the two.
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="sec-hierarchical" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-hierarchical"><span class="header-section-number">5.3</span> Hierarchical methods</h2>
+<section id="the-agglomerative-procedure" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="the-agglomerative-procedure"><span class="header-section-number">5.3.1</span> The agglomerative procedure</h3>
+<p><strong>Agglomerative</strong> hierarchical clustering starts with every object as a separate cluster and then, step by step, merges the two closest clusters until a single cluster remains. The order of the mergers and the distances at which they occur are shown by the <strong>dendrogram</strong> (tree diagram); “cutting” the dendrogram at a given height yields the desired number of clusters.</p>
+<p>After a merger, the distance of the new cluster from the others need not be recomputed from the original points: each of the linkage rules above can be written in the form of the <strong>Lance–Williams formula</strong> <span class="citation" data-cites="lance1967">(<a href="../references.html#ref-lance1967" role="doc-biblioref">Lance &amp; Williams, 1967</a>)</span>. If clusters <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> are merged, the distance of the new cluster from a third cluster <span class="math inline">\(k\)</span> is</p>
+<p><span id="eq-lance-williams"><span class="math display">\[
+d_{(ij)k} = \alpha_i\,d_{ik} + \alpha_j\,d_{jk} + \beta\,d_{ij} + \gamma\,\lvert d_{ik}-d_{jk}\rvert .
+\tag{5.3}\]</span></span></p>
+<div id="tbl-lance-williams" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lance-williams-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5.1: Coefficients of the Lance–Williams formula for some linkage rules (<span class="math inline">\(n_i\)</span> is the size of cluster <span class="math inline">\(i\)</span>; <span class="math inline">\(\alpha_j\)</span> is obtained from the formula for <span class="math inline">\(\alpha_i\)</span> by swapping <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>).
+</figcaption>
+<div aria-describedby="tbl-lance-williams-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;"><span class="math inline">\(\alpha_i\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\beta\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\gamma\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">single linkage</td>
+<td style="text-align: left;"><span class="math inline">\(1/2\)</span></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><span class="math inline">\(-1/2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">complete linkage</td>
+<td style="text-align: left;"><span class="math inline">\(1/2\)</span></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><span class="math inline">\(+1/2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">average linkage</td>
+<td style="text-align: left;"><span class="math inline">\(n_i/(n_i+n_j)\)</span></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ward (for squared Euclidean distances)</td>
+<td style="text-align: left;"><span class="math inline">\((n_i+n_k)/(n_i+n_j+n_k)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-n_k/(n_i+n_j+n_k)\)</span></td>
+<td style="text-align: left;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>For single linkage, for example, <span class="math inline">\(d_{(ij)k} = \tfrac12 d_{ik} + \tfrac12 d_{jk} - \tfrac12\lvert d_{ik}-d_{jk}\rvert = \min(d_{ik}, d_{jk})\)</span>, as expected from the definition of single linkage.</p>
+<p><strong>Divisive</strong> hierarchical methods proceed the other way round: they start from a single cluster and, step by step, split the most heterogeneous cluster in two <span class="citation" data-cites="kaufman1990">(<a href="../references.html#ref-kaufman1990" role="doc-biblioref">Kaufman &amp; Rousseeuw, 1990</a>)</span>. They are computationally more demanding and are therefore used less often.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Algorithm summary: agglomerative hierarchical clustering
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Compute the matrix of pairwise distances between the objects; initially every object is a separate cluster.</li>
+<li>Find the two closest clusters and merge them; record the merging distance.</li>
+<li>Update the distances of the new cluster from the others using the Lance–Williams formula (<a href="#eq-lance-williams" class="quarto-xref">Equation&nbsp;<span>5.3</span></a>).</li>
+<li>Repeat steps 2–3 until one cluster remains; display the result as a dendrogram and cut it at the desired height.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="a-worked-example" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="a-worked-example"><span class="header-section-number">5.3.2</span> A worked example</h3>
+<p>Let us take the seven points in the plane from the companion package and follow the single-linkage procedure step by step. First we compute the distance matrix:</p>
+<div id="55f54c80" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.spatial.distance <span class="im">import</span> pdist, squareform</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> linkage, dendrogram</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> dm.points_mini()</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>Dm <span class="op">=</span> pd.DataFrame(squareform(pdist(P)), index<span class="op">=</span>P.index, columns<span class="op">=</span>P.index)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Dm.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">A</th>
+<th data-quarto-table-cell-role="th">B</th>
+<th data-quarto-table-cell-role="th">C</th>
+<th data-quarto-table-cell-role="th">D</th>
+<th data-quarto-table-cell-role="th">E</th>
+<th data-quarto-table-cell-role="th">F</th>
+<th data-quarto-table-cell-role="th">G</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>0.00</td>
+<td>1.12</td>
+<td>3.61</td>
+<td>7.21</td>
+<td>4.72</td>
+<td>5.32</td>
+<td>4.30</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>1.12</td>
+<td>0.00</td>
+<td>2.50</td>
+<td>6.10</td>
+<td>3.61</td>
+<td>4.24</td>
+<td>3.20</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">C</th>
+<td>3.61</td>
+<td>2.50</td>
+<td>0.00</td>
+<td>3.61</td>
+<td>1.12</td>
+<td>1.80</td>
+<td>0.71</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">D</th>
+<td>7.21</td>
+<td>6.10</td>
+<td>3.61</td>
+<td>0.00</td>
+<td>2.50</td>
+<td>2.06</td>
+<td>2.92</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">E</th>
+<td>4.72</td>
+<td>3.61</td>
+<td>1.12</td>
+<td>2.50</td>
+<td>0.00</td>
+<td>1.00</td>
+<td>0.50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F</th>
+<td>5.32</td>
+<td>4.24</td>
+<td>1.80</td>
+<td>2.06</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>1.12</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">G</th>
+<td>4.30</td>
+<td>3.20</td>
+<td>0.71</td>
+<td>2.92</td>
+<td>0.50</td>
+<td>1.12</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The smallest distance is between points <span class="math inline">\(E\)</span> and <span class="math inline">\(G\)</span> (0.50), so these are merged first. With single linkage, the distance of the cluster <span class="math inline">\(\{E,G\}\)</span> from a third point is the minimum of the two distances; so in the next step point <span class="math inline">\(C\)</span> joins (at a distance of 0.71 from <span class="math inline">\(G\)</span>), followed by point <span class="math inline">\(F\)</span> (at a distance of 1.00 from <span class="math inline">\(E\)</span>). Next, points <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> merge (1.12), point <span class="math inline">\(D\)</span> joins the four-element cluster through <span class="math inline">\(F\)</span> (2.06), and finally the two remaining clusters merge at the distance of the pair <span class="math inline">\(B\)</span>–<span class="math inline">\(C\)</span> (2.50). The complete order of the mergers is given by the <code>linkage</code> function: each row is a merger, the first two columns are the indices of the merged clusters (indices from 7 upwards denote clusters created earlier), the third is the merging distance and the fourth the size of the new cluster.</p>
+<div id="39647bf8" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Z_single <span class="op">=</span> linkage(P, method<span class="op">=</span><span class="st">"single"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(Z_single, columns<span class="op">=</span>[<span class="st">"cluster_1"</span>, <span class="st">"cluster_2"</span>, <span class="st">"distance"</span>, <span class="st">"size"</span>]).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">cluster_1</th>
+<th data-quarto-table-cell-role="th">cluster_2</th>
+<th data-quarto-table-cell-role="th">distance</th>
+<th data-quarto-table-cell-role="th">size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>4.0</td>
+<td>6.0</td>
+<td>0.50</td>
+<td>2.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2.0</td>
+<td>7.0</td>
+<td>0.71</td>
+<td>3.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>5.0</td>
+<td>8.0</td>
+<td>1.00</td>
+<td>4.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.12</td>
+<td>2.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>3.0</td>
+<td>9.0</td>
+<td>2.06</td>
+<td>5.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>10.0</td>
+<td>11.0</td>
+<td>2.50</td>
+<td>7.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="cell-fig-dendrogram" class="cell" data-fig-height="2.8" data-fig-width="7" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, m <span class="kw">in</span> <span class="bu">zip</span>(ax, [<span class="st">"single"</span>, <span class="st">"complete"</span>]):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> linkage(P, method<span class="op">=</span>m)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    dendrogram(Z, labels<span class="op">=</span><span class="bu">list</span>(P.index), ax<span class="op">=</span>a, color_threshold<span class="op">=</span><span class="dv">0</span>, above_threshold_color<span class="op">=</span>dm.PE_BLUE)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    a.axhline(Z[<span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>] <span class="op">*</span> <span class="fl">0.8</span> <span class="cf">if</span> m <span class="op">==</span> <span class="st">"single"</span> <span class="cf">else</span> Z[<span class="op">-</span><span class="dv">2</span>, <span class="dv">2</span>] <span class="op">*</span> <span class="fl">1.05</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    a.set_title(<span class="st">"single linkage"</span> <span class="cf">if</span> m <span class="op">==</span> <span class="st">"single"</span> <span class="cf">else</span> <span class="st">"complete linkage"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"merging distance"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-dendrogram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dendrogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-clustering_files/figure-html/fig-dendrogram-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;5.3: Dendrogram of the seven points with single linkage (left) and complete linkage (right). The dashed line marks a cut that yields two clusters."><img src="05-clustering_files/figure-html/fig-dendrogram-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dendrogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Dendrogram of the seven points with single linkage (left) and complete linkage (right). The dashed line marks a cut that yields two clusters.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two dendrograms show the same natural clusters (<span class="math inline">\(\{A,B\}\)</span> and the remaining points), but the merging distances and the position of point <span class="math inline">\(D\)</span> differ: complete linkage absorbs the distant point <span class="math inline">\(D\)</span> only at a large distance, which can help in recognising outliers.</p>
+</section>
+</section>
+<section id="sec-partitioning" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-partitioning"><span class="header-section-number">5.4</span> Partitioning methods</h2>
+<section id="the-k-means-algorithm" class="level3" data-number="5.4.1">
+<h3 data-number="5.4.1" class="anchored" data-anchor-id="the-k-means-algorithm"><span class="header-section-number">5.4.1</span> The <span class="math inline">\(k\)</span>-means algorithm</h3>
+<p>The <strong><span class="math inline">\(k\)</span>-means</strong> method divides the data into a predefined number <span class="math inline">\(c\)</span> of clusters so that the within-cluster sum of squared deviations is minimal:</p>
+<p><span id="eq-kmeans-objective"><span class="math display">\[
+J = \sum_{i=1}^{c}\sum_{\mathbf{x}_k\in G_i}\lVert\mathbf{x}_k - \mathbf{v}_i\rVert^2,
+\tag{5.4}\]</span></span></p>
+<p>where <span class="math inline">\(G_i\)</span> is the <span class="math inline">\(i\)</span>th cluster and <span class="math inline">\(\mathbf{v}_i\)</span> its centre (centroid). Finding the global optimum of this problem is hard (NP-hard), so a simple iterative procedure, Lloyd’s algorithm, is used <span class="citation" data-cites="lloyd1982 macqueen1967">(<a href="../references.html#ref-lloyd1982" role="doc-biblioref">Lloyd, 1982</a>; <a href="../references.html#ref-macqueen1967" role="doc-biblioref">MacQueen, 1967</a>)</span>, which alternates two steps (<a href="#fig-kmeans-iterations" class="quarto-xref">Figure&nbsp;<span>5.4</span></a>):</p>
+<ol type="1">
+<li><strong>Assignment</strong>: assign every object to the nearest centre.</li>
+<li><strong>Update</strong>: set every centre to the mean of the objects assigned to it, <span class="math inline">\(\mathbf{v}_i = \frac{1}{\lvert G_i\rvert}\sum_{\mathbf{x}_k\in G_i}\mathbf{x}_k\)</span>.</li>
+</ol>
+<p>Both steps decrease <span class="math inline">\(J\)</span> (more precisely, they do not increase it): the assignment is optimal for fixed centres, and the update is optimal for a fixed assignment (the sum of squared deviations is minimised by the mean). Since the number of possible assignments is finite, the algorithm stops after a finite number of steps – but only at a <strong>local</strong> minimum, which depends on the initial centres. It is therefore advisable to run the algorithm from several starting points and to choose the starting points with the <strong><span class="math inline">\(k\)</span>-means++</strong> procedure, which, after the first centre, draws each further centre with probability proportional to the squared distance from the centres already chosen <span class="citation" data-cites="arthur2007">(<a href="../references.html#ref-arthur2007" role="doc-biblioref">Arthur &amp; Vassilvitskii, 2007</a>)</span>.</p>
+<div id="fig-kmeans-iterations" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kmeans-iterations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-kmeans.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;5.4: The k-means algorithm started from deliberately poor initial centres (×). (a) The first assignment, (b) the state after the first update, (c) convergence; the lines show the paths of the centres. The objective J decreases at every step."><img src="../figures/build/05-kmeans.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kmeans-iterations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.4: The <span class="math inline">\(k\)</span>-means algorithm started from deliberately poor initial centres (×). (a) The first assignment, (b) the state after the first update, (c) convergence; the lines show the paths of the centres. The objective <span class="math inline">\(J\)</span> decreases at every step.
+</figcaption>
+</figure>
+</div>
+<p><span class="math inline">\(k\)</span>-means is fast (<span class="math inline">\(O(Nc\,n)\)</span> per step), simple and scales well to large data sets. Its limitations stem from its objective function: it assumes spherical clusters of similar size, it is sensitive to outliers (because of the mean), and the number of clusters has to be specified in advance.</p>
+<div id="147a7af0" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kmeans_own(X, c, max_iter<span class="op">=</span><span class="dv">100</span>, seed<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""NumPy implementation of Lloyd's algorithm (with k-means++ initialisation)."""</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> [X[rng.integers(<span class="bu">len</span>(X))]]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, c):                              <span class="co"># k-means++ initial centres</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        d2 <span class="op">=</span> np.<span class="bu">min</span>(((X[:, <span class="va">None</span>, :] <span class="op">-</span> np.array(V)[<span class="va">None</span>]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        V.append(X[rng.choice(<span class="bu">len</span>(X), p<span class="op">=</span>d2 <span class="op">/</span> d2.<span class="bu">sum</span>())])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> np.array(V)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> it <span class="kw">in</span> <span class="bu">range</span>(max_iter):</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        D2 <span class="op">=</span> ((X[:, <span class="va">None</span>, :] <span class="op">-</span> V[<span class="va">None</span>]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>)  <span class="co"># N x c squared distances</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        lab <span class="op">=</span> D2.argmin(<span class="dv">1</span>)                             <span class="co"># assignment</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        V_new <span class="op">=</span> np.array([X[lab <span class="op">==</span> i].mean(<span class="dv">0</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(c)])  <span class="co"># update</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.allclose(V_new, V):</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        V <span class="op">=</span> V_new</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    J <span class="op">=</span> D2[np.arange(<span class="bu">len</span>(X)), lab].<span class="bu">sum</span>()</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> lab, V, J, it <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>lab, V, J, it <span class="op">=</span> kmeans_own(P.to_numpy(), c<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"labels:"</span>, <span class="bu">dict</span>(<span class="bu">zip</span>(P.index, lab.tolist())), <span class="ss">f"  J = </span><span class="sc">{</span>J<span class="sc">:.2f}</span><span class="ss">, iterations: </span><span class="sc">{</span>it<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>labels: {'A': 1, 'B': 1, 'C': 0, 'D': 0, 'E': 0, 'F': 0, 'G': 0}   J = 8.52, iterations: 2</code></pre>
+</div>
+</div>
+</section>
+<section id="the-k-medoids-algorithm" class="level3" data-number="5.4.2">
+<h3 data-number="5.4.2" class="anchored" data-anchor-id="the-k-medoids-algorithm"><span class="header-section-number">5.4.2</span> The <span class="math inline">\(k\)</span>-medoids algorithm</h3>
+<p>The <strong><span class="math inline">\(k\)</span>-medoids</strong> method <span class="citation" data-cites="kaufman1990">(<a href="../references.html#ref-kaufman1990" role="doc-biblioref">Kaufman &amp; Rousseeuw, 1990</a>)</span> restricts the centres to actual objects of the cluster, the <strong>medoids</strong> – the object whose total distance from the other members of the cluster is minimal. This has two advantages: the method works with any distance or dissimilarity matrix (no mean has to be computed, so it can also be applied to categorical or mixed data), and it is less sensitive to outliers. The classical PAM (Partitioning Around Medoids) algorithm improves the medoids by swaps as long as the total distance decreases; the price is a higher computational cost.</p>
+</section>
+</section>
+<section id="sec-fcm" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-fcm"><span class="header-section-number">5.5</span> Fuzzy clustering</h2>
+<p>In reality, the boundary between clusters is often not sharp: the behaviour of a customer may lie halfway between that of an occasional and a loyal customer, and an operating state may be a transition between two modes of operation. <strong>Fuzzy clustering</strong> expresses this with membership values (<a href="#fig-fcm-membership" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>).</p>
+<section id="the-fuzzy-partition-and-the-c-means-objective-function" class="level3" data-number="5.5.1">
+<h3 data-number="5.5.1" class="anchored" data-anchor-id="the-fuzzy-partition-and-the-c-means-objective-function"><span class="header-section-number">5.5.1</span> The fuzzy partition and the <span class="math inline">\(c\)</span>-means objective function</h3>
+<p>Let <span class="math inline">\(\mathbf{U} = [\mu_{ik}] \in [0,1]^{c\times N}\)</span> be the <strong>fuzzy partition matrix</strong>, where <span class="math inline">\(\mu_{ik}\)</span> is the membership value of the <span class="math inline">\(k\)</span>th object in the <span class="math inline">\(i\)</span>th cluster. The conditions of a fuzzy partition are that every membership value lies in the interval <span class="math inline">\([0,1]\)</span>, the membership values of every object sum to 1 (<span class="math inline">\(\sum_{i=1}^{c}\mu_{ik} = 1\)</span>), and no cluster is empty or contains all objects with full membership (<span class="math inline">\(0 &lt; \sum_{k=1}^{N}\mu_{ik} &lt; N\)</span>). The <strong>fuzzy <span class="math inline">\(c\)</span>-means</strong> (FCM) algorithm is based on the idea of <span class="citation" data-cites="dunn1973">Dunn (<a href="../references.html#ref-dunn1973" role="doc-biblioref">1973</a>)</span>, and its general form was developed by <span class="citation" data-cites="bezdek1981">Bezdek (<a href="../references.html#ref-bezdek1981" role="doc-biblioref">1981</a>)</span>. Its objective function is a version of the <span class="math inline">\(k\)</span>-means objective (<a href="#eq-kmeans-objective" class="quarto-xref">Equation&nbsp;<span>5.4</span></a>) weighted by the membership values:</p>
+<p><span id="eq-fcm-objective"><span class="math display">\[
+J_m(\mathbf{U},\mathbf{V}) = \sum_{i=1}^{c}\sum_{k=1}^{N}\mu_{ik}^{m}\,D_{ik}^2,
+\qquad D_{ik}^2 = (\mathbf{x}_k-\mathbf{v}_i)^\top\mathbf{A}(\mathbf{x}_k-\mathbf{v}_i),
+\tag{5.5}\]</span></span></p>
+<p>where <span class="math inline">\(m&gt;1\)</span> is the <strong>fuzzy exponent</strong> and <span class="math inline">\(\mathbf{A}\)</span> is a symmetric, positive definite matrix that defines the distance (<span class="math inline">\(\mathbf{A} = \mathbf{I}\)</span> gives the Euclidean distance). The larger <span class="math inline">\(m\)</span>, the “blurrier” the clusters; as <span class="math inline">\(m\to 1\)</span>, we recover the hard partition of <span class="math inline">\(k\)</span>-means. In practice <span class="math inline">\(m=2\)</span> is used most often.</p>
+</section>
+<section id="conditions-for-the-optimum" class="level3" data-number="5.5.2">
+<h3 data-number="5.5.2" class="anchored" data-anchor-id="conditions-for-the-optimum"><span class="header-section-number">5.5.2</span> Conditions for the optimum</h3>
+<p>The objective function is minimised subject to the constraints <span class="math inline">\(\sum_i\mu_{ik}=1\)</span>. For fixed <span class="math inline">\(\mathbf{V}\)</span>, a separate Lagrangian is written for every object <span class="math inline">\(k\)</span>:</p>
+<p><span class="math display">\[
+\mathcal{L}_k = \sum_{i=1}^{c}\mu_{ik}^{m}D_{ik}^2 - \lambda_k\Bigl(\sum_{i=1}^{c}\mu_{ik}-1\Bigr),
+\qquad
+\frac{\partial\mathcal{L}_k}{\partial\mu_{ik}} = m\,\mu_{ik}^{m-1}D_{ik}^2 - \lambda_k = 0 .
+\]</span></p>
+<p>Hence <span class="math inline">\(\mu_{ik} = \left(\lambda_k/(m D_{ik}^2)\right)^{1/(m-1)}\)</span>; expressing <span class="math inline">\(\lambda_k\)</span> from the sum constraint gives the update rule for the membership values. For the centres, the condition <span class="math inline">\(\partial J_m/\partial\mathbf{v}_i = \mathbf{0}\)</span> yields the weighted mean:</p>
+<p><span id="eq-fcm-update"><span class="math display">\[
+\mu_{ik} = \frac{1}{\sum_{j=1}^{c}\left(D_{ik}/D_{jk}\right)^{2/(m-1)}},
+\qquad
+\mathbf{v}_i = \frac{\sum_{k=1}^{N}\mu_{ik}^{m}\,\mathbf{x}_k}{\sum_{k=1}^{N}\mu_{ik}^{m}} .
+\tag{5.6}\]</span></span></p>
+<div id="fig-fcm-membership" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fcm-membership-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-fcm.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5.5: Fuzzy membership functions in one dimension for two cluster centres (×, v_1=1, v_2=5). With m=2 the membership changes gradually; with a smaller fuzzy exponent (m=1.3) it becomes sharper, and in the limit m\to 1 we obtain the hard assignment of k-means."><img src="../figures/build/05-fcm.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fcm-membership-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.5: Fuzzy membership functions in one dimension for two cluster centres (×, <span class="math inline">\(v_1=1\)</span>, <span class="math inline">\(v_2=5\)</span>). With <span class="math inline">\(m=2\)</span> the membership changes gradually; with a smaller fuzzy exponent (<span class="math inline">\(m=1.3\)</span>) it becomes sharper, and in the limit <span class="math inline">\(m\to 1\)</span> we obtain the hard assignment of <span class="math inline">\(k\)</span>-means.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Algorithm summary: fuzzy <span class="math inline">\(c\)</span>-means
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Choose the number of clusters (<span class="math inline">\(c\)</span>), the fuzzy exponent (<span class="math inline">\(m\)</span>, typically 2), the distance norm (<span class="math inline">\(\mathbf{A}\)</span>) and the stopping threshold (<span class="math inline">\(\varepsilon\)</span>); initialise <span class="math inline">\(\mathbf{U}\)</span> randomly so that it satisfies the partition conditions.</li>
+<li>Compute the centres (right-hand side of <a href="#eq-fcm-update" class="quarto-xref">Equation&nbsp;<span>5.6</span></a>).</li>
+<li>Compute the distances (<span class="math inline">\(D_{ik}\)</span>) and the new membership values (left-hand side of <a href="#eq-fcm-update" class="quarto-xref">Equation&nbsp;<span>5.6</span></a>).</li>
+<li>Repeat steps 2–3 until <span class="math inline">\(\max_{ik}\lvert\mu_{ik}^{(t)}-\mu_{ik}^{(t-1)}\rvert &lt; \varepsilon\)</span>.</li>
+</ol>
+</div>
+</div>
+<p>With the Euclidean norm, FCM, like <span class="math inline">\(k\)</span>-means, looks for spherical clusters. The <strong>Gustafson–Kessel algorithm</strong> <span class="citation" data-cites="gustafson1979">(<a href="../references.html#ref-gustafson1979" role="doc-biblioref">Gustafson &amp; Kessel, 1979</a>)</span> assigns to every cluster its own adaptive norm (a matrix <span class="math inline">\(\mathbf{A}_i\)</span> derived from a fuzzy covariance matrix), so it also recognises elongated, hyperplane-like clusters; this is particularly useful for identifying locally linear models of process data. Further variants of fuzzy clustering and their applications in system identification are discussed in detail by <span class="citation" data-cites="abonyi2007">Abonyi &amp; Feil (<a href="../references.html#ref-abonyi2007" role="doc-biblioref">2007</a>)</span>.</p>
+<div id="40912dbf" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fcm(X, c, m<span class="op">=</span><span class="fl">2.0</span>, max_iter<span class="op">=</span><span class="dv">200</span>, eps<span class="op">=</span><span class="fl">1e-6</span>, seed<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Fuzzy c-means (Euclidean norm). Returns: U (c x N), V (c x n), J."""</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    U <span class="op">=</span> rng.random((c, <span class="bu">len</span>(X)))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    U <span class="op">/=</span> U.<span class="bu">sum</span>(<span class="dv">0</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(max_iter):</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        W <span class="op">=</span> U <span class="op">**</span> m</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        V <span class="op">=</span> W <span class="op">@</span> X <span class="op">/</span> W.<span class="bu">sum</span>(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)                     <span class="co"># centres</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        D <span class="op">=</span> np.sqrt(((X[<span class="va">None</span>, :, :] <span class="op">-</span> V[:, <span class="va">None</span>, :]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>)) <span class="op">+</span> <span class="fl">1e-12</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        U_new <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> ((D[:, <span class="va">None</span>, :] <span class="op">/</span> D[<span class="va">None</span>, :, :]) <span class="op">**</span> (<span class="dv">2</span> <span class="op">/</span> (m <span class="op">-</span> <span class="dv">1</span>))).<span class="bu">sum</span>(<span class="dv">1</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(U_new <span class="op">-</span> U)) <span class="op">&lt;</span> eps:</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            U <span class="op">=</span> U_new</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        U <span class="op">=</span> U_new</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    J <span class="op">=</span> ((U <span class="op">**</span> m) <span class="op">*</span> D <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> U, V, J</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>U, V, J <span class="op">=</span> fcm(P.to_numpy(), c<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(U.T, index<span class="op">=</span>P.index, columns<span class="op">=</span>[<span class="st">"μ₁"</span>, <span class="st">"μ₂"</span>]).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">μ₁</th>
+<th data-quarto-table-cell-role="th">μ₂</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>0.984</td>
+<td>0.016</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>0.986</td>
+<td>0.014</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">C</th>
+<td>0.195</td>
+<td>0.805</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">D</th>
+<td>0.098</td>
+<td>0.902</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">E</th>
+<td>0.012</td>
+<td>0.988</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F</th>
+<td>0.015</td>
+<td>0.985</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">G</th>
+<td>0.041</td>
+<td>0.959</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The membership values are informative even in the worked example: points <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> clearly belong to one cluster and <span class="math inline">\(E\)</span>, <span class="math inline">\(F\)</span> and <span class="math inline">\(G\)</span> clearly to the other, whereas the membership of point <span class="math inline">\(C\)</span>, which lies between the two clusters, is the least decisive, and the membership of the distant point <span class="math inline">\(D\)</span> also falls short of that of the core points of its cluster. Fuzzy clustering thus also flags uncertain assignments.</p>
+<p>The quality of fuzzy partitions can be measured by the <strong>partition coefficient</strong>, <span class="math inline">\(\mathrm{PC} = \frac1N\sum_{i}\sum_{k}\mu_{ik}^2\)</span> (its value lies between <span class="math inline">\(1/c\)</span> and 1, a larger value indicating a crisper partition), and by the <strong>Xie–Beni index</strong> <span class="citation" data-cites="xie1991">(<a href="../references.html#ref-xie1991" role="doc-biblioref">Xie &amp; Beni, 1991</a>)</span>, which measures the compactness and the separation of the clusters together.</p>
+</section>
+</section>
+<section id="sec-gmm" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="sec-gmm"><span class="header-section-number">5.6</span> Model-based clustering: Gaussian mixture models</h2>
+<p><strong>Model-based</strong> clustering assumes that the data come from a mixture of probability distributions and that every cluster corresponds to a mixture component. The most common choice is the <strong>Gaussian mixture model</strong> (GMM):</p>
+<p><span id="eq-gmm"><span class="math display">\[
+p(\mathbf{x}) = \sum_{i=1}^{c}\pi_i\,\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i),
+\qquad \pi_i\ge 0,\;\; \sum_{i=1}^{c}\pi_i = 1,
+\tag{5.7}\]</span></span></p>
+<p>where <span class="math inline">\(\pi_i\)</span> are the weights of the components, <span class="math inline">\(\boldsymbol{\mu}_i\)</span> their means and <span class="math inline">\(\boldsymbol{\Sigma}_i\)</span> their covariance matrices (the multivariate normal distribution is described in <a href="../appendices/c-probability.html" class="quarto-xref"><span>Appendix C</span></a>). The parameters are estimated by maximum likelihood; since cluster membership is unknown, this is done by the <strong>EM algorithm</strong> (Expectation–Maximisation) <span class="citation" data-cites="dempster1977">(<a href="../references.html#ref-dempster1977" role="doc-biblioref">Dempster et al., 1977</a>)</span>, which alternates two steps:</p>
+<ul>
+<li><strong>E-step</strong>: using the current parameters, compute the probability that each object comes from each component (these are the <em>responsibilities</em>): <span id="eq-em-e"><span class="math display">\[
+\gamma_{ik} = \frac{\pi_i\,\mathcal{N}(\mathbf{x}_k\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)}
+{\sum_{j=1}^{c}\pi_j\,\mathcal{N}(\mathbf{x}_k\mid\boldsymbol{\mu}_j,\boldsymbol{\Sigma}_j)} .
+\tag{5.8}\]</span></span></li>
+<li><strong>M-step</strong>: re-estimate the parameters, weighted by the responsibilities: <span id="eq-em-m"><span class="math display">\[
+N_i = \sum_{k}\gamma_{ik},\quad
+\pi_i = \frac{N_i}{N},\quad
+\boldsymbol{\mu}_i = \frac{1}{N_i}\sum_{k}\gamma_{ik}\mathbf{x}_k,\quad
+\boldsymbol{\Sigma}_i = \frac{1}{N_i}\sum_{k}\gamma_{ik}(\mathbf{x}_k-\boldsymbol{\mu}_i)(\mathbf{x}_k-\boldsymbol{\mu}_i)^\top .
+\tag{5.9}\]</span></span></li>
+</ul>
+<p>The EM algorithm increases (does not decrease) the log-likelihood in every iteration and converges to a local maximum. It is closely related to <span class="math inline">\(k\)</span>-means and FCM: the responsibilities are “soft” membership values, and the centres are weighted means. If every covariance matrix is fixed at <span class="math inline">\(\sigma^2\mathbf{I}\)</span> and <span class="math inline">\(\sigma\to 0\)</span>, we recover <span class="math inline">\(k\)</span>-means.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Correction to the first edition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The first edition characterised the EM algorithm by the properties of its implementation in the WEKA software package (the assumption of independent attributes, automatic determination of the number of clusters). These are settings of a particular implementation, not of the EM algorithm: the general GMM allows arbitrary covariance matrices, and the number of clusters has to be chosen with a model selection criterion.</p>
+</div>
+</div>
+<p>An advantage of the model-based approach is that the number of clusters can be chosen on sound statistical grounds. The <strong>Bayesian information criterion</strong>, <span class="math inline">\(\mathrm{BIC} = -2\ln\hat{L} + p\ln N\)</span> (where <span class="math inline">\(\hat L\)</span> is the maximum likelihood and <span class="math inline">\(p\)</span> the number of estimated parameters), penalises a better fit by the number of parameters; the model with the smallest BIC is chosen.</p>
+</section>
+<section id="sec-dbscan" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="sec-dbscan"><span class="header-section-number">5.7</span> Density-based clustering: DBSCAN</h2>
+<p><strong>DBSCAN</strong> (Density-Based Spatial Clustering of Applications with Noise) <span class="citation" data-cites="ester1996">(<a href="../references.html#ref-ester1996" role="doc-biblioref">Ester et al., 1996</a>)</span> interprets clusters as connected parts of dense regions separated by sparse regions. Its two parameters are the radius of the neighbourhood (<span class="math inline">\(\varepsilon\)</span>) and the minimum number of points required for a neighbourhood to count as “dense” (minPts). It classifies the points into three types (<a href="#fig-dbscan" class="quarto-xref">Figure&nbsp;<span>5.6</span></a>):</p>
+<ul>
+<li><strong>core point</strong>: there are at least minPts points (including itself) in its neighbourhood of radius <span class="math inline">\(\varepsilon\)</span>;</li>
+<li><strong>border point</strong>: not a core point, but lies in the neighbourhood of a core point;</li>
+<li><strong>noise point</strong>: neither.</li>
+</ul>
+<p>Two core points end up in the same cluster if they can be reached from each other by a chain of neighbourhoods; border points join the cluster of a neighbouring core point, and noise points belong to no cluster. DBSCAN recognises clusters of arbitrary shape, the number of clusters need not be specified in advance, and noise is handled separately. Its weakness is that for clusters of different density there is no <span class="math inline">\(\varepsilon\)</span> that suits all of them; this problem is solved by the hierarchical variant, <strong>HDBSCAN</strong> <span class="citation" data-cites="campello2013">(<a href="../references.html#ref-campello2013" role="doc-biblioref">Campello et al., 2013</a>)</span>, which examines the cluster structure at different density levels.</p>
+<div id="fig-dbscan" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dbscan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-dbscan.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;5.6: Point types of DBSCAN with minPts = 4: the neighbourhoods of core points (filled blue) contain enough points, border points (open blue) lie in the neighbourhood of a core point, and noise points (red) belong to no cluster."><img src="../figures/build/05-dbscan.svg" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dbscan-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.6: Point types of DBSCAN with minPts = 4: the neighbourhoods of core points (filled blue) contain enough points, border points (open blue) lie in the neighbourhood of a core point, and noise points (red) belong to no cluster.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-som" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="sec-som"><span class="header-section-number">5.8</span> Self-organising maps</h2>
+<p>The <strong>self-organising map</strong> (SOM) <span class="citation" data-cites="kohonen1982 kohonen2001">(<a href="../references.html#ref-kohonen1982" role="doc-biblioref">Kohonen, 1982</a>, <a href="../references.html#ref-kohonen2001" role="doc-biblioref">2001</a>)</span> is a neural network that maps high-dimensional data onto a two-dimensional (square or hexagonal) grid of neurons so that similar objects are mapped to neighbouring neurons (<a href="#fig-som" class="quarto-xref">Figure&nbsp;<span>5.7</span></a>). Every neuron <span class="math inline">\(j\)</span> has a <strong>prototype vector</strong> <span class="math inline">\(\mathbf{w}_j\in\mathbb{R}^n\)</span>. During training, the objects are taken in random order; for each one we find the <strong>best matching unit</strong> (BMU), <span class="math inline">\(c = \arg\min_j\lVert\mathbf{x}_k-\mathbf{w}_j\rVert\)</span>, and then move the BMU and its grid neighbours towards the object:</p>
+<p><span id="eq-som"><span class="math display">\[
+\mathbf{w}_j \leftarrow \mathbf{w}_j + \alpha(t)\,h_{cj}(t)\,\bigl(\mathbf{x}_k - \mathbf{w}_j\bigr),
+\qquad
+h_{cj}(t) = \exp\!\left(-\frac{\lVert\mathbf{r}_c-\mathbf{r}_j\rVert^2}{2\sigma^2(t)}\right),
+\tag{5.10}\]</span></span></p>
+<p>where <span class="math inline">\(\mathbf{r}_j\)</span> is the position of neuron <span class="math inline">\(j\)</span> on the grid, <span class="math inline">\(\alpha(t)\)</span> the learning rate and <span class="math inline">\(\sigma(t)\)</span> the neighbourhood radius; both decrease during training. At the end of training, the grid is an “imprint” of the input space: the prototypes of neighbouring neurons are similar. Cluster boundaries are made visible by the <strong>U-matrix</strong>, which shows, for every neuron, the average distance from the neighbouring prototypes: large values (ridges) indicate the boundaries between clusters.</p>
+<div id="fig-som" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-som-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/05-som.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;5.7: Training a self-organising map. The neuron closest to the current input vector (BMU) and its grid neighbours move towards the input; the size of the update decreases with distance from the BMU."><img src="../figures/build/05-som.svg" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-som-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.7: Training a self-organising map. The neuron closest to the current input vector (BMU) and its grid neighbours move towards the input; the size of the update decreases with distance from the BMU.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-cluster-validation" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="sec-cluster-validation"><span class="header-section-number">5.9</span> Evaluating a clustering</h2>
+<p>Since there is no “correct answer”, evaluating a clustering is a particular challenge. We distinguish three approaches.</p>
+<p><strong>Internal indices</strong> use only the data and the clustering. The <strong>silhouette coefficient</strong> <span class="citation" data-cites="rousseeuw1987">(<a href="../references.html#ref-rousseeuw1987" role="doc-biblioref">Rousseeuw, 1987</a>)</span> compares, for every object, the average distance within its own cluster (<span class="math inline">\(a_k\)</span>) with the average distance from the points of the nearest other cluster (<span class="math inline">\(b_k\)</span>):</p>
+<p><span id="eq-silhouette"><span class="math display">\[
+s_k = \frac{b_k - a_k}{\max(a_k, b_k)} \in [-1, 1],
+\qquad
+\bar{s} = \frac1N\sum_{k=1}^{N}s_k .
+\tag{5.11}\]</span></span></p>
+<p>A value close to 1 indicates a well-placed object, a value around 0 an object on the boundary of two clusters, and a negative value an object that is probably in the wrong cluster. The <strong>Davies–Bouldin index</strong> <span class="citation" data-cites="davies1979">(<a href="../references.html#ref-davies1979" role="doc-biblioref">Davies &amp; Bouldin, 1979</a>)</span> measures the average “similarity” of pairs of clusters (smaller is better); the <strong>Caliński–Harabasz index</strong> <span class="citation" data-cites="calinski1974">(<a href="../references.html#ref-calinski1974" role="doc-biblioref">Caliński &amp; Harabasz, 1974</a>)</span> measures the ratio of between-cluster to within-cluster dispersion (larger is better).</p>
+<p><strong>External indices</strong> compare the clustering with a known classification – rarely available in practice, but useful for comparing methods and on our simulated data. The <strong>adjusted Rand index</strong> (ARI) <span class="citation" data-cites="hubert1985">(<a href="../references.html#ref-hubert1985" role="doc-biblioref">Hubert &amp; Arabie, 1985</a>)</span> measures the proportion of pairs of objects that the two partitions treat in the same way (both put them in the same cluster or both in different clusters), corrected for the expected value of chance agreement: its value is around 0 for a random partition and 1 for perfect agreement.</p>
+<p><strong>Stability</strong> examines how much the clustering changes when the data are slightly altered (resampling, added noise) – a genuine structure is stable, a random artefact is not.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The number of clusters is not a “given”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Internal indices help in choosing the number of clusters, but they often give no clear answer, and different indices may suggest different numbers. The final decision also depends on the purpose: for a marketing campaign, 4–6 clearly distinguishable segments may be ideal even if the indices suggest 3 or 8.</p>
+</div>
+</div>
+</section>
+<section id="sec-clustering-practice" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="sec-clustering-practice"><span class="header-section-number">5.10</span> Practice: customer segmentation and operating states</h2>
+<section id="segmenting-the-pannonshop-customers" class="level3" data-number="5.10.1">
+<h3 data-number="5.10.1" class="anchored" data-anchor-id="segmenting-the-pannonshop-customers"><span class="header-section-number">5.10.1</span> Segmenting the PannonShop customers</h3>
+<p>We start from the customer-level table produced in <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>. The skewed variables are log-transformed and then standardised – distance-based methods require this.</p>
+<div id="5be45df0" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans, AgglomerativeClustering, DBSCAN</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.mixture <span class="im">import</span> GaussianMixture</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> silhouette_score, davies_bouldin_score, calinski_harabasz_score, adjusted_rand_score</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>shop <span class="op">=</span> dm.load_shop()</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table()</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>feats <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_basket_size"</span>, <span class="st">"avg_quantity"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>         <span class="st">"promo_share"</span>, <span class="st">"share_coffee"</span>, <span class="st">"share_appliance"</span>, <span class="st">"share_kitchen"</span>, <span class="st">"share_decor"</span>, <span class="st">"share_gift"</span>, <span class="st">"share_stationery"</span>]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>Xv <span class="op">=</span> customers[feats].copy()</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_quantity"</span>]:</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    Xv[c] <span class="op">=</span> np.log1p(Xv[c])</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>Zv <span class="op">=</span> StandardScaler().fit_transform(Xv)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>true_seg <span class="op">=</span> (shop.truth[<span class="st">"segment"</span>].reindex(customers.index)    <span class="co"># for evaluation only!</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>            .fillna(<span class="st">"other"</span>).to_numpy())                      <span class="co"># (a few new, one-off customers)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>First we choose the number of clusters on the basis of the internal indices:</p>
+<div id="cell-fig-choosing-k" class="cell" data-fig-height="2.5" data-fig-width="7" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">10</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> []</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> ks:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    km <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Zv)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    results.append({<span class="st">"k"</span>: k, <span class="st">"J"</span>: km.inertia_, <span class="st">"silhouette"</span>: silhouette_score(Zv, km.labels_),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"DB"</span>: davies_bouldin_score(Zv, km.labels_), <span class="st">"ARI"</span>: adjusted_rand_score(true_seg, km.labels_)})</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame(results).set_index(<span class="st">"k"</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, col, c <span class="kw">in</span> <span class="bu">zip</span>(ax, [<span class="st">"J"</span>, <span class="st">"silhouette"</span>, <span class="st">"DB"</span>], dm.PALETTE):</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    a.plot(results.index, results[col], marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span>c)<span class="op">;</span> a.set_title(col)<span class="op">;</span> a.set_xlabel(<span class="st">"number of clusters"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-choosing-k" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-choosing-k-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-clustering_files/figure-html/fig-choosing-k-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;5.8: Choosing the number of clusters for the PannonShop customers: the k-means objective (elbow plot), the silhouette coefficient and the Davies–Bouldin index as functions of the number of clusters."><img src="05-clustering_files/figure-html/fig-choosing-k-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-choosing-k-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.8: Choosing the number of clusters for the PannonShop customers: the <span class="math inline">\(k\)</span>-means objective (elbow plot), the silhouette coefficient and the Davies–Bouldin index as functions of the number of clusters.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="73768998" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>results.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">J</th>
+<th data-quarto-table-cell-role="th">silhouette</th>
+<th data-quarto-table-cell-role="th">DB</th>
+<th data-quarto-table-cell-role="th">ARI</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">k</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>24172.716</td>
+<td>0.236</td>
+<td>1.746</td>
+<td>0.306</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>20333.543</td>
+<td>0.272</td>
+<td>1.423</td>
+<td>0.362</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>17810.954</td>
+<td>0.221</td>
+<td>1.308</td>
+<td>0.564</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>15557.892</td>
+<td>0.254</td>
+<td>1.410</td>
+<td>0.551</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>13939.788</td>
+<td>0.265</td>
+<td>1.350</td>
+<td>0.577</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>12419.768</td>
+<td>0.284</td>
+<td>1.263</td>
+<td>0.498</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>11340.694</td>
+<td>0.296</td>
+<td>1.221</td>
+<td>0.481</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>10478.617</td>
+<td>0.301</td>
+<td>1.243</td>
+<td>0.506</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The curves show a picture typical in practice: the elbow plot has no sharp break, the silhouette coefficient increases slowly over the range examined (the largest value occurs at 9 clusters, but the differences are small), and the Davies–Bouldin index decreases slowly. The internal indices therefore do not single out a clear number of clusters. The ARI column (which we would not know in practice) shows that agreement with the hidden segments is highest for 4–6 clusters. We continue with 5 clusters, which is also manageable from the point of view of interpretability and marketing use, and compare the methods:</p>
+<div id="569545f5" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k-means"</span>: KMeans(n_clusters<span class="op">=</span>c, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zv),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hierarchical (Ward)"</span>: AgglomerativeClustering(n_clusters<span class="op">=</span>c, linkage<span class="op">=</span><span class="st">"ward"</span>).fit_predict(Zv),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hierarchical (average)"</span>: AgglomerativeClustering(n_clusters<span class="op">=</span>c, linkage<span class="op">=</span><span class="st">"average"</span>).fit_predict(Zv),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Gaussian mixture"</span>: GaussianMixture(n_components<span class="op">=</span>c, covariance_type<span class="op">=</span><span class="st">"full"</span>, n_init<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Zv).predict(Zv),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"fuzzy c-means (m=1.3)"</span>: fcm(Zv, c<span class="op">=</span>c, m<span class="op">=</span><span class="fl">1.3</span>, seed<span class="op">=</span><span class="dv">1</span>)[<span class="dv">0</span>].argmax(<span class="dv">0</span>),</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({name: {<span class="st">"silhouette"</span>: silhouette_score(Zv, l), <span class="st">"Davies–Bouldin"</span>: davies_bouldin_score(Zv, l),</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ARI (hidden segments)"</span>: adjusted_rand_score(true_seg, l),</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"smallest cluster"</span>: np.bincount(l).<span class="bu">min</span>()} <span class="cf">for</span> name, l <span class="kw">in</span> models.items()}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">silhouette</th>
+<th data-quarto-table-cell-role="th">Davies–Bouldin</th>
+<th data-quarto-table-cell-role="th">ARI (hidden segments)</th>
+<th data-quarto-table-cell-role="th">smallest cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">k-means</th>
+<td>0.254</td>
+<td>1.410</td>
+<td>0.551</td>
+<td>153.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">hierarchical (Ward)</th>
+<td>0.234</td>
+<td>1.463</td>
+<td>0.466</td>
+<td>163.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hierarchical (average)</th>
+<td>0.276</td>
+<td>1.000</td>
+<td>0.110</td>
+<td>8.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Gaussian mixture</th>
+<td>0.171</td>
+<td>2.039</td>
+<td>0.517</td>
+<td>163.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">fuzzy c-means (m=1.3)</th>
+<td>0.214</td>
+<td>1.592</td>
+<td>0.480</td>
+<td>190.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p><span class="math inline">\(k\)</span>-means, Ward’s method and the Gaussian mixture give partitions of similar quality, whereas average-linkage hierarchical clustering splits off one or two very small clusters (the outlying customers) and leaves the bulk of the customers together – a known property of this linkage rule. The value of a segmentation, however, lies not in the indices but in its interpretability. Let us look at the profiles of the <span class="math inline">\(k\)</span>-means clusters.</p>
+</div>
+<div id="a5318d17" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>lab <span class="op">=</span> models[<span class="st">"k-means"</span>]</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> customers.assign(cluster<span class="op">=</span>lab).groupby(<span class="st">"cluster"</span>).agg(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    customers<span class="op">=</span>(<span class="st">"R_days"</span>, <span class="st">"size"</span>), R_median<span class="op">=</span>(<span class="st">"R_days"</span>, <span class="st">"median"</span>), F_median<span class="op">=</span>(<span class="st">"F_invoices"</span>, <span class="st">"median"</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    M_median_kHUF<span class="op">=</span>(<span class="st">"M_value"</span>, <span class="kw">lambda</span> s: s.median() <span class="op">/</span> <span class="fl">1e3</span>), basket_median_kHUF<span class="op">=</span>(<span class="st">"avg_basket_value"</span>, <span class="kw">lambda</span> s: s.median() <span class="op">/</span> <span class="fl">1e3</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    quantity<span class="op">=</span>(<span class="st">"avg_quantity"</span>, <span class="st">"median"</span>), promo<span class="op">=</span>(<span class="st">"promo_share"</span>, <span class="st">"mean"</span>), appliance<span class="op">=</span>(<span class="st">"share_appliance"</span>, <span class="st">"mean"</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>profile.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">customers</th>
+<th data-quarto-table-cell-role="th">R_median</th>
+<th data-quarto-table-cell-role="th">F_median</th>
+<th data-quarto-table-cell-role="th">M_median_kHUF</th>
+<th data-quarto-table-cell-role="th">basket_median_kHUF</th>
+<th data-quarto-table-cell-role="th">quantity</th>
+<th data-quarto-table-cell-role="th">promo</th>
+<th data-quarto-table-cell-role="th">appliance</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>153</td>
+<td>28.0</td>
+<td>7.0</td>
+<td>7093.86</td>
+<td>925.72</td>
+<td>20.21</td>
+<td>0.11</td>
+<td>0.28</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>560</td>
+<td>329.5</td>
+<td>2.0</td>
+<td>32.61</td>
+<td>18.46</td>
+<td>1.50</td>
+<td>0.12</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>767</td>
+<td>23.0</td>
+<td>11.0</td>
+<td>446.94</td>
+<td>41.08</td>
+<td>1.65</td>
+<td>0.11</td>
+<td>0.18</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>646</td>
+<td>157.5</td>
+<td>4.0</td>
+<td>440.27</td>
+<td>95.33</td>
+<td>2.52</td>
+<td>0.46</td>
+<td>0.58</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>268</td>
+<td>426.5</td>
+<td>2.0</td>
+<td>37.07</td>
+<td>18.84</td>
+<td>1.58</td>
+<td>0.10</td>
+<td>0.07</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="8bed8d13" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(pd.Series(lab, name<span class="op">=</span><span class="st">"k-means cluster"</span>), pd.Series(true_seg, name<span class="op">=</span><span class="st">"hidden segment"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">hidden segment</th>
+<th data-quarto-table-cell-role="th">bargain hunter</th>
+<th data-quarto-table-cell-role="th">churning</th>
+<th data-quarto-table-cell-role="th">loyal</th>
+<th data-quarto-table-cell-role="th">occasional</th>
+<th data-quarto-table-cell-role="th">other</th>
+<th data-quarto-table-cell-role="th">reseller</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">k-means cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>15</td>
+<td>138</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>13</td>
+<td>38</td>
+<td>3</td>
+<td>506</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>47</td>
+<td>29</td>
+<td>588</td>
+<td>101</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>485</td>
+<td>43</td>
+<td>19</td>
+<td>91</td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>5</td>
+<td>189</td>
+<td>22</td>
+<td>52</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The profiles are easy to interpret: a reseller group of few customers who buy in very large quantities stands apart; there is a regular group of frequent buyers with medium basket values; a group concentrating on promotional periods; a group that bought long ago and rarely returns; and an occasional, low-value group. According to the cross-tabulation, most hidden segments are concentrated in one cluster each, but loyal customers and those who later churn are partly mixed – as the projections in <a href="04-exploratory-analysis.html" class="quarto-xref"><span>Chapter 4</span></a> also showed. Naming the segments and assigning marketing actions to them is the subject of <a href="14-customer-analytics.html" class="quarto-xref"><span>Chapter 14</span></a>.</p>
+<p>Fuzzy clustering is particularly useful here: for some of the customers, none of the membership values is dominant; these are the “borderline” customers for whom a hard assignment would be misleading.</p>
+<div id="0270a347" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>U, V, J <span class="op">=</span> fcm(Zv, c<span class="op">=</span><span class="dv">5</span>, m<span class="op">=</span><span class="fl">1.3</span>, seed<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>max_membership <span class="op">=</span> U.<span class="bu">max</span>(<span class="dv">0</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"partition coefficient: </span><span class="sc">{</span>(U <span class="op">**</span> <span class="dv">2</span>)<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> U<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"customers whose largest membership value is below 0.5: </span><span class="sc">{</span>(max_membership <span class="op">&lt;</span> <span class="fl">0.5</span>)<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>partition coefficient: 0.738
+customers whose largest membership value is below 0.5: 11.5%</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The fuzzy exponent on high-dimensional data
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With the usual fuzzy exponent <span class="math inline">\(m=2\)</span>, FCM gives almost uniform membership values on these 13-dimensional data, and some of the centres merge (one of the clusters remains empty according to the largest membership). The reason is that in many dimensions the distances of the points from the centres become very similar to one another, so the membership values given by the rule (<a href="#eq-fcm-update" class="quarto-xref">Equation&nbsp;<span>5.6</span></a>) even out <span class="citation" data-cites="winkler2011">(<a href="../references.html#ref-winkler2011" role="doc-biblioref">Winkler et al., 2011</a>)</span>. The practical remedies are a smaller fuzzy exponent (here <span class="math inline">\(m=1.3\)</span>), reducing the number of dimensions (for example, to principal components), or checking the partition coefficient: if its value is close to <span class="math inline">\(1/c\)</span>, the partition is too blurred to be useful.</p>
+</div>
+</div>
+</section>
+<section id="operating-states-of-the-pannon-plant" class="level3" data-number="5.10.2">
+<h3 data-number="5.10.2" class="anchored" data-anchor-id="operating-states-of-the-pannon-plant"><span class="header-section-number">5.10.2</span> Operating states of the Pannon Plant</h3>
+<p>In the engineering case, we want to know what characteristic operating states the plant has. We start from the principal component scores of <a href="04-exploratory-analysis.html" class="quarto-xref"><span>Chapter 4</span></a> and fit a Gaussian mixture model, choosing the number of components by BIC.</p>
+<div id="cell-fig-gmm-bic" class="cell" data-fig-height="2.6" data-fig-width="5" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> dm.load_plant()</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>Hh <span class="op">=</span> plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>].dropna(subset<span class="op">=</span>cols).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>Zh <span class="op">=</span> StandardScaler().fit_transform(Hh[cols])</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>Th <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">3</span>).fit_transform(Zh)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>bic <span class="op">=</span> {k: GaussianMixture(n_components<span class="op">=</span>k, covariance_type<span class="op">=</span><span class="st">"full"</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Th).bic(Th) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>)}</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="bu">list</span>(bic), <span class="bu">list</span>(bic.values()), marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>])</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"number of components"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"BIC"</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-gmm-bic" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gmm-bic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-clustering_files/figure-html/fig-gmm-bic-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;5.9: BIC of the Gaussian mixture model as a function of the number of components, on the first three principal components of the hourly Pannon Plant data."><img src="05-clustering_files/figure-html/fig-gmm-bic-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gmm-bic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.9: BIC of the Gaussian mixture model as a function of the number of components, on the first three principal components of the hourly Pannon Plant data.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="7e7dd22c" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>k_bic <span class="op">=</span> <span class="bu">min</span>(bic, key<span class="op">=</span>bic.get)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>gmm <span class="op">=</span> GaussianMixture(n_components<span class="op">=</span>k_bic, covariance_type<span class="op">=</span><span class="st">"full"</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Th)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>state <span class="op">=</span> gmm.predict(Th)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"number of components by BIC: </span><span class="sc">{</span>k_bic<span class="sc">}</span><span class="ss">;  ARI with the product grades: </span><span class="sc">{</span>adjusted_rand_score(Hh.grade, state)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>pd.crosstab(Hh.grade, pd.Series(state, name<span class="op">=</span><span class="st">"operating state"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>number of components by BIC: 8;  ARI with the product grades: 0.55</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">operating state</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">2</th>
+<th data-quarto-table-cell-role="th">3</th>
+<th data-quarto-table-cell-role="th">4</th>
+<th data-quarto-table-cell-role="th">5</th>
+<th data-quarto-table-cell-role="th">6</th>
+<th data-quarto-table-cell-role="th">7</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">grade</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>1383</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1700</td>
+<td>69</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>0</td>
+<td>0</td>
+<td>1404</td>
+<td>0</td>
+<td>0</td>
+<td>52</td>
+<td>1352</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">C</th>
+<td>0</td>
+<td>90</td>
+<td>0</td>
+<td>1410</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+<td>1234</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="1d5cc373" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fault_hourly <span class="op">=</span> plant.truth[<span class="st">"fault"</span>].resample(<span class="st">"1h"</span>).agg(<span class="kw">lambda</span> x: x.mode().iat[<span class="dv">0</span>])</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>(Hh.assign(state<span class="op">=</span>state, fault<span class="op">=</span>Hh.time.<span class="bu">map</span>(fault_hourly))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>   .groupby(<span class="st">"state"</span>).agg(hours<span class="op">=</span>(<span class="st">"time"</span>, <span class="st">"size"</span>), grade<span class="op">=</span>(<span class="st">"grade"</span>, <span class="kw">lambda</span> x: x.mode().iat[<span class="dv">0</span>]),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                         T_ambient<span class="op">=</span>(<span class="st">"T_ambient"</span>, <span class="st">"mean"</span>), F_coolant<span class="op">=</span>(<span class="st">"F_coolant"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>                         E_power<span class="op">=</span>(<span class="st">"E_power"</span>, <span class="st">"mean"</span>), month_median<span class="op">=</span>(<span class="st">"time"</span>, <span class="kw">lambda</span> x: x.dt.month.median()),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                         faulty_hours<span class="op">=</span>(<span class="st">"fault"</span>, <span class="kw">lambda</span> x: (x <span class="op">!=</span> <span class="st">"normal"</span>).mean()))</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>   .<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">hours</th>
+<th data-quarto-table-cell-role="th">grade</th>
+<th data-quarto-table-cell-role="th">T_ambient</th>
+<th data-quarto-table-cell-role="th">F_coolant</th>
+<th data-quarto-table-cell-role="th">E_power</th>
+<th data-quarto-table-cell-role="th">month_median</th>
+<th data-quarto-table-cell-role="th">faulty_hours</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">state</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>1383</td>
+<td>A</td>
+<td>19.59</td>
+<td>5.23</td>
+<td>72.80</td>
+<td>7.0</td>
+<td>0.14</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>90</td>
+<td>C</td>
+<td>18.58</td>
+<td>6.91</td>
+<td>75.67</td>
+<td>5.0</td>
+<td>0.11</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>1404</td>
+<td>B</td>
+<td>2.90</td>
+<td>3.29</td>
+<td>72.58</td>
+<td>3.0</td>
+<td>0.05</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>1410</td>
+<td>C</td>
+<td>18.06</td>
+<td>4.33</td>
+<td>69.77</td>
+<td>6.0</td>
+<td>0.03</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>1700</td>
+<td>A</td>
+<td>8.38</td>
+<td>3.03</td>
+<td>69.32</td>
+<td>6.0</td>
+<td>0.06</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>131</td>
+<td>A</td>
+<td>15.93</td>
+<td>5.79</td>
+<td>75.01</td>
+<td>7.0</td>
+<td>0.31</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>1352</td>
+<td>B</td>
+<td>15.74</td>
+<td>5.81</td>
+<td>76.58</td>
+<td>8.0</td>
+<td>0.11</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>1234</td>
+<td>C</td>
+<td>3.29</td>
+<td>2.39</td>
+<td>67.93</td>
+<td>3.0</td>
+<td>0.01</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>BIC suggests more components than there are product grades, and the profiles of the states show why: the operating range of every grade splits into a cold-season and a warm-season state, which differ in coolant flow and power consumption. A separate small state describes the hours with the greatest cooling demand (the coolant flow is highest here), and in another small state spanning several grades a considerable share of the hours belongs to faulty operation – so the mixture model also puts unusual operation into a component of its own. Identifying the operating states is an important preparatory step in process monitoring: state-dependent monitoring (<a href="15-process-analytics.html" class="quarto-xref"><span>Chapter 15</span></a>) can learn a separate “normal” range for every state – when this pays off is examined there.</p>
+</div>
+</section>
+<section id="a-self-organising-map-of-the-customers" class="level3" data-number="5.10.3">
+<h3 data-number="5.10.3" class="anchored" data-anchor-id="a-self-organising-map-of-the-customers"><span class="header-section-number">5.10.3</span> A self-organising map of the customers</h3>
+<p>Finally, a short SOM implementation in NumPy is a direct translation of the update rule (<a href="#eq-som" class="quarto-xref">Equation&nbsp;<span>5.10</span></a>). The <span class="math inline">\(10\times 10\)</span> grid is trained on the standardised features of the customers.</p>
+<div id="cedb3470" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> som_train(X, rows<span class="op">=</span><span class="dv">10</span>, cols<span class="op">=</span><span class="dv">10</span>, epochs<span class="op">=</span><span class="dv">20</span>, alpha0<span class="op">=</span><span class="fl">0.5</span>, sigma0<span class="op">=</span><span class="fl">3.0</span>, seed<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    grid <span class="op">=</span> np.array([(i, j) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(rows) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(cols)], <span class="bu">float</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> X[rng.choice(<span class="bu">len</span>(X), rows <span class="op">*</span> cols)]                   <span class="co"># initialise from random samples</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> epochs <span class="op">*</span> <span class="bu">len</span>(X)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ep <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k <span class="kw">in</span> rng.permutation(<span class="bu">len</span>(X)):</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>            frac <span class="op">=</span> t <span class="op">/</span> T</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>            alpha, sigma <span class="op">=</span> alpha0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> frac), sigma0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> frac) <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>            c <span class="op">=</span> np.argmin(((W <span class="op">-</span> X[k]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">1</span>))           <span class="co"># best matching unit</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>            h <span class="op">=</span> np.exp(<span class="op">-</span>((grid <span class="op">-</span> grid[c]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> sigma <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>            W <span class="op">+=</span> alpha <span class="op">*</span> h[:, <span class="va">None</span>] <span class="op">*</span> (X[k] <span class="op">-</span> W)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>            t <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> W, grid</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>W, grid <span class="op">=</span> som_train(Zv, epochs<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>umat <span class="op">=</span> np.zeros(<span class="bu">len</span>(W))</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(W)):</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    neigh <span class="op">=</span> np.where(np.<span class="bu">abs</span>(grid <span class="op">-</span> grid[j]).<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">==</span> <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    umat[j] <span class="op">=</span> np.mean(np.linalg.norm(W[neigh] <span class="op">-</span> W[j], axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>bmu <span class="op">=</span> np.array([np.argmin(((W <span class="op">-</span> x) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">1</span>)) <span class="cf">for</span> x <span class="kw">in</span> Zv])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-fig-som-umatrix" class="cell" data-fig-height="3.2" data-fig-width="7" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> ListedColormap</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>segment_names <span class="op">=</span> [<span class="st">"loyal"</span>, <span class="st">"occasional"</span>, <span class="st">"bargain hunter"</span>, <span class="st">"reseller"</span>, <span class="st">"churning"</span>]</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>code <span class="op">=</span> {s: i <span class="cf">for</span> i, s <span class="kw">in</span> <span class="bu">enumerate</span>(segment_names)}</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>dominant <span class="op">=</span> np.full(<span class="bu">len</span>(W), np.nan)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(W)):</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> true_seg[bmu <span class="op">==</span> j]</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(s):</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>        dominant[j] <span class="op">=</span> code.get(pd.Series(s).mode().iat[<span class="dv">0</span>], np.nan)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax[<span class="dv">0</span>].imshow(umat.reshape(<span class="dv">10</span>, <span class="dv">10</span>), cmap<span class="op">=</span><span class="st">"Greys_r"</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_title(<span class="st">"U-matrix"</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].imshow(dominant.reshape(<span class="dv">10</span>, <span class="dv">10</span>), cmap<span class="op">=</span>ListedColormap(dm.PALETTE[:<span class="dv">5</span>]), vmin<span class="op">=-</span><span class="fl">0.5</span>, vmax<span class="op">=</span><span class="fl">4.5</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">"most frequent hidden segment"</span>)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> ax: a.set_xticks([])<span class="op">;</span> a.set_yticks([])<span class="op">;</span> a.grid(<span class="va">False</span>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> Patch</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].legend(handles<span class="op">=</span>[Patch(color<span class="op">=</span>dm.PALETTE[i], label<span class="op">=</span>s) <span class="cf">for</span> i, s <span class="kw">in</span> <span class="bu">enumerate</span>(segment_names)],</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">7</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>))</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-som-umatrix" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-som-umatrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-clustering_files/figure-html/fig-som-umatrix-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;5.10: Self-organising map of the customers. Left: the U-matrix (light: large distance between neighbouring prototypes – a cluster boundary); right: the most frequent hidden segment of the customers mapped to each neuron."><img src="05-clustering_files/figure-html/fig-som-umatrix-output-1.png" width="693" height="312" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-som-umatrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.10: Self-organising map of the customers. Left: the U-matrix (light: large distance between neighbouring prototypes – a cluster boundary); right: the most frequent hidden segment of the customers mapped to each neuron.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="pe-app"><div class="pe-app-bar"><span>The k-means and fuzzy c-means algorithms step by step</span><a href="../apps/kmeans.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/kmeans.html" style="height:600px" loading="lazy" title="The k-means and fuzzy c-means algorithms step by step"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/05-clustering.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 5 – clustering</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/05-clustering.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-clustering-summary" class="level2" data-number="5.11">
+<h2 data-number="5.11" class="anchored" data-anchor-id="sec-clustering-summary"><span class="header-section-number">5.11</span> Summary</h2>
+<ul>
+<li>The result of clustering depends on the distance measure and on the cluster shape assumed by the method; no method works well in every situation.</li>
+<li>Hierarchical methods yield nested clusters (a dendrogram); the linkage rules can be handled uniformly by the Lance–Williams formula.</li>
+<li><span class="math inline">\(k\)</span>-means minimises the within-cluster sum of squared deviations; it is fast, but it converges to a local optimum and assumes spherical clusters.</li>
+<li>Fuzzy <span class="math inline">\(c\)</span>-means yields membership values, and its update rules can be derived from the constrained extremum of the objective function; the Gaussian mixture model yields probabilistic membership, and the number of clusters can be chosen by BIC.</li>
+<li>DBSCAN finds clusters of arbitrary shape and handles noise separately; the self-organising map maps similar objects to neighbouring grid points.</li>
+<li>Clusterings are evaluated by internal (silhouette, Davies–Bouldin, Caliński–Harabasz), external (ARI) and stability indices, but the ultimate criterion is interpretability.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why must the variables be standardised before clustering? When should they not be?</li>
+<li>Why is the Jaccard coefficient better than the simple matching coefficient for comparing shopping baskets?</li>
+<li>Show from the Lance–Williams formula that for complete linkage <span class="math inline">\(d_{(ij)k} = \max(d_{ik}, d_{jk})\)</span>.</li>
+<li>Why can the <span class="math inline">\(k\)</span>-means objective not increase in either step? Why is the global optimum nevertheless not guaranteed?</li>
+<li>What happens to the FCM membership values as <span class="math inline">\(m\to 1\)</span> and as <span class="math inline">\(m\to\infty\)</span>?</li>
+<li>On what kind of data does DBSCAN work well, and why does it not work well for clusters of different density?</li>
+<li>What does the silhouette coefficient measure, and what does a negative silhouette value of an object mean?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Calculation by hand.</strong> Carry out by hand the first three steps of complete-linkage hierarchical clustering of the seven points, and compare the result with that of <code>scipy</code>.</li>
+<li><strong>FCM derivation.</strong> Derive the centre update formula of <a href="#eq-fcm-update" class="quarto-xref">Equation&nbsp;<span>5.6</span></a> from the condition <span class="math inline">\(\partial J_m/\partial\mathbf{v}_i = \mathbf{0}\)</span> for the Euclidean norm.</li>
+<li><strong>Effect of the initial centres.</strong> Run your own <span class="math inline">\(k\)</span>-means function on the customer data with 20 different random seeds (<span class="math inline">\(c=5\)</span>). How many different values of <span class="math inline">\(J\)</span> do you obtain? What is the lesson?</li>
+<li><strong>Setting the parameters of DBSCAN.</strong> The sorted plot of the distances to the <span class="math inline">\(k\)</span>th nearest neighbour (<span class="math inline">\(k\)</span> = minPts) helps in choosing <span class="math inline">\(\varepsilon\)</span>. Draw this plot for the data of panel (c) of <a href="#fig-cluster-shapes" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>, and run DBSCAN with the chosen parameters.</li>
+<li><strong>Stability.</strong> Draw 20 bootstrap samples of the customers, run <span class="math inline">\(k\)</span>-means on each with <span class="math inline">\(c=3, 5, 8\)</span> clusters, and measure the pairwise agreement of the partitions with the ARI. Which number of clusters gives the most stable segmentation?</li>
+<li><strong>Gustafson–Kessel.</strong> Extend the <code>fcm</code> function with the cluster-wise adaptive norm <span class="citation" data-cites="gustafson1979">(<a href="../references.html#ref-gustafson1979" role="doc-biblioref">Gustafson &amp; Kessel, 1979</a>)</span>, and try it on the elongated clusters of panel (b) of <a href="#fig-cluster-shapes" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>.</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The classic monograph on clustering is <span class="citation" data-cites="kaufman1990">Kaufman &amp; Rousseeuw (<a href="../references.html#ref-kaufman1990" role="doc-biblioref">1990</a>)</span>. The theory of fuzzy clustering is treated by <span class="citation" data-cites="bezdek1981">Bezdek (<a href="../references.html#ref-bezdek1981" role="doc-biblioref">1981</a>)</span>, and its applications in data mining and system identification by <span class="citation" data-cites="abonyi2007">Abonyi &amp; Feil (<a href="../references.html#ref-abonyi2007" role="doc-biblioref">2007</a>)</span>. A detailed description of Gaussian mixture models and the EM algorithm can be found in the book by <span class="citation" data-cites="bishop2006">Bishop (<a href="../references.html#ref-bishop2006" role="doc-biblioref">2006</a>)</span>. Density-based methods are covered by <span class="citation" data-cites="ester1996">Ester et al. (<a href="../references.html#ref-ester1996" role="doc-biblioref">1996</a>)</span> and <span class="citation" data-cites="campello2013">Campello et al. (<a href="../references.html#ref-campello2013" role="doc-biblioref">2013</a>)</span>, and self-organising maps by <span class="citation" data-cites="kohonen2001">Kohonen (<a href="../references.html#ref-kohonen2001" role="doc-biblioref">2001</a>)</span>. The clustering chapter of <span class="citation" data-cites="han2022">Han et al. (<a href="../references.html#ref-han2022" role="doc-biblioref">2022</a>)</span> is a good starting point for comparing internal validity indices.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-abonyi2007" class="csl-entry" role="listitem">
+Abonyi, J., &amp; Feil, B. (2007). <em>Cluster analysis for data mining and system identification</em>. Birkhäuser.
+</div>
+<div id="ref-arthur2007" class="csl-entry" role="listitem">
+Arthur, D., &amp; Vassilvitskii, S. (2007). K-means++: The advantages of careful seeding. <em>Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms</em>, 1027–1035.
+</div>
+<div id="ref-bezdek1981" class="csl-entry" role="listitem">
+Bezdek, J. C. (1981). <em>Pattern recognition with fuzzy objective function algorithms</em>. Plenum Press.
+</div>
+<div id="ref-bishop2006" class="csl-entry" role="listitem">
+Bishop, C. M. (2006). <em>Pattern recognition and machine learning</em>. Springer.
+</div>
+<div id="ref-calinski1974" class="csl-entry" role="listitem">
+Caliński, T., &amp; Harabasz, J. (1974). A dendrite method for cluster analysis. <em>Communications in Statistics</em>, <em>3</em>(1), 1–27.
+</div>
+<div id="ref-campello2013" class="csl-entry" role="listitem">
+Campello, R. J. G. B., Moulavi, D., &amp; Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <em>Advances in Knowledge Discovery and Data Mining (PAKDD 2013), Lecture Notes in Computer Science</em>, <em>7819</em>, 160–172.
+</div>
+<div id="ref-davies1979" class="csl-entry" role="listitem">
+Davies, D. L., &amp; Bouldin, D. W. (1979). A cluster separation measure. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, <em>PAMI-1</em>(2), 224–227.
+</div>
+<div id="ref-dempster1977" class="csl-entry" role="listitem">
+Dempster, A. P., Laird, N. M., &amp; Rubin, D. B. (1977). Maximum likelihood from incomplete data via the <span>EM</span> algorithm. <em>Journal of the Royal Statistical Society: Series B</em>, <em>39</em>(1), 1–38.
+</div>
+<div id="ref-dunn1973" class="csl-entry" role="listitem">
+Dunn, J. C. (1973). A fuzzy relative of the <span>ISODATA</span> process and its use in detecting compact well-separated clusters. <em>Journal of Cybernetics</em>, <em>3</em>(3), 32–57.
+</div>
+<div id="ref-ester1996" class="csl-entry" role="listitem">
+Ester, M., Kriegel, H.-P., Sander, J., &amp; Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. <em>Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)</em>, 226–231.
+</div>
+<div id="ref-gower1971" class="csl-entry" role="listitem">
+Gower, J. C. (1971). A general coefficient of similarity and some of its properties. <em>Biometrics</em>, <em>27</em>(4), 857–871.
+</div>
+<div id="ref-gustafson1979" class="csl-entry" role="listitem">
+Gustafson, D. E., &amp; Kessel, W. C. (1979). Fuzzy clustering with a fuzzy covariance matrix. <em>Proceedings of the IEEE Conference on Decision and Control</em>, 761–766.
+</div>
+<div id="ref-han2022" class="csl-entry" role="listitem">
+Han, J., Pei, J., &amp; Tong, H. (2022). <em>Data mining: Concepts and techniques</em> (4th edn). Morgan Kaufmann.
+</div>
+<div id="ref-hubert1985" class="csl-entry" role="listitem">
+Hubert, L., &amp; Arabie, P. (1985). Comparing partitions. <em>Journal of Classification</em>, <em>2</em>(1), 193–218.
+</div>
+<div id="ref-kaufman1990" class="csl-entry" role="listitem">
+Kaufman, L., &amp; Rousseeuw, P. J. (1990). <em>Finding groups in data: An introduction to cluster analysis</em>. Wiley.
+</div>
+<div id="ref-kohonen1982" class="csl-entry" role="listitem">
+Kohonen, T. (1982). Self-organized formation of topologically correct feature maps. <em>Biological Cybernetics</em>, <em>43</em>(1), 59–69.
+</div>
+<div id="ref-kohonen2001" class="csl-entry" role="listitem">
+Kohonen, T. (2001). <em>Self-organizing maps</em> (3rd edn). Springer.
+</div>
+<div id="ref-lance1967" class="csl-entry" role="listitem">
+Lance, G. N., &amp; Williams, W. T. (1967). A general theory of classificatory sorting strategies: 1. Hierarchical systems. <em>The Computer Journal</em>, <em>9</em>(4), 373–380.
+</div>
+<div id="ref-lloyd1982" class="csl-entry" role="listitem">
+Lloyd, S. (1982). Least squares quantization in <span>PCM</span>. <em>IEEE Transactions on Information Theory</em>, <em>28</em>(2), 129–137.
+</div>
+<div id="ref-macqueen1967" class="csl-entry" role="listitem">
+MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. <em>Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability</em>, <em>1</em>, 281–297.
+</div>
+<div id="ref-mahalanobis1936" class="csl-entry" role="listitem">
+Mahalanobis, P. C. (1936). On the generalised distance in statistics. <em>Proceedings of the National Institute of Sciences of India</em>, <em>2</em>(1), 49–55.
+</div>
+<div id="ref-rousseeuw1987" class="csl-entry" role="listitem">
+Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em>, <em>20</em>, 53–65.
+</div>
+<div id="ref-ward1963" class="csl-entry" role="listitem">
+Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. <em>Journal of the American Statistical Association</em>, <em>58</em>(301), 236–244.
+</div>
+<div id="ref-winkler2011" class="csl-entry" role="listitem">
+Winkler, R., Klawonn, F., &amp; Kruse, R. (2011). Fuzzy c-means in high dimensional spaces. <em>International Journal of Fuzzy System Applications</em>, <em>1</em>(1), 1–16.
+</div>
+<div id="ref-xie1991" class="csl-entry" role="listitem">
+Xie, X. L., &amp; Beni, G. (1991). A validity measure for fuzzy clustering. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, <em>13</em>(8), 841–847.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/04-exploratory-analysis.html" class="pagination-link" aria-label="Exploratory Data Analysis and Dimensionality Reduction">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/06-association-rules.html" class="pagination-link" aria-label="Frequent patterns and association rules">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/05-clustering.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/05-clustering.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

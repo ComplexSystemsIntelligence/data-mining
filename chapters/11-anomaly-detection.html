@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>11&nbsp; Detecting Anomalies and Deviations – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/12-time-series.html" rel="next">
+<link href="../chapters/10-deep-learning.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="11&nbsp; Detecting Anomalies and Deviations – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="11&nbsp; Detecting Anomalies and Deviations – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/11-anomaly-detection.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/11-anomaly-detection.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-anomaly" class="quarto-section-identifier"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-anomaly-definition" id="toc-sec-anomaly-definition" class="nav-link active" data-scroll-target="#sec-anomaly-definition"><span class="header-section-number">11.1</span> What is an anomaly?</a></li>
+  <li><a href="#sec-anomaly-statistical" id="toc-sec-anomaly-statistical" class="nav-link" data-scroll-target="#sec-anomaly-statistical"><span class="header-section-number">11.2</span> Statistical methods</a>
+  <ul class="collapse">
+  <li><a href="#the-univariate-case" id="toc-the-univariate-case" class="nav-link" data-scroll-target="#the-univariate-case"><span class="header-section-number">11.2.1</span> The univariate case</a></li>
+  <li><a href="#the-mahalanobis-distance" id="toc-the-mahalanobis-distance" class="nav-link" data-scroll-target="#the-mahalanobis-distance"><span class="header-section-number">11.2.2</span> The Mahalanobis distance</a></li>
+  </ul></li>
+  <li><a href="#sec-spc" id="toc-sec-spc" class="nav-link" data-scroll-target="#sec-spc"><span class="header-section-number">11.3</span> Statistical process control</a>
+  <ul class="collapse">
+  <li><a href="#univariate-control-charts" id="toc-univariate-control-charts" class="nav-link" data-scroll-target="#univariate-control-charts"><span class="header-section-number">11.3.1</span> Univariate control charts</a></li>
+  <li><a href="#multivariate-process-monitoring-t2-and-q" id="toc-multivariate-process-monitoring-t2-and-q" class="nav-link" data-scroll-target="#multivariate-process-monitoring-t2-and-q"><span class="header-section-number">11.3.2</span> Multivariate process monitoring: <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span></a></li>
+  </ul></li>
+  <li><a href="#sec-lof" id="toc-sec-lof" class="nav-link" data-scroll-target="#sec-lof"><span class="header-section-number">11.4</span> Distance- and density-based methods</a></li>
+  <li><a href="#sec-iforest" id="toc-sec-iforest" class="nav-link" data-scroll-target="#sec-iforest"><span class="header-section-number">11.5</span> Isolation forest</a></li>
+  <li><a href="#sec-ocsvm" id="toc-sec-ocsvm" class="nav-link" data-scroll-target="#sec-ocsvm"><span class="header-section-number">11.6</span> One-class SVM and reconstruction methods</a></li>
+  <li><a href="#sec-anomaly-evaluation" id="toc-sec-anomaly-evaluation" class="nav-link" data-scroll-target="#sec-anomaly-evaluation"><span class="header-section-number">11.7</span> Threshold selection and evaluation</a></li>
+  <li><a href="#sec-anomaly-practice" id="toc-sec-anomaly-practice" class="nav-link" data-scroll-target="#sec-anomaly-practice"><span class="header-section-number">11.8</span> Practice: suspicious orders and plant faults</a>
+  <ul class="collapse">
+  <li><a href="#suspicious-orders-in-the-online-shop" id="toc-suspicious-orders-in-the-online-shop" class="nav-link" data-scroll-target="#suspicious-orders-in-the-online-shop"><span class="header-section-number">11.8.1</span> Suspicious orders in the online shop</a></li>
+  <li><a href="#multivariate-monitoring-of-the-plant" id="toc-multivariate-monitoring-of-the-plant" class="nav-link" data-scroll-target="#multivariate-monitoring-of-the-plant"><span class="header-section-number">11.8.2</span> Multivariate monitoring of the plant</a></li>
+  </ul></li>
+  <li><a href="#sec-anomaly-summary" id="toc-sec-anomaly-summary" class="nav-link" data-scroll-target="#sec-anomaly-summary"><span class="header-section-number">11.9</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/11-anomaly-detection.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/11-anomaly-detection.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Anomaly detection is the recognition of unusual objects and events that differ from the majority: suspicious orders, failing equipment, faulty measurements. Unlike supervised classification, there are usually no labelled examples here – or hardly any – and anomalies are rare, diverse and often not known in advance. The chapter begins with the types of anomalies and then covers statistical methods (robust <span class="math inline">\(z\)</span>-score, Mahalanobis distance), the univariate and multivariate tools of statistical process control (Shewhart, EWMA and CUSUM charts, Hotelling’s <span class="math inline">\(T^2\)</span>, the PCA-based <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span> statistics), distance- and density-based methods (LOF), the isolation forest and the one-class SVM. Threshold selection and the pitfalls of evaluation receive separate attention. In the practical part we look for suspicious orders in the online shop and for faults in the plant.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to distinguish point, contextual and collective anomalies; compute and interpret the Mahalanobis distance, the <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span> statistics and their control limits; apply and compare LOF, the isolation forest and the one-class SVM; and evaluate anomaly detectors with measures suited to the task (average precision, precision at the top of the list, false alarm rate, detection delay).</p>
+</div>
+<section id="sec-anomaly-definition" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="sec-anomaly-definition"><span class="header-section-number">11.1</span> What is an anomaly?</h2>
+<p>According to Hawkins’ classic definition, an anomaly (outlier) is an observation that deviates so much from the other observations as to arouse suspicion that it was generated by a different mechanism <span class="citation" data-cites="hawkins1980">(<a href="../references.html#ref-hawkins1980" role="doc-biblioref">Hawkins, 1980</a>)</span>. The key to the definition is the <em>different mechanism</em>: the goal of anomaly detection is not simply to find rare values, but to find those behind which there is a fault, fraud or a new phenomenon. In <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a> the same technique served data cleaning (there, outliers were disturbing noise); here the anomalies themselves are the target of the analysis.</p>
+<p><span class="citation" data-cites="chandola2009">Chandola et al. (<a href="../references.html#ref-chandola2009" role="doc-biblioref">2009</a>)</span> distinguishes three types (<a href="#fig-anomaly-types" class="quarto-xref">Figure&nbsp;<span>11.1</span></a>). A <strong>point</strong> anomaly is a single observation that differs from the rest. The value of a <strong>contextual</strong> anomaly is not unusual in itself, only in the given context (time, location, operating state): coolant at 25 °C is normal in summer but indicates a fault in winter. A <strong>collective</strong> anomaly is a group of consecutive observations that are individually normal but together form an unusual pattern – for example the “frozen”, constant signal of a sensor.</p>
+<div id="fig-anomaly-types" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-anomaly-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/11-types.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;11.1: The three types of anomaly in time series. (a) A single outlier; (b) a value that is normal in itself but appears in an unusual context; (c) an unusual sequence of individually normal values."><img src="../figures/build/11-types.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anomaly-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.1: The three types of anomaly in time series. (a) A single outlier; (b) a value that is normal in itself but appears in an unusual context; (c) an unusual sequence of individually normal values.
+</figcaption>
+</figure>
+</div>
+<p>Depending on the labels available, we distinguish three types of task. In the <strong>supervised</strong> case there are labels for both classes – this is the highly imbalanced classification problem of <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>. In the <strong>semi-supervised</strong> case there are (reliable) examples only of normal operation, and we look for deviations from it; this is the typical industrial situation, where data from fault-free operation are plentiful. In the <strong>unsupervised</strong> case there are no labels at all, and we assume that anomalies are rare and differ from the majority. Most of the methods below can be used in both of the latter situations; the difference is whether the model is fitted to clean normal data or to the whole, contaminated data set <span class="citation" data-cites="aggarwal2017 ruff2021">(<a href="../references.html#ref-aggarwal2017" role="doc-biblioref">Aggarwal, 2017</a>; <a href="../references.html#ref-ruff2021" role="doc-biblioref">Ruff et al., 2021</a>)</span>.</p>
+</section>
+<section id="sec-anomaly-statistical" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="sec-anomaly-statistical"><span class="header-section-number">11.2</span> Statistical methods</h2>
+<section id="the-univariate-case" class="level3" data-number="11.2.1">
+<h3 data-number="11.2.1" class="anchored" data-anchor-id="the-univariate-case"><span class="header-section-number">11.2.1</span> The univariate case</h3>
+<p>The simplest procedure is the standardised value: <span class="math inline">\(|z_i| = |x_i - \bar x|/s\)</span> is compared with a threshold (for example 3). The mean and the standard deviation, however, are themselves sensitive to outliers: a few large outliers inflate the standard deviation and thereby hide themselves (<strong>masking</strong>). A robust variant is therefore advisable <span class="citation" data-cites="leys2013">(<a href="../references.html#ref-leys2013" role="doc-biblioref">Leys et al., 2013</a>)</span>:</p>
+<p><span id="eq-robust-z"><span class="math display">\[
+z_i^{\text{rob}} = \frac{x_i - \operatorname{med}(\mathbf{x})}{1.4826\cdot\operatorname{MAD}(\mathbf{x})},
+\qquad
+\operatorname{MAD}(\mathbf{x}) = \operatorname{med}_i\bigl|x_i - \operatorname{med}(\mathbf{x})\bigr| ,
+\tag{11.1}\]</span></span></p>
+<p>where the factor 1.4826 makes the MAD an unbiased estimator of the standard deviation under the normal distribution. The Hampel filter of <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a> is its moving-window version.</p>
+</section>
+<section id="the-mahalanobis-distance" class="level3" data-number="11.2.2">
+<h3 data-number="11.2.2" class="anchored" data-anchor-id="the-mahalanobis-distance"><span class="header-section-number">11.2.2</span> The Mahalanobis distance</h3>
+<p>With several variables, values that are normal for each variable separately can still be unusual in combination: point <span class="math inline">\(A\)</span> in <a href="#fig-mahalanobis" class="quarto-xref">Figure&nbsp;<span>11.2</span></a> lies in the usual range on both coordinates, but contradicts the strong positive correlation between the two variables. The <strong>Mahalanobis distance</strong> <span class="citation" data-cites="mahalanobis1936">(<a href="../references.html#ref-mahalanobis1936" role="doc-biblioref">Mahalanobis, 1936</a>)</span> takes the correlation into account:</p>
+<p><span id="eq-mahalanobis-anomaly"><span class="math display">\[
+d_M(\mathbf{x}) = \sqrt{(\mathbf{x} - \boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf{x} - \boldsymbol\mu)} .
+\tag{11.2}\]</span></span></p>
+<p>With the eigendecomposition <span class="math inline">\(\boldsymbol\Sigma = \mathbf{V}\boldsymbol\Lambda\mathbf{V}^\top\)</span> (<a href="../appendices/b-linear-algebra.html" class="quarto-xref"><span>Appendix B</span></a>), <span class="math inline">\(d_M^2 = \sum_j (\mathbf{v}_j^\top(\mathbf{x} - \boldsymbol\mu))^2/\lambda_j\)</span>: the distance is measured along the principal components, and in each direction it is scaled by the standard deviation in that direction. Consequently, in low-variance directions – which are defined by the relationships between the variables – even a small deviation gives a large distance. If the data follow an <span class="math inline">\(n\)</span>-dimensional normal distribution, <span class="math inline">\(d_M^2\)</span> follows a <span class="math inline">\(\chi^2_n\)</span> distribution, so the threshold can be an upper quantile of the <span class="math inline">\(\chi^2_n\)</span> distribution.</p>
+<div id="fig-mahalanobis" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mahalanobis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/11-mahalanobis.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;11.2: Comparison of the Euclidean and the Mahalanobis distance on strongly correlated data. Point A lies inside the Euclidean circle but contradicts the correlation; point B is farther from the centre but fits the structure of the data."><img src="../figures/build/11-mahalanobis.svg" class="img-fluid figure-img" style="width:62.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mahalanobis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.2: Comparison of the Euclidean and the Mahalanobis distance on strongly correlated data. Point <span class="math inline">\(A\)</span> lies inside the Euclidean circle but contradicts the correlation; point <span class="math inline">\(B\)</span> is farther from the centre but fits the structure of the data.
+</figcaption>
+</figure>
+</div>
+<p>Here too, the estimates of <span class="math inline">\(\boldsymbol\mu\)</span> and <span class="math inline">\(\boldsymbol\Sigma\)</span> can be distorted by outliers. The <strong>minimum covariance determinant</strong> (MCD) estimator looks for the subset of <span class="math inline">\(h\)</span> elements of the data whose covariance matrix has the smallest determinant, and estimates location and scatter from it; <span class="citation" data-cites="rousseeuw1999">Rousseeuw &amp; Van Driessen (<a href="../references.html#ref-rousseeuw1999" role="doc-biblioref">1999</a>)</span> gave an efficient algorithm for this (<code>sklearn.covariance.MinCovDet</code>).</p>
+</section>
+</section>
+<section id="sec-spc" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-spc"><span class="header-section-number">11.3</span> Statistical process control</h2>
+<p><strong>Statistical process control</strong> (SPC) is the classic toolkit for monitoring manufacturing processes <span class="citation" data-cites="montgomery2019">(<a href="../references.html#ref-montgomery2019" role="doc-biblioref">Montgomery, 2019</a>)</span>. Its basic idea is that the variation of a process comes from two sources: ever-present, random “common causes” and “special causes” that require intervention. Control charts compare a process characteristic with control limits estimated from normal operation, and raise an alarm when the process goes “out of control”.</p>
+<section id="univariate-control-charts" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="univariate-control-charts"><span class="header-section-number">11.3.1</span> Univariate control charts</h3>
+<p>The <strong>Shewhart chart</strong> <span class="citation" data-cites="shewhart1931">(<a href="../references.html#ref-shewhart1931" role="doc-biblioref">Shewhart, 1931</a>)</span> evaluates each new observation separately and signals when it falls outside the range <span class="math inline">\(\mu \pm 3\sigma\)</span>. It detects large, sudden shifts quickly, but small ones – of one to one and a half standard deviations – only slowly, because it has no “memory” of earlier observations. The <strong>EWMA chart</strong> <span class="citation" data-cites="roberts1959">(<a href="../references.html#ref-roberts1959" role="doc-biblioref">Roberts, 1959</a>)</span> monitors the exponentially weighted moving average:</p>
+<p><span id="eq-ewma"><span class="math display">\[
+z_t = \lambda x_t + (1 - \lambda)z_{t-1},\qquad
+\text{limit: } \mu \pm L\sigma\sqrt{\frac{\lambda}{2-\lambda}\bigl[1 - (1-\lambda)^{2t}\bigr]} ,
+\tag{11.3}\]</span></span></p>
+<p>and the <strong>CUSUM chart</strong> <span class="citation" data-cites="page1954">(<a href="../references.html#ref-page1954" role="doc-biblioref">Page, 1954</a>)</span> the cumulative sum of deviations from the target value:</p>
+<p><span id="eq-cusum"><span class="math display">\[
+S_t^{+} = \max\bigl(0,\; S_{t-1}^{+} + x_t - \mu_0 - k\bigr),\qquad
+S_t^{-} = \max\bigl(0,\; S_{t-1}^{-} - x_t + \mu_0 - k\bigr),
+\tag{11.4}\]</span></span></p>
+<p>signalling when <span class="math inline">\(S_t^{+}\)</span> or <span class="math inline">\(S_t^{-}\)</span> exceeds the decision limit <span class="math inline">\(h\)</span>. The reference value <span class="math inline">\(k\)</span> is typically half the shift to be detected (0.5 in standard-deviation units), and <span class="math inline">\(h\)</span> is 4–5. The latter two charts detect small, persistent shifts much faster than the Shewhart chart (<a href="#fig-control-charts" class="quarto-xref">Figure&nbsp;<span>11.3</span></a>).</p>
+<div id="cell-fig-control-charts" class="cell" data-fig-height="4.6" data-fig-width="7.2" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">6</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> rng.normal(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">200</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">100</span>:] <span class="op">+=</span> <span class="fl">0.75</span>                                    <span class="co"># persistent shift</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>lam, L <span class="op">=</span> <span class="fl">0.1</span>, <span class="fl">2.7</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> np.zeros_like(x)<span class="op">;</span> S <span class="op">=</span> np.zeros_like(x)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(x)):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    z[t] <span class="op">=</span> lam <span class="op">*</span> x[t] <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> lam) <span class="op">*</span> (z[t <span class="op">-</span> <span class="dv">1</span>] <span class="cf">if</span> t <span class="cf">else</span> <span class="fl">0.0</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    S[t] <span class="op">=</span> <span class="bu">max</span>(<span class="fl">0.0</span>, (S[t <span class="op">-</span> <span class="dv">1</span>] <span class="cf">if</span> t <span class="cf">else</span> <span class="fl">0.0</span>) <span class="op">+</span> x[t] <span class="op">-</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> L <span class="op">*</span> np.sqrt(lam <span class="op">/</span> (<span class="dv">2</span> <span class="op">-</span> lam) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> lam) <span class="op">**</span> (<span class="dv">2</span> <span class="op">*</span> np.arange(<span class="dv">1</span>, <span class="dv">201</span>))))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> first_alarm(alarm, t0<span class="op">=</span><span class="dv">100</span>):                    <span class="co"># first alarm after the shift</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> np.flatnonzero(alarm[t0:])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t0 <span class="op">+</span> <span class="bu">int</span>(after[<span class="dv">0</span>]) <span class="cf">if</span> <span class="bu">len</span>(after) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>signals <span class="op">=</span> {<span class="st">"Shewhart"</span>: np.<span class="bu">abs</span>(x) <span class="op">&gt;</span> <span class="dv">3</span>, <span class="st">"EWMA"</span>: np.<span class="bu">abs</span>(z) <span class="op">&gt;</span> limit, <span class="st">"CUSUM"</span>: S <span class="op">&gt;</span> <span class="dv">5</span>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>alarms <span class="op">=</span> {name: first_alarm(r) <span class="cf">for</span> name, r <span class="kw">in</span> signals.items()}</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot(x, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">0.9</span>)<span class="op">;</span> ax[<span class="dv">0</span>].axhline(<span class="dv">3</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>)<span class="op">;</span> ax[<span class="dv">0</span>].axhline(<span class="op">-</span><span class="dv">3</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(z, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">1.1</span>)<span class="op">;</span> ax[<span class="dv">1</span>].plot(limit, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>)<span class="op">;</span> ax[<span class="dv">1</span>].plot(<span class="op">-</span>limit, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].plot(S, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">1.1</span>)<span class="op">;</span> ax[<span class="dv">2</span>].axhline(<span class="dv">5</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, (name, t) <span class="kw">in</span> <span class="bu">zip</span>(ax, alarms.items()):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    a.axvline(<span class="dv">100</span>, color<span class="op">=</span><span class="st">"#6B7785"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> t <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        a.axvline(t, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], ls<span class="op">=</span><span class="st">":"</span>, lw<span class="op">=</span><span class="fl">1.3</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    a.set_ylabel(name)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].set_xlabel(<span class="st">"sample number"</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"detection delay [samples]:"</span>, {name: (<span class="va">None</span> <span class="cf">if</span> t <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> t <span class="op">-</span> <span class="dv">100</span>) <span class="cf">for</span> name, t <span class="kw">in</span> alarms.items()},</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| false alarms before the shift:"</span>, {name: <span class="bu">int</span>(r[:<span class="dv">100</span>].<span class="bu">sum</span>()) <span class="cf">for</span> name, r <span class="kw">in</span> signals.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>detection delay [samples]: {'Shewhart': 49, 'EWMA': 23, 'CUSUM': 22} | false alarms before the shift: {'Shewhart': 0, 'EWMA': 0, 'CUSUM': 0}</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-control-charts" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-control-charts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="11-anomaly-detection_files/figure-html/fig-control-charts-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;11.3: Univariate control charts detecting a persistent shift of 0.75 standard deviations (from sample 100, dashed line) in independent, normally distributed data. The vertical dotted lines mark the first alarm."><img src="11-anomaly-detection_files/figure-html/fig-control-charts-output-2.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-control-charts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.3: Univariate control charts detecting a persistent shift of 0.75 standard deviations (from sample 100, dashed line) in independent, normally distributed data. The vertical dotted lines mark the first alarm.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>All three charts assume independent observations. Process data sampled every 10 minutes or every hour, however, are strongly autocorrelated, and in this case the EWMA and especially the CUSUM chart give many false alarms with the theoretical limits, because the long, one-directional excursions of positively autocorrelated noise look like shifts. The remedy is either to apply the chart to the residuals of a time-series model (for example an AR model, <a href="12-time-series.html" class="quarto-xref"><span>Chapter 12</span></a>), or to determine the limits empirically from data of normal operation.</p>
+</section>
+<section id="multivariate-process-monitoring-t2-and-q" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="multivariate-process-monitoring-t2-and-q"><span class="header-section-number">11.3.2</span> Multivariate process monitoring: <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span></h3>
+<p>With many mutually correlated variables, separate charts for each variable on the one hand give too many alarms (with twenty independent charts the probability of a false alarm is twenty times higher), and on the other hand fail to notice when the correlation structure breaks down (point <span class="math inline">\(A\)</span> in <a href="#fig-mahalanobis" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>). <strong>Hotelling’s <span class="math inline">\(T^2\)</span> statistic</strong> <span class="citation" data-cites="hotelling1947">(<a href="../references.html#ref-hotelling1947" role="doc-biblioref">Hotelling, 1947</a>)</span> is the squared Mahalanobis distance computed with the mean <span class="math inline">\(\bar{\mathbf{x}}\)</span> and covariance <span class="math inline">\(\mathbf{S}\)</span> estimated from normal operation; for <span class="math inline">\(p\)</span> variables and <span class="math inline">\(N\)</span> training observations its control limit for a new observation is</p>
+<p><span id="eq-t2-limit"><span class="math display">\[
+T^2_\alpha = \frac{p(N-1)(N+1)}{N(N-p)}\,F_\alpha(p,\, N-p) .
+\tag{11.5}\]</span></span></p>
+<p>If the variables are strongly correlated, <span class="math inline">\(\mathbf{S}\)</span> is ill-conditioned, and <span class="math inline">\(T^2\)</span> becomes sensitive to the noise in the low-eigenvalue directions as well. <strong>PCA-based process monitoring</strong> <span class="citation" data-cites="jackson1979 macgregor1995 qin2012">(<a href="../references.html#ref-jackson1979" role="doc-biblioref">Jackson &amp; Mudholkar, 1979</a>; <a href="../references.html#ref-macgregor1995" role="doc-biblioref">MacGregor &amp; Kourti, 1995</a>; <a href="../references.html#ref-qin2012" role="doc-biblioref">Qin, 2012</a>)</span> therefore splits the space of the standardised data into two parts (<a href="#fig-mspc" class="quarto-xref">Figure&nbsp;<span>11.4</span></a>): the <strong>model space</strong> spanned by the first <span class="math inline">\(q\)</span> principal components, which describes the systematic variation of normal operation, and the <strong>residual space</strong>. The deviation is measured by the <span class="math inline">\(T^2\)</span> statistic in the model space and by the <span class="math inline">\(Q\)</span> statistic (also called SPE, squared prediction error) in the residual space:</p>
+<p><span id="eq-t2-q"><span class="math display">\[
+T^2 = \sum_{a=1}^{q}\frac{t_a^2}{\lambda_a},\qquad
+Q = \lVert\mathbf{x} - \hat{\mathbf{x}}\rVert^2 = \bigl\lVert(\mathbf{I} - \mathbf{P}\mathbf{P}^\top)\mathbf{x}\bigr\rVert^2 ,
+\tag{11.6}\]</span></span></p>
+<p>where <span class="math inline">\(\mathbf{P}\)</span> is the <span class="math inline">\(n\times q\)</span> matrix of principal directions, <span class="math inline">\(t_a = \mathbf{p}_a^\top\mathbf{x}\)</span> are the scores and <span class="math inline">\(\lambda_a\)</span> the eigenvalues. The <span class="math inline">\(T^2\)</span> statistic signals when the process moves unusually far <em>along</em> the usual relationships (for example an unusually high load), and <span class="math inline">\(Q\)</span> signals when the <em>relationships</em> between the variables break down (for example a sensor fault or a new disturbance). The control limit of <span class="math inline">\(Q\)</span> was given by <span class="citation" data-cites="jackson1979">Jackson &amp; Mudholkar (<a href="../references.html#ref-jackson1979" role="doc-biblioref">1979</a>)</span>:</p>
+<p><span id="eq-q-limit"><span class="math display">\[
+Q_\alpha = \theta_1\Biggl[\frac{c_\alpha\sqrt{2\theta_2h_0^2}}{\theta_1} + 1 + \frac{\theta_2h_0(h_0 - 1)}{\theta_1^2}\Biggr]^{1/h_0},
+\qquad
+\theta_i = \sum_{j=q+1}^{n}\lambda_j^i,\quad h_0 = 1 - \frac{2\theta_1\theta_3}{3\theta_2^2},
+\tag{11.7}\]</span></span></p>
+<p>where <span class="math inline">\(c_\alpha\)</span> is the <span class="math inline">\(1-\alpha\)</span> quantile of the standard normal distribution. After an alarm, the <strong>contribution plot</strong> helps to locate the fault: the per-variable terms of the <span class="math inline">\(Q\)</span> statistic, <span class="math inline">\(r_j^2 = (x_j - \hat x_j)^2\)</span>, show which variables violate the usual relationships most. A contribution, however, is not a diagnosis: the fault often “shows up” in variables that deviate only as a consequence.</p>
+<div id="fig-mspc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mspc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/11-mspc.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;11.4: The geometry of PCA-based process monitoring. Data from normal operation lie close to the principal-component plane. Observation \mathbf{x}_1 is far from the plane (large Q: broken relationships); \mathbf{x}_2 lies in the plane but outside the usual range (large T^2)."><img src="../figures/build/11-mspc.svg" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mspc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.4: The geometry of PCA-based process monitoring. Data from normal operation lie close to the principal-component plane. Observation <span class="math inline">\(\mathbf{x}_1\)</span> is far from the plane (large <span class="math inline">\(Q\)</span>: broken relationships); <span class="math inline">\(\mathbf{x}_2\)</span> lies in the plane but outside the usual range (large <span class="math inline">\(T^2\)</span>).
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Algorithm summary: PCA-based process monitoring
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Collect data from normal (fault-free) operation; standardise the variables.</li>
+<li>Fit a PCA model; choose the number <span class="math inline">\(q\)</span> of retained components (for example on the basis of explained variance or cross-validation).</li>
+<li>Compute the control limits of <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span> with <a href="#eq-t2-limit" class="quarto-xref">Equation&nbsp;<span>11.5</span></a> and <a href="#eq-q-limit" class="quarto-xref">Equation&nbsp;<span>11.7</span></a>, or from the empirical quantiles of the normal data.</li>
+<li>For every new observation compute <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span>; raise an alarm if either exceeds its limit (for a given number of consecutive samples).</li>
+<li>After an alarm, use the contribution plot to find the variables involved.</li>
+</ol>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-lof" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="sec-lof"><span class="header-section-number">11.4</span> Distance- and density-based methods</h2>
+<p>Distance-based methods regard an object as the more anomalous the farther its nearest neighbours are from it; the simplest score is the distance to the <span class="math inline">\(k\)</span>-th nearest neighbour. This, however, is a global measure: when clusters differ in density, the normal points of a sparse cluster also receive high scores, whereas a point right next to a dense cluster but unusually far from it relative to that cluster receives a low one (<a href="#fig-lof" class="quarto-xref">Figure&nbsp;<span>11.5</span></a>, point <span class="math inline">\(o_2\)</span>).</p>
+<div id="fig-lof" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lof-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/11-lof.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;11.5: Global and local outliers. o_1 is an outlier by every measure; o_2 is not far from its neighbours compared with the points of the sparse cluster, but it is unusual relative to the nearby dense cluster – this is recognised by LOF, which compares local densities."><img src="../figures/build/11-lof.svg" class="img-fluid figure-img" style="width:70.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lof-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.5: Global and local outliers. <span class="math inline">\(o_1\)</span> is an outlier by every measure; <span class="math inline">\(o_2\)</span> is not far from its neighbours compared with the points of the sparse cluster, but it is unusual relative to the nearby dense cluster – this is recognised by LOF, which compares local densities.
+</figcaption>
+</figure>
+</div>
+<p>The <strong>local outlier factor</strong> (LOF) <span class="citation" data-cites="breunig2000">(<a href="../references.html#ref-breunig2000" role="doc-biblioref">Breunig et al., 2000</a>)</span> compares the local density of a point with that of its neighbours. Let <span class="math inline">\(N_k(p)\)</span> denote the set of the <span class="math inline">\(k\)</span> nearest neighbours of point <span class="math inline">\(p\)</span>, and <span class="math inline">\(d_k(o)\)</span> the distance of point <span class="math inline">\(o\)</span> to its <span class="math inline">\(k\)</span>-th neighbour. The <strong>reachability distance</strong> is <span class="math inline">\(\operatorname{reach}_k(p, o) = \max\{d_k(o),\, d(p, o)\}\)</span> – this smooths out the distances of very close points – and the <strong>local reachability density</strong> and the LOF are</p>
+<p><span id="eq-lof"><span class="math display">\[
+\operatorname{lrd}_k(p) = \Biggl(\frac{1}{|N_k(p)|}\sum_{o\in N_k(p)}\operatorname{reach}_k(p, o)\Biggr)^{-1},
+\qquad
+\operatorname{LOF}_k(p) = \frac{1}{|N_k(p)|}\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)} .
+\tag{11.8}\]</span></span></p>
+<p>The LOF is around 1 if the density of the point is similar to that of its neighbours, and well above 1 if the point lies in a sparser neighbourhood than its neighbours. The method is sensitive to the choice of <span class="math inline">\(k\)</span> (typically 10–50), and the neighbour search is costly on large data sets.</p>
+</section>
+<section id="sec-iforest" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="sec-iforest"><span class="header-section-number">11.5</span> Isolation forest</h2>
+<p>The <strong>isolation forest</strong> <span class="citation" data-cites="liu2008">(<a href="../references.html#ref-liu2008" role="doc-biblioref">Liu et al., 2008</a>)</span> estimates neither distance nor density; instead it exploits the fact that anomalies are <em>easy to isolate</em>. An isolation tree splits the data in two along a randomly chosen variable at a randomly chosen threshold, recursively, until every point ends up in a separate leaf. Rare points far from the others are isolated after a few splits, whereas points inside dense regions require many (<a href="#fig-iforest" class="quarto-xref">Figure&nbsp;<span>11.6</span></a>). The anomaly score is computed from the path length <span class="math inline">\(E[h(\mathbf{x})]\)</span> averaged over many trees:</p>
+<p><span id="eq-iforest"><span class="math display">\[
+s(\mathbf{x}, \psi) = 2^{-E[h(\mathbf{x})]/c(\psi)},\qquad
+c(\psi) = 2H(\psi - 1) - \frac{2(\psi - 1)}{\psi},\quad H(i)\approx\ln i + 0.5772 ,
+\tag{11.9}\]</span></span></p>
+<p>where <span class="math inline">\(\psi\)</span> is the size of the subsample used to build the trees, and <span class="math inline">\(c(\psi)\)</span> is the average path length of an unsuccessful search in a binary search tree of <span class="math inline">\(\psi\)</span> elements (a normalising factor). A score close to 1 indicates an anomaly, a score below 0.5 a normal point. The isolation forest is fast (the trees are built on small subsamples, for example of 256 elements), scales well to high dimensions and large data, and needs little tuning; it is therefore one of the most popular unsupervised methods in practice, and in comparative studies it is usually among the best <span class="citation" data-cites="goldstein2016 han2022adbench">(<a href="../references.html#ref-goldstein2016" role="doc-biblioref">Goldstein &amp; Uchida, 2016</a>; <a href="../references.html#ref-han2022adbench" role="doc-biblioref">Han et al., 2022</a>)</span>. Its weakness is that, because the splits are parallel to the axes, it is less sensitive to a breakdown of the correlation structure between the variables (point <span class="math inline">\(A\)</span> in <a href="#fig-mahalanobis" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>).</p>
+<div id="fig-iforest" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iforest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/11-iforest.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;11.6: The basic idea of the isolation forest. With random, axis-parallel splits the outlier is isolated after only two splits, whereas isolating a point in the middle of the dense region takes many splits."><img src="../figures/build/11-iforest.svg" class="img-fluid figure-img" style="width:85.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iforest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.6: The basic idea of the isolation forest. With random, axis-parallel splits the outlier is isolated after only two splits, whereas isolating a point in the middle of the dense region takes many splits.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-ocsvm" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="sec-ocsvm"><span class="header-section-number">11.6</span> One-class SVM and reconstruction methods</h2>
+<p>The <strong>one-class SVM</strong> <span class="citation" data-cites="scholkopf2001">(<a href="../references.html#ref-scholkopf2001" role="doc-biblioref">Schölkopf et al., 2001</a>)</span> separates the normal data from the origin with the largest possible margin in a feature space defined by a kernel:</p>
+<p><span id="eq-ocsvm"><span class="math display">\[
+\min_{\mathbf{w},\,\boldsymbol\xi,\,\rho}\;\frac12\lVert\mathbf{w}\rVert^2 + \frac{1}{\nu N}\sum_{k=1}^{N}\xi_k - \rho
+\quad\text{subject to}\quad
+\mathbf{w}^\top\phi(\mathbf{x}_k)\ge\rho - \xi_k,\;\; \xi_k\ge 0 .
+\tag{11.10}\]</span></span></p>
+<p>The parameter <span class="math inline">\(\nu\in(0, 1]\)</span> is an upper bound on the fraction of training data classified as outliers and a lower bound on the fraction of support vectors. With a radial kernel the decision boundary is a region of arbitrary shape that wraps closely around the normal data. The method is sensitive to the kernel parameter <span class="math inline">\(\gamma\)</span> and to the scaling of the variables, and it is slow on large data sets.</p>
+<p><strong>Reconstruction methods</strong> – the <span class="math inline">\(Q\)</span> statistic of PCA and the autoencoder of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a> – train a compressing model on normal data and use the reconstruction error as the score. They are particularly useful when the anomaly manifests itself as a breakdown of the relationships between the variables.</p>
+</section>
+<section id="sec-anomaly-evaluation" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="sec-anomaly-evaluation"><span class="header-section-number">11.7</span> Threshold selection and evaluation</h2>
+<p>Anomaly detectors produce a score; a decision requires a threshold. The threshold can be derived from a statistical distribution (the <span class="math inline">\(\chi^2\)</span> and <span class="math inline">\(F\)</span> limits or <a href="#eq-q-limit" class="quarto-xref">Equation&nbsp;<span>11.7</span></a>), from an empirical quantile of the normal data, or from the expected proportion of anomalies (the <code>contamination</code> parameter of <code>scikit-learn</code>). The threshold fixes the trade-off between false alarms and missed anomalies, so the final choice – as with the cost-based threshold of <a href="07-model-evaluation.html" class="quarto-xref"><span>Chapter 7</span></a> – is a business or operational decision: how many false alarms can the fraud team or the shift supervisor investigate per day?</p>
+<p>Evaluation has several pitfalls <span class="citation" data-cites="campos2016">(<a href="../references.html#ref-campos2016" role="doc-biblioref">Campos et al., 2016</a>)</span>:</p>
+<ul>
+<li><strong>Extremely imbalanced classes.</strong> If 0.1% of the observations are anomalies, the area under the ROC curve can be misleadingly high: because of the huge number of negatives, even a small false positive <em>rate</em> means many false alarms. <strong>Average precision</strong> (AP, the area under the PR curve) and <strong>precision at the top of the list</strong> (precision@<span class="math inline">\(k\)</span>: the fraction of the <span class="math inline">\(k\)</span> highest-scoring objects that are true anomalies) are measures closer to practical use, since analysts investigate the top of the list.</li>
+<li><strong>Events versus points.</strong> In time series a fault event consists of many consecutive observations; from the operator’s point of view what matters is whether the event was detected and with what <strong>delay</strong>, and how many false alarms arrive per day.</li>
+<li><strong>Missing and biased labels.</strong> The list of “true” anomalies is rarely complete: frauds not recognised earlier are among the negatives. Evaluation therefore usually gives a lower bound.</li>
+<li><strong>Rare is not the same as interesting.</strong> An unsupervised method finds statistically rare objects, which are not necessarily the ones we are looking for – the choice of features determines which deviations the method can “see”.</li>
+</ul>
+</section>
+<section id="sec-anomaly-practice" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="sec-anomaly-practice"><span class="header-section-number">11.8</span> Practice: suspicious orders and plant faults</h2>
+<section id="suspicious-orders-in-the-online-shop" class="level3" data-number="11.8.1">
+<h3 data-number="11.8.1" class="anchored" data-anchor-id="suspicious-orders-in-the-online-shop"><span class="header-section-number">11.8.1</span> Suspicious orders in the online shop</h3>
+<div class="case-business">
+<p>Hidden among the PannonShop data are 25 orders behind which – in the simulation – there is fraud; the analyst does not know this, only that the fraud team can check a few orders by hand each day. Let us build order-level features and rank the orders with unsupervised methods. We compare two feature sets: features that describe only the <em>content</em> of the basket (value, number of items, quantity, average price), and these supplemented by the <em>circumstances</em> of the order (time of day, whether it is the customer’s first order, the number of delivery regions within the order).</p>
+</div>
+<div id="e87a206e" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.covariance <span class="im">import</span> EmpiricalCovariance</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> LocalOutlierFactor</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> IsolationForest</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.svm <span class="im">import</span> OneClassSVM</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> average_precision_score, roc_auc_score</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>tx <span class="op">=</span> dm.shop_clean()</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>tx[<span class="st">"hour"</span>] <span class="op">=</span> tx.InvoiceDate.dt.hour</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>orders <span class="op">=</span> (tx.groupby(<span class="st">"Invoice"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            .agg(value<span class="op">=</span>(<span class="st">"Value"</span>, <span class="st">"sum"</span>), items<span class="op">=</span>(<span class="st">"StockCode"</span>, <span class="st">"nunique"</span>), qty<span class="op">=</span>(<span class="st">"Quantity"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>                 avg_price<span class="op">=</span>(<span class="st">"Price"</span>, <span class="st">"mean"</span>), hour<span class="op">=</span>(<span class="st">"hour"</span>, <span class="st">"first"</span>), customer<span class="op">=</span>(<span class="st">"CustomerID"</span>, <span class="st">"first"</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                 regions<span class="op">=</span>(<span class="st">"Region"</span>, <span class="st">"nunique"</span>), date<span class="op">=</span>(<span class="st">"InvoiceDate"</span>, <span class="st">"first"</span>))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>            .sort_values(<span class="st">"date"</span>))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>orders[<span class="st">"customer_order_no"</span>] <span class="op">=</span> orders.groupby(<span class="st">"customer"</span>).cumcount() <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>orders.loc[orders.customer.isna(), <span class="st">"customer_order_no"</span>] <span class="op">=</span> <span class="dv">1</span>          <span class="co"># guest customer</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"log_value"</span>: np.log1p(orders.value), <span class="st">"items"</span>: orders[<span class="st">"items"</span>], <span class="st">"log_qty"</span>: np.log1p(orders.qty),</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"log_avg_price"</span>: np.log(orders.avg_price),</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hour_sin"</span>: np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> orders.hour <span class="op">/</span> <span class="dv">24</span>), <span class="st">"hour_cos"</span>: np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> orders.hour <span class="op">/</span> <span class="dv">24</span>),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"first_order"</span>: (orders.customer_order_no <span class="op">==</span> <span class="dv">1</span>).astype(<span class="bu">int</span>), <span class="st">"regions"</span>: orders.regions})</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>fraud <span class="op">=</span> orders.index.isin(dm.load_shop().truth[<span class="st">"fraud_invoices"</span>]).astype(<span class="bu">int</span>)   <span class="co"># for evaluation only!</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(orders)<span class="sc">}</span><span class="ss"> orders, of which </span><span class="sc">{</span>fraud<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> fraudulent (</span><span class="sc">{</span>fraud<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">)"</span>)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(score, k<span class="op">=</span><span class="dv">25</span>):</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    top_k <span class="op">=</span> np.argsort(<span class="op">-</span>score)[:k]</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"AP"</span>: average_precision_score(fraud, score), <span class="st">"AUC"</span>: roc_auc_score(fraud, score),</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f"P@</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>: fraud[top_k].mean()}</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>feature_sets <span class="op">=</span> {<span class="st">"content"</span>: [<span class="st">"log_value"</span>, <span class="st">"items"</span>, <span class="st">"log_qty"</span>, <span class="st">"log_avg_price"</span>],</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>                <span class="st">"content + circumstances"</span>: <span class="bu">list</span>(features.columns)}</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {}</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> set_name, cols <span class="kw">in</span> feature_sets.items():</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> StandardScaler().fit_transform(features[cols])</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> {</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">"max |z|"</span>: np.<span class="bu">abs</span>(Z).<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Mahalanobis"</span>: EmpiricalCovariance().fit(Z).mahalanobis(Z),</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"LOF (k = 35)"</span>: <span class="op">-</span>LocalOutlierFactor(n_neighbors<span class="op">=</span><span class="dv">35</span>).fit(Z).negative_outlier_factor_,</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">"isolation forest"</span>: <span class="op">-</span>IsolationForest(n_estimators<span class="op">=</span><span class="dv">500</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z).score_samples(Z),</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">"one-class SVM"</span>: <span class="op">-</span>OneClassSVM(nu<span class="op">=</span><span class="fl">0.01</span>, gamma<span class="op">=</span><span class="st">"scale"</span>).fit(Z).decision_function(Z),</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> method, s <span class="kw">in</span> scores.items():</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>        results[(set_name, method)] <span class="op">=</span> evaluate(s)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(results).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>15295 orders, of which 25 fraudulent (0.16%)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AP</th>
+<th data-quarto-table-cell-role="th">AUC</th>
+<th data-quarto-table-cell-role="th">P@25</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">content</th>
+<th data-quarto-table-cell-role="th">max |z|</th>
+<td>0.013</td>
+<td>0.925</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Mahalanobis</th>
+<td>0.124</td>
+<td>0.991</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">LOF (k = 35)</th>
+<td>0.051</td>
+<td>0.983</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">isolation forest</th>
+<td>0.082</td>
+<td>0.988</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">one-class SVM</th>
+<td>0.066</td>
+<td>0.894</td>
+<td>0.04</td>
+</tr>
+<tr class="even">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">content + circumstances</th>
+<th data-quarto-table-cell-role="th">max |z|</th>
+<td>0.811</td>
+<td>0.994</td>
+<td>0.80</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Mahalanobis</th>
+<td>0.959</td>
+<td>1.000</td>
+<td>0.84</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">LOF (k = 35)</th>
+<td>0.970</td>
+<td>1.000</td>
+<td>0.88</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">isolation forest</th>
+<td>0.787</td>
+<td>0.999</td>
+<td>0.68</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">one-class SVM</th>
+<td>0.331</td>
+<td>0.991</td>
+<td>0.24</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The result offers two important lessons. First, the area under the ROC curve is above 0.9 in almost every case, yet with features describing only the basket content there is hardly any fraud among the top 25 orders: AP and precision@25 reflect far more faithfully how usable the ranking is. Second, the choice of features matters much more than the choice of method. On the basis of basket content, the most unusual orders are not the frauds but the large orders of resellers – these are indeed rare, but entirely legitimate:</p>
+<div id="e16cee33" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> StandardScaler().fit_transform(features[feature_sets[<span class="st">"content"</span>]])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>s_content <span class="op">=</span> <span class="op">-</span>IsolationForest(n_estimators<span class="op">=</span><span class="dv">500</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z).score_samples(Z)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>segment <span class="op">=</span> orders.customer.<span class="bu">map</span>(dm.load_shop().truth[<span class="st">"segment"</span>]).fillna(<span class="st">"guest / new customer"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>segment[fraud <span class="op">==</span> <span class="dv">1</span>] <span class="op">=</span> <span class="st">"FRAUD"</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>pd.crosstab(segment.iloc[np.argsort(<span class="op">-</span>s_content)[:<span class="dv">50</span>]], <span class="st">"n"</span>).rename_axis(<span class="va">None</span>).rename(columns<span class="op">=</span>{<span class="st">"n"</span>: <span class="st">"among the top 50"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">col_0</th>
+<th data-quarto-table-cell-role="th">among the top 50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">FRAUD</th>
+<td>7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">guest / new customer</th>
+<td>3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">loyal</th>
+<td>1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">occasional</th>
+<td>2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">reseller</th>
+<td>37</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>With the features describing the circumstances – night-time ordering, a new customer, different delivery regions within one order – the average precision of the Mahalanobis distance and of LOF is above 0.95, and close to 90% of the top 25 orders are fraudulent; the one-class SVM is again the weakest, because it is sensitive to the kernel parameter. In reality, of course, fraudsters adapt and the pattern changes; in practice the unsupervised ranking is therefore gradually developed into a supervised model on the basis of analysts’ feedback, combined with rule-based filters and network analysis (shared addresses, cards, devices) <span class="citation" data-cites="bolton2002">(<a href="../references.html#ref-bolton2002" role="doc-biblioref">Bolton &amp; Hand, 2002</a>)</span>. It is also important that the ranking should not reject orders automatically: human review of the flagged cases also meets the requirements of data protection and consumer protection (<a href="01-introduction.html" class="quarto-xref"><span>Chapter 1</span></a>).</p>
+</div>
+</section>
+<section id="multivariate-monitoring-of-the-plant" class="level3" data-number="11.8.2">
+<h3 data-number="11.8.2" class="anchored" data-anchor-id="multivariate-monitoring-of-the-plant"><span class="header-section-number">11.8.2</span> Multivariate monitoring of the plant</h3>
+<div class="case-engineering">
+<p>Let us build a PCA-based monitoring system for the reactor. The model is fitted to the 10-minute data of normal operation in the first half of the year; following the lesson of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>, in addition to the instantaneous measured values we also include the one-hour standard deviation of the coolant flow, so that the oscillation caused by valve stiction becomes visible as well. The alarms are evaluated in the second half of the year.</p>
+</div>
+<div id="992f070c" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> dm.load_plant()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> m[<span class="op">~</span>m.shutdown].copy()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"fault"</span>] <span class="op">=</span> P.truth[<span class="st">"fault"</span>].reindex(m.time).to_numpy()</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>mi <span class="op">=</span> m.set_index(<span class="st">"time"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>signals <span class="op">=</span> [<span class="st">"T_reactor"</span>, <span class="st">"T_setpoint"</span>, <span class="st">"F_coolant"</span>, <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>           <span class="st">"T_feed"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>, <span class="st">"T_ambient"</span>]</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> mi[signals].copy()</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>X[<span class="st">"F_cool_std_1h"</span>] <span class="op">=</span> mi.F_coolant.rolling(<span class="st">"60min"</span>).std()</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> X.dropna()</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>state <span class="op">=</span> mi.loc[X.index, <span class="st">"fault"</span>].to_numpy()</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> X.index <span class="op">&lt;</span> <span class="st">"2025-07-01"</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>normal_train <span class="op">=</span> train <span class="op">&amp;</span> (state <span class="op">==</span> <span class="st">"normal"</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>sc <span class="op">=</span> StandardScaler().fit(X[normal_train])</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> sc.transform(X)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA().fit(Z[normal_train])</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"cumulative explained variance:"</span>, np.<span class="bu">round</span>(np.cumsum(pca.explained_variance_ratio_)[:<span class="dv">7</span>], <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>cumulative explained variance: [0.453 0.724 0.87  0.934 0.974 0.984 0.99 ]</code></pre>
+</div>
+</div>
+<p>We retain five principal components, which explain about 97% of the variance of normal operation. Let us compute the statistics and the theoretical control limits at the 99% level, and see how many alarms they give on the <em>training data</em>.</p>
+<div id="500adad6" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>q, alpha <span class="op">=</span> <span class="dv">5</span>, <span class="fl">0.99</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA(n_components<span class="op">=</span>q).fit(Z[normal_train])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>Tq <span class="op">=</span> pca.transform(Z)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>T2 <span class="op">=</span> (Tq <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> pca.explained_variance_).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> Z <span class="op">-</span> pca.inverse_transform(Tq)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> (R <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>N, p <span class="op">=</span> normal_train.<span class="bu">sum</span>(), Z.shape[<span class="dv">1</span>]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>T2_limit <span class="op">=</span> q <span class="op">*</span> (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (N <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (N <span class="op">*</span> (N <span class="op">-</span> q)) <span class="op">*</span> stats.f.ppf(alpha, q, N <span class="op">-</span> q)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> np.linalg.eigvalsh(np.cov(Z[normal_train].T))[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>th1, th2, th3 <span class="op">=</span> [(lam[q:] <span class="op">**</span> i).<span class="bu">sum</span>() <span class="cf">for</span> i <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)]</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>h0 <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> th1 <span class="op">*</span> th3 <span class="op">/</span> (<span class="dv">3</span> <span class="op">*</span> th2 <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>Q_limit <span class="op">=</span> th1 <span class="op">*</span> (stats.norm.ppf(alpha) <span class="op">*</span> np.sqrt(<span class="dv">2</span> <span class="op">*</span> th2 <span class="op">*</span> h0 <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> th1 <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> th2 <span class="op">*</span> h0 <span class="op">*</span> (h0 <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> th1 <span class="op">**</span> <span class="dv">2</span>) <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> h0)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"theoretical limit"</span>: [T2_limit, Q_limit],</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>              <span class="st">"99% quantile of normal training data"</span>: [np.quantile(T2[normal_train], <span class="fl">0.99</span>), np.quantile(Q[normal_train], <span class="fl">0.99</span>)],</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>              <span class="st">"alarm rate on training data"</span>: [(T2[normal_train] <span class="op">&gt;</span> T2_limit).mean(), (Q[normal_train] <span class="op">&gt;</span> Q_limit).mean()]},</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>             index<span class="op">=</span>[<span class="st">"T²"</span>, <span class="st">"Q"</span>]).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">theoretical limit</th>
+<th data-quarto-table-cell-role="th">99% quantile of normal training data</th>
+<th data-quarto-table-cell-role="th">alarm rate on training data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T²</th>
+<td>15.093</td>
+<td>25.169</td>
+<td>0.03</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Q</th>
+<td>1.092</td>
+<td>1.089</td>
+<td>0.01</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>The theoretical limit of <span class="math inline">\(Q\)</span> agrees well with the empirical quantile, whereas the limit of <span class="math inline">\(T^2\)</span> is much lower than the quantile and raises alarms more often than expected even in normal operation. The reason is that, because of the different setpoints and feed concentrations of the three grades, the distribution of <span class="math inline">\(T^2\)</span> is not normal but multimodal. There are two possible remedies: state-dependent (per-grade) models – we return to these in <a href="15-process-analytics.html" class="quarto-xref"><span>Chapter 15</span></a> – or empirical limits. Here we choose the latter (the 99.5% quantile of the normal training data), and to reduce false alarms further we raise an alarm only when three consecutive samples (30 minutes) are above the limit.</p>
+</div>
+<div id="f55d2c04" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>T2_emp, Q_emp <span class="op">=</span> np.quantile(T2[normal_train], <span class="fl">0.995</span>), np.quantile(Q[normal_train], <span class="fl">0.995</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.Series((T2 <span class="op">&gt;</span> T2_emp) <span class="op">|</span> (Q <span class="op">&gt;</span> Q_emp), index<span class="op">=</span>X.index)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>alarm <span class="op">=</span> raw.rolling(<span class="dv">3</span>).<span class="bu">sum</span>().eq(<span class="dv">3</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> <span class="op">~</span>train</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {}</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, r <span class="kw">in</span> [(<span class="st">"single samples"</span>, raw), (<span class="st">"3 consecutive samples"</span>, alarm)]:</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    rows[name] <span class="op">=</span> {<span class="st">"false alarm rate (normal)"</span>: r[test <span class="op">&amp;</span> (state <span class="op">==</span> <span class="st">"normal"</span>)].mean()}</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> f <span class="kw">in</span> [<span class="st">"sensor_drift"</span>, <span class="st">"feed_disturbance"</span>, <span class="st">"valve_stiction"</span>, <span class="st">"coolant_failure"</span>]:</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        rows[name][f] <span class="op">=</span> r[test <span class="op">&amp;</span> (state <span class="op">==</span> f)].mean()</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T.<span class="bu">round</span>(<span class="dv">3</span>).rename_axis(<span class="st">"2nd half-year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">false alarm rate (normal)</th>
+<th data-quarto-table-cell-role="th">sensor_drift</th>
+<th data-quarto-table-cell-role="th">feed_disturbance</th>
+<th data-quarto-table-cell-role="th">valve_stiction</th>
+<th data-quarto-table-cell-role="th">coolant_failure</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2nd half-year</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">single samples</th>
+<td>0.016</td>
+<td>0.220</td>
+<td>1.000</td>
+<td>0.995</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 consecutive samples</th>
+<td>0.005</td>
+<td>0.093</td>
+<td>0.993</td>
+<td>0.991</td>
+<td>0.933</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>events <span class="op">=</span> P.truth[<span class="st">"faults"</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>events <span class="op">=</span> events[events.start <span class="op">&gt;=</span> <span class="st">"2025-07-01"</span>].copy()</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> delay(e):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    window <span class="op">=</span> alarm[e.start:e.end]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (window[window].index.<span class="bu">min</span>() <span class="op">-</span> e.start).total_seconds() <span class="op">/</span> <span class="dv">3600</span> <span class="cf">if</span> window.<span class="bu">any</span>() <span class="cf">else</span> np.nan</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>events[<span class="st">"delay [h]"</span>] <span class="op">=</span> events.<span class="bu">apply</span>(delay, axis<span class="op">=</span><span class="dv">1</span>).<span class="bu">round</span>(<span class="dv">1</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>events[<span class="st">"duration [h]"</span>] <span class="op">=</span> ((events.end <span class="op">-</span> events.start).dt.total_seconds() <span class="op">/</span> <span class="dv">3600</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">6</span>).<span class="bu">round</span>(<span class="dv">0</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>events[[<span class="st">"fault"</span>, <span class="st">"start"</span>, <span class="st">"duration [h]"</span>, <span class="st">"delay [h]"</span>]].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-detection-delay" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="8">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-detection-delay-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.1: Detection delay of the fault events of the second half-year with the persistence rule (first alarm after the start of the fault).
+</figcaption>
+<div aria-describedby="tbl-detection-delay-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">fault</th>
+<th data-quarto-table-cell-role="th">start</th>
+<th data-quarto-table-cell-role="th">duration [h]</th>
+<th data-quarto-table-cell-role="th">delay [h]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>sensor_drift</td>
+<td>2025-07-10 06:50:00</td>
+<td>120.0</td>
+<td>10.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>coolant_failure</td>
+<td>2025-07-11 02:20:00</td>
+<td>5.0</td>
+<td>0.3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>coolant_failure</td>
+<td>2025-07-24 10:20:00</td>
+<td>5.0</td>
+<td>0.3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>coolant_failure</td>
+<td>2025-08-05 06:30:00</td>
+<td>5.0</td>
+<td>0.3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>coolant_failure</td>
+<td>2025-08-18 15:30:00</td>
+<td>5.0</td>
+<td>0.3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>feed_disturbance</td>
+<td>2025-08-19 06:30:00</td>
+<td>48.0</td>
+<td>0.3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>coolant_failure</td>
+<td>2025-09-01 16:20:00</td>
+<td>5.0</td>
+<td>0.3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>valve_stiction</td>
+<td>2025-09-23 17:00:00</td>
+<td>72.0</td>
+<td>0.7</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>sensor_drift</td>
+<td>2025-10-28 03:30:00</td>
+<td>120.0</td>
+<td>50.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="cell-fig-mspc-chart" class="cell" data-fig-height="4" data-fig-width="7.2" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>period <span class="op">=</span> (X.index <span class="op">&gt;=</span> <span class="st">"2025-07-01"</span>) <span class="op">&amp;</span> (X.index <span class="op">&lt;</span> <span class="st">"2025-09-30"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> X.index[period]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, stat, lim, name <span class="kw">in</span> [(ax[<span class="dv">0</span>], T2, T2_emp, <span class="st">"$T^2$"</span>), (ax[<span class="dv">1</span>], Q, Q_emp, <span class="st">"$Q$"</span>)]:</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    a.plot(time, stat[period], color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    a.axhline(lim, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    a.set_yscale(<span class="st">"log"</span>)<span class="op">;</span> a.set_ylabel(name)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, e <span class="kw">in</span> events[events.start <span class="op">&lt;</span> <span class="st">"2025-09-30"</span>].iterrows():</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        colour <span class="op">=</span> {<span class="st">"sensor_drift"</span>: dm.PALETTE[<span class="dv">2</span>], <span class="st">"feed_disturbance"</span>: dm.PALETTE[<span class="dv">3</span>],</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"valve_stiction"</span>: dm.PALETTE[<span class="dv">1</span>], <span class="st">"coolant_failure"</span>: dm.PALETTE[<span class="dv">4</span>]}[e.fault]</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        a.axvspan(e.start, e.end, color<span class="op">=</span>colour, alpha<span class="op">=</span><span class="fl">0.25</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> Patch</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].legend(handles<span class="op">=</span>[Patch(color<span class="op">=</span>c, alpha<span class="op">=</span><span class="fl">0.4</span>, label<span class="op">=</span>l) <span class="cf">for</span> l, c <span class="kw">in</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>                      [(<span class="st">"sensor drift"</span>, dm.PALETTE[<span class="dv">2</span>]), (<span class="st">"feed disturbance"</span>, dm.PALETTE[<span class="dv">3</span>]),</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">"valve stiction"</span>, dm.PALETTE[<span class="dv">1</span>]), (<span class="st">"coolant failure"</span>, dm.PALETTE[<span class="dv">4</span>])]],</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>             ncol<span class="op">=</span><span class="dv">4</span>, fontsize<span class="op">=</span><span class="dv">7</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>fig.autofmt_xdate()</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-mspc-chart" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mspc-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="11-anomaly-detection_files/figure-html/fig-mspc-chart-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;11.7: The T^2 and Q statistics (on a logarithmic scale) over part of the second half-year, with the empirical control limits. The coloured bands mark the true fault events."><img src="11-anomaly-detection_files/figure-html/fig-mspc-chart-output-1.png" width="692" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mspc-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.7: The <span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span> statistics (on a logarithmic scale) over part of the second half-year, with the empirical control limits. The coloured bands mark the true fault events.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Faults that appear suddenly (coolant failure, feed disturbance, valve stiction) are signalled by the system within an hour – the 20-minute delay is the minimum imposed by the persistence rule – whereas the slowly developing sensor drift is detected only after hours or even days, once the measurement error has become substantial. The contribution plot shows which variables violate the usual relationships:</p>
+<div id="cell-fig-contribution" class="cell" data-fig-height="3" data-fig-width="7.2" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>columns <span class="op">=</span> <span class="bu">list</span>(X.columns)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, (title, t0, t1) <span class="kw">in</span> <span class="bu">zip</span>(ax, [(<span class="st">"coolant failure (5 Aug)"</span>, <span class="st">"2025-08-05 07:00"</span>, <span class="st">"2025-08-05 11:00"</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                                   (<span class="st">"sensor drift (1 Nov)"</span>, <span class="st">"2025-10-31 00:00"</span>, <span class="st">"2025-11-02 03:00"</span>)]):</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    sel <span class="op">=</span> (X.index <span class="op">&gt;=</span> t0) <span class="op">&amp;</span> (X.index <span class="op">&lt;=</span> t1)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    contrib <span class="op">=</span> pd.Series((R[sel] <span class="op">**</span> <span class="dv">2</span>).mean(axis<span class="op">=</span><span class="dv">0</span>), index<span class="op">=</span>columns)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    a.barh(columns, contrib.values, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>])</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    a.set_title(title, fontsize<span class="op">=</span><span class="dv">9</span>)<span class="op">;</span> a.set_xlabel(<span class="st">"mean contribution"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].tick_params(axis<span class="op">=</span><span class="st">"y"</span>, labelsize<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-contribution" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-contribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="11-anomaly-detection_files/figure-html/fig-contribution-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;11.8: Per-variable contribution to the Q statistic (mean r_j^2) during two events: in the coolant failure the coolant temperature, in the late phase of the sensor drift the pressure and the coolant flow violate the usual relationships."><img src="11-anomaly-detection_files/figure-html/fig-contribution-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-contribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.8: Per-variable contribution to the <span class="math inline">\(Q\)</span> statistic (mean <span class="math inline">\(r_j^2\)</span>) during two events: in the coolant failure the coolant temperature, in the late phase of the sensor drift the pressure and the coolant flow violate the usual relationships.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>In the coolant failure the contribution points clearly to the coolant temperature (the ambient temperature appears because the two move together in normal operation, and this relationship is broken). In the sensor drift the temperature measurement itself hardly deviates – since the controller keeps the measured value at the setpoint – and the fault shows up in the “contradiction” of the pressure and the coolant flow: the true temperature is lower, so the pressure and the cooling demand are smaller than those belonging to the measured temperature. This illustrates well the limitation of the contribution plot: the faulty sensor is not necessarily the variable with the largest contribution.</p>
+</div>
+<p>Finally, let us compare the separating power (AUC) of the statistics and of the isolation-forest scores by event type in the second half-year:</p>
+<div id="dea418ec" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>iso <span class="op">=</span> IsolationForest(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z[normal_train])</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>score_sets <span class="op">=</span> {<span class="st">"T²"</span>: T2, <span class="st">"Q"</span>: Q, <span class="st">"T²/limit + Q/limit"</span>: T2 <span class="op">/</span> T2_emp <span class="op">+</span> Q <span class="op">/</span> Q_emp,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>              <span class="st">"isolation forest"</span>: <span class="op">-</span>iso.score_samples(Z)}</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> {}</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, s <span class="kw">in</span> score_sets.items():</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    table[name] <span class="op">=</span> {}</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> f <span class="kw">in</span> [<span class="st">"sensor_drift"</span>, <span class="st">"feed_disturbance"</span>, <span class="st">"valve_stiction"</span>, <span class="st">"coolant_failure"</span>]:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        sel <span class="op">=</span> test <span class="op">&amp;</span> np.isin(state, [<span class="st">"normal"</span>, f])</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        table[name][f] <span class="op">=</span> roc_auc_score(state[sel] <span class="op">==</span> f, s[sel])</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(table).T.<span class="bu">round</span>(<span class="dv">3</span>).rename_axis(<span class="st">"AUC (2nd half-year)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sensor_drift</th>
+<th data-quarto-table-cell-role="th">feed_disturbance</th>
+<th data-quarto-table-cell-role="th">valve_stiction</th>
+<th data-quarto-table-cell-role="th">coolant_failure</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">AUC (2nd half-year)</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T²</th>
+<td>0.588</td>
+<td>0.849</td>
+<td>1.000</td>
+<td>0.968</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Q</th>
+<td>0.815</td>
+<td>1.000</td>
+<td>0.937</td>
+<td>1.000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T²/limit + Q/limit</th>
+<td>0.780</td>
+<td>0.997</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">isolation forest</th>
+<td>0.655</td>
+<td>0.837</td>
+<td>0.887</td>
+<td>0.951</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><span class="math inline">\(T^2\)</span> and <span class="math inline">\(Q\)</span> complement each other: valve stiction (which affects the standard deviation of the coolant flow and thus also produces an unusual state in the model space) is more visible in <span class="math inline">\(T^2\)</span>, whereas the feed disturbance and the sensor drift (broken relationships) are more visible in <span class="math inline">\(Q\)</span>. The isolation forest is weaker than the PCA-based statistics for every fault type: here the faults manifest themselves mainly as a breakdown of the linear relationships between the variables, to which axis-parallel splits are less sensitive.</p>
+<div class="pe-app"><div class="pe-app-bar"><span>Comparing anomaly detectors: Mahalanobis, LOF, isolation forest</span><a href="../apps/anomaly.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/anomaly.html" style="height:600px" loading="lazy" title="Comparing anomaly detectors: Mahalanobis, LOF, isolation forest"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/11-anomaly-detection.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 11 – anomaly detection</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/11-anomaly-detection.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-anomaly-summary" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="sec-anomaly-summary"><span class="header-section-number">11.9</span> Summary</h2>
+<ul>
+<li>An anomaly is an observation generated by a different mechanism; it can be a point, contextual or collective anomaly.</li>
+<li>The robust <span class="math inline">\(z\)</span>-score and robust (MCD) covariance estimation prevent outliers from hiding themselves; the Mahalanobis distance also takes the correlation structure into account.</li>
+<li>EWMA and CUSUM charts detect small, persistent shifts faster than the Shewhart chart, but on autocorrelated data their limits must be corrected.</li>
+<li>In PCA-based process monitoring the <span class="math inline">\(T^2\)</span> statistic measures the deviation in the model space and the <span class="math inline">\(Q\)</span> statistic in the residual space; the contribution plot points to the location of the fault but does not diagnose it.</li>
+<li>LOF models local density, the isolation forest isolability, and the one-class SVM the boundary of the normal region.</li>
+<li>Because of class imbalance, average precision, precision@<span class="math inline">\(k\)</span>, the false alarm rate and the detection delay are more suitable for evaluation than the AUC.</li>
+<li>The choice of features is at least as important as the choice of method: a method can only see the deviations that the features describe.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>How does a contextual anomaly differ from a collective one? Give an example of each from the running cases.</li>
+<li>What is masking, and how do robust estimators protect against it?</li>
+<li>Why can a point be an outlier according to the Mahalanobis distance when each of its coordinates is in the usual range?</li>
+<li>What does a large <span class="math inline">\(T^2\)</span> value indicate, and what does a large <span class="math inline">\(Q\)</span> value indicate in PCA-based process monitoring?</li>
+<li>Why does isolating an outlier in an isolation tree take fewer splits?</li>
+<li>Why can the AUC be misleading in fraud detection?</li>
+<li>Why do EWMA and CUSUM charts give many false alarms on autocorrelated data?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Robust covariance.</strong> Repeat the fraud detection with the MCD-based version of the Mahalanobis distance (<code>MinCovDet</code>), using only the continuous features. What causes problems with the discrete features?</li>
+<li><strong>The parameter of LOF.</strong> Examine the average precision of LOF for <span class="math inline">\(k = 5, 10, 20, 35, 50,
+100\)</span>. How sensitive is the method?</li>
+<li><strong>Number of components.</strong> How do the false alarm rate and the fault detection rate of PCA-based monitoring change with the number of retained components (<span class="math inline">\(q = 2,\dots,8\)</span>)?</li>
+<li><strong>Per-grade models.</strong> Fit a separate PCA model for each of the three grades, and compare the number of false alarms with that obtained with a single model.</li>
+<li><strong>Autocorrelation.</strong> Compute the autocorrelation of the hourly mean of the pressure residual from <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>, and apply an EWMA chart to the original data and to the residuals of an AR(1) model. Compare the number of false alarms and the detection delay of the sensor drift.</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>Comprehensive overviews of anomaly detection are the article by <span class="citation" data-cites="chandola2009">Chandola et al. (<a href="../references.html#ref-chandola2009" role="doc-biblioref">2009</a>)</span> and the book by <span class="citation" data-cites="aggarwal2017">Aggarwal (<a href="../references.html#ref-aggarwal2017" role="doc-biblioref">2017</a>)</span>; <span class="citation" data-cites="ruff2021">Ruff et al. (<a href="../references.html#ref-ruff2021" role="doc-biblioref">2021</a>)</span> treats classical and deep-learning methods in a unified framework. For statistical process control <span class="citation" data-cites="montgomery2019">Montgomery (<a href="../references.html#ref-montgomery2019" role="doc-biblioref">2019</a>)</span>, and for multivariate and PCA-based process monitoring <span class="citation" data-cites="macgregor1995">MacGregor &amp; Kourti (<a href="../references.html#ref-macgregor1995" role="doc-biblioref">1995</a>)</span> and <span class="citation" data-cites="qin2012">Qin (<a href="../references.html#ref-qin2012" role="doc-biblioref">2012</a>)</span> are recommended. Empirical comparisons of the methods were carried out by <span class="citation" data-cites="goldstein2016">Goldstein &amp; Uchida (<a href="../references.html#ref-goldstein2016" role="doc-biblioref">2016</a>)</span>, <span class="citation" data-cites="campos2016">Campos et al. (<a href="../references.html#ref-campos2016" role="doc-biblioref">2016</a>)</span> and <span class="citation" data-cites="han2022adbench">Han et al. (<a href="../references.html#ref-han2022adbench" role="doc-biblioref">2022</a>)</span>; <span class="citation" data-cites="bolton2002">Bolton &amp; Hand (<a href="../references.html#ref-bolton2002" role="doc-biblioref">2002</a>)</span> gives an overview of statistical methods for fraud detection.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-aggarwal2017" class="csl-entry" role="listitem">
+Aggarwal, C. C. (2017). <em>Outlier analysis</em> (2nd edn). Springer. <a href="https://doi.org/10.1007/978-3-319-47578-3">https://doi.org/10.1007/978-3-319-47578-3</a>
+</div>
+<div id="ref-bolton2002" class="csl-entry" role="listitem">
+Bolton, R. J., &amp; Hand, D. J. (2002). Statistical fraud detection: A review. <em>Statistical Science</em>, <em>17</em>(3), 235–255. <a href="https://doi.org/10.1214/ss/1042727940">https://doi.org/10.1214/ss/1042727940</a>
+</div>
+<div id="ref-breunig2000" class="csl-entry" role="listitem">
+Breunig, M. M., Kriegel, H.-P., Ng, R. T., &amp; Sander, J. (2000). <span>LOF</span>: Identifying density-based local outliers. <em>Proceedings of the 2000 ACM SIGMOD International Conference on Management of Data</em>, 93–104.
+</div>
+<div id="ref-campos2016" class="csl-entry" role="listitem">
+Campos, G. O., Zimek, A., Sander, J., Campello, R. J. G. B., Micenková, B., Schubert, E., Assent, I., &amp; Houle, M. E. (2016). On the evaluation of unsupervised outlier detection: Measures, datasets, and an empirical study. <em>Data Mining and Knowledge Discovery</em>, <em>30</em>(4), 891–927. <a href="https://doi.org/10.1007/s10618-015-0444-8">https://doi.org/10.1007/s10618-015-0444-8</a>
+</div>
+<div id="ref-chandola2009" class="csl-entry" role="listitem">
+Chandola, V., Banerjee, A., &amp; Kumar, V. (2009). Anomaly detection: A survey. <em>ACM Computing Surveys</em>, <em>41</em>(3), 15:1–15:58.
+</div>
+<div id="ref-goldstein2016" class="csl-entry" role="listitem">
+Goldstein, M., &amp; Uchida, S. (2016). A comparative evaluation of unsupervised anomaly detection algorithms for multivariate data. <em>PLoS ONE</em>, <em>11</em>(4), e0152173.
+</div>
+<div id="ref-han2022adbench" class="csl-entry" role="listitem">
+Han, S., Hu, X., Huang, H., Jiang, M., &amp; Zhao, Y. (2022). <span>ADBench</span>: Anomaly detection benchmark. <em>Advances in Neural Information Processing Systems 35 (Datasets and Benchmarks Track)</em>, 32142–32159.
+</div>
+<div id="ref-hawkins1980" class="csl-entry" role="listitem">
+Hawkins, D. M. (1980). <em>Identification of outliers</em>. Chapman; Hall. <a href="https://doi.org/10.1007/978-94-015-3994-4">https://doi.org/10.1007/978-94-015-3994-4</a>
+</div>
+<div id="ref-hotelling1947" class="csl-entry" role="listitem">
+Hotelling, H. (1947). Multivariate quality control, illustrated by the air testing of sample bombsights. In C. Eisenhart, M. W. Hastay, &amp; W. A. Wallis (Eds), <em>Techniques of statistical analysis</em> (pp. 111–184). McGraw-Hill.
+</div>
+<div id="ref-jackson1979" class="csl-entry" role="listitem">
+Jackson, J. E., &amp; Mudholkar, G. S. (1979). Control procedures for residuals associated with principal component analysis. <em>Technometrics</em>, <em>21</em>(3), 341–349.
+</div>
+<div id="ref-leys2013" class="csl-entry" role="listitem">
+Leys, C., Ley, C., Klein, O., Bernard, P., &amp; Licata, L. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. <em>Journal of Experimental Social Psychology</em>, <em>49</em>(4), 764–766.
+</div>
+<div id="ref-liu2008" class="csl-entry" role="listitem">
+Liu, F. T., Ting, K. M., &amp; Zhou, Z.-H. (2008). Isolation forest. <em>Proceedings of the 8th IEEE International Conference on Data Mining</em>, 413–422.
+</div>
+<div id="ref-macgregor1995" class="csl-entry" role="listitem">
+MacGregor, J. F., &amp; Kourti, T. (1995). Statistical process control of multivariate processes. <em>Control Engineering Practice</em>, <em>3</em>(3), 403–414.
+</div>
+<div id="ref-mahalanobis1936" class="csl-entry" role="listitem">
+Mahalanobis, P. C. (1936). On the generalised distance in statistics. <em>Proceedings of the National Institute of Sciences of India</em>, <em>2</em>(1), 49–55.
+</div>
+<div id="ref-montgomery2019" class="csl-entry" role="listitem">
+Montgomery, D. C. (2019). <em>Introduction to statistical quality control</em> (8th edn). Wiley.
+</div>
+<div id="ref-page1954" class="csl-entry" role="listitem">
+Page, E. S. (1954). Continuous inspection schemes. <em>Biometrika</em>, <em>41</em>(1/2), 100–115. <a href="https://doi.org/10.2307/2333009">https://doi.org/10.2307/2333009</a>
+</div>
+<div id="ref-qin2012" class="csl-entry" role="listitem">
+Qin, S. J. (2012). Survey on data-driven industrial process monitoring and diagnosis. <em>Annual Reviews in Control</em>, <em>36</em>(2), 220–234.
+</div>
+<div id="ref-roberts1959" class="csl-entry" role="listitem">
+Roberts, S. W. (1959). Control chart tests based on geometric moving averages. <em>Technometrics</em>, <em>1</em>(3), 239–250. <a href="https://doi.org/10.1080/00401706.1959.10489860">https://doi.org/10.1080/00401706.1959.10489860</a>
+</div>
+<div id="ref-rousseeuw1999" class="csl-entry" role="listitem">
+Rousseeuw, P. J., &amp; Van Driessen, K. (1999). A fast algorithm for the minimum covariance determinant estimator. <em>Technometrics</em>, <em>41</em>(3), 212–223.
+</div>
+<div id="ref-ruff2021" class="csl-entry" role="listitem">
+Ruff, L., Kauffmann, J. R., Vandermeulen, R. A., Montavon, G., Samek, W., Kloft, M., Dietterich, T. G., &amp; Müller, K.-R. (2021). A unifying review of deep and shallow anomaly detection. <em>Proceedings of the IEEE</em>, <em>109</em>(5), 756–795. <a href="https://doi.org/10.1109/JPROC.2021.3052449">https://doi.org/10.1109/JPROC.2021.3052449</a>
+</div>
+<div id="ref-scholkopf2001" class="csl-entry" role="listitem">
+Schölkopf, B., Platt, J. C., Shawe-Taylor, J., Smola, A. J., &amp; Williamson, R. C. (2001). Estimating the support of a high-dimensional distribution. <em>Neural Computation</em>, <em>13</em>(7), 1443–1471.
+</div>
+<div id="ref-shewhart1931" class="csl-entry" role="listitem">
+Shewhart, W. A. (1931). <em>Economic control of quality of manufactured product</em>. D. Van Nostrand.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/10-deep-learning.html" class="pagination-link" aria-label="Neural networks and deep learning">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/12-time-series.html" class="pagination-link" aria-label="Analysing Time Series">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/11-anomaly-detection.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/11-anomaly-detection.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

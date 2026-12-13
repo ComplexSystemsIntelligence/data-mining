@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/05-clustering.html" rel="next">
+<link href="../chapters/03-data-preparation.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-introduction.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/04-exploratory-analysis.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-introduction.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/04-exploratory-analysis.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-exploratory-analysis" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-eda-mindset" id="toc-sec-eda-mindset" class="nav-link active" data-scroll-target="#sec-eda-mindset"><span class="header-section-number">4.1</span> The Exploratory Mindset</a></li>
+  <li><a href="#sec-univariate-distributions" id="toc-sec-univariate-distributions" class="nav-link" data-scroll-target="#sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the Distribution of a Single Variable</a>
+  <ul class="collapse">
+  <li><a href="#descriptive-statistics" id="toc-descriptive-statistics" class="nav-link" data-scroll-target="#descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive Statistics</a></li>
+  <li><a href="#histogram-and-kernel-density-estimation" id="toc-histogram-and-kernel-density-estimation" class="nav-link" data-scroll-target="#histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and Kernel Density Estimation</a></li>
+  <li><a href="#box-plots-and-quantile-plots" id="toc-box-plots-and-quantile-plots" class="nav-link" data-scroll-target="#box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box Plots and Quantile Plots</a></li>
+  </ul></li>
+  <li><a href="#sec-multivariate-exploration" id="toc-sec-multivariate-exploration" class="nav-link" data-scroll-target="#sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining Several Variables Together</a>
+  <ul class="collapse">
+  <li><a href="#correlation" id="toc-correlation" class="nav-link" data-scroll-target="#correlation"><span class="header-section-number">4.3.1</span> Correlation</a></li>
+  <li><a href="#scatterplot-matrix-and-parallel-coordinates" id="toc-scatterplot-matrix-and-parallel-coordinates" class="nav-link" data-scroll-target="#scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot Matrix and Parallel Coordinates</a></li>
+  </ul></li>
+  <li><a href="#sec-pca" id="toc-sec-pca" class="nav-link" data-scroll-target="#sec-pca"><span class="header-section-number">4.4</span> Dimensionality Reduction: Principal Component Analysis</a>
+  <ul class="collapse">
+  <li><a href="#derivation-the-direction-of-largest-variance" id="toc-derivation-the-direction-of-largest-variance" class="nav-link" data-scroll-target="#derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: The Direction of Largest Variance</a></li>
+  <li><a href="#scores-loadings-and-retained-variance" id="toc-scores-loadings-and-retained-variance" class="nav-link" data-scroll-target="#scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, Loadings and Retained Variance</a></li>
+  <li><a href="#implementation-from-scratch-and-verification" id="toc-implementation-from-scratch-and-verification" class="nav-link" data-scroll-target="#implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from Scratch and Verification</a></li>
+  <li><a href="#interpretation-the-principal-components-of-the-pannon-plant" id="toc-interpretation-the-principal-components-of-the-pannon-plant" class="nav-link" data-scroll-target="#interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: The Principal Components of the Pannon Plant</a></li>
+  </ul></li>
+  <li><a href="#sec-nonlinear-projections" id="toc-sec-nonlinear-projections" class="nav-link" data-scroll-target="#sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear Projections</a></li>
+  <li><a href="#sec-exploratory-summary" id="toc-sec-exploratory-summary" class="nav-link" data-scroll-target="#sec-exploratory-summary"><span class="header-section-number">4.6</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/04-exploratory-analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/04-exploratory-analysis.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Before building a model, we have to get to know our data: how the individual variables are distributed, how they relate to one another, and whether there are groups, trends or unusual points. This chapter presents the toolkit of exploratory data analysis: descriptive statistics, displays of univariate distributions (histogram, kernel density estimation, box plot, quantile plots), the study of multivariate relationships (correlation, scatterplot matrix, parallel coordinates), and finally the dimensionality reduction methods that make it possible to survey high-dimensional data: principal component analysis, multidimensional scaling and t-SNE.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to characterise a data set with descriptive statistics and plots; choose the appropriate type of plot; derive, carry out and interpret principal component analysis (explained variance, principal component scores, loadings); and judge the strengths and pitfalls of nonlinear projections.</p>
+</div>
+<section id="sec-eda-mindset" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-eda-mindset"><span class="header-section-number">4.1</span> The Exploratory Mindset</h2>
+<p>The concept of exploratory data analysis was introduced by <span class="citation" data-cites="tukey1977">Tukey (<a href="../references.html#ref-tukey1977" role="doc-biblioref">1977</a>)</span>, in contrast to hypothesis-testing (confirmatory) statistics. Confirmatory analysis seeks the answer to a question formulated in advance; the aim of exploratory analysis is precisely to <em>find</em> the questions: what the data show, what is surprising in them, which conjectures are worth testing later. Its main tool is visualisation, not because numbers are bad, but because a single number can describe many very different data sets.</p>
+<p>This is shown most clearly by the four data sets of <span class="citation" data-cites="anscombe1973">Anscombe (<a href="../references.html#ref-anscombe1973" role="doc-biblioref">1973</a>)</span> (<a href="#tbl-anscombe" class="quarto-xref">Table&nbsp;<span>4.1</span></a> and <a href="#fig-anscombe" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>). In the four data sets, the means, standard deviations and correlation of the variables <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, as well as the fitted regression line, agree to two decimal places, yet the plots show four completely different situations: a nearly linear relationship, a curved one, a linear one distorted by a single outlier, and one in which the correlation is created by a single point.</p>
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>anscombe <span class="op">=</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"I"</span>:   ([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">13</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">5</span>],</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            [<span class="fl">8.04</span>, <span class="fl">6.95</span>, <span class="fl">7.58</span>, <span class="fl">8.81</span>, <span class="fl">8.33</span>, <span class="fl">9.96</span>, <span class="fl">7.24</span>, <span class="fl">4.26</span>, <span class="fl">10.84</span>, <span class="fl">4.82</span>, <span class="fl">5.68</span>]),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"II"</span>:  ([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">13</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">5</span>],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            [<span class="fl">9.14</span>, <span class="fl">8.14</span>, <span class="fl">8.74</span>, <span class="fl">8.77</span>, <span class="fl">9.26</span>, <span class="fl">8.10</span>, <span class="fl">6.13</span>, <span class="fl">3.10</span>, <span class="fl">9.13</span>, <span class="fl">7.26</span>, <span class="fl">4.74</span>]),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"III"</span>: ([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">13</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">5</span>],</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            [<span class="fl">7.46</span>, <span class="fl">6.77</span>, <span class="fl">12.74</span>, <span class="fl">7.11</span>, <span class="fl">7.81</span>, <span class="fl">8.84</span>, <span class="fl">6.08</span>, <span class="fl">5.39</span>, <span class="fl">8.15</span>, <span class="fl">6.42</span>, <span class="fl">5.73</span>]),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"IV"</span>:  ([<span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">19</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            [<span class="fl">6.58</span>, <span class="fl">5.76</span>, <span class="fl">7.71</span>, <span class="fl">8.84</span>, <span class="fl">8.47</span>, <span class="fl">7.04</span>, <span class="fl">5.25</span>, <span class="fl">12.50</span>, <span class="fl">5.56</span>, <span class="fl">7.91</span>, <span class="fl">6.89</span>]),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summary_stats(x, y):</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> np.array(x, <span class="bu">float</span>), np.array(y, <span class="bu">float</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    b1, b0 <span class="op">=</span> np.polyfit(x, y, <span class="dv">1</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"mean x"</span>: x.mean(), <span class="st">"mean y"</span>: y.mean(), <span class="st">"std x"</span>: x.std(ddof<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">"std y"</span>: y.std(ddof<span class="op">=</span><span class="dv">1</span>), <span class="st">"correlation"</span>: np.corrcoef(x, y)[<span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>            <span class="st">"slope"</span>: b1, <span class="st">"intercept"</span>: b0}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({k: summary_stats(<span class="op">*</span>v) <span class="cf">for</span> k, v <span class="kw">in</span> anscombe.items()}).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-anscombe" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Descriptive statistics of Anscombe’s four data sets.
+</figcaption>
+<div aria-describedby="tbl-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">I</th>
+<th data-quarto-table-cell-role="th">II</th>
+<th data-quarto-table-cell-role="th">III</th>
+<th data-quarto-table-cell-role="th">IV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mean x</th>
+<td>9.00</td>
+<td>9.00</td>
+<td>9.00</td>
+<td>9.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">mean y</th>
+<td>7.50</td>
+<td>7.50</td>
+<td>7.50</td>
+<td>7.50</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">std x</th>
+<td>3.32</td>
+<td>3.32</td>
+<td>3.32</td>
+<td>3.32</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">std y</th>
+<td>2.03</td>
+<td>2.03</td>
+<td>2.03</td>
+<td>2.03</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">correlation</th>
+<td>0.82</td>
+<td>0.82</td>
+<td>0.82</td>
+<td>0.82</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">slope</th>
+<td>0.50</td>
+<td>0.50</td>
+<td>0.50</td>
+<td>0.50</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">intercept</th>
+<td>3.00</td>
+<td>3.00</td>
+<td>3.00</td>
+<td>3.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="cell-fig-anscombe" class="cell" data-fig-height="2.4" data-fig-width="7" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>xx <span class="op">=</span> np.array([<span class="dv">3</span>, <span class="dv">20</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, (k, (x, y)) <span class="kw">in</span> <span class="bu">zip</span>(ax, anscombe.items()):</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    b1, b0 <span class="op">=</span> np.polyfit(x, y, <span class="dv">1</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    a.scatter(x, y, s<span class="op">=</span><span class="dv">18</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    a.plot(xx, b0 <span class="op">+</span> b1 <span class="op">*</span> xx, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    a.set_title(k)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-anscombe" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;4.1: Anscombe’s four data sets: identical descriptive statistics, completely different structure [@anscombe1973]."><img src="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" width="691" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Anscombe’s four data sets: identical descriptive statistics, completely different structure <span class="citation" data-cites="anscombe1973">(<a href="../references.html#ref-anscombe1973" role="doc-biblioref">Anscombe, 1973</a>)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The lesson is simple but fundamental: <strong>before quantifying a relationship, look at it.</strong> The principles of visualisation design are covered by the literature recommended under further reading; here we highlight only one point, supported by experiments: the human eye compares positions along a common scale far more accurately than angles, areas or colour shades <span class="citation" data-cites="cleveland1984">(<a href="../references.html#ref-cleveland1984" role="doc-biblioref">Cleveland &amp; McGill, 1984</a>)</span>. For comparing quantities, bar charts and dot plots are therefore a better choice than pie charts.</p>
+</section>
+<section id="sec-univariate-distributions" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the Distribution of a Single Variable</h2>
+<section id="descriptive-statistics" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive Statistics</h3>
+<p>A sample <span class="math inline">\(x_1, \dots, x_N\)</span> of a numerical variable is characterised from three points of view: where it is located (centre), how much it is spread out, and what its shape is.</p>
+<p><strong>Measures of centre.</strong> The arithmetic mean <span class="math inline">\(\bar{x} = \frac1N\sum_k x_k\)</span> takes every observation into account but is sensitive to outliers. The median (the middle element of the sorted sample) is robust. The mode is the most frequent value; for categorical variables it is the only meaningful central value.</p>
+<p><strong>Spread.</strong> The sample variance and the standard deviation are</p>
+<p><span id="eq-sample-variance"><span class="math display">\[
+s^2 = \frac{1}{N-1}\sum_{k=1}^{N}(x_k-\bar{x})^2, \qquad s = \sqrt{s^2}.
+\tag{4.1}\]</span></span></p>
+<p>The denominator <span class="math inline">\(N-1\)</span> (Bessel’s correction) makes the estimate unbiased; the details are discussed in <a href="../appendices/c-probability.html" class="quarto-xref"><span>Appendix C</span></a>. Robust measures of spread are the interquartile range (<span class="math inline">\(\mathrm{IQR} = Q_3 - Q_1\)</span>) and the MAD (<a href="03-data-preparation.html#sec-outliers" class="quarto-xref"><span>Section 3.4</span></a>).</p>
+<p><strong>Shape.</strong> Skewness and kurtosis are based on the third and fourth central moments, respectively:</p>
+<p><span id="eq-skewness-kurtosis"><span class="math display">\[
+g_1 = \frac{\frac1N\sum_k (x_k-\bar{x})^3}{\left(\frac1N\sum_k (x_k-\bar{x})^2\right)^{3/2}},
+\qquad
+g_2 = \frac{\frac1N\sum_k (x_k-\bar{x})^4}{\left(\frac1N\sum_k (x_k-\bar{x})^2\right)^{2}} - 3.
+\tag{4.2}\]</span></span></p>
+<p>The skewness and the (excess, i.e.&nbsp;corrected by <span class="math inline">\(-3\)</span>) kurtosis of the normal distribution are zero. Positive skewness indicates a distribution stretched to the right, with a long right “tail”; purchase value and most quantity variables are like this.</p>
+<div id="5fb34666" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_interpurchase_days"</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>desc <span class="op">=</span> customers[cols].describe().T</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>desc[<span class="st">"skewness"</span>] <span class="op">=</span> customers[cols].skew()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>desc[<span class="st">"kurtosis"</span>] <span class="op">=</span> customers[cols].kurt()</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>desc.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">max</th>
+<th data-quarto-table-cell-role="th">skewness</th>
+<th data-quarto-table-cell-role="th">kurtosis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">R_days</th>
+<td>2394.0</td>
+<td>219.1</td>
+<td>220.3</td>
+<td>0.0</td>
+<td>23.0</td>
+<td>137.5</td>
+<td>373.0</td>
+<td>730.0</td>
+<td>0.7</td>
+<td>-0.7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_invoices</th>
+<td>2394.0</td>
+<td>5.9</td>
+<td>5.4</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>4.0</td>
+<td>9.0</td>
+<td>29.0</td>
+<td>1.3</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">M_value</th>
+<td>2394.0</td>
+<td>781383.1</td>
+<td>2076022.5</td>
+<td>490.0</td>
+<td>49230.0</td>
+<td>208955.0</td>
+<td>624605.0</td>
+<td>18663770.0</td>
+<td>4.9</td>
+<td>25.9</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">avg_basket_value</th>
+<td>2394.0</td>
+<td>124430.8</td>
+<td>316794.4</td>
+<td>490.0</td>
+<td>23424.6</td>
+<td>41174.4</td>
+<td>78813.3</td>
+<td>3876120.0</td>
+<td>6.2</td>
+<td>50.7</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">avg_interpurchase_days</th>
+<td>1880.0</td>
+<td>80.7</td>
+<td>73.5</td>
+<td>0.0</td>
+<td>38.5</td>
+<td>55.9</td>
+<td>97.1</td>
+<td>700.0</td>
+<td>2.7</td>
+<td>10.1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>In the customer-level table, there is a large difference between the mean and the median (50%) for the purchase value and the average basket value: the mean is several times the median. This indicates strong right skewness: a few customers who buy a great deal (the resellers) pull up the mean. For such variables the median is a better “typical value”, and a logarithmic or other distribution transformation is justified before modelling (<a href="03-data-preparation.html#sec-transformations" class="quarto-xref"><span>Section 3.5</span></a>).</p>
+</div>
+</section>
+<section id="histogram-and-kernel-density-estimation" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and Kernel Density Estimation</h3>
+<p>A <strong>histogram</strong> divides the range of a variable into intervals of equal width and draws above each one a bar whose height is proportional to the number (or relative frequency) of observations falling into it. The picture depends strongly on the bin width: with bins that are too narrow it is noisy, with bins that are too wide it blurs the structure. The Freedman–Diaconis rule chooses the bin width by the formula <span class="math inline">\(h = 2\,\mathrm{IQR}\,N^{-1/3}\)</span> <span class="citation" data-cites="freedman1981">(<a href="../references.html#ref-freedman1981" role="doc-biblioref">Freedman &amp; Diaconis, 1981</a>)</span>; it is fairly insensitive to outliers.</p>
+<p><strong>Kernel density estimation</strong> (KDE) is a smooth version of the histogram (<a href="#fig-kde" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>). A small “bump” of unit area (a kernel, <span class="math inline">\(K\)</span>) is placed around every observation, and these are summed:</p>
+<p><span id="eq-kde"><span class="math display">\[
+\hat f_h(x) = \frac{1}{N h}\sum_{k=1}^{N} K\!\left(\frac{x - x_k}{h}\right),
+\qquad K(u) = \frac{1}{\sqrt{2\pi}}e^{-u^2/2}.
+\tag{4.3}\]</span></span></p>
+<p>The bandwidth <span class="math inline">\(h\)</span> plays the role of the bin width of the histogram. A frequently used choice is Silverman’s rule of thumb, <span class="math inline">\(h = 0.9\,\min\!\left(s,
+\mathrm{IQR}/1.34\right) N^{-1/5}\)</span> <span class="citation" data-cites="silverman1986">(<a href="../references.html#ref-silverman1986" role="doc-biblioref">Silverman, 1986</a>)</span>, which is optimal for nearly normal distributions but may oversmooth multimodal ones.</p>
+<div id="fig-kde" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kde-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/04-kde.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;4.2: The principle of kernel density estimation: a Gaussian kernel is placed around every observation (vertical ticks), and the estimate is their sum."><img src="../figures/build/04-kde.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kde-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: The principle of kernel density estimation: a Gaussian kernel is placed around every observation (vertical ticks), and the estimate is their sum.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="box-plots-and-quantile-plots" class="level3" data-number="4.2.3">
+<h3 data-number="4.2.3" class="anchored" data-anchor-id="box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box Plots and Quantile Plots</h3>
+<p>The <strong>box plot</strong> <span class="citation" data-cites="tukey1977">(<a href="../references.html#ref-tukey1977" role="doc-biblioref">Tukey, 1977</a>)</span> summarises a distribution with five numbers (<a href="#fig-boxplot-anatomy" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>): the box extends between the two quartiles, with the median inside it; the “whiskers” reach the most extreme values within the fences, and points outside the fences are marked individually. Its advantage is that the distributions of many groups can be drawn compactly side by side.</p>
+<div id="fig-boxplot-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boxplot-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/04-boxplot.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;4.3: The anatomy of a box plot. The fences lie 1.5 interquartile ranges from the quartiles; the points outside them are potential outliers."><img src="../figures/build/04-boxplot.svg" class="img-fluid figure-img" style="width:95.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boxplot-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: The anatomy of a box plot. The fences lie 1.5 interquartile ranges from the quartiles; the points outside them are potential outliers.
+</figcaption>
+</figure>
+</div>
+<div id="cell-fig-boxplot-monthly" class="cell" data-fig-height="3" data-fig-width="7" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> dm.load_plant()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> plant.hourly.dropna(subset<span class="op">=</span>[<span class="st">"T_coolant"</span>])</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> [g.T_coolant.values <span class="cf">for</span> _, g <span class="kw">in</span> h.groupby(h.time.dt.month)]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ax.boxplot(groups, widths<span class="op">=</span><span class="fl">0.6</span>, flierprops<span class="op">=</span><span class="bu">dict</span>(marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">2</span>, alpha<span class="op">=</span><span class="fl">0.4</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>           medianprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], lw<span class="op">=</span><span class="fl">1.6</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>           boxprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>dm.PE_BLUE), whiskerprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>dm.PE_BLUE))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">13</span>), [<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>, <span class="st">"Jul"</span>, <span class="st">"Aug"</span>, <span class="st">"Sep"</span>, <span class="st">"Oct"</span>, <span class="st">"Nov"</span>, <span class="st">"Dec"</span>])</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"coolant temperature [°C]"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-boxplot-monthly" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boxplot-monthly-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-boxplot-monthly-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4.4: Monthly distribution of the coolant temperature in box plots. The seasonal variation is clearly visible, as is the larger spread in summer; some of the outlying points belong to the coolant failures."><img src="04-exploratory-analysis_files/figure-html/fig-boxplot-monthly-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boxplot-monthly-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.4: Monthly distribution of the coolant temperature in box plots. The seasonal variation is clearly visible, as is the larger spread in summer; some of the outlying points belong to the coolant failures.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The <strong>quantile–quantile (Q–Q) plot</strong> compares the shapes of two distributions: it plots the sorted values of the sample against the corresponding quantiles of a theoretical distribution (most often the normal). If the sample comes from the theoretical distribution, the points fall on a straight line; curvature indicates skewness, and an “S” shape indicates tails heavier or lighter than those of the normal distribution.</p>
+<div id="cell-fig-qq" class="cell" data-fig-height="2.8" data-fig-width="7" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, data, title <span class="kw">in</span> [(ax[<span class="dv">0</span>], customers.M_value, <span class="st">"purchase value"</span>), (ax[<span class="dv">1</span>], np.log10(customers.M_value), <span class="st">"log$_</span><span class="sc">{10}</span><span class="st">$(purchase value)"</span>)]:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    (osm, osr), (b, a0, r) <span class="op">=</span> stats.probplot(data, dist<span class="op">=</span><span class="st">"norm"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    a.scatter(osm, osr, s<span class="op">=</span><span class="dv">5</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    a.plot(osm, a0 <span class="op">+</span> b <span class="op">*</span> osm, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    a.set_title(title)<span class="op">;</span> a.set_xlabel(<span class="st">"theoretical normal quantile"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"sample quantile"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-qq" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-qq-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;4.5: Normal Q–Q plot of the customers’ total purchase value (left) and of its logarithm (right). The original variable is strongly right-skewed; the logarithm is much closer to normal, although it still deviates at both ends."><img src="04-exploratory-analysis_files/figure-html/fig-qq-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.5: Normal Q–Q plot of the customers’ total purchase value (left) and of its logarithm (right). The original variable is strongly right-skewed; the logarithm is much closer to normal, although it still deviates at both ends.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-multivariate-exploration" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining Several Variables Together</h2>
+<section id="correlation" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="correlation"><span class="header-section-number">4.3.1</span> Correlation</h3>
+<p>The linear relationship between two numerical variables is measured by Pearson’s correlation coefficient (<a href="03-data-preparation.html#eq-pearson" class="quarto-xref">Equation&nbsp;<span>3.6</span></a>). <strong>Spearman’s rank correlation</strong> <span class="citation" data-cites="spearman1904">(<a href="../references.html#ref-spearman1904" role="doc-biblioref">Spearman, 1904</a>)</span> applies the same formula to the ranks of the observations; it therefore detects any monotonic (not only linear) relationship and is fairly insensitive to outliers. With many variables, the pairwise correlations are arranged into a <strong>correlation matrix</strong> and displayed as a heat map.</p>
+<div id="cell-fig-correlation-matrix" class="cell" data-fig-height="5.2" data-fig-width="6.5" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>variables <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>hh <span class="op">=</span> plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>][variables].dropna()</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>P, S <span class="op">=</span> hh.corr(method<span class="op">=</span><span class="st">"pearson"</span>).to_numpy(), hh.corr(method<span class="op">=</span><span class="st">"spearman"</span>).to_numpy()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> np.where(np.triu(np.ones_like(P, <span class="bu">bool</span>), <span class="dv">1</span>), P, S)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(M, <span class="dv">1</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(M, cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="bu">len</span>(variables)), variables, rotation<span class="op">=</span><span class="dv">60</span>, ha<span class="op">=</span><span class="st">"right"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="bu">len</span>(variables)), variables, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(variables)):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(variables)):</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f"</span><span class="sc">{</span>M[i, j]<span class="sc">:.1f}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">6.5</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">"white"</span> <span class="cf">if</span> <span class="bu">abs</span>(M[i, j]) <span class="op">&gt;</span> <span class="fl">0.6</span> <span class="cf">else</span> <span class="st">"#1F2933"</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">False</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-correlation-matrix" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-correlation-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-correlation-matrix-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;4.6: Pearson (upper triangle) and Spearman (lower triangle) correlation matrix of the hourly process variables of the Pannon Plant."><img src="04-exploratory-analysis_files/figure-html/fig-correlation-matrix-output-1.png" width="502" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlation-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.6: Pearson (upper triangle) and Spearman (lower triangle) correlation matrix of the hourly process variables of the Pannon Plant.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Correlation is not causation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In <a href="#fig-correlation-matrix" class="quarto-xref">Figure&nbsp;<span>4.6</span></a> the feed flow and the mixer power are strongly correlated, although neither causes the other: both depend on the product grade being manufactured. Such a common cause is called a <strong>confounder</strong>. Correlation only ever indicates co-movement; causal inference requires an experiment or control of the confounders.</p>
+</div>
+</div>
+</section>
+<section id="scatterplot-matrix-and-parallel-coordinates" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot Matrix and Parallel Coordinates</h3>
+<p>A <strong>scatterplot matrix</strong> draws a scatter plot for every pair of variables, with the distributions of the individual variables on the diagonal. With many variables it becomes unreadable, but for 4–6 variables it gives an excellent first overview, especially if the points are coloured by a categorical variable.</p>
+<div id="cell-fig-pairplot" class="cell" data-fig-height="6" data-fig-width="6.5" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> (plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>          .dropna(subset<span class="op">=</span>[<span class="st">"T_reactor"</span>]).sample(<span class="dv">1000</span>, random_state<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> sns.pairplot(sample[[<span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>, <span class="st">"grade"</span>]],</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                 hue<span class="op">=</span><span class="st">"grade"</span>, hue_order<span class="op">=</span>[<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>], palette<span class="op">=</span>dm.PALETTE[:<span class="dv">3</span>],</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                 plot_kws<span class="op">=</span><span class="bu">dict</span>(s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, linewidth<span class="op">=</span><span class="dv">0</span>), diag_kind<span class="op">=</span><span class="st">"kde"</span>, height<span class="op">=</span><span class="fl">1.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-pairplot" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pairplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-pairplot-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;4.7: Scatterplot matrix of four Pannon Plant variables, coloured by grade (1000 random hourly samples). The grades form well-separated clouds in the plane of reactor temperature and mixer power."><img src="04-exploratory-analysis_files/figure-html/fig-pairplot-output-1.png" width="718" height="653" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pairplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.7: Scatterplot matrix of four Pannon Plant variables, coloured by grade (1000 random hourly samples). The grades form well-separated clouds in the plane of reactor temperature and mixer power.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Parallel coordinates</strong> <span class="citation" data-cites="inselberg1985">(<a href="../references.html#ref-inselberg1985" role="doc-biblioref">Inselberg, 1985</a>)</span> place the variables on parallel vertical axes and represent every observation as a polyline connecting its values on the axes. Any number of variables can thus be shown in one plot; groups can be recognised as separate bundles of lines, and negative correlation as lines crossing between the axes. For the plot to be interpretable, the variables have to be brought onto a common scale (for example <span class="math inline">\([0,1]\)</span>).</p>
+<div id="cell-fig-parallel-coordinates" class="cell" data-fig-height="3" data-fig-width="7" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pandas.plotting <span class="im">import</span> parallel_coordinates</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pk <span class="op">=</span> plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>].dropna(subset<span class="op">=</span>variables)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pk <span class="op">=</span> pk.groupby(<span class="st">"grade"</span>, group_keys<span class="op">=</span><span class="va">False</span>).sample(<span class="dv">60</span>, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>norm <span class="op">=</span> (pk[variables] <span class="op">-</span> pk[variables].<span class="bu">min</span>()) <span class="op">/</span> (pk[variables].<span class="bu">max</span>() <span class="op">-</span> pk[variables].<span class="bu">min</span>())</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>norm[<span class="st">"grade"</span>] <span class="op">=</span> pk.grade.values</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>parallel_coordinates(norm, <span class="st">"grade"</span>, color<span class="op">=</span>dm.PALETTE[:<span class="dv">3</span>], alpha<span class="op">=</span><span class="fl">0.35</span>, lw<span class="op">=</span><span class="fl">0.8</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"x"</span>, rotation<span class="op">=</span><span class="dv">40</span>, labelsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"grade"</span>, loc<span class="op">=</span><span class="st">"upper right"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-parallel-coordinates" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-parallel-coordinates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-parallel-coordinates-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;4.8: Parallel coordinates for the hourly data of the Pannon Plant (after min–max scaling, 60 random hours per grade)."><img src="04-exploratory-analysis_files/figure-html/fig-parallel-coordinates-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parallel-coordinates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.8: Parallel coordinates for the hourly data of the Pannon Plant (after min–max scaling, 60 random hours per grade).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-pca" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-pca"><span class="header-section-number">4.4</span> Dimensionality Reduction: Principal Component Analysis</h2>
+<p>When an object is described by many variables, the relationships between the variables often cause the data to lie close to a lower-dimensional subspace. The ten process variables of the Pannon Plant, for example, do not carry ten independent pieces of information: the temperatures, flows and powers move together because they are linked by the same physical laws. The aim of <strong>dimensionality reduction</strong> is to describe the data with fewer new variables in such a way that the essential information is preserved. This makes visualisation easier (2–3 dimensions can be plotted), reduces noise and computational cost, and also deals with the problem of correlated variables.</p>
+<section id="derivation-the-direction-of-largest-variance" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: The Direction of Largest Variance</h3>
+<p><strong>Principal component analysis</strong> (PCA) goes back to the work of <span class="citation" data-cites="pearson1901">Pearson (<a href="../references.html#ref-pearson1901" role="doc-biblioref">1901</a>)</span> and <span class="citation" data-cites="hotelling1933">Hotelling (<a href="../references.html#ref-hotelling1933" role="doc-biblioref">1933</a>)</span>; a modern overview is given by <span class="citation" data-cites="jolliffe2016">Jolliffe &amp; Cadima (<a href="../references.html#ref-jolliffe2016" role="doc-biblioref">2016</a>)</span>. The idea is to look for the direction along which the spread of the data is largest, then, perpendicular to it, the direction with the next largest spread, and so on (<a href="#fig-pca-geometry" class="quarto-xref">Figure&nbsp;<span>4.9</span></a>). The linear algebra concepts required (inner product, projection, eigenvalue, eigenvector, singular value decomposition) are discussed in detail in <a href="../appendices/b-linear-algebra.html" class="quarto-xref"><span>Appendix B</span></a>.</p>
+<p>Let <span class="math inline">\(\mathbf{X}_c\)</span> be the column-centred data matrix (the column mean has been subtracted from every column), and let</p>
+<p><span id="eq-covariance-matrix"><span class="math display">\[
+\mathbf{C} = \frac{1}{N-1}\,\mathbf{X}_c^\top \mathbf{X}_c \in \mathbb{R}^{n\times n}
+\tag{4.4}\]</span></span></p>
+<p>be the sample covariance matrix. Projecting the data onto the direction of a unit vector <span class="math inline">\(\mathbf{v}\)</span>, the projection of the <span class="math inline">\(k\)</span>-th object is <span class="math inline">\(t_k = \mathbf{x}_{c,k}^\top\mathbf{v}\)</span>, and the variance of the projections is</p>
+<p><span class="math display">\[
+\frac{1}{N-1}\sum_{k=1}^{N} t_k^2 = \frac{1}{N-1}\,\mathbf{v}^\top\mathbf{X}_c^\top\mathbf{X}_c\mathbf{v}
+= \mathbf{v}^\top\mathbf{C}\,\mathbf{v}.
+\]</span></p>
+<p>The direction of largest variance is therefore the solution of the constrained optimisation problem</p>
+<p><span id="eq-pca-optimisation"><span class="math display">\[
+\max_{\mathbf{v}}\; \mathbf{v}^\top\mathbf{C}\,\mathbf{v}
+\quad\text{subject to}\quad \mathbf{v}^\top\mathbf{v} = 1.
+\tag{4.5}\]</span></span></p>
+<p>The Lagrangian is <span class="math inline">\(\mathcal{L}(\mathbf{v},\lambda) = \mathbf{v}^\top\mathbf{C}\mathbf{v} -
+\lambda(\mathbf{v}^\top\mathbf{v} - 1)\)</span>; setting the gradient with respect to <span class="math inline">\(\mathbf{v}\)</span> to zero gives</p>
+<p><span id="eq-pca-eigen"><span class="math display">\[
+\nabla_{\mathbf{v}}\mathcal{L} = 2\mathbf{C}\mathbf{v} - 2\lambda\mathbf{v} = \mathbf{0}
+\quad\Longrightarrow\quad
+\mathbf{C}\mathbf{v} = \lambda\mathbf{v}.
+\tag{4.6}\]</span></span></p>
+<p>The optimal direction is thus an eigenvector of <span class="math inline">\(\mathbf{C}\)</span>, and since in that case <span class="math inline">\(\mathbf{v}^\top\mathbf{C}\mathbf{v} = \lambda\mathbf{v}^\top\mathbf{v} = \lambda\)</span>, the variance of the projections is exactly the corresponding eigenvalue. The largest variance is given by the eigenvector belonging to the <strong>largest eigenvalue</strong>: this is the direction of the <strong>first principal component</strong>. Since <span class="math inline">\(\mathbf{C}\)</span> is symmetric and positive semidefinite, its eigenvalues are non-negative real numbers, <span class="math inline">\(\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n \ge 0\)</span>, and its eigenvectors form an orthonormal basis. The second principal component is the direction of largest variance among those perpendicular to the first, which is the second eigenvector, and so on.</p>
+<div id="fig-pca-geometry" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pca-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/04-pca.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;4.9: The geometry of principal component analysis. The first principal component (\mathbf{v}_1) is the direction of largest variance, and the second (\mathbf{v}_2) is perpendicular to it. The principal component score t_{k1} of a point is the signed length of its projection onto \mathbf{v}_1; the part discarded by the projection is the residual."><img src="../figures/build/04-pca.svg" class="img-fluid figure-img" style="width:70.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-geometry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.9: The geometry of principal component analysis. The first principal component (<span class="math inline">\(\mathbf{v}_1\)</span>) is the direction of largest variance, and the second (<span class="math inline">\(\mathbf{v}_2\)</span>) is perpendicular to it. The principal component score <span class="math inline">\(t_{k1}\)</span> of a point is the signed length of its projection onto <span class="math inline">\(\mathbf{v}_1\)</span>; the part discarded by the projection is the residual.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="scores-loadings-and-retained-variance" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, Loadings and Retained Variance</h3>
+<p>Let us collect the first <span class="math inline">\(q\)</span> eigenvectors in the matrix <span class="math inline">\(\mathbf{V}_q = [\mathbf{v}_1,
+\dots, \mathbf{v}_q] \in \mathbb{R}^{n\times q}\)</span>. The new, <span class="math inline">\(q\)</span>-dimensional coordinates of the objects, the <strong>principal component scores</strong>, and the approximation of the original data reconstructed from them are</p>
+<p><span id="eq-pca-scores"><span class="math display">\[
+\mathbf{T} = \mathbf{X}_c\mathbf{V}_q \in \mathbb{R}^{N\times q},
+\qquad
+\hat{\mathbf{X}}_c = \mathbf{T}\mathbf{V}_q^\top .
+\tag{4.7}\]</span></span></p>
+<p>The elements of the columns of <span class="math inline">\(\mathbf{V}_q\)</span> are the <strong>loadings</strong>: they show the extent to which the individual original variables contribute to a principal component, and in this way they make the principal components interpretable.</p>
+<p>The total variance of all the variables (the trace of the covariance matrix) is the sum of the eigenvalues: <span class="math inline">\(\operatorname{tr}\mathbf{C} = \sum_{j=1}^{n}\lambda_j\)</span>. The <strong>proportion of variance explained</strong> by the first <span class="math inline">\(q\)</span> principal components and the mean squared error of the reconstruction are</p>
+<p><span id="eq-pca-error"><span class="math display">\[
+\eta_q = \frac{\sum_{j=1}^{q}\lambda_j}{\sum_{j=1}^{n}\lambda_j},
+\qquad
+\frac{1}{N-1}\bigl\|\mathbf{X}_c - \hat{\mathbf{X}}_c\bigr\|_F^2 = \sum_{j=q+1}^{n}\lambda_j .
+\tag{4.8}\]</span></span></p>
+<p>The approximation error is therefore the sum of the <strong>discarded</strong> eigenvalues. (The first edition erroneously gave this formula as the sum of the retained eigenvalues; the sum of the retained eigenvalues is the explained variance.) This relationship also shows that, among all <span class="math inline">\(q\)</span>-dimensional linear subspaces, PCA gives the smallest squared reconstruction error, which is a consequence of the Eckart–Young theorem <span class="citation" data-cites="eckart1936">(<a href="../references.html#ref-eckart1936" role="doc-biblioref">Eckart &amp; Young, 1936</a>)</span>.</p>
+<p>In practice, instead of the eigendecomposition, the <strong>singular value decomposition</strong> (SVD) of the centred data matrix is numerically more stable:</p>
+<p><span id="eq-pca-svd"><span class="math display">\[
+\mathbf{X}_c = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top,
+\qquad
+\lambda_j = \frac{\sigma_j^2}{N-1},
+\qquad
+\mathbf{T} = \mathbf{U}_q\boldsymbol{\Sigma}_q .
+\tag{4.9}\]</span></span></p>
+<p>The right singular vectors in <span class="math inline">\(\mathbf{V}\)</span> are the principal component directions, and the squares of the singular values <span class="math inline">\(\sigma_j\)</span> are proportional to the eigenvalues. The <code>PCA</code> class of <code>scikit-learn</code> follows this route.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Algorithm summary: principal component analysis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Centre the data matrix (subtract the mean from each column); if the variables have different units, also standardise them (this is PCA on the correlation matrix).</li>
+<li>Compute the singular value decomposition of the centred matrix, or the eigendecomposition of the covariance matrix (<a href="#eq-covariance-matrix" class="quarto-xref">Equation&nbsp;<span>4.4</span></a> to <a href="#eq-pca-eigen" class="quarto-xref">Equation&nbsp;<span>4.6</span></a>).</li>
+<li>Sort the eigenvalues in decreasing order; choose the number <span class="math inline">\(q\)</span> of retained principal components (for example <span class="math inline">\(\eta_q \ge 0.9\)</span>, or by the “elbow” of the scree plot).</li>
+<li>Compute the principal component scores (<span class="math inline">\(\mathbf{T} = \mathbf{X}_c\mathbf{V}_q\)</span>), and interpret the principal components on the basis of the loadings.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Without scaling, the big numbers win
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PCA maximises variance, so it is dominated by variables with large units (large spread). If the variables have different units (°C, m³/h, kW), they must be standardised before PCA. In that case we are essentially computing the eigenvalues and eigenvectors of the correlation matrix instead of the covariance matrix.</p>
+</div>
+</div>
+</section>
+<section id="implementation-from-scratch-and-verification" class="level3" data-number="4.4.3">
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from Scratch and Verification</h3>
+<p>Let us implement PCA with NumPy on the ten process variables of the Pannon Plant and verify the relationship <a href="#eq-pca-error" class="quarto-xref">Equation&nbsp;<span>4.8</span></a>.</p>
+<div id="6d464212" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Xh <span class="op">=</span> plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>].dropna(subset<span class="op">=</span>variables)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> Xh[variables].to_numpy()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (X <span class="op">-</span> X.mean(<span class="dv">0</span>)) <span class="op">/</span> X.std(<span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)          <span class="co"># standardisation</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> Z.shape[<span class="dv">0</span>]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> Z.T <span class="op">@</span> Z <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>)                            <span class="co"># = correlation matrix</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>lam, V <span class="op">=</span> np.linalg.eigh(C)                       <span class="co"># eigendecomposition of a symmetric matrix</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> np.argsort(lam)[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>lam, V <span class="op">=</span> lam[order], V[:, order]</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> Z <span class="op">@</span> V[:, :q]                                 <span class="co"># principal component scores</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>Z_hat <span class="op">=</span> T <span class="op">@</span> V[:, :q].T                           <span class="co"># reconstruction</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> np.<span class="bu">sum</span>((Z <span class="op">-</span> Z_hat) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"eigenvalues:"</span>, np.<span class="bu">round</span>(lam, <span class="dv">3</span>))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"proportion of variance explained (q=</span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">): </span><span class="sc">{</span>lam[:q]<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> lam<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"reconstruction error: </span><span class="sc">{</span>error<span class="sc">:.4f}</span><span class="ss">   sum of discarded eigenvalues: </span><span class="sc">{</span>lam[q:]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>eigenvalues: [4.51  2.994 1.617 0.52  0.131 0.086 0.059 0.047 0.023 0.014]
+proportion of variance explained (q=3): 0.912
+reconstruction error: 0.8793   sum of discarded eigenvalues: 0.8793</code></pre>
+</div>
+</div>
+<p>The last two numbers agree, as <a href="#eq-pca-error" class="quarto-xref">Equation&nbsp;<span>4.8</span></a> states. The SVD-based implementation of <code>scikit-learn</code> gives the same result (the signs of the eigenvectors are arbitrary, so we compare only absolute values):</p>
+<div id="f9efa1f8" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA().fit(Z)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(pca.explained_variance_, lam),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      np.allclose(np.<span class="bu">abs</span>(pca.components_[:q]), np.<span class="bu">abs</span>(V[:, :q].T)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>True True</code></pre>
+</div>
+</div>
+</section>
+<section id="interpretation-the-principal-components-of-the-pannon-plant" class="level3" data-number="4.4.4">
+<h3 data-number="4.4.4" class="anchored" data-anchor-id="interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: The Principal Components of the Pannon Plant</h3>
+<div id="cell-fig-scree" class="cell" data-fig-height="2.8" data-fig-width="6" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>ax.bar(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(lam) <span class="op">+</span> <span class="dv">1</span>), lam, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], width<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax.twinx()</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>ax2.plot(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(lam) <span class="op">+</span> <span class="dv">1</span>), np.cumsum(lam) <span class="op">/</span> lam.<span class="bu">sum</span>(), color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>ax2.set_ylim(<span class="dv">0</span>, <span class="fl">1.05</span>)<span class="op">;</span> ax2.grid(<span class="va">False</span>)<span class="op">;</span> ax2.set_ylabel(<span class="st">"cumulative proportion"</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"principal component"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"eigenvalue"</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(lam) <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-scree" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-scree-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;4.10: Scree plot of the process variables of the Pannon Plant (bars) and the cumulative proportion of variance explained (line)."><img src="04-exploratory-analysis_files/figure-html/fig-scree-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.10: Scree plot of the process variables of the Pannon Plant (bars) and the cumulative proportion of variance explained (line).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="5981cb82" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>loadings <span class="op">=</span> pd.DataFrame(V[:, :<span class="dv">3</span>], index<span class="op">=</span>variables, columns<span class="op">=</span>[<span class="st">"PC1"</span>, <span class="st">"PC2"</span>, <span class="st">"PC3"</span>])</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>loadings.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">PC1</th>
+<th data-quarto-table-cell-role="th">PC2</th>
+<th data-quarto-table-cell-role="th">PC3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_ambient</th>
+<td>-0.02</td>
+<td>-0.52</td>
+<td>0.28</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_feed</th>
+<td>0.42</td>
+<td>-0.06</td>
+<td>0.20</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">c_feed</th>
+<td>-0.41</td>
+<td>0.01</td>
+<td>-0.31</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_feed</th>
+<td>0.32</td>
+<td>-0.28</td>
+<td>-0.38</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_reactor</th>
+<td>0.33</td>
+<td>-0.10</td>
+<td>-0.51</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_coolant</th>
+<td>-0.17</td>
+<td>-0.50</td>
+<td>-0.07</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_coolant</th>
+<td>-0.02</td>
+<td>-0.52</td>
+<td>0.28</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">P_reactor</th>
+<td>0.40</td>
+<td>-0.10</td>
+<td>-0.33</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">P_mixer</th>
+<td>-0.41</td>
+<td>0.04</td>
+<td>-0.32</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">E_power</th>
+<td>-0.29</td>
+<td>-0.34</td>
+<td>-0.29</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="cell-fig-pca-plant" class="cell" data-fig-height="3.2" data-fig-width="7" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g, c <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>], dm.PALETTE):</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    sel <span class="op">=</span> (Xh.grade <span class="op">==</span> g).to_numpy()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">0</span>].scatter(T[sel, <span class="dv">0</span>], T[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">3</span>, alpha<span class="op">=</span><span class="fl">0.4</span>, color<span class="op">=</span>c, label<span class="op">=</span>g)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].legend(title<span class="op">=</span><span class="st">"grade"</span>, markerscale<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>sc <span class="op">=</span> ax[<span class="dv">1</span>].scatter(T[:, <span class="dv">0</span>], T[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">3</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, c<span class="op">=</span>Xh.time.dt.month, cmap<span class="op">=</span><span class="st">"twilight"</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>fig.colorbar(sc, ax<span class="op">=</span>ax[<span class="dv">1</span>], label<span class="op">=</span><span class="st">"month"</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> ax: a.set_xlabel(<span class="st">"PC1"</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"PC2"</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-pca-plant" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pca-plant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-pca-plant-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;4.11: The first two principal components of the hourly data of the Pannon Plant. Left, coloured by grade: the three grades form separate clouds. Right, coloured by month: within the grades, the seasonal variation also emerges."><img src="04-exploratory-analysis_files/figure-html/fig-pca-plant-output-1.png" width="687" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-plant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.11: The first two principal components of the hourly data of the Pannon Plant. Left, coloured by grade: the three grades form separate clouds. Right, coloured by month: within the grades, the seasonal variation also emerges.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>On the basis of the loadings, the principal components can be interpreted physically. One main direction is determined by the grade-dependent variables (feed flow, feed concentration, mixer power, reactor temperature and pressure): this is the <em>grade axis</em>. Another is determined by the ambient and coolant temperatures and the coolant flow: this is the <em>seasonal and cooling axis</em>. Instead of ten measured variables, the state of the plant can thus be described by two or three well-interpretable “latent” variables. In <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> we will build on this to detect faults: a faulty state either ends up in an unusual place in the principal component space, or produces a residual that the principal components cannot explain.</p>
+</div>
+</section>
+</section>
+<section id="sec-nonlinear-projections" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear Projections</h2>
+<p>PCA is linear: it projects the data onto a plane (subspace). If the data lie along a curved surface, or the groups cannot be separated linearly, nonlinear methods may give a more faithful picture.</p>
+<p><strong>Multidimensional scaling</strong> (MDS) starts from the distances between the objects and looks for a low-dimensional configuration in which the distances agree as closely as possible with the original ones. Classical (metric) MDS <span class="citation" data-cites="torgerson1952">(<a href="../references.html#ref-torgerson1952" role="doc-biblioref">Torgerson, 1952</a>)</span> gives a result equivalent to PCA for Euclidean distances; the nonmetric variant tries to preserve only the rank order of the distances <span class="citation" data-cites="kruskal1964">(<a href="../references.html#ref-kruskal1964" role="doc-biblioref">Kruskal, 1964</a>)</span>. <strong>Sammon mapping</strong> <span class="citation" data-cites="sammon1969">(<a href="../references.html#ref-sammon1969" role="doc-biblioref">Sammon, 1969</a>)</span> places greater emphasis on preserving small distances; it measures the discrepancy between the original (<span class="math inline">\(d_{ij}^{*}\)</span>) and the mapped (<span class="math inline">\(d_{ij}\)</span>) distances by the error function</p>
+<p><span id="eq-sammon"><span class="math display">\[
+E = \frac{1}{\sum_{i&lt;j} d_{ij}^{*}}\sum_{i&lt;j}\frac{\bigl(d_{ij}^{*} - d_{ij}\bigr)^2}{d_{ij}^{*}},
+\tag{4.10}\]</span></span></p>
+<p>in which the weight <span class="math inline">\(1/d_{ij}^{*}\)</span> emphasises pairs of nearby points.</p>
+<p><strong>t-SNE</strong> (t-distributed stochastic neighbor embedding) <span class="citation" data-cites="vandermaaten2008">(<a href="../references.html#ref-vandermaaten2008" role="doc-biblioref">Maaten &amp; Hinton, 2008</a>)</span> is today the most widely used nonlinear projection for visualisation. In the original space it assigns to every pair of points a probability that is larger the closer the two points are as neighbours; in the low-dimensional space it uses a similar but heavy-tailed (Student-<span class="math inline">\(t\)</span>) distribution, and it minimises the Kullback–Leibler divergence between the two. It preserves the local neighbourhood structure very well, so groups are clearly separated. It must, however, be used with care <span class="citation" data-cites="wattenberg2016">(<a href="../references.html#ref-wattenberg2016" role="doc-biblioref">Wattenberg et al., 2016</a>)</span>:</p>
+<ul>
+<li>the result depends strongly on the <em>perplexity</em> parameter (the effective number of neighbours);</li>
+<li>the sizes of the groups and the distances between them in a t-SNE plot <strong>cannot be interpreted</strong>;</li>
+<li>the algorithm starts from a random initialisation, so different runs may give different pictures;</li>
+<li>it may show “clusters” even in purely random data.</li>
+</ul>
+<p>t-SNE is thus meant for exploratory visualisation, not for further analysis based on the distances. A newer method with a similar purpose is UMAP <span class="citation" data-cites="mcinnes2018">(<a href="../references.html#ref-mcinnes2018" role="doc-biblioref">McInnes et al., 2018</a>)</span>.</p>
+<div class="case-business">
+<p>Let us project the standardised purchasing features of PannonShop customers into two dimensions with PCA, metric MDS and t-SNE. In the plot, the points are coloured by the hidden segments of the simulator; in a real analysis we would not know these, but here they show which projection best preserves the group structure.</p>
+</div>
+<div id="cell-fig-customer-projections" class="cell" data-fig-height="2.8" data-fig-width="7.2" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.manifold <span class="im">import</span> MDS, TSNE</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>shop <span class="op">=</span> dm.load_shop()</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_basket_size"</span>, <span class="st">"avg_quantity"</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"promo_share"</span>, <span class="st">"share_coffee"</span>, <span class="st">"share_appliance"</span>, <span class="st">"share_kitchen"</span>, <span class="st">"share_decor"</span>, <span class="st">"share_gift"</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"share_stationery"</span>]</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>ct <span class="op">=</span> customers[features].copy()</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_quantity"</span>]:</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    ct[c] <span class="op">=</span> np.log1p(ct[c])</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>ct <span class="op">=</span> ct.sample(<span class="dv">600</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>Zc <span class="op">=</span> StandardScaler().fit_transform(ct)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>segment <span class="op">=</span> shop.truth[<span class="st">"segment"</span>].reindex(ct.index).to_numpy()</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>projections <span class="op">=</span> {</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"PCA"</span>: PCA(n_components<span class="op">=</span><span class="dv">2</span>).fit_transform(Zc),</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"metric MDS"</span>: MDS(n_components<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_init<span class="op">=</span><span class="dv">1</span>, max_iter<span class="op">=</span><span class="dv">300</span>).fit_transform(Zc),</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"t-SNE (perplexity 30)"</span>: TSNE(n_components<span class="op">=</span><span class="dv">2</span>, perplexity<span class="op">=</span><span class="dv">30</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_transform(Zc),</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>segment_names <span class="op">=</span> [<span class="st">"loyal"</span>, <span class="st">"occasional"</span>, <span class="st">"bargain hunter"</span>, <span class="st">"reseller"</span>, <span class="st">"churning"</span>]</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, (name, Y) <span class="kw">in</span> <span class="bu">zip</span>(ax, projections.items()):</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s, c <span class="kw">in</span> <span class="bu">zip</span>(segment_names, dm.PALETTE):</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        sel <span class="op">=</span> segment <span class="op">==</span> s</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        a.scatter(Y[sel, <span class="dv">0</span>], Y[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">5</span>, color<span class="op">=</span>c, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span>s)</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    a.set_title(name, fontsize<span class="op">=</span><span class="dv">10</span>)<span class="op">;</span> a.set_xticks([])<span class="op">;</span> a.set_yticks([])</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">7</span>, markerscale<span class="op">=</span><span class="fl">2.5</span>, loc<span class="op">=</span><span class="st">"lower left"</span>)</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-customer-projections" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-customer-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04-exploratory-analysis_files/figure-html/fig-customer-projections-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;4.12: Two-dimensional projections of PannonShop customers (600 randomly selected customers), coloured by the hidden segments of the simulator."><img src="04-exploratory-analysis_files/figure-html/fig-customer-projections-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-customer-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.12: Two-dimensional projections of PannonShop customers (600 randomly selected customers), coloured by the hidden segments of the simulator.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The projections show that some of the segments (for example the resellers and the occasional buyers) are well separated, while others, the loyal customers and those who later churn, overlap strongly. This is not a failure of the methods: until they defect, churning customers behave much like loyal ones, and the difference lies in their <em>future</em> behaviour. We investigate this question with the tools of supervised learning in <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
+<div class="pe-app"><div class="pe-app-bar"><span>Principal component analysis: direction, projection and explained variance</span><a href="../apps/pca-rotation.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/pca-rotation.html" style="height:560px" loading="lazy" title="Principal component analysis: direction, projection and explained variance"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/04-exploratory-analysis.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 4 – exploratory analysis and PCA</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/04-exploratory-analysis.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-exploratory-summary" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="sec-exploratory-summary"><span class="header-section-number">4.6</span> Summary</h2>
+<ul>
+<li>The aim of exploratory analysis is to find the questions; its main tool is visualisation, because descriptive statistics can make very different data sets look identical.</li>
+<li>The distribution of a variable is characterised by its centre, spread and shape; for skewed distributions the median and the IQR are better measures than the mean and the standard deviation.</li>
+<li>The histogram, kernel density estimation, the box plot and the Q–Q plot highlight different properties of a distribution.</li>
+<li>Correlation measures linear (Pearson) or monotonic (Spearman) co-movement, not a causal relationship.</li>
+<li>PCA projects onto the eigenvectors of the covariance matrix; the <span class="math inline">\(k\)</span>-th eigenvalue is the variance of the <span class="math inline">\(k\)</span>-th principal component, and the reconstruction error is the sum of the discarded eigenvalues.</li>
+<li>Nonlinear projections (MDS, Sammon, t-SNE) can preserve local structure better, but in t-SNE plots distances and group sizes cannot be interpreted.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why are Anscombe’s four data sets instructive? What would a histogram reveal about them?</li>
+<li>When is the median a better measure of centre than the mean?</li>
+<li>What does it mean if the points of a Q–Q plot bend upwards away from the line on the right?</li>
+<li>Why do the Pannon Plant variables have to be standardised before PCA?</li>
+<li>What is the reconstruction error if the eigenvalues of <span class="math inline">\(n=5\)</span> variables are 2.8, 1.2, 0.6, 0.3 and 0.1, and two principal components are retained? What is the proportion of variance explained?</li>
+<li>Why must the distance between groups in a t-SNE plot not be interpreted?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Histogram and bandwidth.</strong> Plot the logarithm of the customers’ average basket value as a histogram with 10, 30 and 100 bins, and as a kernel density estimate with three different bandwidths. Which picture reveals two peaks, and what might be the reason?</li>
+<li><strong>Spearman or Pearson?</strong> Compute the Pearson and Spearman correlations between the customers’ number of purchases (F) and purchase value (M). Why do the two differ?</li>
+<li><strong>PCA step by step.</strong> Perform PCA on the Pannon Plant data without standardisation. Which variable dominates the first principal component, and why?</li>
+<li><strong>Faults in the principal component space.</strong> Colour the points of <a href="#fig-pca-plant" class="quarto-xref">Figure&nbsp;<span>4.11</span></a> by the fault labels of the simulator (<code>plant.truth["fault"]</code>, aggregated to hourly level). Which fault types are visible in the plane of the first two principal components, and which are not?</li>
+<li><strong>Sensitivity of t-SNE.</strong> Run t-SNE on the customer data with perplexities of 5, 30 and 100, and with three different random seeds. What stays the same, and what changes?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The classic of exploratory data analysis is <span class="citation" data-cites="tukey1977">Tukey (<a href="../references.html#ref-tukey1977" role="doc-biblioref">1977</a>)</span>. On the principles of graphical display see <span class="citation" data-cites="tufte2001">Tufte (<a href="../references.html#ref-tufte2001" role="doc-biblioref">2001</a>)</span> and <span class="citation" data-cites="wilkinson2005">Wilkinson (<a href="../references.html#ref-wilkinson2005" role="doc-biblioref">2005</a>)</span>, and on perceptual accuracy <span class="citation" data-cites="cleveland1984">Cleveland &amp; McGill (<a href="../references.html#ref-cleveland1984" role="doc-biblioref">1984</a>)</span>. A comprehensive, modern overview of PCA is <span class="citation" data-cites="jolliffe2016">Jolliffe &amp; Cadima (<a href="../references.html#ref-jolliffe2016" role="doc-biblioref">2016</a>)</span>; the underlying linear algebra is treated by <span class="citation" data-cites="strang2016">Strang (<a href="../references.html#ref-strang2016" role="doc-biblioref">2016</a>)</span> and <span class="citation" data-cites="deisenroth2020">Deisenroth et al. (<a href="../references.html#ref-deisenroth2020" role="doc-biblioref">2020</a>)</span>. For the correct use of t-SNE, the interactive article by <span class="citation" data-cites="wattenberg2016">Wattenberg et al. (<a href="../references.html#ref-wattenberg2016" role="doc-biblioref">2016</a>)</span> is recommended.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-anscombe1973" class="csl-entry" role="listitem">
+Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician</em>, <em>27</em>(1), 17–21.
+</div>
+<div id="ref-cleveland1984" class="csl-entry" role="listitem">
+Cleveland, W. S., &amp; McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. <em>Journal of the American Statistical Association</em>, <em>79</em>(387), 531–554.
+</div>
+<div id="ref-deisenroth2020" class="csl-entry" role="listitem">
+Deisenroth, M. P., Faisal, A. A., &amp; Ong, C. S. (2020). <em>Mathematics for machine learning</em>. Cambridge University Press.
+</div>
+<div id="ref-eckart1936" class="csl-entry" role="listitem">
+Eckart, C., &amp; Young, G. (1936). The approximation of one matrix by another of lower rank. <em>Psychometrika</em>, <em>1</em>(3), 211–218.
+</div>
+<div id="ref-freedman1981" class="csl-entry" role="listitem">
+Freedman, D., &amp; Diaconis, P. (1981). On the histogram as a density estimator: <span><span class="math inline">\(L_2\)</span></span> theory. <em>Zeitschrift Für Wahrscheinlichkeitstheorie Und Verwandte Gebiete</em>, <em>57</em>(4), 453–476.
+</div>
+<div id="ref-hotelling1933" class="csl-entry" role="listitem">
+Hotelling, H. (1933). Analysis of a complex of statistical variables into principal components. <em>Journal of Educational Psychology</em>, <em>24</em>(6), 417–441.
+</div>
+<div id="ref-inselberg1985" class="csl-entry" role="listitem">
+Inselberg, A. (1985). The plane with parallel coordinates. <em>The Visual Computer</em>, <em>1</em>(2), 69–91.
+</div>
+<div id="ref-jolliffe2016" class="csl-entry" role="listitem">
+Jolliffe, I. T., &amp; Cadima, J. (2016). Principal component analysis: A review and recent developments. <em>Philosophical Transactions of the Royal Society A</em>, <em>374</em>(2065), 20150202.
+</div>
+<div id="ref-kruskal1964" class="csl-entry" role="listitem">
+Kruskal, J. B. (1964). Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. <em>Psychometrika</em>, <em>29</em>(1), 1–27.
+</div>
+<div id="ref-vandermaaten2008" class="csl-entry" role="listitem">
+Maaten, L. van der, &amp; Hinton, G. (2008). Visualizing data using t-<span>SNE</span>. <em>Journal of Machine Learning Research</em>, <em>9</em>, 2579–2605.
+</div>
+<div id="ref-mcinnes2018" class="csl-entry" role="listitem">
+McInnes, L., Healy, J., &amp; Melville, J. (2018). <em><span>UMAP</span>: Uniform manifold approximation and projection for dimension reduction</em>. arXiv:1802.03426.
+</div>
+<div id="ref-pearson1901" class="csl-entry" role="listitem">
+Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. <em>Philosophical Magazine</em>, <em>2</em>(11), 559–572.
+</div>
+<div id="ref-sammon1969" class="csl-entry" role="listitem">
+Sammon, J. W. (1969). A nonlinear mapping for data structure analysis. <em>IEEE Transactions on Computers</em>, <em>C-18</em>(5), 401–409.
+</div>
+<div id="ref-silverman1986" class="csl-entry" role="listitem">
+Silverman, B. W. (1986). <em>Density estimation for statistics and data analysis</em>. Chapman &amp; Hall.
+</div>
+<div id="ref-spearman1904" class="csl-entry" role="listitem">
+Spearman, C. (1904). The proof and measurement of association between two things. <em>The American Journal of Psychology</em>, <em>15</em>(1), 72–101.
+</div>
+<div id="ref-strang2016" class="csl-entry" role="listitem">
+Strang, G. (2016). <em>Introduction to linear algebra</em> (5th edn). Wellesley-Cambridge Press.
+</div>
+<div id="ref-torgerson1952" class="csl-entry" role="listitem">
+Torgerson, W. S. (1952). Multidimensional scaling: I. Theory and method. <em>Psychometrika</em>, <em>17</em>(4), 401–419.
+</div>
+<div id="ref-tufte2001" class="csl-entry" role="listitem">
+Tufte, E. R. (2001). <em>The visual display of quantitative information</em> (2nd edn). Graphics Press.
+</div>
+<div id="ref-tukey1977" class="csl-entry" role="listitem">
+Tukey, J. W. (1977). <em>Exploratory data analysis</em>. Addison-Wesley.
+</div>
+<div id="ref-wattenberg2016" class="csl-entry" role="listitem">
+Wattenberg, M., Viégas, F., &amp; Johnson, I. (2016). How to use t-<span>SNE</span> effectively. <em>Distill</em>. <a href="https://distill.pub/2016/misread-tsne/">https://distill.pub/2016/misread-tsne/</a>
+</div>
+<div id="ref-wilkinson2005" class="csl-entry" role="listitem">
+Wilkinson, L. (2005). <em>The grammar of graphics</em> (2nd edn). Springer.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/03-data-preparation.html" class="pagination-link" aria-label="Data Preparation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/05-clustering.html" class="pagination-link" aria-label="Clustering">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/04-exploratory-analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/04-exploratory-analysis.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Classification – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/10-deep-learning.html" rel="next">
+<link href="../chapters/08-regression.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="9&nbsp; Classification – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="9&nbsp; Classification – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/09-classification.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/09-classification.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-classification" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-classification-task" id="toc-sec-classification-task" class="nav-link active" data-scroll-target="#sec-classification-task"><span class="header-section-number">9.1</span> The classification task</a></li>
+  <li><a href="#sec-logistic-regression" id="toc-sec-logistic-regression" class="nav-link" data-scroll-target="#sec-logistic-regression"><span class="header-section-number">9.2</span> Logistic regression</a></li>
+  <li><a href="#sec-decision-trees" id="toc-sec-decision-trees" class="nav-link" data-scroll-target="#sec-decision-trees"><span class="header-section-number">9.3</span> Decision trees</a>
+  <ul class="collapse">
+  <li><a href="#structure" id="toc-structure" class="nav-link" data-scroll-target="#structure"><span class="header-section-number">9.3.1</span> Structure</a></li>
+  <li><a href="#impurity-measures" id="toc-impurity-measures" class="nav-link" data-scroll-target="#impurity-measures"><span class="header-section-number">9.3.2</span> Impurity measures</a></li>
+  <li><a href="#hand-worked-example" id="toc-hand-worked-example" class="nav-link" data-scroll-target="#hand-worked-example"><span class="header-section-number">9.3.3</span> Hand-worked example</a></li>
+  <li><a href="#avoiding-overfitting-pruning" id="toc-avoiding-overfitting-pruning" class="nav-link" data-scroll-target="#avoiding-overfitting-pruning"><span class="header-section-number">9.3.4</span> Avoiding overfitting: pruning</a></li>
+  </ul></li>
+  <li><a href="#sec-bayes-classifiers" id="toc-sec-bayes-classifiers" class="nav-link" data-scroll-target="#sec-bayes-classifiers"><span class="header-section-number">9.4</span> Bayesian classifiers</a>
+  <ul class="collapse">
+  <li><a href="#bayes-theorem-and-the-naive-bayes-classifier" id="toc-bayes-theorem-and-the-naive-bayes-classifier" class="nav-link" data-scroll-target="#bayes-theorem-and-the-naive-bayes-classifier"><span class="header-section-number">9.4.1</span> Bayes’ theorem and the naive Bayes classifier</a></li>
+  <li><a href="#hand-worked-example-1" id="toc-hand-worked-example-1" class="nav-link" data-scroll-target="#hand-worked-example-1"><span class="header-section-number">9.4.2</span> Hand-worked example</a></li>
+  <li><a href="#bayesian-networks" id="toc-bayesian-networks" class="nav-link" data-scroll-target="#bayesian-networks"><span class="header-section-number">9.4.3</span> Bayesian networks</a></li>
+  </ul></li>
+  <li><a href="#sec-knn" id="toc-sec-knn" class="nav-link" data-scroll-target="#sec-knn"><span class="header-section-number">9.5</span> The <span class="math inline">\(k\)</span>-nearest neighbour method</a></li>
+  <li><a href="#sec-svm" id="toc-sec-svm" class="nav-link" data-scroll-target="#sec-svm"><span class="header-section-number">9.6</span> Support vector machines</a>
+  <ul class="collapse">
+  <li><a href="#the-maximum-margin" id="toc-the-maximum-margin" class="nav-link" data-scroll-target="#the-maximum-margin"><span class="header-section-number">9.6.1</span> The maximum margin</a></li>
+  <li><a href="#soft-margin-and-kernels" id="toc-soft-margin-and-kernels" class="nav-link" data-scroll-target="#soft-margin-and-kernels"><span class="header-section-number">9.6.2</span> Soft margin and kernels</a></li>
+  </ul></li>
+  <li><a href="#sec-ensembles" id="toc-sec-ensembles" class="nav-link" data-scroll-target="#sec-ensembles"><span class="header-section-number">9.7</span> Ensemble models</a>
+  <ul class="collapse">
+  <li><a href="#bagging-and-random-forests" id="toc-bagging-and-random-forests" class="nav-link" data-scroll-target="#bagging-and-random-forests"><span class="header-section-number">9.7.1</span> Bagging and random forests</a></li>
+  <li><a href="#boosting" id="toc-boosting" class="nav-link" data-scroll-target="#boosting"><span class="header-section-number">9.7.2</span> Boosting</a></li>
+  </ul></li>
+  <li><a href="#sec-model-interpretation" id="toc-sec-model-interpretation" class="nav-link" data-scroll-target="#sec-model-interpretation"><span class="header-section-number">9.8</span> Interpreting models</a></li>
+  <li><a href="#sec-classification-practice" id="toc-sec-classification-practice" class="nav-link" data-scroll-target="#sec-classification-practice"><span class="header-section-number">9.9</span> Practice: churn, quality and fault diagnosis</a>
+  <ul class="collapse">
+  <li><a href="#comparing-models-on-the-churn-task" id="toc-comparing-models-on-the-churn-task" class="nav-link" data-scroll-target="#comparing-models-on-the-churn-task"><span class="header-section-number">9.9.1</span> Comparing models on the churn task</a></li>
+  <li><a href="#predicting-product-quality" id="toc-predicting-product-quality" class="nav-link" data-scroll-target="#predicting-product-quality"><span class="header-section-number">9.9.2</span> Predicting product quality</a></li>
+  <li><a href="#fault-diagnosis-multi-class-classification" id="toc-fault-diagnosis-multi-class-classification" class="nav-link" data-scroll-target="#fault-diagnosis-multi-class-classification"><span class="header-section-number">9.9.3</span> Fault diagnosis: multi-class classification</a></li>
+  </ul></li>
+  <li><a href="#sec-classification-summary" id="toc-sec-classification-summary" class="nav-link" data-scroll-target="#sec-classification-summary"><span class="header-section-number">9.10</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/09-classification.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/09-classification.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Classification is the prediction of a categorical target variable: will a customer churn, does a product meet its specification, what kind of fault has occurred in the process. The chapter covers the most important model families – logistic regression, decision trees, Bayesian classifiers, the nearest neighbour method, support vector machines and ensemble models: bagging, random forests and gradient boosting. For each we present the working principle, the training objective and the characteristic strengths and weaknesses. Finally, we turn to tools for interpreting models and compare the methods on the running cases.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to build a decision tree by hand using information gain; apply a naive Bayes classifier by hand; interpret logistic regression coefficients as odds ratios; compare the main model families on a task; and interpret a model’s decisions with permutation importance and partial dependence.</p>
+</div>
+<section id="sec-classification-task" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-classification-task"><span class="header-section-number">9.1</span> The classification task</h2>
+<p>A classifier is a mapping <span class="math inline">\(f: \mathbb{R}^n \to \{1,\dots,C\}\)</span> that assigns a class to every point of the feature space. The surfaces separating the classes are called <strong>decision boundaries</strong>. Models differ in the shape of the decision boundaries they can represent (linear, piecewise axis-parallel, arbitrary smooth) and in how they find these boundaries from data.</p>
+<p>Probabilistic classifiers estimate the conditional probabilities <span class="math inline">\(P(y = c\mid\mathbf{x})\)</span> and – with equal misclassification costs – choose the most probable class. Two approaches are usually distinguished. <strong>Discriminative</strong> models (logistic regression, decision trees, neural networks) model <span class="math inline">\(P(y\mid\mathbf{x})\)</span> directly. <strong>Generative</strong> models (naive Bayes, Gaussian discriminant analysis) model the class-conditional distribution <span class="math inline">\(p(\mathbf{x}\mid y)\)</span> and the prior probabilities <span class="math inline">\(P(y)\)</span> of the classes, and compute <span class="math inline">\(P(y\mid\mathbf{x})\)</span> with Bayes’ theorem.</p>
+</section>
+<section id="sec-logistic-regression" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-logistic-regression"><span class="header-section-number">9.2</span> Logistic regression</h2>
+<p><strong>Logistic regression</strong> <span class="citation" data-cites="cox1958">(<a href="../references.html#ref-cox1958" role="doc-biblioref">Cox, 1958</a>)</span> models the probability of the positive class as the sigmoid transform of a linear expression:</p>
+<p><span id="eq-logistic-regression"><span class="math display">\[
+P(y = 1\mid\mathbf{x}) = \sigma(\mathbf{w}^\top\mathbf{x} + b),
+\qquad
+\sigma(z) = \frac{1}{1 + e^{-z}} .
+\tag{9.1}\]</span></span></p>
+<p>The sigmoid function maps the real numbers into the interval <span class="math inline">\((0, 1)\)</span>. Rearranged, the model is linear in the logarithm of the <strong>odds</strong>:</p>
+<p><span id="eq-logit"><span class="math display">\[
+\ln\frac{P(y=1\mid\mathbf{x})}{1 - P(y=1\mid\mathbf{x})} = \mathbf{w}^\top\mathbf{x} + b .
+\tag{9.2}\]</span></span></p>
+<p>This gives the interpretation of the coefficients: if the <span class="math inline">\(j\)</span>-th variable increases by one unit (with the others held fixed), the odds are multiplied by <span class="math inline">\(e^{w_j}\)</span>; this is the <strong>odds ratio</strong>. The decision boundary, where <span class="math inline">\(P = 0.5\)</span>, is the hyperplane <span class="math inline">\(\mathbf{w}^\top\mathbf{x} + b = 0\)</span> – logistic regression is therefore a linear classifier.</p>
+<p>The parameters are estimated by maximum likelihood. The probability of one observation is <span class="math inline">\(p_k^{y_k}(1-p_k)^{1-y_k}\)</span>, where <span class="math inline">\(p_k = \sigma(\mathbf{w}^\top\mathbf{x}_k + b)\)</span>; the negative log-likelihood is the <strong>cross-entropy</strong> (log loss):</p>
+<p><span id="eq-cross-entropy"><span class="math display">\[
+J(\mathbf{w}, b) = -\sum_{k=1}^{N}\bigl[y_k\ln p_k + (1-y_k)\ln(1-p_k)\bigr] + \lambda\lVert\mathbf{w}\rVert_2^2 ,
+\tag{9.3}\]</span></span></p>
+<p>to which a regularisation term is added. <span class="math inline">\(J\)</span> is convex and therefore has a single minimum, but no closed-form solution; its gradient is surprisingly simple, <span class="math inline">\(\nabla_{\mathbf{w}}J = \sum_k (p_k - y_k)\mathbf{x}_k + 2\lambda\mathbf{w}\)</span>, and it can be minimised quickly with Newton-type or quasi-Newton methods. With more than two classes the sigmoid is replaced by the <strong>softmax</strong> function, <span class="math inline">\(P(y = c\mid\mathbf{x}) = e^{z_c}/\sum_{j}e^{z_j}\)</span>, where <span class="math inline">\(z_c = \mathbf{w}_c^\top\mathbf{x} + b_c\)</span>.</p>
+</section>
+<section id="sec-decision-trees" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-decision-trees"><span class="header-section-number">9.3</span> Decision trees</h2>
+<section id="structure" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="structure"><span class="header-section-number">9.3.1</span> Structure</h3>
+<p>A <strong>decision tree</strong> partitions the feature space into boxes by axis-parallel splits and assigns a class to each box. Every internal node contains a test on one variable (for example “Temperature = high?” or “<span class="math inline">\(x_j \le 3.5\)</span>?”), and the leaves contain the class labels. To classify a new object, we follow the outcomes of the tests from the root to a leaf. The greatest advantage of trees is their <strong>interpretability</strong>: every path to a leaf is an “if … and … then …” rule.</p>
+<p>The tree is built top-down by greedy recursive partitioning <span class="citation" data-cites="quinlan1986 breiman1984">(<a href="../references.html#ref-breiman1984" role="doc-biblioref">Breiman et al., 1984</a>; <a href="../references.html#ref-quinlan1986" role="doc-biblioref">Quinlan, 1986</a>)</span>: at each node we choose the test that makes the child nodes as pure as possible, and then repeat the same in the children until a stopping criterion is met (pure node, too few objects, maximum depth).</p>
+</section>
+<section id="impurity-measures" class="level3" data-number="9.3.2">
+<h3 data-number="9.3.2" class="anchored" data-anchor-id="impurity-measures"><span class="header-section-number">9.3.2</span> Impurity measures</h3>
+<p>The <strong>impurity</strong> of a node is measured from the relative frequencies <span class="math inline">\(p_1,\dots,p_C\)</span> of the classes (<a href="#fig-impurity" class="quarto-xref">Figure&nbsp;<span>9.1</span></a>). The three most common measures are</p>
+<p><span id="eq-impurity"><span class="math display">\[
+H = -\sum_{c=1}^{C}p_c\log_2 p_c \;\text{(entropy)},\qquad
+G = 1 - \sum_{c=1}^{C}p_c^2 \;\text{(Gini index)},\qquad
+E = 1 - \max_c p_c \;\text{(misclassification rate)} .
+\tag{9.4}\]</span></span></p>
+<p>All three are zero when the node is pure and maximal when the classes occur in equal proportions. Entropy comes from information theory <span class="citation" data-cites="shannon1948">(<a href="../references.html#ref-shannon1948" role="doc-biblioref">Shannon, 1948</a>)</span>: it measures how many bits are needed on average to encode the class of a randomly chosen object.</p>
+<div id="fig-impurity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-impurity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/09-entropy.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;9.1: Impurity measures in the two-class case as a function of the proportion of the positive class. Entropy and the Gini index are strictly concave, so a split can reduce them even when the misclassification rate does not change – which is why they are used for growing trees."><img src="../figures/build/09-entropy.svg" class="img-fluid figure-img" style="width:75.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-impurity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: Impurity measures in the two-class case as a function of the proportion of the positive class. Entropy and the Gini index are strictly concave, so a split can reduce them even when the misclassification rate does not change – which is why they are used for growing trees.
+</figcaption>
+</figure>
+</div>
+<p>The quality of a test <span class="math inline">\(A\)</span> is measured by the <strong>information gain</strong> – the decrease in impurity relative to the average impurity of the child nodes, weighted by their size:</p>
+<p><span id="eq-information-gain"><span class="math display">\[
+IG(S, A) = H(S) - \sum_{v\in\mathrm{values}(A)}\frac{|S_v|}{|S|}\,H(S_v),
+\tag{9.5}\]</span></span></p>
+<p>where <span class="math inline">\(S_v\)</span> is the subset of <span class="math inline">\(S\)</span> in which <span class="math inline">\(A = v\)</span>. Information gain favours variables with many values (an identifier-like variable gives a perfectly “pure” but meaningless split); the C4.5 algorithm <span class="citation" data-cites="quinlan1993">(<a href="../references.html#ref-quinlan1993" role="doc-biblioref">Quinlan, 1993</a>)</span> corrects this with the <strong>gain ratio</strong>, which divides the information gain by the split’s own entropy (<span class="math inline">\(-\sum_v \frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}\)</span>). The CART algorithm <span class="citation" data-cites="breiman1984">(<a href="../references.html#ref-breiman1984" role="doc-biblioref">Breiman et al., 1984</a>)</span> makes only binary splits and uses the Gini index; for numerical variables it tries every possible threshold (the midpoints between consecutive sorted values).</p>
+</section>
+<section id="hand-worked-example" class="level3" data-number="9.3.3">
+<h3 data-number="9.3.3" class="anchored" data-anchor-id="hand-worked-example"><span class="header-section-number">9.3.3</span> Hand-worked example</h3>
+<p>The grading of the companion package’s 14 production batches is described by four categorical variables (<a href="#tbl-quality-mini" class="quarto-xref">Table&nbsp;<span>9.1</span></a>). Let us build the decision tree using information gain.</p>
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> dm.quality_mini()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-quality-mini" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quality-mini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.1: Quality grading of fourteen production batches.
+</figcaption>
+<div aria-describedby="tbl-quality-mini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Temperature</th>
+<th data-quarto-table-cell-role="th">Material</th>
+<th data-quarto-table-cell-role="th">Shift</th>
+<th data-quarto-table-cell-role="th">Maintained</th>
+<th data-quarto-table-cell-role="th">Quality</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>high</td>
+<td>A</td>
+<td>day</td>
+<td>no</td>
+<td>scrap</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>high</td>
+<td>A</td>
+<td>day</td>
+<td>yes</td>
+<td>scrap</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>normal</td>
+<td>A</td>
+<td>day</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>low</td>
+<td>B</td>
+<td>day</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>low</td>
+<td>B</td>
+<td>night</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>low</td>
+<td>B</td>
+<td>night</td>
+<td>yes</td>
+<td>scrap</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>normal</td>
+<td>B</td>
+<td>night</td>
+<td>yes</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>high</td>
+<td>B</td>
+<td>day</td>
+<td>no</td>
+<td>scrap</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>high</td>
+<td>B</td>
+<td>night</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>low</td>
+<td>A</td>
+<td>day</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>high</td>
+<td>A</td>
+<td>night</td>
+<td>yes</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">11</th>
+<td>normal</td>
+<td>B</td>
+<td>day</td>
+<td>yes</td>
+<td>good</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12</th>
+<td>normal</td>
+<td>A</td>
+<td>night</td>
+<td>no</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">13</th>
+<td>low</td>
+<td>A</td>
+<td>day</td>
+<td>yes</td>
+<td>scrap</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The root contains 9 good and 5 scrap batches, so the entropy is</p>
+<p><span class="math display">\[
+H(S) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} \approx 0.940 .
+\]</span></p>
+<p>Splitting on Temperature gives three subsets: low (3 good, 2 scrap, <span class="math inline">\(H \approx 0.971\)</span>), normal (4 good, <span class="math inline">\(H = 0\)</span>) and high (2 good, 3 scrap, <span class="math inline">\(H \approx 0.971\)</span>). The information gain is therefore</p>
+<p><span class="math display">\[
+IG(S, \text{Temperature}) = 0.940 - \tfrac{5}{14}\cdot 0.971 - \tfrac{4}{14}\cdot 0 - \tfrac{5}{14}\cdot 0.971 \approx 0.247 .
+\]</span></p>
+<p>Computing the other variables in the same way:</p>
+<div id="d30f7cc6" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> H(y):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> y.value_counts(normalize<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(<span class="op">-</span>(p <span class="op">*</span> np.log2(p)).<span class="bu">sum</span>())</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> info_gain(df, attr, target<span class="op">=</span><span class="st">"Quality"</span>):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    weighted <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">len</span>(s) <span class="op">/</span> <span class="bu">len</span>(df) <span class="op">*</span> H(s[target]) <span class="cf">for</span> _, s <span class="kw">in</span> df.groupby(attr))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> H(df[target]) <span class="op">-</span> weighted</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pd.Series({a: info_gain(d, a) <span class="cf">for</span> a <span class="kw">in</span> [<span class="st">"Temperature"</span>, <span class="st">"Material"</span>, <span class="st">"Shift"</span>, <span class="st">"Maintained"</span>]},</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>          name<span class="op">=</span><span class="st">"information gain"</span>).<span class="bu">round</span>(<span class="dv">3</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">information gain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Temperature</th>
+<td>0.247</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Material</th>
+<td>0.016</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Shift</th>
+<td>0.090</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Maintained</th>
+<td>0.048</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Temperature goes into the root. The normal branch is pure (leaf: good). In the low branch Maintained, and in the high branch Shift gives the largest (perfect) gain, so the tree reaches pure leaves after two further levels (<a href="#fig-decision-tree-example" class="quarto-xref">Figure&nbsp;<span>9.2</span></a>). The rules of the tree are easy to read: at high temperature the batches produced on the day shift are scrap, and at low temperature the batches produced after maintenance are scrap. Of course, no general conclusion can be drawn from fourteen observations – the example illustrates the steps of the algorithm, and the tree’s perfect fit to the training data is precisely a warning of the danger of overfitting discussed in the next subsection.</p>
+<div id="fig-decision-tree-example" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-decision-tree-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/09-tree.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;9.2: The decision tree of the hand-worked example. The nodes show the numbers of good and scrap batches, the edges the outcome of the test."><img src="../figures/build/09-tree.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-decision-tree-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.2: The decision tree of the hand-worked example. The nodes show the numbers of good and scrap batches, the edges the outcome of the test.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="avoiding-overfitting-pruning" class="level3" data-number="9.3.4">
+<h3 data-number="9.3.4" class="anchored" data-anchor-id="avoiding-overfitting-pruning"><span class="header-section-number">9.3.4</span> Avoiding overfitting: pruning</h3>
+<p>If the tree is grown until every leaf is pure, we achieve zero error on the training data – and almost certainly overfit. The size of a tree can be limited in two ways. <strong>Pre-pruning</strong> stops growth early (maximum depth, a minimum number of objects per leaf, minimum gain). <strong>Post-pruning</strong> first grows a full tree and then cuts it back. CART’s <strong>cost-complexity pruning</strong> <span class="citation" data-cites="breiman1984">(<a href="../references.html#ref-breiman1984" role="doc-biblioref">Breiman et al., 1984</a>)</span> minimises</p>
+<p><span id="eq-cost-complexity"><span class="math display">\[
+R_\alpha(T) = R(T) + \alpha\,|T| ,
+\tag{9.6}\]</span></span></p>
+<p>where <span class="math inline">\(R(T)\)</span> is the error (or impurity) of the tree, <span class="math inline">\(|T|\)</span> is the number of leaves and <span class="math inline">\(\alpha \ge 0\)</span> is the price of complexity; <span class="math inline">\(\alpha\)</span> is chosen by cross-validation. The drawback of decision trees is their high variance: a small change in the data can produce a very different tree. Ensemble models exploit and eliminate this drawback (<a href="#sec-ensembles" class="quarto-xref"><span>Section 9.7</span></a>).</p>
+</section>
+</section>
+<section id="sec-bayes-classifiers" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="sec-bayes-classifiers"><span class="header-section-number">9.4</span> Bayesian classifiers</h2>
+<section id="bayes-theorem-and-the-naive-bayes-classifier" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="bayes-theorem-and-the-naive-bayes-classifier"><span class="header-section-number">9.4.1</span> Bayes’ theorem and the naive Bayes classifier</h3>
+<p>By Bayes’ theorem,</p>
+<p><span id="eq-bayes-theorem"><span class="math display">\[
+P(y = c\mid\mathbf{x}) = \frac{p(\mathbf{x}\mid y = c)\,P(y = c)}{p(\mathbf{x})} ,
+\tag{9.7}\]</span></span></p>
+<p>where the denominator does not depend on the class, so it suffices to maximise the numerator for the decision. Estimating the high-dimensional distribution <span class="math inline">\(p(\mathbf{x}\mid y)\)</span> would require an enormous amount of data. The <strong>naive Bayes classifier</strong> makes the strong simplifying assumption that the features are conditionally independent within each class:</p>
+<p><span id="eq-naive-bayes"><span class="math display">\[
+\hat y = \arg\max_{c}\; P(y = c)\prod_{j=1}^{n}P(x_j\mid y = c) .
+\tag{9.8}\]</span></span></p>
+<p>For categorical features the probabilities <span class="math inline">\(P(x_j = v\mid y = c)\)</span> are estimated by relative frequencies. If a value did not occur in a class, the estimate is zero, which makes the whole product zero; <strong>Laplace smoothing</strong> avoids this: <span class="math inline">\(P(x_j = v\mid y = c) = (N_{c,v} + 1)/(N_c + V_j)\)</span>, where <span class="math inline">\(V_j\)</span> is the number of possible values of the variable. For continuous features a normal distribution is usually assumed within each class (Gaussian naive Bayes). The independence assumption almost never holds in practice, yet the classification accuracy of naive Bayes is often surprisingly good; the reason was analysed by <span class="citation" data-cites="domingos1997">Domingos &amp; Pazzani (<a href="../references.html#ref-domingos1997" role="doc-biblioref">1997</a>)</span>: a correct decision does not require accurate probabilities, only that the most probable class is the right one. The estimated probabilities, however, are usually poorly calibrated.</p>
+</section>
+<section id="hand-worked-example-1" class="level3" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="hand-worked-example-1"><span class="header-section-number">9.4.2</span> Hand-worked example</h3>
+<p>Let us classify with the naive Bayes classifier a new batch produced at high temperature, from material B, on the night shift, after maintenance. The frequencies can be computed from <a href="#tbl-quality-mini" class="quarto-xref">Table&nbsp;<span>9.1</span></a> (with Laplace smoothing):</p>
+<div id="5a94e6c7" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> {<span class="st">"Temperature"</span>: <span class="st">"high"</span>, <span class="st">"Material"</span>: <span class="st">"B"</span>, <span class="st">"Shift"</span>: <span class="st">"night"</span>, <span class="st">"Maintained"</span>: <span class="st">"yes"</span>}</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> {}</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, dc <span class="kw">in</span> d.groupby(<span class="st">"Quality"</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="bu">len</span>(dc) <span class="op">/</span> <span class="bu">len</span>(d)                                   <span class="co"># prior probability</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    factors <span class="op">=</span> [<span class="ss">f"P(</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">)=</span><span class="sc">{</span>p<span class="sc">:.3f}</span><span class="ss">"</span>]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attr, v <span class="kw">in</span> new.items():</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        V <span class="op">=</span> d[attr].nunique()</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        pv <span class="op">=</span> ((dc[attr] <span class="op">==</span> v).<span class="bu">sum</span>() <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (<span class="bu">len</span>(dc) <span class="op">+</span> V)   <span class="co"># Laplace smoothing</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        p <span class="op">*=</span> pv</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        factors.append(<span class="ss">f"P(</span><span class="sc">{</span>v<span class="sc">}</span><span class="ss">|</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">)=</span><span class="sc">{</span>pv<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    score[c] <span class="op">=</span> p</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">" · "</span>.join(factors), <span class="ss">f" = </span><span class="sc">{</span>p<span class="sc">:.5f}</span><span class="ss">"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> <span class="bu">sum</span>(score.values())</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({c: <span class="bu">round</span>(v <span class="op">/</span> total, <span class="dv">3</span>) <span class="cf">for</span> c, v <span class="kw">in</span> score.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>P(good)=0.643 · P(high|good)=0.250 · P(B|good)=0.545 · P(night|good)=0.545 · P(yes|good)=0.364  = 0.01739
+P(scrap)=0.357 · P(high|scrap)=0.500 · P(B|scrap)=0.429 · P(night|scrap)=0.286 · P(yes|scrap)=0.571  = 0.01249
+{'good': np.float64(0.582), 'scrap': np.float64(0.418)}</code></pre>
+</div>
+</div>
+<p>According to naive Bayes the batch is more likely good than scrap – in agreement with the decision tree, which classifies high-temperature batches from the night shift as good.</p>
+</section>
+<section id="bayesian-networks" class="level3" data-number="9.4.3">
+<h3 data-number="9.4.3" class="anchored" data-anchor-id="bayesian-networks"><span class="header-section-number">9.4.3</span> Bayesian networks</h3>
+<p>Instead of complete independence, <strong>Bayesian networks</strong> <span class="citation" data-cites="pearl1988">(<a href="../references.html#ref-pearl1988" role="doc-biblioref">Pearl, 1988</a>)</span> describe the conditional independences between variables with a directed acyclic graph: each variable depends only on its parents in the graph, and the joint distribution factorises as <span class="math inline">\(p(x_1,\dots,x_n) = \prod_j p(x_j\mid\mathrm{parents}(x_j))\)</span>. Naive Bayes is a special Bayesian network in which the class variable is the sole parent of every feature. Bayesian networks can also be built from expert knowledge, which makes them popular in diagnostic and risk analysis applications (medical diagnosis, fault tree analysis).</p>
+</section>
+</section>
+<section id="sec-knn" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="sec-knn"><span class="header-section-number">9.5</span> The <span class="math inline">\(k\)</span>-nearest neighbour method</h2>
+<p>The <strong><span class="math inline">\(k\)</span>-nearest neighbour</strong> (<span class="math inline">\(k\)</span>-NN) method <span class="citation" data-cites="cover1967">(<a href="../references.html#ref-cover1967" role="doc-biblioref">Cover &amp; Hart, 1967</a>)</span> builds no explicit model: it assigns a new object to the majority class of the <span class="math inline">\(k\)</span> training examples closest to it (in regression it averages their values). Training such “lazy” methods consists merely of storing the data, but prediction requires scanning the entire training set for every new object (which suitable data structures can speed up). With small <span class="math inline">\(k\)</span> the decision boundary is very irregular (high variance); with large <span class="math inline">\(k\)</span> it is smoothed out (high bias); <span class="math inline">\(k\)</span> is chosen by cross-validation. A classical result states that with infinitely many training examples the error of 1-NN is at most twice the smallest possible (Bayes) error.</p>
+<p>The method stands or falls with the distance measure: the variables must be standardised, and in many dimensions – especially with many irrelevant variables – distances increasingly fail to distinguish near points from distant ones (the <strong>curse of dimensionality</strong>). The same phenomenon caused the blurring of FCM in <a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
+</section>
+<section id="sec-svm" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="sec-svm"><span class="header-section-number">9.6</span> Support vector machines</h2>
+<section id="the-maximum-margin" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="the-maximum-margin"><span class="header-section-number">9.6.1</span> The maximum margin</h3>
+<p>If two classes are linearly separable, infinitely many separating hyperplanes exist. The <strong>support vector machine</strong> (SVM) <span class="citation" data-cites="cortes1995">(<a href="../references.html#ref-cortes1995" role="doc-biblioref">Cortes &amp; Vapnik, 1995</a>)</span> chooses the one that passes as far as possible from both classes, that is, the one whose <strong>margin</strong> – the distance between the hyperplane and the nearest points – is maximal (<a href="#fig-svm-margin" class="quarto-xref">Figure&nbsp;<span>9.3</span></a>). Encoding the labels as <span class="math inline">\(y_k\in\{-1, +1\}\)</span> and normalising the hyperplane so that <span class="math inline">\(|\mathbf{w}^\top\mathbf{x}_k + b| = 1\)</span> for the nearest points, the width of the margin is <span class="math inline">\(2/\lVert\mathbf{w}\rVert\)</span>. The maximum-margin hyperplane is therefore the solution of the quadratic programming problem</p>
+<p><span id="eq-svm-primal"><span class="math display">\[
+\min_{\mathbf{w}, b}\;\frac12\lVert\mathbf{w}\rVert^2
+\quad\text{subject to}\quad
+y_k(\mathbf{w}^\top\mathbf{x}_k + b) \ge 1,\quad k = 1,\dots,N .
+\tag{9.9}\]</span></span></p>
+<p>Only the points lying on the margin – the <strong>support vectors</strong> – play a role in the solution; the other points can be removed without changing the decision boundary.</p>
+<div id="fig-svm-margin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-svm-margin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/09-svm.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;9.3: The maximum-margin separating hyperplane. The dashed lines are the boundaries of the margin; the circled points are the support vectors."><img src="../figures/build/09-svm.svg" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-svm-margin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: The maximum-margin separating hyperplane. The dashed lines are the boundaries of the margin; the circled points are the support vectors.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="soft-margin-and-kernels" class="level3" data-number="9.6.2">
+<h3 data-number="9.6.2" class="anchored" data-anchor-id="soft-margin-and-kernels"><span class="header-section-number">9.6.2</span> Soft margin and kernels</h3>
+<p>Real data can rarely be separated perfectly. The <strong>soft-margin</strong> SVM allows each observation a violation <span class="math inline">\(\xi_k\ge 0\)</span> and penalises their sum with weight <span class="math inline">\(C\)</span>: <span class="math inline">\(\min \frac12\lVert\mathbf{w}\rVert^2 + C\sum_k\xi_k\)</span> subject to <span class="math inline">\(y_k(\mathbf{w}^\top\mathbf{x}_k + b)\ge 1 - \xi_k\)</span>. This is equivalent to the regularised loss minimisation</p>
+<p><span id="eq-hinge"><span class="math display">\[
+\min_{\mathbf{w}, b}\;\sum_{k=1}^{N}\max\bigl(0,\, 1 - y_k(\mathbf{w}^\top\mathbf{x}_k + b)\bigr) + \frac{1}{2C}\lVert\mathbf{w}\rVert^2 ,
+\tag{9.10}\]</span></span></p>
+<p>which contains the <strong>hinge loss</strong> – so the SVM also fits into the framework of <a href="01-introduction.html#eq-erm" class="quarto-xref">Equation&nbsp;<span>1.3</span></a>. A large <span class="math inline">\(C\)</span> allows few errors (narrow margin, high variance); a small <span class="math inline">\(C\)</span> gives a wide margin and higher bias.</p>
+<p>In the dual form of the problem the data appear only through inner products <span class="math inline">\(\mathbf{x}_i^\top\mathbf{x}_j\)</span>. If these are replaced by a <strong>kernel function</strong> <span class="math inline">\(K(\mathbf{x}_i,\mathbf{x}_j)\)</span>, the SVM searches for a linear separation in a (possibly infinite-dimensional) feature space, which corresponds to a nonlinear decision boundary in the original space – without the feature space ever having to be computed explicitly (the <strong>kernel trick</strong>). The most common choice is the radial (Gaussian) kernel, <span class="math inline">\(K(\mathbf{x}_i,\mathbf{x}_j) = \exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)\)</span>, whose parameter <span class="math inline">\(\gamma\)</span> controls the “flexibility” of the decision boundary. SVMs are particularly strong on medium-sized problems with many features (for example in text classification, <a href="13-text-mining.html" class="quarto-xref"><span>Chapter 13</span></a>); with very many observations, training a kernel SVM is slow.</p>
+</section>
+</section>
+<section id="sec-ensembles" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="sec-ensembles"><span class="header-section-number">9.7</span> Ensemble models</h2>
+<p><strong>Ensemble</strong> models combine the predictions of many base models (<a href="#fig-ensemble-strategies" class="quarto-xref">Figure&nbsp;<span>9.4</span></a>). Their two main strategies aim to reduce the variance and the bias, respectively.</p>
+<div id="fig-ensemble-strategies" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ensemble-strategies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/09-ensemble.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;9.4: The two main strategies of ensemble models. (a) Bagging and random forests average the predictions of models trained independently, in parallel; (b) boosting trains the models one after another, each trying to correct the errors of its predecessors."><img src="../figures/build/09-ensemble.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ensemble-strategies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: The two main strategies of ensemble models. (a) Bagging and random forests average the predictions of models trained independently, in parallel; (b) boosting trains the models one after another, each trying to correct the errors of its predecessors.
+</figcaption>
+</figure>
+</div>
+<section id="bagging-and-random-forests" class="level3" data-number="9.7.1">
+<h3 data-number="9.7.1" class="anchored" data-anchor-id="bagging-and-random-forests"><span class="header-section-number">9.7.1</span> Bagging and random forests</h3>
+<p><strong>Bagging</strong> (bootstrap aggregating) <span class="citation" data-cites="breiman1996">(<a href="../references.html#ref-breiman1996" role="doc-biblioref">Breiman, 1996</a>)</span> draws <span class="math inline">\(B\)</span> samples from the training set by sampling with replacement (bootstrap), trains a model on each (typically a deep, high-variance tree), and averages the predictions or combines them by voting. If the individual models have variance <span class="math inline">\(\sigma^2\)</span> and pairwise correlation <span class="math inline">\(\rho\)</span>, the variance of the average is</p>
+<p><span id="eq-bagging-variance"><span class="math display">\[
+\operatorname{Var}\Bigl(\frac{1}{B}\sum_{b=1}^{B}\hat f_b(\mathbf{x})\Bigr) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 .
+\tag{9.11}\]</span></span></p>
+<p>Increasing the number of models drives the second term to zero but not the first: averaging correlated models reduces the variance only to a limited extent. The <strong>random forest</strong> <span class="citation" data-cites="breiman2001">(<a href="../references.html#ref-breiman2001" role="doc-biblioref">Breiman, 2001</a>)</span> therefore also reduces the correlation between the trees: at each split it may choose only from a random subset of the variables (typically <span class="math inline">\(\sqrt{n}\)</span> variables for classification). The observations left out of the bootstrap samples (“out-of-bag” observations) provide a free validation set. Random forests work well with little tuning, which makes them one of the most reliable “default” models for tabular data.</p>
+</section>
+<section id="boosting" class="level3" data-number="9.7.2">
+<h3 data-number="9.7.2" class="anchored" data-anchor-id="boosting"><span class="header-section-number">9.7.2</span> Boosting</h3>
+<p><strong>Boosting</strong> trains the models one after another, and each new model concentrates on the weaknesses of the previous ones. <strong>AdaBoost</strong> <span class="citation" data-cites="freund1997">(<a href="../references.html#ref-freund1997" role="doc-biblioref">Freund &amp; Schapire, 1997</a>)</span> increases the weights of misclassified observations and combines the models weighted by their accuracy. <strong>Gradient boosting</strong> <span class="citation" data-cites="friedman2001">(<a href="../references.html#ref-friedman2001" role="doc-biblioref">Friedman, 2001</a>)</span> is more general: the model is an additive function, <span class="math inline">\(F_M(\mathbf{x}) = \sum_{m=1}^{M}\nu\,h_m(\mathbf{x})\)</span>, where each <span class="math inline">\(h_m\)</span> is a small tree fitted to the current negative gradient of the loss function (its “pseudo-residuals”), and <span class="math inline">\(\nu\)</span> is a small learning rate. For squared loss the pseudo-residual is simply the ordinary residual: each new tree approximates the errors of the model so far. Modern histogram-based implementations of gradient boosting (XGBoost, LightGBM, the <code>HistGradientBoostingClassifier</code> class of <code>scikit-learn</code>) are fast even on large datasets <span class="citation" data-cites="chen2016 ke2017">(<a href="../references.html#ref-chen2016" role="doc-biblioref">Chen &amp; Guestrin, 2016</a>; <a href="../references.html#ref-ke2017" role="doc-biblioref">Ke et al., 2017</a>)</span>. Extensive benchmark studies show that on medium-sized tabular data tree-based ensemble models are still typically at least as good as deep neural networks <span class="citation" data-cites="grinsztajn2022">(<a href="../references.html#ref-grinsztajn2022" role="doc-biblioref">Grinsztajn et al., 2022</a>)</span>.</p>
+</section>
+</section>
+<section id="sec-model-interpretation" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="sec-model-interpretation"><span class="header-section-number">9.8</span> Interpreting models</h2>
+<p>Ensemble models and neural networks are accurate, but their decisions cannot be followed directly. Among model-agnostic interpretation tools, two are particularly widespread <span class="citation" data-cites="molnar2022">(<a href="../references.html#ref-molnar2022" role="doc-biblioref">Molnar, 2022</a>)</span>:</p>
+<ul>
+<li><strong>Permutation importance</strong> measures the relevance of a variable by how much the model’s performance on a (preferably independent) test set deteriorates when the values of the variable are randomly shuffled, breaking its relationship with the target <span class="citation" data-cites="breiman2001 fisher2019">(<a href="../references.html#ref-breiman2001" role="doc-biblioref">Breiman, 2001</a>; <a href="../references.html#ref-fisher2019" role="doc-biblioref">Fisher et al., 2019</a>)</span>. It must be interpreted with care for correlated variables: if two variables carry the same information, each may appear unimportant on its own.</li>
+<li>A <strong>partial dependence</strong> plot <span class="citation" data-cites="friedman2001">(<a href="../references.html#ref-friedman2001" role="doc-biblioref">Friedman, 2001</a>)</span> shows how the model’s average prediction changes as a function of one variable, averaged over the empirical distribution of the other variables.</li>
+</ul>
+<p>These tools explain the <em>model</em>, not reality: a high importance means that the model relies on the variable, not that the variable has a causal effect.</p>
+</section>
+<section id="sec-classification-practice" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="sec-classification-practice"><span class="header-section-number">9.9</span> Practice: churn, quality and fault diagnosis</h2>
+<section id="comparing-models-on-the-churn-task" class="level3" data-number="9.9.1">
+<h3 data-number="9.9.1" class="anchored" data-anchor-id="comparing-models-on-the-churn-task"><span class="header-section-number">9.9.1</span> Comparing models on the churn task</h3>
+<div class="case-business">
+<p>On the churn table of <a href="07-model-evaluation.html" class="quarto-xref"><span>Chapter 7</span></a> we compare seven model families with stratified 5-fold cross-validation. For the distance- and gradient-based methods, preprocessing (logarithm, standardisation) is part of the pipeline.</p>
+</div>
+<div id="7c50caa1" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, StandardScaler</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> GaussianNB</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.svm <span class="im">import</span> SVC</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier, HistGradientBoostingClassifier</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> StratifiedKFold, cross_validate, GridSearchCV</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>churn <span class="op">=</span> dm.churn_table(cutoff<span class="op">=</span><span class="st">"2025-07-01"</span>, horizon_days<span class="op">=</span><span class="dv">183</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>feats <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_basket_size"</span>, <span class="st">"avg_quantity"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>         <span class="st">"first_purchase_days"</span>, <span class="st">"promo_share"</span>, <span class="st">"share_coffee"</span>, <span class="st">"share_appliance"</span>, <span class="st">"share_kitchen"</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>         <span class="st">"share_decor"</span>, <span class="st">"share_gift"</span>, <span class="st">"share_stationery"</span>]</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> churn[feats].astype(<span class="bu">float</span>), churn.churned</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>prep <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), FunctionTransformer(np.log1p), StandardScaler())</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"logistic regression"</span>: make_pipeline(prep, LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>)),</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"decision tree (depth: CV)"</span>: GridSearchCV(make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>                                    DecisionTreeClassifier(random_state<span class="op">=</span><span class="dv">0</span>)),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                                    {<span class="st">"decisiontreeclassifier__max_depth"</span>: [<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>]}, cv<span class="op">=</span><span class="dv">5</span>, scoring<span class="op">=</span><span class="st">"roc_auc"</span>),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"naive Bayes (Gaussian)"</span>: make_pipeline(prep, GaussianNB()),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k-NN (k=25)"</span>: make_pipeline(prep, KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">25</span>)),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SVM (RBF kernel)"</span>: make_pipeline(prep, SVC(C<span class="op">=</span><span class="fl">1.0</span>, gamma<span class="op">=</span><span class="st">"scale"</span>, probability<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"random forest"</span>: make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>                                   RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">400</span>, min_samples_leaf<span class="op">=</span><span class="dv">5</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)),</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"gradient boosting"</span>: HistGradientBoostingClassifier(max_iter<span class="op">=</span><span class="dv">300</span>, learning_rate<span class="op">=</span><span class="fl">0.05</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {}</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, mod <span class="kw">in</span> models.items():</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> cross_validate(mod, X, y, cv<span class="op">=</span>cv, scoring<span class="op">=</span>[<span class="st">"roc_auc"</span>, <span class="st">"average_precision"</span>, <span class="st">"balanced_accuracy"</span>])</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    rows[name] <span class="op">=</span> {<span class="st">"AUC"</span>: r[<span class="st">"test_roc_auc"</span>].mean(), <span class="st">"AUC std"</span>: r[<span class="st">"test_roc_auc"</span>].std(),</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"avg. precision"</span>: r[<span class="st">"test_average_precision"</span>].mean(),</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"bal. accuracy"</span>: r[<span class="st">"test_balanced_accuracy"</span>].mean(), <span class="st">"time [s]"</span>: time.perf_counter() <span class="op">-</span> t0}</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T.sort_values(<span class="st">"AUC"</span>, ascending<span class="op">=</span><span class="va">False</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AUC</th>
+<th data-quarto-table-cell-role="th">AUC std</th>
+<th data-quarto-table-cell-role="th">avg. precision</th>
+<th data-quarto-table-cell-role="th">bal. accuracy</th>
+<th data-quarto-table-cell-role="th">time [s]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">random forest</th>
+<td>0.822</td>
+<td>0.010</td>
+<td>0.753</td>
+<td>0.737</td>
+<td>7.887</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SVM (RBF kernel)</th>
+<td>0.808</td>
+<td>0.014</td>
+<td>0.734</td>
+<td>0.742</td>
+<td>1.505</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">k-NN (k=25)</th>
+<td>0.799</td>
+<td>0.010</td>
+<td>0.698</td>
+<td>0.711</td>
+<td>0.186</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">gradient boosting</th>
+<td>0.798</td>
+<td>0.015</td>
+<td>0.722</td>
+<td>0.711</td>
+<td>33.301</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">logistic regression</th>
+<td>0.790</td>
+<td>0.015</td>
+<td>0.700</td>
+<td>0.719</td>
+<td>0.119</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">naive Bayes (Gaussian)</th>
+<td>0.770</td>
+<td>0.010</td>
+<td>0.669</td>
+<td>0.713</td>
+<td>0.080</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">decision tree (depth: CV)</th>
+<td>0.768</td>
+<td>0.017</td>
+<td>0.658</td>
+<td>0.708</td>
+<td>2.091</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The random forest gives the best result (AUC ≈ 0.82), but the differences are small: logistic regression falls behind it by only about 0.03, and the SVM and <span class="math inline">\(k\)</span>-NN lie between the two. Gradient boosting with default settings is no better than the random forest – boosting is more sensitive to its hyperparameters (learning rate, tree size, number of iterations) and tends to overfit on this table of only two thousand customers. The single decision tree and naive Bayes are the weakest. The lesson is typical: on a well-prepared table with few features (here the RFM-based variables of <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>) even a simple, interpretable model achieves most of the attainable performance, and good features are worth more than a more complex model. (Since every model was evaluated on the same folds, the reliability of the differences is shown more precisely by the paired, fold-by-fold differences – see the exercises.)</p>
+<p>The coefficients of logistic regression can be interpreted as odds ratios. Since the variables were standardised after the logarithmic transformation, a coefficient shows by what factor the odds of churning change when the variable (its logarithm) increases by one standard deviation:</p>
+<div id="c31236cf" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> models[<span class="st">"logistic regression"</span>].fit(X, y)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>odds <span class="op">=</span> pd.Series(np.exp(lr[<span class="op">-</span><span class="dv">1</span>].coef_[<span class="dv">0</span>]), index<span class="op">=</span>feats, name<span class="op">=</span><span class="st">"odds ratio (1 std)"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>odds.sort_values().<span class="bu">round</span>(<span class="dv">2</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">odds ratio (1 std)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">F_invoices</th>
+<td>0.41</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">avg_basket_size</th>
+<td>0.77</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">avg_basket_value</th>
+<td>0.80</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">avg_quantity</th>
+<td>0.82</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">promo_share</th>
+<td>0.91</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">first_purchase_days</th>
+<td>1.19</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">share_coffee</th>
+<td>1.30</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">M_value</th>
+<td>1.31</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">share_kitchen</th>
+<td>1.37</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">share_gift</th>
+<td>1.48</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">share_decor</th>
+<td>1.59</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">share_stationery</th>
+<td>1.63</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">R_days</th>
+<td>1.81</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">share_appliance</th>
+<td>1.84</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The variable with the strongest effect is purchase frequency: with purchases one standard deviation more frequent (on the logarithmic scale), the odds of churning fall to less than half. The time since the last purchase increases the risk – the classical observation behind the “recency” component of the RFM model – and the share of appliance purchases has a similarly strong effect: customers who mainly bought a one-off, high-value appliance return less often. The coefficients must nevertheless be interpreted with care, because they describe <em>conditional</em> effects: the odds ratio of purchase value (M), for example, is greater than 1 because, with frequency (F) held fixed, higher spending means fewer but larger purchases. For strongly correlated features (the R, F and M variables and the category shares, which sum to 1) the individual coefficients cannot be interpreted separately as causal effects.</p>
+<p>We interpret the gradient boosting model with permutation importance and partial dependence on a held-out test set:</p>
+<div id="cell-fig-churn-interpretation" class="cell" data-fig-height="3" data-fig-width="7.2" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.inspection <span class="im">import</span> permutation_importance, PartialDependenceDisplay</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>Xtr, Xte, ytr, yte <span class="op">=</span> train_test_split(X, y, test_size<span class="op">=</span><span class="fl">0.3</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>gb <span class="op">=</span> models[<span class="st">"gradient boosting"</span>].fit(Xtr, ytr)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>pi <span class="op">=</span> permutation_importance(gb, Xte, yte, scoring<span class="op">=</span><span class="st">"roc_auc"</span>, n_repeats<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>importance <span class="op">=</span> pd.Series(pi.importances_mean, index<span class="op">=</span>feats).sort_values()</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, gridspec_kw<span class="op">=</span>{<span class="st">"width_ratios"</span>: [<span class="fl">1.4</span>, <span class="dv">1</span>, <span class="dv">1</span>]})</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].barh(importance.index[<span class="op">-</span><span class="dv">8</span>:], importance.values[<span class="op">-</span><span class="dv">8</span>:], color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_xlabel(<span class="st">"decrease in AUC"</span>)<span class="op">;</span> ax[<span class="dv">0</span>].tick_params(axis<span class="op">=</span><span class="st">"y"</span>, labelsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>PartialDependenceDisplay.from_estimator(gb, Xtr, [importance.index[<span class="op">-</span><span class="dv">1</span>], importance.index[<span class="op">-</span><span class="dv">2</span>]], ax<span class="op">=</span>ax[<span class="dv">1</span>:],</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                                        line_kw<span class="op">=</span>{<span class="st">"color"</span>: dm.PALETTE[<span class="dv">1</span>]})</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">"partial dependence (log-odds)"</span>)<span class="op">;</span> ax[<span class="dv">2</span>].set_ylabel(<span class="st">""</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-churn-interpretation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-churn-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09-classification_files/figure-html/fig-churn-interpretation-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;9.5: Interpreting the gradient boosting churn model: permutation importance on the test set (left, decrease in AUC) and partial dependence on the two most important variables (right)."><img src="09-classification_files/figure-html/fig-churn-interpretation-output-1.png" width="692" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-churn-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.5: Interpreting the gradient boosting churn model: permutation importance on the test set (left, decrease in AUC) and partial dependence on the two most important variables (right).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In the decisions of the gradient boosting model the time since the last purchase is by far the most important variable: according to the partial dependence, the log-odds of churning start to rise steeply after roughly three months of inactivity. Remarkably, purchase frequency, the strongest variable in logistic regression, is not even among the top eight variables here. This is not a contradiction but the limitation of permutation importance mentioned above: frequency is strongly correlated with purchase value (Spearman’s <span class="math inline">\(\rho \approx 0.74\)</span>) and moderately with recency (<span class="math inline">\(\rho \approx -0.47\)</span>), so the trees largely “pick up” the information through these variables, and shuffling frequency hardly harms the model. The interpretations of the two models are therefore correct when read together, in the light of the relationships between the variables.</p>
+</section>
+<section id="predicting-product-quality" class="level3" data-number="9.9.2">
+<h3 data-number="9.9.2" class="anchored" data-anchor-id="predicting-product-quality"><span class="header-section-number">9.9.2</span> Predicting product quality</h3>
+<div class="case-engineering">
+<p>In <a href="07-model-evaluation.html" class="quarto-xref"><span>Chapter 7</span></a> we saw that linear logistic regression performs poorly on the quality task, because scrap can result from deviations from the target value in either direction. Let us compare the nonlinear models using a time-based split (the last quarter is the test set).</p>
+</div>
+<div id="c883631b" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> roc_auc_score, average_precision_score</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> dm.quality_table()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>vars_q <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>, <span class="st">"T_coolant"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>          <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>, <span class="st">"dT"</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> q.time <span class="op">&gt;=</span> <span class="st">"2025-10-01"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>Xq_tr, Xq_te <span class="op">=</span> q.loc[<span class="op">~</span>split, vars_q], q.loc[split, vars_q]</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>yq_tr, yq_te <span class="op">=</span> (<span class="op">~</span>q.in_spec[<span class="op">~</span>split]).astype(<span class="bu">int</span>), (<span class="op">~</span>q.in_spec[split]).astype(<span class="bu">int</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>mq <span class="op">=</span> {</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"logistic regression"</span>: make_pipeline(StandardScaler(), LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>)),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"decision tree (depth 5)"</span>: DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">5</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"decision tree (leaf size ≥ 10)"</span>: DecisionTreeClassifier(min_samples_leaf<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k-NN (k=15)"</span>: make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>)),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SVM (RBF kernel)"</span>: make_pipeline(StandardScaler(), SVC(C<span class="op">=</span><span class="fl">3.0</span>, probability<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)),</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"random forest"</span>: RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">400</span>, min_samples_leaf<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"gradient boosting"</span>: HistGradientBoostingClassifier(max_iter<span class="op">=</span><span class="dv">300</span>, learning_rate<span class="op">=</span><span class="fl">0.05</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({name: {<span class="st">"AUC"</span>: roc_auc_score(yq_te, (p <span class="op">:=</span> m.fit(Xq_tr, yq_tr).predict_proba(Xq_te)[:, <span class="dv">1</span>])),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"avg. precision"</span>: average_precision_score(yq_te, p)} <span class="cf">for</span> name, m <span class="kw">in</span> mq.items()}).T <span class="op">\</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  .sort_values(<span class="st">"AUC"</span>, ascending<span class="op">=</span><span class="va">False</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AUC</th>
+<th data-quarto-table-cell-role="th">avg. precision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">random forest</th>
+<td>0.962</td>
+<td>0.698</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">gradient boosting</th>
+<td>0.958</td>
+<td>0.732</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">decision tree (leaf size ≥ 10)</th>
+<td>0.930</td>
+<td>0.545</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SVM (RBF kernel)</th>
+<td>0.823</td>
+<td>0.474</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">k-NN (k=15)</th>
+<td>0.748</td>
+<td>0.187</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">decision tree (depth 5)</th>
+<td>0.563</td>
+<td>0.235</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">logistic regression</th>
+<td>0.528</td>
+<td>0.138</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Here the nonlinear models are far ahead: the tree-based ensemble models can capture both the two-sided deviations around the grade-specific target value and the temperature excursions. The comparison of the two decision trees is instructive. The tree of depth 5 is barely better than chance, because the scrap condition corresponds to a different concentration and temperature range for each grade, and describing it requires many nested splits. Instead of limiting the depth, a tree that prescribes a minimum leaf size – it may grow deep but cannot create tiny leaves that fit the noise – comes close to the ensemble models. The <em>form</em> of regularisation therefore matters at least as much as its strength.</p>
+</section>
+<section id="fault-diagnosis-multi-class-classification" class="level3" data-number="9.9.3">
+<h3 data-number="9.9.3" class="anchored" data-anchor-id="fault-diagnosis-multi-class-classification"><span class="header-section-number">9.9.3</span> Fault diagnosis: multi-class classification</h3>
+<div class="case-engineering">
+<p>Finally, a multi-class task: from the 10-minute process data we want to recognise which fault (if any) is currently present. The model is trained on the data of the first half of the year and evaluated on the second half – the faults of the second half are therefore new events for the model. Instead of the raw measured values, we compute features that describe the physical “fingerprint” of the faults:</p>
+<ul>
+<li>the deviation of the temperature from the setpoint and the coolant temperature (coolant failure);</li>
+<li>the one-hour standard deviation of the coolant flow (valve stiction causes oscillation);</li>
+<li>the deviation of the coolant flow and the power consumption from their weekly median;</li>
+<li>the deviation of the feed concentration from the grade’s nominal value (feed disturbance);</li>
+<li>an <strong>analytical redundancy</strong>: the pressure depends on the true temperature and on the load, so a shift in the residual <span class="math inline">\(P - 0.025\,T_\text{meas} - 0.04\,F_\text{feed}\)</span> points to a fault of the temperature sensor (sensor drift).</li>
+</ul>
+</div>
+<div id="b9defc6c" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> m[<span class="op">~</span>m.shutdown].copy()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"fault"</span>] <span class="op">=</span> dm.load_plant().truth[<span class="st">"fault"</span>].reindex(m.time).to_numpy()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>mi <span class="op">=</span> m.set_index(<span class="st">"time"</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>half_end <span class="op">=</span> <span class="st">"2025-06-30"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> pd.DataFrame(index<span class="op">=</span>mi.index)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"dT"</span>] <span class="op">=</span> mi.T_reactor <span class="op">-</span> mi.T_setpoint</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"T_coolant"</span>] <span class="op">=</span> mi.T_coolant</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"T_cool_chg_1h"</span>] <span class="op">=</span> mi.T_coolant.diff(<span class="dv">6</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"F_cool_std_1h"</span>] <span class="op">=</span> mi.F_coolant.rolling(<span class="st">"60min"</span>).std()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"F_cool_rel"</span>] <span class="op">=</span> mi.F_coolant.rolling(<span class="st">"6h"</span>).mean() <span class="op">/</span> mi.F_coolant.rolling(<span class="st">"7D"</span>).median() <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"E_rel"</span>] <span class="op">=</span> mi.E_power.rolling(<span class="st">"6h"</span>).mean() <span class="op">/</span> mi.E_power.rolling(<span class="st">"7D"</span>).median() <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># feed concentration relative to the grade's nominal value (nominal value: median of the training data)</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>nominal <span class="op">=</span> mi.loc[:half_end].groupby(<span class="st">"grade"</span>).c_feed.median()</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"c_feed_rel"</span>] <span class="op">=</span> (mi.c_feed <span class="op">/</span> mi.grade.<span class="bu">map</span>(nominal).astype(<span class="bu">float</span>) <span class="op">-</span> <span class="dv">1</span>).rolling(<span class="st">"60min"</span>).mean()</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># analytical redundancy: pressure residual from the measured temperature and the load</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>P_res <span class="op">=</span> mi.P_reactor <span class="op">-</span> <span class="fl">0.025</span> <span class="op">*</span> mi.T_reactor <span class="op">-</span> <span class="fl">0.04</span> <span class="op">*</span> mi.F_feed</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>F[<span class="st">"P_resid"</span>] <span class="op">=</span> P_res.rolling(<span class="st">"6h"</span>).mean() <span class="op">-</span> P_res.rolling(<span class="st">"7D"</span>).median()</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> F.dropna()</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>yh <span class="op">=</span> mi.loc[F.index, <span class="st">"fault"</span>]</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> F.index <span class="op">&lt;=</span> half_end</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnosis(columns):</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    mod <span class="op">=</span> HistGradientBoostingClassifier(max_iter<span class="op">=</span><span class="dv">300</span>, learning_rate<span class="op">=</span><span class="fl">0.1</span>,</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>                                         class_weight<span class="op">=</span><span class="st">"balanced"</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mod.fit(F.loc[train, columns], yh[train]).predict(F.loc[<span class="op">~</span>train, columns])</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> recall_score, precision_score, f1_score</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>classes <span class="op">=</span> [<span class="st">"normal"</span>, <span class="st">"sensor_drift"</span>, <span class="st">"feed_disturbance"</span>, <span class="st">"valve_stiction"</span>, <span class="st">"coolant_failure"</span>]</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>basic <span class="op">=</span> [<span class="st">"dT"</span>, <span class="st">"T_coolant"</span>, <span class="st">"T_cool_chg_1h"</span>, <span class="st">"F_cool_std_1h"</span>, <span class="st">"F_cool_rel"</span>, <span class="st">"E_rel"</span>]</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>variants <span class="op">=</span> {<span class="st">"no fingerprint for feed and drift"</span>: basic,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>            <span class="st">"+ nominal concentration"</span>: basic <span class="op">+</span> [<span class="st">"c_feed_rel"</span>],</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>            <span class="st">"+ pressure residual (full)"</span>: basic <span class="op">+</span> [<span class="st">"c_feed_rel"</span>, <span class="st">"P_resid"</span>]}</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>results, pred <span class="op">=</span> {}, <span class="va">None</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, cols <span class="kw">in</span> variants.items():</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> diagnosis(cols)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    results[name] <span class="op">=</span> pd.Series(recall_score(yh[<span class="op">~</span>train], pred, labels<span class="op">=</span>classes, average<span class="op">=</span><span class="va">None</span>, zero_division<span class="op">=</span><span class="dv">0</span>), index<span class="op">=</span>classes)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    results[name][<span class="st">"macro F1"</span>] <span class="op">=</span> f1_score(yh[<span class="op">~</span>train], pred, labels<span class="op">=</span>classes, average<span class="op">=</span><span class="st">"macro"</span>, zero_division<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(results).<span class="bu">round</span>(<span class="dv">2</span>).rename_axis(<span class="st">"recall"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">no fingerprint for feed and drift</th>
+<th data-quarto-table-cell-role="th">+ nominal concentration</th>
+<th data-quarto-table-cell-role="th">+ pressure residual (full)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">recall</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">normal</th>
+<td>0.98</td>
+<td>0.99</td>
+<td>0.99</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">sensor_drift</th>
+<td>0.01</td>
+<td>0.02</td>
+<td>0.19</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">feed_disturbance</th>
+<td>0.00</td>
+<td>0.98</td>
+<td>0.99</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">valve_stiction</th>
+<td>0.97</td>
+<td>0.96</td>
+<td>0.94</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">coolant_failure</th>
+<td>1.00</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">macro F1</th>
+<td>0.59</td>
+<td>0.79</td>
+<td>0.84</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="cell-fig-fault-confusion" class="cell" data-fig-height="4.2" data-fig-width="5.5" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> confusion_matrix</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cm <span class="op">=</span> confusion_matrix(yh[<span class="op">~</span>train], pred, labels<span class="op">=</span>classes, normalize<span class="op">=</span><span class="st">"true"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(cm, cmap<span class="op">=</span><span class="st">"Blues"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">5</span>), classes, rotation<span class="op">=</span><span class="dv">35</span>, ha<span class="op">=</span><span class="st">"right"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)<span class="op">;</span> ax.set_yticks(<span class="bu">range</span>(<span class="dv">5</span>), classes, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f"</span><span class="sc">{</span>cm[i, j]<span class="sc">:.2f}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">"white"</span> <span class="cf">if</span> cm[i, j] <span class="op">&gt;</span> <span class="fl">0.6</span> <span class="cf">else</span> <span class="st">"#1F2933"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">False</span>)<span class="op">;</span> fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-fault-confusion" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fault-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09-classification_files/figure-html/fig-fault-confusion-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;9.6: Row-normalised confusion matrix of the fault diagnosis model trained with the full feature set, on the data of the second half of the year (rows: true state, columns: predicted state)."><img src="09-classification_files/figure-html/fig-fault-confusion-output-1.png" width="514" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fault-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.6: Row-normalised confusion matrix of the fault diagnosis model trained with the full feature set, on the data of the second half of the year (rows: true state, columns: predicted state).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>The table shows the value of domain knowledge. Coolant heating and valve stiction can already be recognised well from the generic features, but feed disturbance only when the concentration is related to the <em>grade’s nominal value</em>: the 15% drop in concentration is of the same order of magnitude as the differences between the nominal values of the grades, so from the raw concentration the model cannot distinguish it from a grade change. Sensor drift is the hardest case: the measurement error grows gradually from zero over five days, and the controller “follows” the faulty measurement, so in the first half of the episode the signals are still within the noise level; the pressure residual signals only in the later stage of the drift. Another limitation of supervised fault diagnosis is that it can only recognise fault types that have already occurred in the training data – here only one to three events of each fault type are available for training – and an entirely new fault ends up in the “normal” class or in a wrong class. In practice, therefore, supervised diagnosis is combined with the unsupervised anomaly detection of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>.</p>
+</div>
+<div class="pe-app"><div class="pe-app-bar"><span>Building a decision tree: splits, entropy, Gini index</span><a href="../apps/decision-tree.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/decision-tree.html" style="height:600px" loading="lazy" title="Building a decision tree: splits, entropy, Gini index"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/09-classification.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 9 – classification</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/09-classification.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-classification-summary" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="sec-classification-summary"><span class="header-section-number">9.10</span> Summary</h2>
+<ul>
+<li>Logistic regression models the log-odds linearly; the cross-entropy is convex, and the coefficients can be interpreted as odds ratios.</li>
+<li>Decision trees are built by greedy recursive partitioning that reduces impurity (entropy, Gini index); they are easy to interpret but have high variance, so they must be pruned.</li>
+<li>Naive Bayes assumes conditional independence of the features; it is simple and fast, its decisions are often good, its probabilities less so.</li>
+<li><span class="math inline">\(k\)</span>-NN is a lazy, distance-based method; it is sensitive to scaling and to the curse of dimensionality.</li>
+<li>The SVM maximises the margin; with the kernel trick it also learns nonlinear decision boundaries.</li>
+<li>Among ensemble models, the random forest reduces variance and gradient boosting reduces bias; on tabular data they are the strongest general-purpose models.</li>
+<li>Permutation importance and partial dependence explain the model, not causal relationships.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>What does it mean if the odds ratio of a logistic regression coefficient is 2?</li>
+<li>Why does information gain favour variables with many values, and how does the gain ratio correct this?</li>
+<li>Why is Laplace smoothing useful in the naive Bayes classifier?</li>
+<li>How does the value of <span class="math inline">\(k\)</span> affect the bias and variance of <span class="math inline">\(k\)</span>-NN?</li>
+<li>What are support vectors, and why is it enough to know only them to make a decision?</li>
+<li>Why does splitting on a random subset of the variables reduce the correlation between the trees in a random forest, and why does this help according to <a href="#eq-bagging-variance" class="quarto-xref">Equation&nbsp;<span>9.11</span></a>?</li>
+<li>How do the strategies of bagging and boosting differ?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Tree by hand.</strong> For the root split of the hand-worked example, also compute the gain based on the Gini index. Does the same variable go into the root?</li>
+<li><strong>Gain ratio.</strong> Extend <a href="#tbl-quality-mini" class="quarto-xref">Table&nbsp;<span>9.1</span></a> with a “Batch number” column (1–14). What are its information gain and gain ratio? What is the lesson?</li>
+<li><strong>Pruning.</strong> Train a full-depth decision tree on the churn data, then determine the <span class="math inline">\(\alpha\)</span> parameter of cost-complexity pruning by cross-validation (<code>cost_complexity_pruning_path</code>). How many leaves does the pruned tree have, and how interpretable are its rules?</li>
+<li><strong>Tuning an SVM.</strong> Tune the parameters <span class="math inline">\(C\)</span> and <span class="math inline">\(\gamma\)</span> by grid search on the quality task (with time-series cross-validation). Plot the validation AUC as a heat map.</li>
+<li><strong>A new fault type.</strong> Leave all coolant failures out of training, and examine which class the model assigns them to on the test set. Propose a procedure for recognising unknown faults (hint: the estimated class probabilities).</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>Comprehensive treatments of classification methods can be found in the books by <span class="citation" data-cites="hastie2009">Hastie et al. (<a href="../references.html#ref-hastie2009" role="doc-biblioref">2009</a>)</span> and <span class="citation" data-cites="james2023">James et al. (<a href="../references.html#ref-james2023" role="doc-biblioref">2023</a>)</span>, and of the probabilistic approach in <span class="citation" data-cites="bishop2006">Bishop (<a href="../references.html#ref-bishop2006" role="doc-biblioref">2006</a>)</span>. The seminal works on decision trees are <span class="citation" data-cites="quinlan1986">Quinlan (<a href="../references.html#ref-quinlan1986" role="doc-biblioref">1986</a>)</span>, <span class="citation" data-cites="quinlan1993">Quinlan (<a href="../references.html#ref-quinlan1993" role="doc-biblioref">1993</a>)</span> and <span class="citation" data-cites="breiman1984">Breiman et al. (<a href="../references.html#ref-breiman1984" role="doc-biblioref">1984</a>)</span>; on support vector machines, <span class="citation" data-cites="cortes1995">Cortes &amp; Vapnik (<a href="../references.html#ref-cortes1995" role="doc-biblioref">1995</a>)</span>. On ensemble models the original papers by <span class="citation" data-cites="breiman1996">Breiman (<a href="../references.html#ref-breiman1996" role="doc-biblioref">1996</a>)</span>, <span class="citation" data-cites="breiman2001">Breiman (<a href="../references.html#ref-breiman2001" role="doc-biblioref">2001</a>)</span> and <span class="citation" data-cites="friedman2001">Friedman (<a href="../references.html#ref-friedman2001" role="doc-biblioref">2001</a>)</span>, and on model interpretation the book by <span class="citation" data-cites="molnar2022">Molnar (<a href="../references.html#ref-molnar2022" role="doc-biblioref">2022</a>)</span> are recommended.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-bishop2006" class="csl-entry" role="listitem">
+Bishop, C. M. (2006). <em>Pattern recognition and machine learning</em>. Springer.
+</div>
+<div id="ref-breiman1996" class="csl-entry" role="listitem">
+Breiman, L. (1996). Bagging predictors. <em>Machine Learning</em>, <em>24</em>(2), 123–140.
+</div>
+<div id="ref-breiman2001" class="csl-entry" role="listitem">
+Breiman, L. (2001). Random forests. <em>Machine Learning</em>, <em>45</em>(1), 5–32.
+</div>
+<div id="ref-breiman1984" class="csl-entry" role="listitem">
+Breiman, L., Friedman, J. H., Olshen, R. A., &amp; Stone, C. J. (1984). <em>Classification and regression trees</em>. Wadsworth.
+</div>
+<div id="ref-chen2016" class="csl-entry" role="listitem">
+Chen, T., &amp; Guestrin, C. (2016). <span>XGBoost</span>: A scalable tree boosting system. <em>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em>, 785–794.
+</div>
+<div id="ref-cortes1995" class="csl-entry" role="listitem">
+Cortes, C., &amp; Vapnik, V. (1995). Support-vector networks. <em>Machine Learning</em>, <em>20</em>(3), 273–297.
+</div>
+<div id="ref-cover1967" class="csl-entry" role="listitem">
+Cover, T. M., &amp; Hart, P. E. (1967). Nearest neighbor pattern classification. <em>IEEE Transactions on Information Theory</em>, <em>13</em>(1), 21–27.
+</div>
+<div id="ref-cox1958" class="csl-entry" role="listitem">
+Cox, D. R. (1958). The regression analysis of binary sequences. <em>Journal of the Royal Statistical Society: Series B</em>, <em>20</em>(2), 215–242.
+</div>
+<div id="ref-domingos1997" class="csl-entry" role="listitem">
+Domingos, P., &amp; Pazzani, M. (1997). On the optimality of the simple bayesian classifier under zero-one loss. <em>Machine Learning</em>, <em>29</em>(2–3), 103–130.
+</div>
+<div id="ref-fisher2019" class="csl-entry" role="listitem">
+Fisher, A., Rudin, C., &amp; Dominici, F. (2019). All models are wrong, but many are useful: Learning a variable’s importance by studying an entire class of prediction models simultaneously. <em>Journal of Machine Learning Research</em>, <em>20</em>(177), 1–81.
+</div>
+<div id="ref-freund1997" class="csl-entry" role="listitem">
+Freund, Y., &amp; Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. <em>Journal of Computer and System Sciences</em>, <em>55</em>(1), 119–139.
+</div>
+<div id="ref-friedman2001" class="csl-entry" role="listitem">
+Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <em>The Annals of Statistics</em>, <em>29</em>(5), 1189–1232.
+</div>
+<div id="ref-grinsztajn2022" class="csl-entry" role="listitem">
+Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <em>Advances in Neural Information Processing Systems 35 (Datasets and Benchmarks Track)</em>.
+</div>
+<div id="ref-hastie2009" class="csl-entry" role="listitem">
+Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: Data mining, inference, and prediction</em> (2nd edn). Springer.
+</div>
+<div id="ref-james2023" class="csl-entry" role="listitem">
+James, G., Witten, D., Hastie, T., Tibshirani, R., &amp; Taylor, J. (2023). <em>An introduction to statistical learning with applications in python</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-38747-0">https://doi.org/10.1007/978-3-031-38747-0</a>
+</div>
+<div id="ref-ke2017" class="csl-entry" role="listitem">
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., &amp; Liu, T.-Y. (2017). <span>LightGBM</span>: A highly efficient gradient boosting decision tree. <em>Advances in Neural Information Processing Systems 30</em>, 3146–3154.
+</div>
+<div id="ref-molnar2022" class="csl-entry" role="listitem">
+Molnar, C. (2022). <em>Interpretable machine learning: A guide for making black box models explainable</em> (2nd edn). Independently published. <a href="https://christophm.github.io/interpretable-ml-book/">https://christophm.github.io/interpretable-ml-book/</a>
+</div>
+<div id="ref-pearl1988" class="csl-entry" role="listitem">
+Pearl, J. (1988). <em>Probabilistic reasoning in intelligent systems: Networks of plausible inference</em>. Morgan Kaufmann.
+</div>
+<div id="ref-quinlan1986" class="csl-entry" role="listitem">
+Quinlan, J. R. (1986). Induction of decision trees. <em>Machine Learning</em>, <em>1</em>(1), 81–106.
+</div>
+<div id="ref-quinlan1993" class="csl-entry" role="listitem">
+Quinlan, J. R. (1993). <em>C4.5: Programs for machine learning</em>. Morgan Kaufmann.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, C. E. (1948). A mathematical theory of communication. <em>Bell System Technical Journal</em>, <em>27</em>(3), 379–423.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/08-regression.html" class="pagination-link" aria-label="Regression">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/10-deep-learning.html" class="pagination-link" aria-label="Neural networks and deep learning">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/09-classification.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/09-classification.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

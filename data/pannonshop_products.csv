@@ -1,0 +1,49 @@
+StockCode,Description,Category,Subcategory,ListPrice
+10001,Coffee beans 1 kg,Coffee & tea,Coffee,7990.0
+10002,Ground coffee 250 g,Coffee & tea,Coffee,2490.0
+10003,Coffee capsules 30 pcs,Coffee & tea,Coffee,3290.0
+10004,Decaf coffee 250 g,Coffee & tea,Coffee,2790.0
+10005,Green tea 50 bags,Coffee & tea,Tea,1490.0
+10006,Black tea 50 bags,Coffee & tea,Tea,1290.0
+10007,Fruit tea 40 g,Coffee & tea,Tea,1190.0
+10008,Matcha powder 30 g,Coffee & tea,Tea,3990.0
+10009,Descaler 500 ml,Coffee & tea,Accessories,1990.0
+10010,Milk frothing jug,Coffee & tea,Accessories,4490.0
+10011,Coffee filter paper 100 pcs,Coffee & tea,Accessories,890.0
+10012,Coffee machine,Home appliances,Coffee machines,89990.0
+10013,Moka pot,Home appliances,Coffee machines,8990.0
+10014,Coffee grinder,Home appliances,Coffee machines,19990.0
+10015,Electric kettle,Home appliances,Kitchen appliances,12990.0
+10016,Blender,Home appliances,Kitchen appliances,24990.0
+10017,Toaster,Home appliances,Kitchen appliances,14990.0
+10018,Teapot,Kitchenware,Cookware,6990.0
+10019,Cast-iron frying pan,Kitchenware,Cookware,15990.0
+10020,Saucepan set,Kitchenware,Cookware,29990.0
+10021,Silicone spatula,Kitchenware,Utensils,1490.0
+10022,Kitchen scale,Kitchenware,Utensils,6490.0
+10023,Knife set,Kitchenware,Utensils,18990.0
+10024,Chopping board,Kitchenware,Utensils,4990.0
+10025,Porcelain mug,Kitchenware,Mugs,2490.0
+10026,Travel mug,Kitchenware,Mugs,5990.0
+10027,Espresso cup set,Kitchenware,Mugs,7990.0
+10028,Scented candle,Decoration,Candles,3490.0
+10029,Tealights 50 pcs,Decoration,Candles,1990.0
+10030,Candle holder,Decoration,Candles,4990.0
+10031,Cushion,Decoration,Home textiles,5990.0
+10032,Throw blanket,Decoration,Home textiles,9990.0
+10033,Table runner,Decoration,Home textiles,4490.0
+10034,Advent wreath,Decoration,Seasonal,7990.0
+10035,Christmas lights,Decoration,Seasonal,6990.0
+10036,Christmas ornament set,Decoration,Seasonal,5490.0
+10037,Gift wrapping,Gifts,Packaging,990.0
+10038,Gift box,Gifts,Packaging,1990.0
+10039,Gift card,Gifts,Packaging,490.0
+10040,"Gift voucher HUF 10,000",Gifts,Gift items,10000.0
+10041,Ceramic fridge magnet,Gifts,Gift items,1290.0
+10042,Photo album,Gifts,Gift items,6990.0
+10043,Dotted notebook A5,Stationery,Paper,1990.0
+10044,Planner,Stationery,Paper,4990.0
+10045,Notepad,Stationery,Paper,990.0
+10046,Pen set,Stationery,Writing,2990.0
+10047,Fountain pen,Stationery,Writing,12990.0
+10048,Highlighters 4 pcs,Stationery,Writing,1490.0

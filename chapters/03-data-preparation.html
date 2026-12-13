@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Data Preparation – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/04-exploratory-analysis.html" rel="next">
+<link href="../chapters/02-data-warehouses.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="3&nbsp; Data Preparation – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="3&nbsp; Data Preparation – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-introduction.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-data-preparation.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-introduction.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-data-preparation.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-data-preparation" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-measurement-scales" id="toc-sec-measurement-scales" class="nav-link active" data-scroll-target="#sec-measurement-scales"><span class="header-section-number">3.1</span> Data Types and Measurement Scales</a></li>
+  <li><a href="#sec-data-quality" id="toc-sec-data-quality" class="nav-link" data-scroll-target="#sec-data-quality"><span class="header-section-number">3.2</span> Assessing Data Quality</a></li>
+  <li><a href="#sec-missing-data" id="toc-sec-missing-data" class="nav-link" data-scroll-target="#sec-missing-data"><span class="header-section-number">3.3</span> Missing Data</a>
+  <ul class="collapse">
+  <li><a href="#mechanisms-of-missingness" id="toc-mechanisms-of-missingness" class="nav-link" data-scroll-target="#mechanisms-of-missingness"><span class="header-section-number">3.3.1</span> Mechanisms of Missingness</a></li>
+  <li><a href="#treatment-strategies" id="toc-treatment-strategies" class="nav-link" data-scroll-target="#treatment-strategies"><span class="header-section-number">3.3.2</span> Treatment Strategies</a></li>
+  </ul></li>
+  <li><a href="#sec-outliers" id="toc-sec-outliers" class="nav-link" data-scroll-target="#sec-outliers"><span class="header-section-number">3.4</span> Noise and Outliers</a>
+  <ul class="collapse">
+  <li><a href="#noise-and-smoothing" id="toc-noise-and-smoothing" class="nav-link" data-scroll-target="#noise-and-smoothing"><span class="header-section-number">3.4.1</span> Noise and Smoothing</a></li>
+  <li><a href="#detecting-outliers" id="toc-detecting-outliers" class="nav-link" data-scroll-target="#detecting-outliers"><span class="header-section-number">3.4.2</span> Detecting Outliers</a></li>
+  </ul></li>
+  <li><a href="#sec-transformations" id="toc-sec-transformations" class="nav-link" data-scroll-target="#sec-transformations"><span class="header-section-number">3.5</span> Transformations</a>
+  <ul class="collapse">
+  <li><a href="#scaling" id="toc-scaling" class="nav-link" data-scroll-target="#scaling"><span class="header-section-number">3.5.1</span> Scaling</a></li>
+  <li><a href="#distribution-transformations" id="toc-distribution-transformations" class="nav-link" data-scroll-target="#distribution-transformations"><span class="header-section-number">3.5.2</span> Distribution Transformations</a></li>
+  <li><a href="#sec-categorical-encoding" id="toc-sec-categorical-encoding" class="nav-link" data-scroll-target="#sec-categorical-encoding"><span class="header-section-number">3.5.3</span> Encoding Categorical Variables</a></li>
+  <li><a href="#discretisation" id="toc-discretisation" class="nav-link" data-scroll-target="#discretisation"><span class="header-section-number">3.5.4</span> Discretisation</a></li>
+  <li><a href="#constructing-new-features" id="toc-constructing-new-features" class="nav-link" data-scroll-target="#constructing-new-features"><span class="header-section-number">3.5.5</span> Constructing New Features</a></li>
+  </ul></li>
+  <li><a href="#sec-feature-selection" id="toc-sec-feature-selection" class="nav-link" data-scroll-target="#sec-feature-selection"><span class="header-section-number">3.6</span> Feature Selection</a></li>
+  <li><a href="#sec-data-leakage" id="toc-sec-data-leakage" class="nav-link" data-scroll-target="#sec-data-leakage"><span class="header-section-number">3.7</span> Data Leakage and the Leakage-Free Pipeline</a></li>
+  <li><a href="#sec-data-preparation-practice" id="toc-sec-data-preparation-practice" class="nav-link" data-scroll-target="#sec-data-preparation-practice"><span class="header-section-number">3.8</span> Practice: Cleaning the Running Cases</a></li>
+  <li><a href="#sec-data-preparation-summary" id="toc-sec-data-preparation-summary" class="nav-link" data-scroll-target="#sec-data-preparation-summary"><span class="header-section-number">3.9</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/03-data-preparation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/03-data-preparation.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Real data are incomplete, noisy and inconsistent. Before building any model, we have to understand the flaws in the data and decide how to deal with them. This chapter works through the main tasks of data preparation: identifying data types and measurement scales, assessing data quality, handling missing values, noise and outliers, transformations and encodings, and feature selection. A separate section is devoted to data leakage, one of the most common and most insidious errors in practical data mining. By the end of the chapter, the data of both running cases are cleaned and ready for analysis.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to explore the quality problems of a data table systematically; choose a treatment suited to the mechanism of missingness; search for outliers with robust methods; transform and encode features onto a scale that suits the model; and organise preprocessing into a leakage-free <code>scikit-learn</code> pipeline.</p>
+</div>
+<section id="sec-measurement-scales" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sec-measurement-scales"><span class="header-section-number">3.1</span> Data Types and Measurement Scales</h2>
+<p>The operations that can be performed on a variable depend on the <strong>measurement scale</strong> on which it was measured. The classical classification of <span class="citation" data-cites="stevens1946">Stevens (<a href="../references.html#ref-stevens1946" role="doc-biblioref">1946</a>)</span> distinguishes four scales:</p>
+<div id="tbl-measurement-scales" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-measurement-scales-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3.1: Measurement scales and the operations defined on them.
+</figcaption>
+<div aria-describedby="tbl-measurement-scales-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scale</th>
+<th style="text-align: left;">Permitted comparison</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Meaningful central value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">nominal</td>
+<td style="text-align: left;">equal / not equal</td>
+<td style="text-align: left;">region, product category</td>
+<td style="text-align: left;">mode</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ordinal</td>
+<td style="text-align: left;">less / greater</td>
+<td style="text-align: left;">star rating, quality grade</td>
+<td style="text-align: left;">median</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">interval</td>
+<td style="text-align: left;">difference</td>
+<td style="text-align: left;">temperature in °C, date</td>
+<td style="text-align: left;">mean</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">difference and ratio</td>
+<td style="text-align: left;">quantity, price, flow rate</td>
+<td style="text-align: left;">mean, geometric mean</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Variables on nominal and ordinal scales are together called <strong>categorical</strong>, those on interval and ratio scales <strong>numerical</strong> (continuous or discrete) variables. The distinction is not formal hair-splitting: a postcode consists of digits but is a nominal variable, and averaging it is meaningless; 20 °C is not “twice as warm” as 10 °C, because the zero point of the Celsius scale is arbitrary. Most data mining algorithms expect numerical input, so categorical variables have to be encoded (<a href="#sec-categorical-encoding" class="quarto-xref"><span>Section 3.5.3</span></a>), but in such a way that the encoding does not introduce an order or a distance that does not exist.</p>
+<p>The data types of <code>pandas</code> follow this classification only in part: numbers are <code>int64</code> or <code>float64</code>, text is <code>object</code> or <code>string</code>, dates are <code>datetime64</code>, and there is also a separate <code>category</code> type for categorical variables.</p>
+<div id="dd0ad548" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>shop <span class="op">=</span> dm.load_shop()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>tx <span class="op">=</span> shop.transactions</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>tx.dtypes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<pre><code>Invoice                   str
+StockCode                 str
+Description               str
+Quantity                int64
+InvoiceDate    datetime64[us]
+Price                 float64
+CustomerID                str
+Region                    str
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-data-quality" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-data-quality"><span class="header-section-number">3.2</span> Assessing Data Quality</h2>
+<p>Data quality is not a single property. According to a classical result of user-centred data quality research, data users regard not only accuracy but also completeness, consistency, timeliness, interpretability and accessibility as dimensions of quality <span class="citation" data-cites="wang1996">(<a href="../references.html#ref-wang1996" role="doc-biblioref">Wang &amp; Strong, 1996</a>)</span>. From the point of view of analysis, the principle of <strong>tidy data</strong> is also useful: each variable is a column, each observation is a row, and each type of observational unit is a table <span class="citation" data-cites="wickham2014">(<a href="../references.html#ref-wickham2014" role="doc-biblioref">Wickham, 2014</a>)</span>. The invoice-line table satisfies this, but for customer-level analysis we will have to derive from it a new table with one row per customer.</p>
+<p>In practice, assessing data quality means working through a checklist. How many values are missing in each column? Are there duplicate rows? Do the values lie within a sensible range? Is the coding consistent? Are the fields compatible with one another?</p>
+<div class="case-business">
+<p>Let us carry out this assessment on the PannonShop invoice lines. We flag each type of problem with a simple logical condition and then summarise the results.</p>
+</div>
+<div id="f0551d8a" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> shop.products.set_index(<span class="st">"StockCode"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>list_price <span class="op">=</span> tx.StockCode.<span class="bu">map</span>(p.ListPrice)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>problems <span class="op">=</span> pd.Series({</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"missing customer ID"</span>:              tx.CustomerID.isna().<span class="bu">sum</span>(),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cancellation (C invoice) line"</span>:    tx.Invoice.<span class="bu">str</span>.startswith(<span class="st">"C"</span>).<span class="bu">sum</span>(),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"postage (not a product)"</span>:          (tx.StockCode <span class="op">==</span> <span class="st">"POST"</span>).<span class="bu">sum</span>(),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"fully duplicated row"</span>:             tx.duplicated().<span class="bu">sum</span>(),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"zero unit price"</span>:                  (tx.Price <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>(),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"price above 20 × list price"</span>:      (tx.Price <span class="op">&gt;</span> <span class="dv">20</span> <span class="op">*</span> list_price).<span class="bu">sum</span>(),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"inconsistent description"</span>:         (tx.Description <span class="op">!=</span> tx.Description.<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()).<span class="bu">sum</span>(),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>}, name<span class="op">=</span><span class="st">"rows"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>problems.to_frame().assign(share<span class="op">=</span><span class="kw">lambda</span> d: (d[<span class="st">"rows"</span>] <span class="op">/</span> <span class="bu">len</span>(tx) <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">rows</th>
+<th data-quarto-table-cell-role="th">share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">missing customer ID</th>
+<td>4716</td>
+<td>6.84</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cancellation (C invoice) line</th>
+<td>1291</td>
+<td>1.87</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">postage (not a product)</th>
+<td>2337</td>
+<td>3.39</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">fully duplicated row</th>
+<td>255</td>
+<td>0.37</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">zero unit price</th>
+<td>139</td>
+<td>0.20</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">price above 20 × list price</th>
+<td>32</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">inconsistent description</th>
+<td>2893</td>
+<td>4.19</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The list shows clearly that data quality problems differ in nature and therefore call for different treatments:</p>
+<ul>
+<li>A <strong>missing customer ID</strong> stems from guest purchases. It cannot be imputed (we cannot “know” who made the purchase), but it is not an error either: the row can be kept in sales analyses but cannot be used in customer-level analyses.</li>
+<li><strong>Cancellations</strong> are real business events. In a sales report they have to be netted off, whereas in a basket analysis the cancelled invoice must also be dropped, because that basket ultimately never materialised.</li>
+<li><strong>Postage</strong> is not a product; it must be excluded from product-level analyses.</li>
+<li><strong>Duplicate rows</strong> are recording errors (a line was entered twice) and must be deleted. With care, though: two identical rows may also be two genuine, identical purchases; here it is the identical invoice number and timestamp that make the error unambiguous.</li>
+<li><strong>Zero-price</strong> lines are free gifts; they do not contribute to revenue but may appear in a basket analysis.</li>
+<li>A <strong>price recorded as a multiple of the list price</strong> is a typical typo (two extra zeros). Since the correct value can be inferred, it can be corrected.</li>
+<li><strong>Inconsistent spelling</strong> (all capitals, trailing spaces) can be remedied by simple text normalisation.</li>
+</ul>
+<p>The mistyped unit prices affect only a tiny fraction of the rows, yet they account for 3.5 per cent of total gross sales, so they noticeably distorted the reports of <a href="02-data-warehouses.html" class="quarto-xref"><span>Chapter 2</span></a>. This is one of the basic laws of data quality: a few errors of large value can substantially distort aggregates.</p>
+</section>
+<section id="sec-missing-data" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-missing-data"><span class="header-section-number">3.3</span> Missing Data</h2>
+<section id="mechanisms-of-missingness" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="mechanisms-of-missingness"><span class="header-section-number">3.3.1</span> Mechanisms of Missingness</h3>
+<p>The first question in handling missing data is not <em>what</em> to replace them with, but <em>why</em> they are missing. Following <span class="citation" data-cites="rubin1976">Rubin (<a href="../references.html#ref-rubin1976" role="doc-biblioref">1976</a>)</span>, we distinguish three mechanisms (<a href="#fig-missing-mechanisms" class="quarto-xref">Figure&nbsp;<span>3.1</span></a>). Let <span class="math inline">\(Y\)</span> denote the incomplete variable, <span class="math inline">\(X\)</span> the always observed variables, and <span class="math inline">\(R\)</span> the missingness indicator (<span class="math inline">\(R=1\)</span> if the value of <span class="math inline">\(Y\)</span> is missing).</p>
+<ul>
+<li><strong>Missing completely at random</strong> (MCAR): the probability of missingness depends on neither the observed nor the missing values, <span class="math inline">\(P(R=1\mid X, Y) = P(R=1)\)</span>. An example is the random, short data transmission dropouts of a sensor.</li>
+<li><strong>Missing at random</strong> (MAR): missingness depends only on the <em>observed</em> variables, <span class="math inline">\(P(R=1\mid X, Y) = P(R=1\mid X)\)</span>. For example, if the laboratory technician takes samples less often at weekends, missingness depends on the (observed) day, not on the concentration.</li>
+<li><strong>Missing not at random</strong> (MNAR): missingness depends on the missing value itself. For example, a sensor gives no reading above its measuring range, or people with high incomes are more likely to refuse to disclose their income.</li>
+</ul>
+<div id="fig-missing-mechanisms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-missing-mechanisms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/03-missing.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;3.1: The mechanisms of missingness after @rubin1976. Under MCAR, missingness is independent of the data; under MAR, it depends on the observed variables; under MNAR, it depends on the missing value itself."><img src="../figures/build/03-missing.svg" class="img-fluid figure-img" style="width:95.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-missing-mechanisms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.1: The mechanisms of missingness after <span class="citation" data-cites="rubin1976">Rubin (<a href="../references.html#ref-rubin1976" role="doc-biblioref">1976</a>)</span>. Under MCAR, missingness is independent of the data; under MAR, it depends on the observed variables; under MNAR, it depends on the missing value itself.
+</figcaption>
+</figure>
+</div>
+<p>The mechanism is crucial because it determines whether a simple treatment introduces bias. Under MCAR, dropping the incomplete rows only reduces the sample size and does not bias the result. Under MAR, dropping rows may introduce bias, but the bias can be corrected using the observed variables. Under MNAR, this is not possible from the data alone; it requires domain knowledge or separate modelling of the missingness <span class="citation" data-cites="little2019">(<a href="../references.html#ref-little2019" role="doc-biblioref">Little &amp; Rubin, 2019</a>)</span>.</p>
+<p>The following experiment illustrates this. From the hourly coolant temperature of the Pannon Plant we artificially delete roughly 30–40% of the data according to the three mechanisms and examine how much the mean of the remaining data is biased.</p>
+<div id="db5e670e" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> dm.load_plant()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> plant.hourly.dropna(subset<span class="op">=</span>[<span class="st">"T_coolant"</span>, <span class="st">"T_ambient"</span>]).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>y, x <span class="op">=</span> h.T_coolant.to_numpy(), h.T_ambient.to_numpy()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit_p(z, rate<span class="op">=</span><span class="fl">0.3</span>):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Missingness probability for the score z, with a mean missing rate of 'rate'."""</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (z <span class="op">-</span> z.mean()) <span class="op">/</span> z.std()</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.log(rate <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> rate))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>(b <span class="op">+</span> <span class="fl">2.0</span> <span class="op">*</span> z)))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>missing <span class="op">=</span> {</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MCAR"</span>: rng.random(<span class="bu">len</span>(y)) <span class="op">&lt;</span> <span class="fl">0.3</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MAR (function of ambient temp.)"</span>: rng.random(<span class="bu">len</span>(y)) <span class="op">&lt;</span> logit_p(x),</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MNAR (function of its own value)"</span>: rng.random(<span class="bu">len</span>(y)) <span class="op">&lt;</span> logit_p(y),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({k: {<span class="st">"missing rate"</span>: m.mean(), <span class="st">"remaining mean"</span>: y[<span class="op">~</span>m].mean(),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"bias [°C]"</span>: y[<span class="op">~</span>m].mean() <span class="op">-</span> y.mean()} <span class="cf">for</span> k, m <span class="kw">in</span> missing.items()}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">missing rate</th>
+<th data-quarto-table-cell-role="th">remaining mean</th>
+<th data-quarto-table-cell-role="th">bias [°C]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MCAR</th>
+<td>0.297</td>
+<td>17.824</td>
+<td>-0.014</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">MAR (function of ambient temp.)</th>
+<td>0.392</td>
+<td>15.766</td>
+<td>-2.072</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MNAR (function of its own value)</th>
+<td>0.380</td>
+<td>15.802</td>
+<td>-2.036</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The true mean is 17.84 °C. Under MCAR the mean of the remaining data is essentially unbiased, while in the other two cases it differs substantially. Under MAR, however, the bias can be corrected, because the ambient temperature that drives the missingness is known, and the coolant temperature can be estimated well from it (see the exercise below). Under MNAR this option does not exist.</p>
+</section>
+<section id="treatment-strategies" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="treatment-strategies"><span class="header-section-number">3.3.2</span> Treatment Strategies</h3>
+<p>The main options for handling missing data are:</p>
+<ol type="1">
+<li><strong>Listwise deletion</strong>: every incomplete row is deleted. It is simple and unbiased under MCAR, but with many variables a large part of the rows may be lost.</li>
+<li><strong>Simple imputation</strong>: missing values are replaced by the mean or median (numerical) or the mode (categorical). It is fast, but it underestimates the variance of the variable and weakens the relationships between variables.</li>
+<li><strong>Missingness indicator</strong>: alongside the imputation we add a 0/1 indicator, so that the model can “learn” if missingness itself carries information.</li>
+<li><strong>Model-based imputation</strong>: the missing value is estimated from the other variables. The <span class="math inline">\(k\)</span>-nearest neighbour method uses the mean of the values of similar rows <span class="citation" data-cites="troyanskaya2001">(<a href="../references.html#ref-troyanskaya2001" role="doc-biblioref">Troyanskaya et al., 2001</a>)</span>; iterative (chained equations) imputation fits a regression model for each incomplete variable from the other variables and repeats this in turn <span class="citation" data-cites="vanbuuren2011">(<a href="../references.html#ref-vanbuuren2011" role="doc-biblioref">Buuren &amp; Groothuis-Oudshoorn, 2011</a>)</span>.</li>
+<li><strong>In time series</strong>, from the values at neighbouring time points: by linear interpolation or by carrying the last known value forward, but only for short gaps.</li>
+</ol>
+<p>Let us compare these methods on the 10-minute data of the Pannon Plant. To do so, we randomly delete values from originally complete data, so that the true value is known and the imputation error can be measured.</p>
+<div id="e56daaad" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.experimental <span class="im">import</span> enable_iterative_imputer  <span class="co"># noqa: F401</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer, KNNImputer, IterativeImputer</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>columns <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>, <span class="st">"T_coolant"</span>, <span class="st">"E_power"</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>complete <span class="op">=</span> dm.plant_clean().set_index(<span class="st">"time"</span>)[columns].dropna().iloc[::<span class="dv">6</span>]   <span class="co"># thinned to hourly</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> rng.random(complete.shape) <span class="op">&lt;</span> <span class="fl">0.10</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>mask[:, <span class="dv">0</span>] <span class="op">=</span> <span class="va">False</span>                                                        <span class="co"># ambient temperature always known</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>incomplete <span class="op">=</span> complete.mask(mask)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rmse(imputed):</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(((imputed <span class="op">-</span> complete)[mask].stack() <span class="op">**</span> <span class="dv">2</span>).mean())</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mean"</span>: SimpleImputer(strategy<span class="op">=</span><span class="st">"mean"</span>).fit_transform(incomplete),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"median"</span>: SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>).fit_transform(incomplete),</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"linear interpolation (time)"</span>: incomplete.interpolate(limit_direction<span class="op">=</span><span class="st">"both"</span>).to_numpy(),</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k-NN (k=5)"</span>: KNNImputer(n_neighbors<span class="op">=</span><span class="dv">5</span>).fit_transform((incomplete <span class="op">-</span> incomplete.mean()) <span class="op">/</span> incomplete.std())</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>                  <span class="op">*</span> incomplete.std().to_numpy() <span class="op">+</span> incomplete.mean().to_numpy(),</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"iterative (chained regression)"</span>: IterativeImputer(random_state<span class="op">=</span><span class="dv">0</span>, max_iter<span class="op">=</span><span class="dv">10</span>).fit_transform(incomplete),</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>pd.Series({k: rmse(pd.DataFrame(v, index<span class="op">=</span>complete.index, columns<span class="op">=</span>columns))</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> k, v <span class="kw">in</span> results.items()}, name<span class="op">=</span><span class="st">"RMSE"</span>).<span class="bu">round</span>(<span class="dv">3</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>1.297</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">median</th>
+<td>1.305</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">linear interpolation (time)</th>
+<td>0.363</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">k-NN (k=5)</th>
+<td>0.581</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">iterative (chained regression)</th>
+<td>0.687</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>The result reflects the nature of process data. Imputation with the mean or the median performs worst, because it ignores the fact that the variables are strongly related to one another and to their own past values. Model-based imputation, which exploits the relationships between variables, and interpolation, which uses temporal neighbours, are far more accurate. In practice the two can be combined: interpolation for short dropouts and model-based estimation for longer gaps, which already leads to the soft sensors of <a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pitfall: an imputed value is not a measured value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In further analysis we work with imputed values as if they were measurements, although they are estimates. Therefore (a) always flag them (missingness indicator), (b) when evaluating the model, bear in mind that the uncertainty of the imputation does not appear in the result, and (c) estimate the parameters of the imputation model from the training data only (<a href="#sec-data-leakage" class="quarto-xref"><span>Section 3.7</span></a>).</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-outliers" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-outliers"><span class="header-section-number">3.4</span> Noise and Outliers</h2>
+<section id="noise-and-smoothing" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="noise-and-smoothing"><span class="header-section-number">3.4.1</span> Noise and Smoothing</h3>
+<p><strong>Noise</strong> is the random fluctuation of the measured value around the true value. Noise is not an error but a natural part of measurement; it can be reduced by smoothing. The centred <strong>moving average</strong> of length <span class="math inline">\(m\)</span> is computed as</p>
+<p><span id="eq-moving-average"><span class="math display">\[
+\tilde{x}_t = \frac{1}{m}\sum_{i=-(m-1)/2}^{(m-1)/2} x_{t+i}
+\tag{3.1}\]</span></span></p>
+<p>(for odd <span class="math inline">\(m\)</span>). The moving average reduces noise but smears sudden changes and is sensitive to outliers: a single erroneous value spoils <span class="math inline">\(m\)</span> neighbouring smoothed values. The <strong>moving median</strong> takes the median over the same window, so it ignores an isolated outlier completely and preserves step changes sharply.</p>
+</section>
+<section id="detecting-outliers" class="level3" data-number="3.4.2">
+<h3 data-number="3.4.2" class="anchored" data-anchor-id="detecting-outliers"><span class="header-section-number">3.4.2</span> Detecting Outliers</h3>
+<p>An <strong>outlier</strong> is an observation that deviates so much from the others that it raises the suspicion that it was generated by a different mechanism: a measurement error, a recording error, or indeed an interesting, rare event. In the latter case the outlier is not to be removed but is the very target of the analysis (<a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
+<p>The simplest method is the <strong>standardised value</strong> (z-score):</p>
+<p><span id="eq-z-score"><span class="math display">\[
+z_k = \frac{x_k - \bar{x}}{s},
+\tag{3.2}\]</span></span></p>
+<p>where <span class="math inline">\(\bar{x}\)</span> is the sample mean and <span class="math inline">\(s\)</span> the sample standard deviation; values with <span class="math inline">\(|z_k| &gt; 3\)</span> are regarded as outliers. The weakness of the method is that the mean and the standard deviation are themselves sensitive to outliers: a large error can inflate the standard deviation so much that it no longer looks like an outlier itself (the phenomenon of <em>masking</em>). The <strong>robust z-score</strong> is therefore recommended, which uses the median instead of the mean and the median absolute deviation from the median (MAD) instead of the standard deviation <span class="citation" data-cites="leys2013">(<a href="../references.html#ref-leys2013" role="doc-biblioref">Leys et al., 2013</a>)</span>:</p>
+<p><span id="eq-robust-z-score"><span class="math display">\[
+z_k^{\mathrm{rob}} = \frac{x_k - \operatorname{med}(x)}{1.4826\cdot \operatorname{MAD}},
+\qquad
+\operatorname{MAD} = \operatorname{med}_k\bigl|x_k - \operatorname{med}(x)\bigr|.
+\tag{3.3}\]</span></span></p>
+<p>The factor 1.4826 ensures that, for a normal distribution, the denominator is an unbiased estimate of the standard deviation. A third rule, familiar from box plots <span class="citation" data-cites="tukey1977">(<a href="../references.html#ref-tukey1977" role="doc-biblioref">Tukey, 1977</a>)</span>, uses the lower and upper quartiles (<span class="math inline">\(Q_1\)</span>, <span class="math inline">\(Q_3\)</span>) and the interquartile range (<span class="math inline">\(\mathrm{IQR} = Q_3 - Q_1\)</span>) to flag the points outside the interval <span class="math inline">\([Q_1 - 1.5\,\mathrm{IQR},\; Q_3 + 1.5\,\mathrm{IQR}]\)</span>.</p>
+<p>In time series, outliers have to be judged against their <em>local</em> surroundings, since the level of the process changes. The <strong>Hampel filter</strong> applies <a href="#eq-robust-z-score" class="quarto-xref">Equation&nbsp;<span>3.3</span></a> in a moving window: it flags the points that deviate from the moving median by more than <span class="math inline">\(k\)</span> times the MAD (<a href="#fig-hampel" class="quarto-xref">Figure&nbsp;<span>3.2</span></a>).</p>
+<div id="fig-hampel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hampel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/03-hampel.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;3.2: The Hampel filter applied to the reactor temperature of the Pannon Plant (9-point window, k=3). At hour 8 there is a spike caused by a data transmission error, lying outside the axis range (146.2 °C); in addition, the filter flags four points that only barely cross the band. Choosing the threshold is always a compromise between false alarms and missed errors."><img src="../figures/build/03-hampel.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hampel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.2: The Hampel filter applied to the reactor temperature of the Pannon Plant (9-point window, <span class="math inline">\(k=3\)</span>). At hour 8 there is a spike caused by a data transmission error, lying outside the axis range (146.2 °C); in addition, the filter flags four points that only barely cross the band. Choosing the threshold is always a compromise between false alarms and missed errors.
+</figcaption>
+</figure>
+</div>
+<div id="82369063" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> plant.measurements.set_index(<span class="st">"time"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> m.P_reactor[m.F_feed <span class="op">&gt;</span> <span class="dv">1</span>].dropna()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>true_spike <span class="op">=</span> (x <span class="op">&lt;</span> <span class="fl">0.5</span>) <span class="op">|</span> (x <span class="op">&gt;</span> <span class="fl">3.4</span>)      <span class="co"># the known spikes of the simulator: zero and 1.5-fold values</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (x <span class="op">-</span> x.mean()) <span class="op">/</span> x.std()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>zr <span class="op">=</span> (x <span class="op">-</span> x.median()) <span class="op">/</span> (<span class="fl">1.4826</span> <span class="op">*</span> (x <span class="op">-</span> x.median()).<span class="bu">abs</span>().median())</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>q1, q3 <span class="op">=</span> x.quantile([<span class="fl">0.25</span>, <span class="fl">0.75</span>])</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>flags <span class="op">=</span> {</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"z-score (|z|&gt;3)"</span>: z.<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="dv">3</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"robust z (|z|&gt;3.5)"</span>: zr.<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">3.5</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Tukey rule (1.5 IQR)"</span>: (x <span class="op">&lt;</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> (q3 <span class="op">-</span> q1)) <span class="op">|</span> (x <span class="op">&gt;</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> (q3 <span class="op">-</span> q1)),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hampel filter, k=4"</span>: dm.prep.hampel(x, window<span class="op">=</span><span class="dv">7</span>, k<span class="op">=</span><span class="dv">4</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hampel filter, k=5"</span>: dm.prep.hampel(x, window<span class="op">=</span><span class="dv">7</span>, k<span class="op">=</span><span class="dv">5</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({k: {<span class="st">"flagged points"</span>: v.<span class="bu">sum</span>(), <span class="st">"of which true spikes"</span>: (v <span class="op">&amp;</span> true_spike).<span class="bu">sum</span>()}</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> k, v <span class="kw">in</span> flags.items()}).T.assign(<span class="op">**</span>{<span class="st">"number of true spikes"</span>: true_spike.<span class="bu">sum</span>()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">flagged points</th>
+<th data-quarto-table-cell-role="th">of which true spikes</th>
+<th data-quarto-table-cell-role="th">number of true spikes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">z-score (|z|&gt;3)</th>
+<td>50</td>
+<td>50</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">robust z (|z|&gt;3.5)</th>
+<td>50</td>
+<td>50</td>
+<td>50</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Tukey rule (1.5 IQR)</th>
+<td>50</td>
+<td>50</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Hampel filter, k=4</th>
+<td>190</td>
+<td>50</td>
+<td>50</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Hampel filter, k=5</th>
+<td>75</td>
+<td>50</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Among the reactor pressure measurements, the simulator has placed spikes of zero and of one and a half times the normal value at known positions, so the accuracy of the methods can be checked. These <em>gross</em> errors lie so far from the other values that all three global rules find them without error. The Hampel filter also flags all of them, but, for smaller <span class="math inline">\(k\)</span>, it additionally flags many points where the pressure changes quickly because of a grade change or a slow fluctuation. The lesson is twofold. First, the method has to be chosen to match the type of error sought: for gross errors, the global robust rules are sufficient, whereas the local method is useful where the deviation is large relative to the <em>local</em> level of the process but small relative to the spread of the whole data set. Second, the threshold has to be calibrated against known errors; this is why the book’s companion package uses the more conservative value <span class="math inline">\(k=5\)</span> for cleaning.</p>
+</section>
+</section>
+<section id="sec-transformations" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-transformations"><span class="header-section-number">3.5</span> Transformations</h2>
+<section id="scaling" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="scaling"><span class="header-section-number">3.5.1</span> Scaling</h3>
+<p>Many methods (distance-based clustering, the <span class="math inline">\(k\)</span>-nearest neighbour method, regularised regression, neural networks) are sensitive to the units of the variables. If a customer’s purchase value is measured in HUF and the number of purchases in units, the HUF value dominates a Euclidean distance purely because of its order of magnitude. The most common scalings are</p>
+<p><span id="eq-scaling"><span class="math display">\[
+x'_{kj} = \frac{x_{kj} - \min_k x_{kj}}{\max_k x_{kj} - \min_k x_{kj}} \quad\text{(min–max)},
+\qquad
+x'_{kj} = \frac{x_{kj} - \bar{x}_j}{s_j} \quad\text{(standardisation)},
+\tag{3.4}\]</span></span></p>
+<p>and robust scaling, which uses the median and the interquartile range and is thus a variant of the second formula of <a href="#eq-scaling" class="quarto-xref">Equation&nbsp;<span>3.4</span></a> that is insensitive to outliers. Min–max scaling maps onto the interval <span class="math inline">\([0, 1]\)</span>, but a single outlier can squeeze all the other values into a narrow band.</p>
+</section>
+<section id="distribution-transformations" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="distribution-transformations"><span class="header-section-number">3.5.2</span> Distribution Transformations</h3>
+<p>The distribution of monetary and quantity variables (purchase value, number of orders) is often strongly <strong>right-skewed</strong>: most values are small, while a few customers have very large values. The <strong>logarithm</strong>, or for data that contain zeros the <span class="math inline">\(\log(1+x)\)</span> transformation, brings such variables closer to symmetry. More general is the <strong>Box–Cox transformation</strong> for positive data <span class="citation" data-cites="boxcox1964">(<a href="../references.html#ref-boxcox1964" role="doc-biblioref">Box &amp; Cox, 1964</a>)</span>,</p>
+<p><span id="eq-box-cox"><span class="math display">\[
+x^{(\lambda)} =
+\begin{cases}
+\dfrac{x^{\lambda} - 1}{\lambda}, &amp; \lambda \neq 0,\\[2mm]
+\ln x, &amp; \lambda = 0,
+\end{cases}
+\tag{3.5}\]</span></span></p>
+<p>whose parameter <span class="math inline">\(\lambda\)</span> is chosen by maximum likelihood so that the transformed data are as close as possible to a normal distribution. The <strong>Yeo–Johnson transformation</strong> <span class="citation" data-cites="yeo2000">(<a href="../references.html#ref-yeo2000" role="doc-biblioref">Yeo &amp; Johnson, 2000</a>)</span> extends the same principle to zero and negative values.</p>
+<div id="cell-fig-power-transformation" class="cell" data-fig-height="2.6" data-fig-width="7" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PowerTransformer</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> customers.M_value.to_numpy()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>yj <span class="op">=</span> PowerTransformer(method<span class="op">=</span><span class="st">"yeo-johnson"</span>).fit_transform(M.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)).ravel()</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].hist(M <span class="op">/</span> <span class="fl">1e6</span>, bins<span class="op">=</span><span class="dv">40</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>])<span class="op">;</span> ax[<span class="dv">0</span>].set_title(<span class="st">"original [million HUF]"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].hist(np.log10(M), bins<span class="op">=</span><span class="dv">40</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>])<span class="op">;</span> ax[<span class="dv">1</span>].set_title(<span class="st">"$</span><span class="ch">\\</span><span class="st">log_</span><span class="sc">{10}</span><span class="st">$"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].hist(yj, bins<span class="op">=</span><span class="dv">40</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">3</span>])<span class="op">;</span> ax[<span class="dv">2</span>].set_title(<span class="st">"Yeo–Johnson"</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> ax: a.set_yticks([])</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-power-transformation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-power-transformation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="03-data-preparation_files/figure-html/fig-power-transformation-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3.3: Total purchase value (M) of PannonShop customers on the original scale, after a logarithm and after a Yeo–Johnson transformation. The original distribution is strongly right-skewed; after the transformations it is nearly symmetric."><img src="03-data-preparation_files/figure-html/fig-power-transformation-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-power-transformation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.3: Total purchase value (M) of PannonShop customers on the original scale, after a logarithm and after a Yeo–Johnson transformation. The original distribution is strongly right-skewed; after the transformations it is nearly symmetric.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-categorical-encoding" class="level3" data-number="3.5.3">
+<h3 data-number="3.5.3" class="anchored" data-anchor-id="sec-categorical-encoding"><span class="header-section-number">3.5.3</span> Encoding Categorical Variables</h3>
+<p>For most models, nominal variables are converted into numerical form by <strong>one-hot encoding</strong>: a variable taking <span class="math inline">\(C\)</span> values is replaced by <span class="math inline">\(C\)</span> indicator variables with values 0/1. In linear models one of the indicators has to be dropped; otherwise the sum of the indicators is constant and the parameters of the model are not uniquely identifiable (the <em>dummy variable trap</em>). Ordinal variables can be encoded as integers if the order is meaningful, but this assumes that the distances between levels are equal.</p>
+<div id="de61b94e" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>enc <span class="op">=</span> OneHotEncoder(sparse_output<span class="op">=</span><span class="va">False</span>, drop<span class="op">=</span><span class="st">"first"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>region <span class="op">=</span> shop.customers[[<span class="st">"Region"</span>]].head(<span class="dv">5</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(enc.fit_transform(shop.customers[[<span class="st">"Region"</span>]])[:<span class="dv">5</span>],</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>             columns<span class="op">=</span>enc.get_feature_names_out(), index<span class="op">=</span>region.Region).iloc[:, :<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Region_Central Hungary</th>
+<th data-quarto-table-cell-role="th">Region_Central Transdanubia</th>
+<th data-quarto-table-cell-role="th">Region_Germany</th>
+<th data-quarto-table-cell-role="th">Region_Northern Great Plain</th>
+<th data-quarto-table-cell-role="th">Region_Northern Hungary</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Region</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Central Hungary</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Western Transdanubia</th>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Central Hungary</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Central Hungary</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Southern Transdanubia</th>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>For variables that take many values (for example stock code or postcode), one-hot encoding produces too many columns. In such cases <strong>target encoding</strong> may be considered, which replaces each category by the mean of the target variable within that category; this, however, is a typical source of leakage unless it is computed from the training data only (<a href="#sec-data-leakage" class="quarto-xref"><span>Section 3.7</span></a>).</p>
+</section>
+<section id="discretisation" class="level3" data-number="3.5.4">
+<h3 data-number="3.5.4" class="anchored" data-anchor-id="discretisation"><span class="header-section-number">3.5.4</span> Discretisation</h3>
+<p><strong>Discretisation</strong> divides a continuous variable into intervals. <em>Equal-width</em> binning splits the range into segments of equal length, while <em>equal-frequency</em> (quantile-based) binning splits it so that roughly the same number of observations falls into each segment. For skewed distributions the two methods give very different results: with equal width, almost all observations fall into the first interval. Discretisation entails a loss of information, but it can make a model more interpretable, and some methods (for example the association rules of <a href="06-association-rules.html" class="quarto-xref"><span>Chapter 6</span></a>) require categorical input.</p>
+<div id="bed4d577" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> KBinsDiscretizer</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> customers[[<span class="st">"R_days"</span>]]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>eq_w <span class="op">=</span> KBinsDiscretizer(n_bins<span class="op">=</span><span class="dv">4</span>, encode<span class="op">=</span><span class="st">"ordinal"</span>, strategy<span class="op">=</span><span class="st">"uniform"</span>).fit(r)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>eq_f <span class="op">=</span> KBinsDiscretizer(n_bins<span class="op">=</span><span class="dv">4</span>, encode<span class="op">=</span><span class="st">"ordinal"</span>, strategy<span class="op">=</span><span class="st">"quantile"</span>).fit(r)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"equal width – edges"</span>: [np.<span class="bu">round</span>(eq_w.bin_edges_[<span class="dv">0</span>], <span class="dv">0</span>)],</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"equal frequency – edges"</span>: [np.<span class="bu">round</span>(eq_f.bin_edges_[<span class="dv">0</span>], <span class="dv">0</span>)],</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>}).T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"bin edges (days)"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">bin edges (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">equal width – edges</th>
+<td>[0.0, 182.0, 365.0, 548.0, 730.0]</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">equal frequency – edges</th>
+<td>[0.0, 23.0, 138.0, 373.0, 730.0]</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="constructing-new-features" class="level3" data-number="3.5.5">
+<h3 data-number="3.5.5" class="anchored" data-anchor-id="constructing-new-features"><span class="header-section-number">3.5.5</span> Constructing New Features</h3>
+<p>Perhaps the part of data preparation that demands the most expertise is the construction of new features that are informative for the task at hand. From the invoice lines we build a customer-level table describing customer behaviour; its classical core is the <strong>RFM model</strong> <span class="citation" data-cites="hughes1994">(<a href="../references.html#ref-hughes1994" role="doc-biblioref">Hughes, 1994</a>)</span>: the time elapsed since the last purchase (<em>recency</em>), the number of purchases (<em>frequency</em>) and the total value of purchases (<em>monetary</em>). We supplement it with the average basket value, the basket size, the average time between purchases, the share of purchases made during promotion periods and the spending shares by category.</p>
+<div id="1ef8709b" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table(ref_date<span class="op">=</span><span class="st">"2026-01-01"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>customers.head().<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">R_days</th>
+<th data-quarto-table-cell-role="th">F_invoices</th>
+<th data-quarto-table-cell-role="th">M_value</th>
+<th data-quarto-table-cell-role="th">avg_basket_value</th>
+<th data-quarto-table-cell-role="th">avg_basket_size</th>
+<th data-quarto-table-cell-role="th">avg_quantity</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">share_gift</th>
+<th data-quarto-table-cell-role="th">share_decor</th>
+<th data-quarto-table-cell-role="th">share_appliance</th>
+<th data-quarto-table-cell-role="th">share_kitchen</th>
+<th data-quarto-table-cell-role="th">share_coffee</th>
+<th data-quarto-table-cell-role="th">share_stationery</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CustomerID</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12001</th>
+<td>23</td>
+<td>9</td>
+<td>605752.0</td>
+<td>67305.78</td>
+<td>5.11</td>
+<td>1.89</td>
+<td>...</td>
+<td>0.01</td>
+<td>0.02</td>
+<td>0.25</td>
+<td>0.49</td>
+<td>0.19</td>
+<td>0.05</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">12002</th>
+<td>44</td>
+<td>3</td>
+<td>223468.0</td>
+<td>74489.33</td>
+<td>3.67</td>
+<td>2.93</td>
+<td>...</td>
+<td>0.07</td>
+<td>0.12</td>
+<td>0.52</td>
+<td>0.07</td>
+<td>0.21</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12003</th>
+<td>39</td>
+<td>6</td>
+<td>132622.0</td>
+<td>22103.67</td>
+<td>2.00</td>
+<td>1.53</td>
+<td>...</td>
+<td>0.12</td>
+<td>0.67</td>
+<td>0.20</td>
+<td>0.02</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">12005</th>
+<td>388</td>
+<td>2</td>
+<td>53940.0</td>
+<td>26970.00</td>
+<td>2.00</td>
+<td>2.00</td>
+<td>...</td>
+<td>0.91</td>
+<td>0.09</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12006</th>
+<td>32</td>
+<td>4</td>
+<td>1212704.0</td>
+<td>303176.00</td>
+<td>5.50</td>
+<td>2.49</td>
+<td>...</td>
+<td>0.00</td>
+<td>0.07</td>
+<td>0.82</td>
+<td>0.07</td>
+<td>0.02</td>
+<td>0.01</td>
+</tr>
+</tbody>
+</table>
+
+<p>5 rows × 15 columns</p>
+</div>
+</div>
+</div>
+<p>New features can be constructed from process data in a similar way: lagged values (<em>lags</em>), moving averages and moving standard deviations, calendar features (hour, day of the week), or derived quantities that follow from physical knowledge (for example the cooling duty as the product of the coolant flow and the temperature difference). Such features, built on domain knowledge, often improve a model more than switching to a different model family.</p>
+</section>
+</section>
+<section id="sec-feature-selection" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="sec-feature-selection"><span class="header-section-number">3.6</span> Feature Selection</h2>
+<p>More features are not necessarily better: irrelevant features bring noise into the model, increase the computational cost and the risk of overfitting, and make the model harder to interpret. Feature selection methods fall into three groups <span class="citation" data-cites="guyon2003 kohavi1997">(<a href="../references.html#ref-guyon2003" role="doc-biblioref">Guyon &amp; Elisseeff, 2003</a>; <a href="../references.html#ref-kohavi1997" role="doc-biblioref">Kohavi &amp; John, 1997</a>)</span>:</p>
+<ul>
+<li><strong>Filter</strong> methods rank the features independently of the model, by a statistical measure: a variance threshold, the correlation with the target variable or mutual information.</li>
+<li><strong>Wrapper</strong> methods search for a good feature subset on the basis of model performance: for example by forward or backward selection, or by recursive feature elimination. They are more accurate but computationally demanding, and they overfit easily.</li>
+<li>In <strong>embedded</strong> methods, selection is part of training: the lasso regression of <a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a> gives zero coefficients to irrelevant variables, and the decision trees of <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a> use only the useful variables for splitting.</li>
+</ul>
+<p><strong>Pearson’s correlation coefficient</strong> measures the strength of the linear relationship between two numerical variables:</p>
+<p><span id="eq-pearson"><span class="math display">\[
+r_{xy} = \frac{\sum_{k=1}^{N}(x_k-\bar{x})(y_k-\bar{y})}
+{\sqrt{\sum_{k=1}^{N}(x_k-\bar{x})^2}\,\sqrt{\sum_{k=1}^{N}(y_k-\bar{y})^2}}
+\in [-1, 1].
+\tag{3.6}\]</span></span></p>
+<p>Correlation measures only linear relationships; for detecting nonlinear dependence, <strong>mutual information</strong> is more suitable, as it is zero if and only if the two variables are independent.</p>
+<div class="case-engineering">
+<p>Which measured process variables carry information about the product concentration measured in the laboratory? Filter methods give a quick answer. (The target variable is known only every 4 hours, so we work only at the times of the laboratory samples.)</p>
+</div>
+<div id="967f0ad4" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_selection <span class="im">import</span> mutual_info_regression</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> dm.plant_clean().dropna(subset<span class="op">=</span>[<span class="st">"c_product_lab"</span>])</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> d[<span class="op">~</span>d.shutdown]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> d[[<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>       <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>]].dropna()</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> d.loc[X.index, <span class="st">"c_product_lab"</span>]</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>filter_scores <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"|Pearson r|"</span>: X.corrwith(y).<span class="bu">abs</span>(),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mutual information"</span>: mutual_info_regression(X, y, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>}).sort_values(<span class="st">"mutual information"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>filter_scores.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">|Pearson r|</th>
+<th data-quarto-table-cell-role="th">mutual information</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">c_feed</th>
+<td>0.887</td>
+<td>1.340</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_reactor</th>
+<td>0.063</td>
+<td>0.640</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">P_mixer</th>
+<td>0.837</td>
+<td>0.618</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_feed</th>
+<td>0.755</td>
+<td>0.558</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_feed</th>
+<td>0.008</td>
+<td>0.472</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">P_reactor</th>
+<td>0.209</td>
+<td>0.332</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">E_power</th>
+<td>0.569</td>
+<td>0.246</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_coolant</th>
+<td>0.270</td>
+<td>0.088</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_coolant</th>
+<td>0.157</td>
+<td>0.032</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_ambient</th>
+<td>0.166</td>
+<td>0.018</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>According to mutual information, the feed concentration and the reactor temperature come first, which is to be expected from the conversion model of the simulator, since the product concentration is the product of the feed concentration and a temperature-dependent conversion. It is noteworthy that the Pearson correlation of the reactor temperature is close to zero: the relationship is not simply linear, because the temperature setpoint and the feed concentration change together from grade to grade. The strong correlation between the mixer power and the feed flow arises because both depend on the grade being produced: they are mediating variables, not causes. The result also warns of a limitation of filter methods: they rank the variables one at a time, so they notice neither redundancy (several variables carry the same information) nor interactions (two variables are informative only together).</p>
+</section>
+<section id="sec-data-leakage" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="sec-data-leakage"><span class="header-section-number">3.7</span> Data Leakage and the Leakage-Free Pipeline</h2>
+<p>We speak of <strong>data leakage</strong> when information enters the model during training that would not be available at the time the model is applied <span class="citation" data-cites="kaufman2012">(<a href="../references.html#ref-kaufman2012" role="doc-biblioref">Kaufman et al., 2012</a>)</span>. The consequence of leakage is always the same: the model performs excellently at evaluation and disappoints in production. Its most common forms are:</p>
+<ul>
+<li><strong>Future information</strong> among the features: for example, in a churn prediction model, the variable “unsubscribed from the newsletter”, which the customer sets precisely when defecting.</li>
+<li><strong>Preprocessing on the full data set</strong>: if the parameters of scaling, imputation or feature selection are estimated together with the test set, information from the test set leaks into training.</li>
+<li><strong>Duplicates and overlapping groups</strong>: if records of the same customer end up in both the training and the test set, the model “recognises” the customer.</li>
+<li><strong>Temporal mixing</strong>: with a random split of time series, the model learns from the future to predict the past (<a href="12-time-series.html" class="quarto-xref"><span>Chapter 12</span></a>).</li>
+</ul>
+<p>The second type is particularly insidious, because it arises from well-intentioned, “standard” steps. The following experiment demonstrates this. We generate purely random data, in which the features have no relationship whatsoever with the target variable, so no model can do better than random guessing (50%). We then select the 20 “best” features <em>on the full data set</em> and only afterwards evaluate the model by cross-validation.</p>
+<div id="ee8013b8" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_selection <span class="im">import</span> SelectKBest, f_classif</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_val_score</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>Xz <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">100</span>, <span class="dv">5000</span>))           <span class="co"># 100 observations, 5000 noise variables</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>yz <span class="op">=</span> rng.integers(<span class="dv">0</span>, <span class="dv">2</span>, size<span class="op">=</span><span class="dv">100</span>)            <span class="co"># random labels</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># WRONG: selection is done on the full data, validation only afterwards</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>X_sel <span class="op">=</span> SelectKBest(f_classif, k<span class="op">=</span><span class="dv">20</span>).fit_transform(Xz, yz)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>leaky <span class="op">=</span> cross_val_score(LogisticRegression(max_iter<span class="op">=</span><span class="dv">1000</span>), X_sel, yz, cv<span class="op">=</span><span class="dv">5</span>).mean()</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># RIGHT: selection is part of the pipeline and runs only on the training part in each fold</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> make_pipeline(SelectKBest(f_classif, k<span class="op">=</span><span class="dv">20</span>), LogisticRegression(max_iter<span class="op">=</span><span class="dv">1000</span>))</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>correct <span class="op">=</span> cross_val_score(pipe, Xz, yz, cv<span class="op">=</span><span class="dv">5</span>).mean()</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"with leakage:    </span><span class="sc">{</span>leaky<span class="sc">:.2f}</span><span class="ch">\n</span><span class="ss">without leakage: </span><span class="sc">{</span>correct<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>with leakage:    0.85
+without leakage: 0.48</code></pre>
+</div>
+</div>
+<p>The leaky version shows a result considerably better than chance, on completely noisy data. The explanation is that the 20 features selected on the full data set were selected precisely because, <em>in this sample</em>, they happen to move together with the labels, and this chance co-movement is also present in the validation folds. This error has also been documented in the biomedical literature <span class="citation" data-cites="ambroise2002">(<a href="../references.html#ref-ambroise2002" role="doc-biblioref">Ambroise &amp; McLachlan, 2002</a>)</span>.</p>
+<p>The solution is the <strong>Pipeline</strong> object of <code>scikit-learn</code> (<a href="#fig-leakage-free-pipeline" class="quarto-xref">Figure&nbsp;<span>3.4</span></a>): it chains the preprocessing steps and the model into a single unit whose <code>fit</code> call estimates the parameters of every step from the (training) data it receives only, while the <code>predict</code> call transforms new data with the same parameters. Different treatment of columns of different types is made possible by the <code>ColumnTransformer</code>.</p>
+<div id="fig-leakage-free-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-leakage-free-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/03-pipeline.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;3.4: The leakage-free data processing pipeline. The parameters of the imputer, the scaler and the model are estimated from the training data only; test and production data are transformed with the same, fixed parameters."><img src="../figures/build/03-pipeline.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-leakage-free-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.4: The leakage-free data processing pipeline. The parameters of the imputer, the scaler and the model are estimated from the training data only; test and production data are transformed with the same, fixed parameters.
+</figcaption>
+</figure>
+</div>
+<div id="a5ba2d8a" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>numeric <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_interpurchase_days"</span>]</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>categorical <span class="op">=</span> [<span class="st">"Region"</span>]</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>preprocessor <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"num"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>, add_indicator<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>                          PowerTransformer()), numeric),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"cat"</span>, OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>), categorical),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> customers.join(shop.customers.set_index(<span class="st">"CustomerID"</span>)[[<span class="st">"Region"</span>]])</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>Xp <span class="op">=</span> preprocessor.fit_transform(table)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Xp.shape)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preprocessor.get_feature_names_out()[:<span class="dv">8</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(2394, 17)
+['num__R_days' 'num__F_invoices' 'num__M_value' 'num__avg_basket_value'
+ 'num__avg_interpurchase_days'
+ 'num__missingindicator_avg_interpurchase_days' 'cat__Region_Austria'
+ 'cat__Region_Central Hungary']</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-data-preparation-practice" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="sec-data-preparation-practice"><span class="header-section-number">3.8</span> Practice: Cleaning the Running Cases</h2>
+<p>The book’s companion package wraps the steps developed in this chapter into functions, so that the later chapters can all start from the same cleaned data:</p>
+<ul>
+<li><code>dm.prep.clean_transactions(tx, products)</code>: text normalisation, removal of duplicates, dropping postage and zero-price rows, correction of mistyped unit prices, removal of cancelled invoices; the shortcut <code>dm.shop_clean()</code> calls it on the default data;</li>
+<li><code>dm.prep.customer_features(...)</code>: the customer-level RFM and purchase-structure table (<code>dm.customer_table()</code>);</li>
+<li><code>dm.prep.clean_plant(m)</code>: removal of physically impossible values and of the spikes flagged by the Hampel filter, interpolation of short gaps, flagging of shutdowns (<code>dm.plant_clean()</code>).</li>
+</ul>
+<div id="32f8f956" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> dm.shop_clean()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"raw: </span><span class="sc">{</span><span class="bu">len</span>(tx)<span class="sc">:,}</span><span class="ss"> rows  -&gt;  cleaned: </span><span class="sc">{</span><span class="bu">len</span>(clean)<span class="sc">:,}</span><span class="ss"> rows"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"net revenue (cleaned): </span><span class="sc">{</span>clean<span class="sc">.</span>Value<span class="sc">.</span><span class="bu">sum</span>()<span class="op">/</span><span class="fl">1e6</span><span class="sc">:,.1f}</span><span class="ss"> million HUF"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>raw: 68,990 rows  -&gt;  cleaned: 63,687 rows
+net revenue (cleaned): 1,986.6 million HUF</code></pre>
+</div>
+</div>
+<div class="pe-app"><div class="pe-app-bar"><span>Data cleaning: imputing missing values and filtering outliers</span><a href="../apps/data-cleaning.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/data-cleaning.html" style="height:560px" loading="lazy" title="Data cleaning: imputing missing values and filtering outliers"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/03-data-preparation.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 3 – data preparation</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/03-data-preparation.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-data-preparation-summary" class="level2" data-number="3.9">
+<h2 data-number="3.9" class="anchored" data-anchor-id="sec-data-preparation-summary"><span class="header-section-number">3.9</span> Summary</h2>
+<ul>
+<li>The measurement scale of a variable (nominal, ordinal, interval, ratio) determines the operations that are meaningful on it and the appropriate encoding.</li>
+<li>Data quality assessment is a systematic checklist; the problems it uncovers differ in nature and call for different treatments.</li>
+<li>The first question in handling missing data is the mechanism (MCAR, MAR, MNAR); simple imputation underestimates the variance, while model-based imputation also exploits the relationships between variables.</li>
+<li>Robust methods (median, MAD, Hampel filter) are advisable for detecting outliers; an outlier may be an error or a valuable rare event.</li>
+<li>Scaling, distribution transformations, encoding and discretisation adapt the data to the needs of the model; good new features carry domain knowledge.</li>
+<li>The most important safeguard against data leakage is to fit every data-dependent preprocessing step on the training data only (Pipeline).</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why is the mean of postcodes meaningless? On what scale is a star rating measured?</li>
+<li>What is the difference between the MCAR, MAR and MNAR mechanisms? Into which category would you place the missing customer IDs of PannonShop?</li>
+<li>Why does mean imputation underestimate the variance of a variable?</li>
+<li>What is the phenomenon of masking, and why does the robust z-score guard against it?</li>
+<li>Why must the parameters of scaling be estimated from the training data only?</li>
+<li>What is the dummy variable trap, and how can it be avoided?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Correcting MAR.</strong> In the missing data experiment, impute the missing coolant temperatures in the MAR case by a linear regression fitted on the ambient temperature. How much does the bias of the mean decrease?</li>
+<li><strong>Outlying prices.</strong> Compute the robust z-score of the unit prices for each product. Which lines have a suspicious price, and which can be explained by promotional pricing?</li>
+<li><strong>Discretisation.</strong> Split the customers’ total purchase value (M) into five equal-width and five equal-frequency intervals. How many customers fall into each interval? Which split is more suitable for segmentation, and why?</li>
+<li><strong>Leakage.</strong> Repeat the noise-variable experiment with 50, 500 and 5000 noise variables. How does the optimism of the leaky estimate depend on the number of variables?</li>
+<li><strong>New features.</strong> From the Pannon Plant data, construct a “cooling duty” feature (coolant flow × [reactor temperature − coolant temperature]). Is its relationship with the product concentration stronger than that of the original variables?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The standard work on the theory of missing data is <span class="citation" data-cites="little2019">Little &amp; Rubin (<a href="../references.html#ref-little2019" role="doc-biblioref">2019</a>)</span>; the practice of multiple imputation is described by <span class="citation" data-cites="vanbuuren2011">Buuren &amp; Groothuis-Oudshoorn (<a href="../references.html#ref-vanbuuren2011" role="doc-biblioref">2011</a>)</span>. <span class="citation" data-cites="guyon2003">Guyon &amp; Elisseeff (<a href="../references.html#ref-guyon2003" role="doc-biblioref">2003</a>)</span> gives an overview of feature selection. The formalisation of data leakage and methods for detecting it are discussed by <span class="citation" data-cites="kaufman2012">Kaufman et al. (<a href="../references.html#ref-kaufman2012" role="doc-biblioref">2012</a>)</span>. On the principle of tidy data see <span class="citation" data-cites="wickham2014">Wickham (<a href="../references.html#ref-wickham2014" role="doc-biblioref">2014</a>)</span>, and on the dimensions of data quality <span class="citation" data-cites="wang1996">Wang &amp; Strong (<a href="../references.html#ref-wang1996" role="doc-biblioref">1996</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-ambroise2002" class="csl-entry" role="listitem">
+Ambroise, C., &amp; McLachlan, G. J. (2002). Selection bias in gene extraction on the basis of microarray gene-expression data. <em>Proceedings of the National Academy of Sciences</em>, <em>99</em>(10), 6562–6566.
+</div>
+<div id="ref-boxcox1964" class="csl-entry" role="listitem">
+Box, G. E. P., &amp; Cox, D. R. (1964). An analysis of transformations. <em>Journal of the Royal Statistical Society: Series B</em>, <em>26</em>(2), 211–252.
+</div>
+<div id="ref-vanbuuren2011" class="csl-entry" role="listitem">
+Buuren, S. van, &amp; Groothuis-Oudshoorn, K. (2011). Mice: Multivariate imputation by chained equations in <span>R</span>. <em>Journal of Statistical Software</em>, <em>45</em>(3), 1–67.
+</div>
+<div id="ref-guyon2003" class="csl-entry" role="listitem">
+Guyon, I., &amp; Elisseeff, A. (2003). An introduction to variable and feature selection. <em>Journal of Machine Learning Research</em>, <em>3</em>, 1157–1182.
+</div>
+<div id="ref-hughes1994" class="csl-entry" role="listitem">
+Hughes, A. M. (1994). <em>Strategic database marketing</em>. Probus.
+</div>
+<div id="ref-kaufman2012" class="csl-entry" role="listitem">
+Kaufman, S., Rosset, S., Perlich, C., &amp; Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. <em>ACM Transactions on Knowledge Discovery from Data</em>, <em>6</em>(4), 15:1–15:21.
+</div>
+<div id="ref-kohavi1997" class="csl-entry" role="listitem">
+Kohavi, R., &amp; John, G. H. (1997). Wrappers for feature subset selection. <em>Artificial Intelligence</em>, <em>97</em>(1–2), 273–324.
+</div>
+<div id="ref-leys2013" class="csl-entry" role="listitem">
+Leys, C., Ley, C., Klein, O., Bernard, P., &amp; Licata, L. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. <em>Journal of Experimental Social Psychology</em>, <em>49</em>(4), 764–766.
+</div>
+<div id="ref-little2019" class="csl-entry" role="listitem">
+Little, R. J. A., &amp; Rubin, D. B. (2019). <em>Statistical analysis with missing data</em> (3rd edn). Wiley.
+</div>
+<div id="ref-rubin1976" class="csl-entry" role="listitem">
+Rubin, D. B. (1976). Inference and missing data. <em>Biometrika</em>, <em>63</em>(3), 581–592.
+</div>
+<div id="ref-stevens1946" class="csl-entry" role="listitem">
+Stevens, S. S. (1946). On the theory of scales of measurement. <em>Science</em>, <em>103</em>(2684), 677–680.
+</div>
+<div id="ref-troyanskaya2001" class="csl-entry" role="listitem">
+Troyanskaya, O., Cantor, M., Sherlock, G., Brown, P., Hastie, T., Tibshirani, R., Botstein, D., &amp; Altman, R. B. (2001). Missing value estimation methods for <span>DNA</span> microarrays. <em>Bioinformatics</em>, <em>17</em>(6), 520–525.
+</div>
+<div id="ref-tukey1977" class="csl-entry" role="listitem">
+Tukey, J. W. (1977). <em>Exploratory data analysis</em>. Addison-Wesley.
+</div>
+<div id="ref-wang1996" class="csl-entry" role="listitem">
+Wang, R. Y., &amp; Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. <em>Journal of Management Information Systems</em>, <em>12</em>(4), 5–33.
+</div>
+<div id="ref-wickham2014" class="csl-entry" role="listitem">
+Wickham, H. (2014). Tidy data. <em>Journal of Statistical Software</em>, <em>59</em>(10), 1–23.
+</div>
+<div id="ref-yeo2000" class="csl-entry" role="listitem">
+Yeo, I.-K., &amp; Johnson, R. A. (2000). A new family of power transformations to improve normality or symmetry. <em>Biometrika</em>, <em>87</em>(4), 954–959.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/02-data-warehouses.html" class="pagination-link" aria-label="Data Warehouses and Analytical Data Management">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/04-exploratory-analysis.html" class="pagination-link" aria-label="Exploratory Data Analysis and Dimensionality Reduction">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/03-data-preparation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/03-data-preparation.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

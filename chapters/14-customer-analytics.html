@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; Customer Relationship Management and Customer Analytics – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/15-process-analytics.html" rel="next">
+<link href="../chapters/13-text-mining.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="14&nbsp; Customer Relationship Management and Customer Analytics – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="14&nbsp; Customer Relationship Management and Customer Analytics – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-customer-analytics" class="quarto-section-identifier"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-customer-lifecycle" id="toc-sec-customer-lifecycle" class="nav-link active" data-scroll-target="#sec-customer-lifecycle"><span class="header-section-number">14.1</span> The customer lifecycle and analytics</a></li>
+  <li><a href="#sec-rfm-analysis" id="toc-sec-rfm-analysis" class="nav-link" data-scroll-target="#sec-rfm-analysis"><span class="header-section-number">14.2</span> RFM analysis and segmentation</a></li>
+  <li><a href="#sec-clv-modelling" id="toc-sec-clv-modelling" class="nav-link" data-scroll-target="#sec-clv-modelling"><span class="header-section-number">14.3</span> Modelling customer lifetime value</a>
+  <ul class="collapse">
+  <li><a href="#the-concept-of-customer-lifetime-value" id="toc-the-concept-of-customer-lifetime-value" class="nav-link" data-scroll-target="#the-concept-of-customer-lifetime-value"><span class="header-section-number">14.3.1</span> The concept of customer lifetime value</a></li>
+  <li><a href="#the-bgnbd-model" id="toc-the-bgnbd-model" class="nav-link" data-scroll-target="#the-bgnbd-model"><span class="header-section-number">14.3.2</span> The BG/NBD model</a></li>
+  </ul></li>
+  <li><a href="#sec-recommender-systems" id="toc-sec-recommender-systems" class="nav-link" data-scroll-target="#sec-recommender-systems"><span class="header-section-number">14.4</span> Recommender systems</a></li>
+  <li><a href="#sec-uplift-modelling" id="toc-sec-uplift-modelling" class="nav-link" data-scroll-target="#sec-uplift-modelling"><span class="header-section-number">14.5</span> Measuring campaign effects: A/B tests and uplift modelling</a>
+  <ul class="collapse">
+  <li><a href="#causal-effect-instead-of-correlation" id="toc-causal-effect-instead-of-correlation" class="nav-link" data-scroll-target="#causal-effect-instead-of-correlation"><span class="header-section-number">14.5.1</span> Causal effect instead of correlation</a></li>
+  <li><a href="#the-randomised-experiment" id="toc-the-randomised-experiment" class="nav-link" data-scroll-target="#the-randomised-experiment"><span class="header-section-number">14.5.2</span> The randomised experiment</a></li>
+  <li><a href="#uplift-models" id="toc-uplift-models" class="nav-link" data-scroll-target="#uplift-models"><span class="header-section-number">14.5.3</span> Uplift models</a></li>
+  </ul></li>
+  <li><a href="#sec-customer-analytics-ethics" id="toc-sec-customer-analytics-ethics" class="nav-link" data-scroll-target="#sec-customer-analytics-ethics"><span class="header-section-number">14.6</span> Legal and ethical framework</a></li>
+  <li><a href="#sec-customer-analytics-practice" id="toc-sec-customer-analytics-practice" class="nav-link" data-scroll-target="#sec-customer-analytics-practice"><span class="header-section-number">14.7</span> Practice: the value and retention of PannonShop customers</a>
+  <ul class="collapse">
+  <li><a href="#rfm-scores" id="toc-rfm-scores" class="nav-link" data-scroll-target="#rfm-scores"><span class="header-section-number">14.7.1</span> RFM scores</a></li>
+  <li><a href="#customer-lifetime-value-with-the-bgnbd-and-the-gammagamma-model" id="toc-customer-lifetime-value-with-the-bgnbd-and-the-gammagamma-model" class="nav-link" data-scroll-target="#customer-lifetime-value-with-the-bgnbd-and-the-gammagamma-model"><span class="header-section-number">14.7.2</span> Customer lifetime value with the BG/NBD and the gamma–gamma model</a></li>
+  <li><a href="#recommendations-for-the-second-half-year" id="toc-recommendations-for-the-second-half-year" class="nav-link" data-scroll-target="#recommendations-for-the-second-half-year"><span class="header-section-number">14.7.3</span> Recommendations for the second half-year</a></li>
+  <li><a href="#retention-campaign-experiment-and-uplift-model" id="toc-retention-campaign-experiment-and-uplift-model" class="nav-link" data-scroll-target="#retention-campaign-experiment-and-uplift-model"><span class="header-section-number">14.7.4</span> Retention campaign: experiment and uplift model</a></li>
+  </ul></li>
+  <li><a href="#sec-customer-analytics-summary" id="toc-sec-customer-analytics-summary" class="nav-link" data-scroll-target="#sec-customer-analytics-summary"><span class="header-section-number">14.8</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/14-customer-analytics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/14-customer-analytics.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Customer relationship management (CRM) is one of the oldest and largest application areas of data mining. This chapter places the methods covered so far – segmentation, association rules, classification, evaluation – in a unified business framework: it assigns them to the stages of the customer lifecycle and complements them with new tools that answer the specific questions of customer analytics. These are RFM analysis, probabilistic modelling of customer lifetime value (CLV), recommender systems, and the A/B tests and uplift models that measure the true, causal effect of campaigns. The chapter closes with a summary of the legal and ethical framework of analysing customer data.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to compute RFM scores and segments; fit the BG/NBD and the gamma–gamma model and forecast customer lifetime value; implement simple collaborative filtering and compare it with a popularity baseline; evaluate a randomised campaign experiment; and understand why a campaign should target the customers who respond to it rather than those at highest risk.</p>
+</div>
+<section id="sec-customer-lifecycle" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-customer-lifecycle"><span class="header-section-number">14.1</span> The customer lifecycle and analytics</h2>
+<p>The strategic framework of CRM <span class="citation" data-cites="payne2005 kumar2018">(<a href="../references.html#ref-kumar2018" role="doc-biblioref">Kumar &amp; Reinartz, 2018</a>; <a href="../references.html#ref-payne2005" role="doc-biblioref">Payne &amp; Frow, 2005</a>)</span> describes the customer relationship as a lifecycle (<a href="#fig-customer-lifecycle" class="quarto-xref">Figure&nbsp;<span>14.1</span></a>): the customer has to be acquired, the relationship developed (more and more valuable purchases), the customer retained, and, if they leave nevertheless, possibly won back. Each stage comes with characteristic analytical tasks <span class="citation" data-cites="ngai2009">(<a href="../references.html#ref-ngai2009" role="doc-biblioref">Ngai et al., 2009</a>)</span>, and the common yardstick of all these decisions is <strong>customer value</strong>: the future profit the customer is expected to generate over the relationship.</p>
+<div id="fig-customer-lifecycle" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-customer-lifecycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/14-lifecycle.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;14.1: The stages of the customer lifecycle and the associated analytical tasks. Customer lifetime value (CLV) is the common yardstick of the decisions at every stage."><img src="../figures/build/14-lifecycle.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-customer-lifecycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.1: The stages of the customer lifecycle and the associated analytical tasks. Customer lifetime value (CLV) is the common yardstick of the decisions at every stage.
+</figcaption>
+</figure>
+</div>
+<p>The data of customer analytics are typically transaction data (the sales fact table of <a href="02-data-warehouses.html" class="quarto-xref"><span>Chapter 2</span></a>), complemented by customer attributes, interaction data (web behaviour, campaign responses, customer service contacts) and textual feedback (<a href="13-text-mining.html" class="quarto-xref"><span>Chapter 13</span></a>). Such data are personal data, so their processing is governed by the GDPR (<a href="#sec-customer-analytics-ethics" class="quarto-xref"><span>Section 14.6</span></a>).</p>
+</section>
+<section id="sec-rfm-analysis" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-rfm-analysis"><span class="header-section-number">14.2</span> RFM analysis and segmentation</h2>
+<p><strong>RFM analysis</strong> <span class="citation" data-cites="hughes1994">(<a href="../references.html#ref-hughes1994" role="doc-biblioref">Hughes, 1994</a>)</span> describes the purchasing behaviour of customers by three measures: how long ago they last purchased (<em>recency</em>), how often they purchase (<em>frequency</em>) and how much they spend (<em>monetary</em>). The three measures are simple and easy to communicate, and according to many studies they are among the strongest predictors of future behaviour – as we also saw in the churn models of <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>. The classical procedure splits each measure into quintiles (1–5 points, where 5 is best: the most recent, most frequent, highest-value purchase) and forms named segments from the score combinations, such as “champions” (high R and F), “at risk” (customers who used to purchase frequently but have not purchased for a long time) or “dormant” (low R and F). A more flexible alternative is segmentation based on RFM and other behavioural features with the clustering methods of <a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a> – which we have already carried out there for the PannonShop customers.</p>
+<p>The limitation of RFM is that it is a snapshot: it does not tell us the <em>future</em> value of the customer, and it does not take into account that a longer gap may be perfectly normal for an infrequent customer but a sign of leaving for a frequent one. The probabilistic models of the next section address this.</p>
+</section>
+<section id="sec-clv-modelling" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-clv-modelling"><span class="header-section-number">14.3</span> Modelling customer lifetime value</h2>
+<section id="the-concept-of-customer-lifetime-value" class="level3" data-number="14.3.1">
+<h3 data-number="14.3.1" class="anchored" data-anchor-id="the-concept-of-customer-lifetime-value"><span class="header-section-number">14.3.1</span> The concept of customer lifetime value</h3>
+<p><strong>Customer lifetime value</strong> (CLV) is the present value of the future profit streams expected from the customer <span class="citation" data-cites="gupta2006">(<a href="../references.html#ref-gupta2006" role="doc-biblioref">Gupta et al., 2006</a>)</span>:</p>
+<p><span id="eq-clv"><span class="math display">\[
+\mathrm{CLV} = \sum_{t=1}^{H}\frac{m_t\,s_t}{(1 + d)^t} ,
+\tag{14.1}\]</span></span></p>
+<p>where <span class="math inline">\(m_t\)</span> is the margin (profit) expected in period <span class="math inline">\(t\)</span>, <span class="math inline">\(s_t\)</span> is the probability that the customer is still active in period <span class="math inline">\(t\)</span>, <span class="math inline">\(d\)</span> is the discount rate and <span class="math inline">\(H\)</span> is the horizon. With a constant margin <span class="math inline">\(m\)</span> and retention rate <span class="math inline">\(r\)</span> over an infinite horizon, <span class="math inline">\(s_t = r^t\)</span>, and the formula simplifies to the closed form <span class="math inline">\(\mathrm{CLV} = m\,r/(1 + d - r)\)</span>. This is a good approximation in the “contractual” setting (subscriptions, where churn is observable). Customers of an online shop, however, are in a <strong>non-contractual</strong> relationship with the company: leaving cannot be observed directly, only the fact that the customer has not purchased for some time. In this case the question “are they still buying?” has to be answered with a probabilistic model.</p>
+</section>
+<section id="the-bgnbd-model" class="level3" data-number="14.3.2">
+<h3 data-number="14.3.2" class="anchored" data-anchor-id="the-bgnbd-model"><span class="header-section-number">14.3.2</span> The BG/NBD model</h3>
+<p>The “buy till you die” (BTYD) model family <span class="citation" data-cites="schmittlein1987 fader2005">(<a href="../references.html#ref-fader2005" role="doc-biblioref">Fader et al., 2005a</a>; <a href="../references.html#ref-schmittlein1987" role="doc-biblioref">Schmittlein et al., 1987</a>)</span> assumes that a customer is active for a while, purchases at random during this time, and then becomes permanently inactive at an unobservable point in time (<a href="#fig-btyd" class="quarto-xref">Figure&nbsp;<span>14.2</span></a>). The assumptions of the <strong>BG/NBD</strong> model <span class="citation" data-cites="fader2005">(<a href="../references.html#ref-fader2005" role="doc-biblioref">Fader et al., 2005a</a>)</span> are:</p>
+<ol type="1">
+<li>While active, the customer’s purchases follow a Poisson process with intensity <span class="math inline">\(\lambda\)</span>.</li>
+<li><span class="math inline">\(\lambda\)</span> follows a <span class="math inline">\(\mathrm{Gamma}(r, \alpha)\)</span> distribution across customers (heterogeneity in purchase frequency).</li>
+<li>After each purchase the customer becomes inactive with probability <span class="math inline">\(p\)</span>.</li>
+<li><span class="math inline">\(p\)</span> follows a <span class="math inline">\(\mathrm{Beta}(a, b)\)</span> distribution across customers (heterogeneity in loyalty).</li>
+<li><span class="math inline">\(\lambda\)</span> and <span class="math inline">\(p\)</span> are independent of each other.</li>
+</ol>
+<div id="fig-btyd" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-btyd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/14-btyd.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;14.2: The history of one customer in the BG/NBD model. The model uses only the number of purchases (x), the time of the last purchase (t_x) and the length of the observation period (T); the time at which the customer became inactive is not observed."><img src="../figures/build/14-btyd.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-btyd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.2: The history of one customer in the BG/NBD model. The model uses only the number of purchases (<span class="math inline">\(x\)</span>), the time of the last purchase (<span class="math inline">\(t_x\)</span>) and the length of the observation period (<span class="math inline">\(T\)</span>); the time at which the customer became inactive is not observed.
+</figcaption>
+</figure>
+</div>
+<p>A remarkable property of the model is that instead of the customer’s full purchase history three numbers suffice: the number of repeat purchases (<span class="math inline">\(x\)</span>), the time of the last purchase measured from the first (<span class="math inline">\(t_x\)</span>) and the length of the observation period (<span class="math inline">\(T\)</span>) – essentially the RFM measures. The likelihood of a customer is</p>
+<p><span id="eq-bg-nbd"><span class="math display">\[
+L(r, \alpha, a, b\mid x, t_x, T) = \frac{B(a, b + x)}{B(a, b)}\,\frac{\Gamma(r + x)\,\alpha^r}{\Gamma(r)\,(\alpha + T)^{r + x}}
++ \delta_{x&gt;0}\,\frac{B(a + 1, b + x - 1)}{B(a, b)}\,\frac{\Gamma(r + x)\,\alpha^r}{\Gamma(r)\,(\alpha + t_x)^{r + x}} ,
+\tag{14.2}\]</span></span></p>
+<p>where <span class="math inline">\(B\)</span> is the beta function, <span class="math inline">\(\Gamma\)</span> the gamma function, and <span class="math inline">\(\delta_{x&gt;0}\)</span> equals 1 if there was a repeat purchase. The first term corresponds to the customer still being active at the end of the observation period, the second to the customer having become inactive after their last purchase. The four parameters are estimated by maximising the sum of the customers’ log-likelihoods, and the model gives in closed form the probability that the customer is still active,</p>
+<p><span id="eq-p-alive"><span class="math display">\[
+P(\text{active}\mid x, t_x, T) = \Biggl[1 + \delta_{x&gt;0}\,\frac{a}{b + x - 1}\Bigl(\frac{\alpha + T}{\alpha + t_x}\Bigr)^{r + x}\Biggr]^{-1} ,
+\tag{14.3}\]</span></span></p>
+<p>as well as the expected number of purchases in the next <span class="math inline">\(t\)</span> time units (see the practice section). <a href="#eq-p-alive" class="quarto-xref">Equation&nbsp;<span>14.3</span></a> formalises the intuition of RFM: the inactive time <span class="math inline">\(T - t_x\)</span> is the stronger a sign of leaving, the more frequently the customer purchased before (large <span class="math inline">\(x\)</span>).</p>
+<p>The <em>value</em> of purchases is described by the <strong>gamma–gamma model</strong> <span class="citation" data-cites="fader2005jmr">(<a href="../references.html#ref-fader2005jmr" role="doc-biblioref">Fader et al., 2005b</a>)</span>: the transaction values of a customer are gamma-distributed around a customer-specific mean, and this mean is itself gamma-distributed across customers. The model gives the expected average purchase value of a customer as a weighted average of the population mean and the customer’s own observed mean (<span class="math inline">\(\bar z\)</span>):</p>
+<p><span id="eq-gamma-gamma"><span class="math display">\[
+E[Z\mid\bar z, n] = \frac{q - 1}{pn + q - 1}\cdot\frac{\gamma p}{q - 1} + \frac{pn}{pn + q - 1}\,\bar z ,
+\tag{14.4}\]</span></span></p>
+<p>where <span class="math inline">\(n\)</span> is the number of the customer’s transactions and <span class="math inline">\(p, q, \gamma\)</span> are the parameters of the model. With few transactions the estimate is pulled towards the population mean (shrinkage); with many transactions the customer’s own mean dominates. The model assumes that the value of purchases is independent of their frequency – this has to be checked on the data.</p>
+<div class="case-engineering">
+<p>The logic of BTYD models – a hidden “active/inactive” state that can only be inferred from the observed events – is reminiscent of the models of engineering reliability theory, where the hidden state of a piece of equipment is inferred from failures and maintenance events. We shall meet a similar line of reasoning in <a href="15-process-analytics.html" class="quarto-xref"><span>Chapter 15</span></a>, in the condition-based maintenance of equipment.</p>
+</div>
+</section>
+</section>
+<section id="sec-recommender-systems" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-recommender-systems"><span class="header-section-number">14.4</span> Recommender systems</h2>
+<p>The main tool for developing the relationship is <strong>cross-selling and up-selling</strong>: recommending products that are likely to interest the customer. The association rules of <a href="06-association-rules.html" class="quarto-xref"><span>Chapter 6</span></a> (“those who buy a coffee machine also buy coffee beans”) are the simplest form of recommendation; <strong>recommender systems</strong> are more general and give every customer a personalised list <span class="citation" data-cites="aggarwal2016rec">(<a href="../references.html#ref-aggarwal2016rec" role="doc-biblioref">Aggarwal, 2016</a>)</span>.</p>
+<p><strong>Collaborative filtering</strong> learns from the shared purchase patterns of customers. The <em>user-based</em> variant finds the customers most similar to the given customer (neighbours) and recommends the products the neighbours have bought but the customer has not. The <em>item-based</em> variant <span class="citation" data-cites="sarwar2001 linden2003">(<a href="../references.html#ref-linden2003" role="doc-biblioref">Linden et al., 2003</a>; <a href="../references.html#ref-sarwar2001" role="doc-biblioref">Sarwar et al., 2001</a>)</span> computes the similarity of products from their shared buyers and recommends products similar to the customer’s earlier purchases; with many customers this is more efficient, because the product–product similarity matrix is smaller and more stable. The customer–product matrix contains binary (purchased or not) or rating data; the similarity is usually the cosine similarity (<a href="13-text-mining.html#eq-cosine-similarity" class="quarto-xref">Equation&nbsp;<span>13.2</span></a>). <strong>Matrix factorisation</strong> methods <span class="citation" data-cites="koren2009">(<a href="../references.html#ref-koren2009" role="doc-biblioref">Koren et al., 2009</a>)</span> map customers and products into a common, low-dimensional latent space – a close relative of the NMF and LSA methods of <a href="13-text-mining.html" class="quarto-xref"><span>Chapter 13</span></a>.</p>
+<p>Recommender systems are evaluated by holding out future purchases: the model is trained on an earlier period, and we measure how many of the products actually purchased in the later period appear among the first <span class="math inline">\(K\)</span> places of the recommendation list (hit rate, precision@<span class="math inline">\(K\)</span>, recall@<span class="math inline">\(K\)</span>) <span class="citation" data-cites="herlocker2004">(<a href="../references.html#ref-herlocker2004" role="doc-biblioref">Herlocker et al., 2004</a>)</span>. It is always worth comparing with a simple popularity recommender (which recommends to everyone the most popular products not yet purchased): with a small product range it is surprisingly hard to beat.</p>
+</section>
+<section id="sec-uplift-modelling" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="sec-uplift-modelling"><span class="header-section-number">14.5</span> Measuring campaign effects: A/B tests and uplift modelling</h2>
+<section id="causal-effect-instead-of-correlation" class="level3" data-number="14.5.1">
+<h3 data-number="14.5.1" class="anchored" data-anchor-id="causal-effect-instead-of-correlation"><span class="header-section-number">14.5.1</span> Causal effect instead of correlation</h3>
+<p>The churn model of <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a> tells us which customers are at highest risk. For targeting a retention campaign, however, the question is not this but <em>for whom the campaign changes</em> the outcome. Customers can be divided into four groups according to how they would behave with and without the campaign (<a href="#fig-uplift-quadrants" class="quarto-xref">Figure&nbsp;<span>14.3</span></a>): <strong>persuadables</strong> stay only because of the campaign, <strong>sure things</strong> would stay without it, <strong>lost causes</strong> do not stay even with the campaign, and <strong>sleeping dogs</strong> leave precisely because of the campaign (for example because an unsolicited contact reminds them to cancel the service). Risk-based targeting also targets the lost causes and the sleeping dogs, and spends unnecessarily on the sure things – the benefit of the campaign may therefore be smaller than expected, or even negative.</p>
+<div id="fig-uplift-quadrants" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-uplift-quadrants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/14-uplift.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;14.3: The four groups of customers from the point of view of a retention campaign. The campaign pays off only for the persuadables; for the sleeping dogs it does harm. For any customer only one of the two possible outcomes can ever be observed."><img src="../figures/build/14-uplift.svg" class="img-fluid figure-img" style="width:75.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uplift-quadrants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.3: The four groups of customers from the point of view of a retention campaign. The campaign pays off only for the persuadables; for the sleeping dogs it does harm. For any customer only one of the two possible outcomes can ever be observed.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-randomised-experiment" class="level3" data-number="14.5.2">
+<h3 data-number="14.5.2" class="anchored" data-anchor-id="the-randomised-experiment"><span class="header-section-number">14.5.2</span> The randomised experiment</h3>
+<p>For a given customer we can never observe at the same time what happens with and without the campaign – this is the fundamental problem of causal inference. The <strong>randomised controlled trial</strong> (in the online world, the A/B test) <span class="citation" data-cites="kohavi2020">(<a href="../references.html#ref-kohavi2020" role="doc-biblioref">Kohavi et al., 2020</a>)</span> resolves it by randomly assigning customers to a treated (<span class="math inline">\(T = 1\)</span>) and a control (<span class="math inline">\(T = 0\)</span>) group; the two groups then have the same distribution in every other respect, and the difference of their outcomes estimates the average treatment effect (ATE) of the campaign:</p>
+<p><span id="eq-ate"><span class="math display">\[
+\hat\tau = \bar y_{T=1} - \bar y_{T=0},\qquad
+\mathrm{SE}(\hat\tau) = \sqrt{\frac{\hat p_1(1 - \hat p_1)}{n_1} + \frac{\hat p_0(1 - \hat p_0)}{n_0}} ,
+\tag{14.5}\]</span></span></p>
+<p>where for a binary outcome <span class="math inline">\(\hat p_1\)</span> and <span class="math inline">\(\hat p_0\)</span> are the outcome rates of the two groups, and <span class="math inline">\(n_1\)</span> and <span class="math inline">\(n_0\)</span> are the group sizes.</p>
+</section>
+<section id="uplift-models" class="level3" data-number="14.5.3">
+<h3 data-number="14.5.3" class="anchored" data-anchor-id="uplift-models"><span class="header-section-number">14.5.3</span> Uplift models</h3>
+<p>An <strong>uplift model</strong> estimates the individual (conditional) effect from the characteristics of the customers <span class="citation" data-cites="gutierrez2017 devriendt2018">(<a href="../references.html#ref-devriendt2018" role="doc-biblioref">Devriendt et al., 2018</a>; <a href="../references.html#ref-gutierrez2017" role="doc-biblioref">Gutierrez &amp; Gérardy, 2017</a>)</span>:</p>
+<p><span id="eq-uplift"><span class="math display">\[
+\tau(\mathbf{x}) = P(Y = 1\mid\mathbf{x}, T = 0) - P(Y = 1\mid\mathbf{x}, T = 1) ,
+\tag{14.6}\]</span></span></p>
+<p>where <span class="math inline">\(Y = 1\)</span> denotes churn, so a positive <span class="math inline">\(\tau(\mathbf{x})\)</span> is the probability of churn prevented by the campaign. The simplest is the <strong>two-model approach</strong> (T-learner) <span class="citation" data-cites="kunzel2019">(<a href="../references.html#ref-kunzel2019" role="doc-biblioref">Künzel et al., 2019</a>)</span>: separate classifiers are trained on the data of the treated and of the control group, and the difference of the estimated probabilities is the uplift. An uplift model cannot be evaluated in the usual way, prediction by prediction, since the individual effect is not observable. Instead, customers are ranked by the estimated uplift, and for the top of the list the difference between the outcomes of the treated and the control group is computed; the <strong>Qini curve</strong> shows this cumulative incremental effect as a function of the targeted fraction.</p>
+</section>
+</section>
+<section id="sec-customer-analytics-ethics" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="sec-customer-analytics-ethics"><span class="header-section-number">14.6</span> Legal and ethical framework</h2>
+<p>Customer analytics works with personal data, so it is directly affected by the principles of the GDPR <span class="citation" data-cites="gdpr2016">(<a href="../references.html#ref-gdpr2016" role="doc-biblioref">Európai Parlament és Tanács, 2016</a>)</span> (<a href="01-introduction.html" class="quarto-xref"><span>Chapter 1</span></a>). Under the principles of <strong>purpose limitation</strong> and <strong>data minimisation</strong>, only the data necessary for the stated purpose may be collected and used. Classifying customers by RFM, CLV or churn score is <strong>profiling</strong>, about which the customer has to be informed, and against decisions based solely on automated processing that significantly affect them (Article 22) customers have the right to request human intervention. Discrimination by customer value – for example different prices or levels of service – also raises ethical questions: the model may reproduce past inequalities, and features correlated with protected attributes (place of residence, device type) may lead to indirect discrimination <span class="citation" data-cites="barocas2023">(<a href="../references.html#ref-barocas2023" role="doc-biblioref">Barocas et al., 2023</a>)</span>. In practice, therefore, model development has to be documented, the impact of decisions monitored by group, and the approach communicated transparently to customers.</p>
+</section>
+<section id="sec-customer-analytics-practice" class="level2" data-number="14.7">
+<h2 data-number="14.7" class="anchored" data-anchor-id="sec-customer-analytics-practice"><span class="header-section-number">14.7</span> Practice: the value and retention of PannonShop customers</h2>
+<section id="rfm-scores" class="level3" data-number="14.7.1">
+<h3 data-number="14.7.1" class="anchored" data-anchor-id="rfm-scores"><span class="header-section-number">14.7.1</span> RFM scores</h3>
+<div class="case-business">
+<p>The PannonShop marketing team asks for simple, communicable customer segments as of 1 July 2025. Let us form the RFM scores on the basis of quintiles.</p>
+</div>
+<div id="cell-fig-rfm-heatmap" class="cell" data-fig-height="3.8" data-fig-width="5.4" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table(ref_date<span class="op">=</span><span class="st">"2025-07-01"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>rfm <span class="op">=</span> pd.DataFrame(index<span class="op">=</span>customers.index)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"R"</span>] <span class="op">=</span> pd.qcut(customers.R_days.rank(method<span class="op">=</span><span class="st">"first"</span>), <span class="dv">5</span>, labels<span class="op">=</span>[<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>]).astype(<span class="bu">int</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"F"</span>] <span class="op">=</span> pd.qcut(customers.F_invoices.rank(method<span class="op">=</span><span class="st">"first"</span>), <span class="dv">5</span>, labels<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>]).astype(<span class="bu">int</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"M"</span>] <span class="op">=</span> pd.qcut(customers.M_value.rank(method<span class="op">=</span><span class="st">"first"</span>), <span class="dv">5</span>, labels<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>]).astype(<span class="bu">int</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> customers.M_value.groupby([rfm.R, rfm.F]).mean().unstack() <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>count <span class="op">=</span> rfm.groupby([<span class="st">"R"</span>, <span class="st">"F"</span>]).size().unstack()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(grid.loc[::<span class="op">-</span><span class="dv">1</span>].to_numpy(), cmap<span class="op">=</span><span class="st">"Blues"</span>, aspect<span class="op">=</span><span class="st">"auto"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">5</span>), grid.columns)<span class="op">;</span> ax.set_yticks(<span class="bu">range</span>(<span class="dv">5</span>), grid.index[::<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"F score"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"R score"</span>)<span class="op">;</span> ax.grid(<span class="va">False</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, r_ <span class="kw">in</span> <span class="bu">enumerate</span>(grid.index[::<span class="op">-</span><span class="dv">1</span>]):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, f_ <span class="kw">in</span> <span class="bu">enumerate</span>(grid.columns):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> count.loc[r_, f_] <span class="cf">if</span> f_ <span class="kw">in</span> count.columns <span class="kw">and</span> r_ <span class="kw">in</span> count.index <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f"</span><span class="sc">{</span><span class="dv">0</span> <span class="cf">if</span> pd<span class="sc">.</span>isna(n) <span class="cf">else</span> <span class="bu">int</span>(n)<span class="sc">}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">"white"</span> <span class="cf">if</span> grid.loc[r_, f_] <span class="op">&gt;</span> grid.to_numpy()[<span class="op">~</span>np.isnan(grid.to_numpy())].mean() <span class="op">*</span> <span class="fl">1.6</span> <span class="cf">else</span> <span class="st">"#1F2933"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">"average value [thousand HUF]"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-rfm-heatmap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rfm-heatmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="14-customer-analytics_files/figure-html/fig-rfm-heatmap-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;14.4: Average purchase value of customers (thousand HUF) by R and F score (5 = most recent and most frequent purchase, respectively). The cell labels give the number of customers."><img src="14-customer-analytics_files/figure-html/fig-rfm-heatmap-output-1.png" width="677" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rfm-heatmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.4: Average purchase value of customers (thousand HUF) by R and F score (5 = most recent and most frequent purchase, respectively). The cell labels give the number of customers.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="28c39e01" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rfm_segment(s):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.R <span class="op">&gt;=</span> <span class="dv">4</span> <span class="kw">and</span> s.F <span class="op">&gt;=</span> <span class="dv">4</span>: <span class="cf">return</span> <span class="st">"champion"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.R <span class="op">&gt;=</span> <span class="dv">3</span> <span class="kw">and</span> s.F <span class="op">&gt;=</span> <span class="dv">3</span>: <span class="cf">return</span> <span class="st">"faithful"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.R <span class="op">&lt;=</span> <span class="dv">2</span> <span class="kw">and</span> s.F <span class="op">&gt;=</span> <span class="dv">4</span>: <span class="cf">return</span> <span class="st">"at risk"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.R <span class="op">&gt;=</span> <span class="dv">4</span> <span class="kw">and</span> s.F <span class="op">&lt;=</span> <span class="dv">2</span>: <span class="cf">return</span> <span class="st">"new or occasional"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.R <span class="op">&lt;=</span> <span class="dv">2</span> <span class="kw">and</span> s.F <span class="op">&lt;=</span> <span class="dv">2</span>: <span class="cf">return</span> <span class="st">"dormant"</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">"average"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>rfm[<span class="st">"segment"</span>] <span class="op">=</span> rfm.<span class="bu">apply</span>(rfm_segment, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>true_type <span class="op">=</span> rfm.index.<span class="bu">map</span>(dm.load_shop().truth[<span class="st">"segment"</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>pd.crosstab(rfm.segment, true_type, margins<span class="op">=</span><span class="va">True</span>, margins_name<span class="op">=</span><span class="st">"total"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">col_0</th>
+<th data-quarto-table-cell-role="th">bargain hunter</th>
+<th data-quarto-table-cell-role="th">churning</th>
+<th data-quarto-table-cell-role="th">loyal</th>
+<th data-quarto-table-cell-role="th">occasional</th>
+<th data-quarto-table-cell-role="th">reseller</th>
+<th data-quarto-table-cell-role="th">total</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">segment</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">at risk</th>
+<td>65</td>
+<td>29</td>
+<td>30</td>
+<td>9</td>
+<td>7</td>
+<td>140</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">average</th>
+<td>100</td>
+<td>68</td>
+<td>23</td>
+<td>162</td>
+<td>8</td>
+<td>361</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">champion</th>
+<td>81</td>
+<td>15</td>
+<td>405</td>
+<td>15</td>
+<td>65</td>
+<td>581</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dormant</th>
+<td>105</td>
+<td>134</td>
+<td>16</td>
+<td>301</td>
+<td>7</td>
+<td>563</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">faithful</th>
+<td>154</td>
+<td>29</td>
+<td>129</td>
+<td>96</td>
+<td>36</td>
+<td>444</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">new or occasional</th>
+<td>28</td>
+<td>20</td>
+<td>25</td>
+<td>90</td>
+<td>13</td>
+<td>176</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">total</th>
+<td>533</td>
+<td>295</td>
+<td>628</td>
+<td>673</td>
+<td>136</td>
+<td>2265</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>The RFM segments reflect the simulated “true” customer types well: loyal customers dominate among the champions, bargain hunters and loyal customers among the faithful, and occasional and churning customers among the dormant. The “at risk” segment – customers who used to purchase frequently but have not purchased for a long time, many of them bargain hunters – could be the obvious target group of a retention campaign; whether it really is, we examine at the end of the chapter with the uplift model.</p>
+</div>
+</section>
+<section id="customer-lifetime-value-with-the-bgnbd-and-the-gammagamma-model" class="level3" data-number="14.7.2">
+<h3 data-number="14.7.2" class="anchored" data-anchor-id="customer-lifetime-value-with-the-bgnbd-and-the-gammagamma-model"><span class="header-section-number">14.7.2</span> Customer lifetime value with the BG/NBD and the gamma–gamma model</h3>
+<p>The model is fitted on the calibration period from 1 January 2024 to 30 June 2025 and checked on the second half of 2025. Purchases within one day are merged into a single transaction, and time is measured in weeks.</p>
+<div id="495bf31d" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> gammaln, betaln, hyp2f1</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tx <span class="op">=</span> dm.shop_clean()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tx <span class="op">=</span> tx[tx.CustomerID.notna()]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> (tx.assign(day<span class="op">=</span>tx.InvoiceDate.dt.normalize())</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>           .groupby([<span class="st">"CustomerID"</span>, <span class="st">"day"</span>]).Value.<span class="bu">sum</span>().reset_index())</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>cal_end, hold_end <span class="op">=</span> pd.Timestamp(<span class="st">"2025-07-01"</span>), pd.Timestamp(<span class="st">"2026-01-01"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>cal <span class="op">=</span> daily[daily.day <span class="op">&lt;</span> cal_end]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>hold <span class="op">=</span> daily[(daily.day <span class="op">&gt;=</span> cal_end) <span class="op">&amp;</span> (daily.day <span class="op">&lt;</span> hold_end)]</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> cal.groupby(<span class="st">"CustomerID"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> pd.DataFrame({<span class="st">"x"</span>: g.size() <span class="op">-</span> <span class="dv">1</span>, <span class="st">"first"</span>: g.day.<span class="bu">min</span>(), <span class="st">"last"</span>: g.day.<span class="bu">max</span>(), <span class="st">"z_mean"</span>: g.Value.mean()})</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"t_x"</span>] <span class="op">=</span> (d[<span class="st">"last"</span>] <span class="op">-</span> d[<span class="st">"first"</span>]).dt.days <span class="op">/</span> <span class="dv">7</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"T"</span>] <span class="op">=</span> (cal_end <span class="op">-</span> d[<span class="st">"first"</span>]).dt.days <span class="op">/</span> <span class="dv">7</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"y_hold"</span>] <span class="op">=</span> hold.groupby(<span class="st">"CustomerID"</span>).size().reindex(d.index).fillna(<span class="dv">0</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>x, t_x, T <span class="op">=</span> d.x.to_numpy(), d.t_x.to_numpy(), d[<span class="st">"T"</span>].to_numpy()</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bgnbd_negloglik(log_par):</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    r, alpha, a, b <span class="op">=</span> np.exp(log_par)                    <span class="co"># logarithmic parametrisation: positivity</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    A1 <span class="op">=</span> gammaln(r <span class="op">+</span> x) <span class="op">-</span> gammaln(r) <span class="op">+</span> r <span class="op">*</span> np.log(alpha)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    A2 <span class="op">=</span> betaln(a, b <span class="op">+</span> x) <span class="op">-</span> betaln(a, b)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    A3 <span class="op">=</span> <span class="op">-</span>(r <span class="op">+</span> x) <span class="op">*</span> np.log(alpha <span class="op">+</span> T)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    A4 <span class="op">=</span> np.where(x <span class="op">&gt;</span> <span class="dv">0</span>, np.log(a) <span class="op">-</span> np.log(np.maximum(b <span class="op">+</span> x <span class="op">-</span> <span class="dv">1</span>, <span class="fl">1e-12</span>)) <span class="op">-</span> (r <span class="op">+</span> x) <span class="op">*</span> np.log(alpha <span class="op">+</span> t_x), <span class="op">-</span>np.inf)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>np.<span class="bu">sum</span>(A1 <span class="op">+</span> A2 <span class="op">+</span> np.logaddexp(A3, A4))      <span class="co"># the log-likelihood of (-@eq-bg-nbd)</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> minimize(bgnbd_negloglik, np.zeros(<span class="dv">4</span>), method<span class="op">=</span><span class="st">"Nelder-Mead"</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>               options<span class="op">=</span>{<span class="st">"maxiter"</span>: <span class="dv">5000</span>, <span class="st">"xatol"</span>: <span class="fl">1e-6</span>, <span class="st">"fatol"</span>: <span class="fl">1e-6</span>})</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>r, alpha, a, b <span class="op">=</span> np.exp(fit.x)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"r = </span><span class="sc">{</span>r<span class="sc">:.3f}</span><span class="ss">, α = </span><span class="sc">{</span>alpha<span class="sc">:.2f}</span><span class="ss">, a = </span><span class="sc">{</span>a<span class="sc">:.3f}</span><span class="ss">, b = </span><span class="sc">{</span>b<span class="sc">:.2f}</span><span class="ss">  (converged: </span><span class="sc">{</span>fit<span class="sc">.</span>success<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"mean weekly purchase intensity of an active customer: r/α = </span><span class="sc">{</span>r <span class="op">/</span> alpha<span class="sc">:.3f}</span><span class="ss">; "</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"expected dropout probability per purchase: a/(a+b) = </span><span class="sc">{</span>a <span class="op">/</span> (a <span class="op">+</span> b)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>r = 1.070, α = 12.13, a = 4.402, b = 68.44  (converged: True)
+mean weekly purchase intensity of an active customer: r/α = 0.088; expected dropout probability per purchase: a/(a+b) = 0.060</code></pre>
+</div>
+</div>
+<div id="84c81c98" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> p_alive(x, t_x, T):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> (x <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">*</span> a <span class="op">/</span> (b <span class="op">+</span> x <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> (x <span class="op">==</span> <span class="dv">0</span>)) <span class="op">*</span> ((alpha <span class="op">+</span> T) <span class="op">/</span> (alpha <span class="op">+</span> t_x)) <span class="op">**</span> (r <span class="op">+</span> x))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> expected_purchases(t, x, t_x, T):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Expected number of purchases in the next t weeks (Fader, Hardie and Lee, 2005)."""</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    hyp <span class="op">=</span> hyp2f1(r <span class="op">+</span> x, b <span class="op">+</span> x, a <span class="op">+</span> b <span class="op">+</span> x <span class="op">-</span> <span class="dv">1</span>, t <span class="op">/</span> (alpha <span class="op">+</span> T <span class="op">+</span> t))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    numerator <span class="op">=</span> (a <span class="op">+</span> b <span class="op">+</span> x <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> (a <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> ((alpha <span class="op">+</span> T) <span class="op">/</span> (alpha <span class="op">+</span> T <span class="op">+</span> t)) <span class="op">**</span> (r <span class="op">+</span> x) <span class="op">*</span> hyp)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> numerator <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> (x <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">*</span> a <span class="op">/</span> (b <span class="op">+</span> x <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> (x <span class="op">==</span> <span class="dv">0</span>)) <span class="op">*</span> ((alpha <span class="op">+</span> T) <span class="op">/</span> (alpha <span class="op">+</span> t_x)) <span class="op">**</span> (r <span class="op">+</span> x))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> (hold_end <span class="op">-</span> cal_end).days <span class="op">/</span> <span class="dv">7</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"p_alive"</span>] <span class="op">=</span> p_alive(x, t_x, T)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"y_pred"</span>] <span class="op">=</span> expected_purchases(H, x, t_x, T)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"y_naive"</span>] <span class="op">=</span> (d.x <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> d[<span class="st">"T"</span>] <span class="op">*</span> H                   <span class="co"># projecting the past average frequency</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"purchases in the second half-year: actual </span><span class="sc">{</span>d<span class="sc">.</span>y_hold<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0f}</span><span class="ss">, BG/NBD </span><span class="sc">{</span>d<span class="sc">.</span>y_pred<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0f}</span><span class="ss">, naive </span><span class="sc">{</span>d<span class="sc">.</span>y_naive<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0f}</span><span class="ss">"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"mean absolute error per customer: BG/NBD </span><span class="sc">{</span>np<span class="sc">.</span>mean(np.<span class="bu">abs</span>(d.y_hold <span class="op">-</span> d.y_pred))<span class="sc">:.2f}</span><span class="ss">, "</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"naive </span><span class="sc">{</span>np<span class="sc">.</span>mean(np.<span class="bu">abs</span>(d.y_hold <span class="op">-</span> d.y_naive))<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>purchases in the second half-year: actual 3656, BG/NBD 3179, naive 6094
+mean absolute error per customer: BG/NBD 1.26, naive 1.76</code></pre>
+</div>
+</div>
+<div id="cell-fig-bg-nbd-check" class="cell" data-fig-height="3" data-fig-width="5.4" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>grp <span class="op">=</span> d.groupby(d.x.clip(upper<span class="op">=</span><span class="dv">8</span>)).agg(actual<span class="op">=</span>(<span class="st">"y_hold"</span>, <span class="st">"mean"</span>), predicted<span class="op">=</span>(<span class="st">"y_pred"</span>, <span class="st">"mean"</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ax.plot(grp.index, grp.actual, <span class="st">"o-"</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], label<span class="op">=</span><span class="st">"actual"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>ax.plot(grp.index, grp.predicted, <span class="st">"s--"</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], label<span class="op">=</span><span class="st">"BG/NBD"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(grp.index, [<span class="bu">str</span>(i) <span class="cf">for</span> i <span class="kw">in</span> grp.index[:<span class="op">-</span><span class="dv">1</span>]] <span class="op">+</span> [<span class="st">"8+"</span>])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"repeat purchases in the calibration period ($x$)"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"purchases in the 2nd half-year"</span>)<span class="op">;</span> ax.legend()</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-bg-nbd-check" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bg-nbd-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="14-customer-analytics_files/figure-html/fig-bg-nbd-check-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;14.5: Checking the BG/NBD model: the expected and the actually observed average number of purchases in the second half-year, grouped by the number of repeat purchases in the calibration period."><img src="14-customer-analytics_files/figure-html/fig-bg-nbd-check-output-1.png" width="693" height="406" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bg-nbd-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.5: Checking the BG/NBD model: the expected and the actually observed average number of purchases in the second half-year, grouped by the number of repeat purchases in the calibration period.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>The model ranks the customers well and is much more accurate per customer than a simple projection of past frequency, but in aggregate it underestimates the purchases of the second half-year. The reason lies in one of the model’s basic assumptions: BG/NBD assumes a purchase intensity that is constant over time, whereas the second half-year contains the whole year-end seasonal peak, which the calibration period averages over a year and a half – and sales also grew in the meantime. To handle seasonality and growth, the model can be extended with time-varying intensity or covariates; the strength of the simple version lies in <em>ranking</em> customers.</p>
+</div>
+<p>Finally, we estimate the purchase value with the gamma–gamma model, and then the one-year customer lifetime value as the product of the two (with a 30% margin, without discounting):</p>
+<div id="2a33ffa5" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>n_tr, z <span class="op">=</span> (d.x <span class="op">+</span> <span class="dv">1</span>).to_numpy(), d.z_mean.to_numpy()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of frequency and average value: </span><span class="sc">{</span>np<span class="sc">.</span>corrcoef(n_tr, z)[<span class="dv">0</span>, <span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gg_negloglik(log_par):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    p, q, gamma <span class="op">=</span> np.exp(log_par)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    ll <span class="op">=</span> (gammaln(p <span class="op">*</span> n_tr <span class="op">+</span> q) <span class="op">-</span> gammaln(p <span class="op">*</span> n_tr) <span class="op">-</span> gammaln(q) <span class="op">+</span> q <span class="op">*</span> np.log(gamma)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>          <span class="op">+</span> (p <span class="op">*</span> n_tr <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> np.log(z) <span class="op">+</span> p <span class="op">*</span> n_tr <span class="op">*</span> np.log(n_tr) <span class="op">-</span> (p <span class="op">*</span> n_tr <span class="op">+</span> q) <span class="op">*</span> np.log(gamma <span class="op">+</span> n_tr <span class="op">*</span> z))</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>ll.<span class="bu">sum</span>()</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>gg <span class="op">=</span> minimize(gg_negloglik, np.log([<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">1e4</span>]), method<span class="op">=</span><span class="st">"Nelder-Mead"</span>, options<span class="op">=</span>{<span class="st">"maxiter"</span>: <span class="dv">5000</span>})</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>p_, q_, gamma_ <span class="op">=</span> np.exp(gg.x)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"z_expected"</span>] <span class="op">=</span> (gamma_ <span class="op">+</span> n_tr <span class="op">*</span> z) <span class="op">*</span> p_ <span class="op">/</span> (p_ <span class="op">*</span> n_tr <span class="op">+</span> q_ <span class="op">-</span> <span class="dv">1</span>)       <span class="co"># (-@eq-gamma-gamma)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"CLV_12m"</span>] <span class="op">=</span> expected_purchases(<span class="dv">52</span>, x, t_x, T) <span class="op">*</span> d.z_expected <span class="op">*</span> <span class="fl">0.30</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"type"</span>] <span class="op">=</span> d.index.<span class="bu">map</span>(dm.load_shop().truth[<span class="st">"segment"</span>])</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>(d.groupby(<span class="st">"type"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>   .agg(customers<span class="op">=</span>(<span class="st">"x"</span>, <span class="st">"size"</span>), p_alive<span class="op">=</span>(<span class="st">"p_alive"</span>, <span class="st">"mean"</span>), CLV_median<span class="op">=</span>(<span class="st">"CLV_12m"</span>, <span class="st">"median"</span>),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>        CLV_total<span class="op">=</span>(<span class="st">"CLV_12m"</span>, <span class="st">"sum"</span>))</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>   .assign(CLV_share<span class="op">=</span><span class="kw">lambda</span> t: t.CLV_total <span class="op">/</span> t.CLV_total.<span class="bu">sum</span>())</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>   .drop(columns<span class="op">=</span><span class="st">"CLV_total"</span>).<span class="bu">round</span>({<span class="st">"p_alive"</span>: <span class="dv">2</span>, <span class="st">"CLV_median"</span>: <span class="dv">0</span>, <span class="st">"CLV_share"</span>: <span class="dv">3</span>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>correlation of frequency and average value: 0.045</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">customers</th>
+<th data-quarto-table-cell-role="th">p_alive</th>
+<th data-quarto-table-cell-role="th">CLV_median</th>
+<th data-quarto-table-cell-role="th">CLV_share</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">type</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">bargain hunter</th>
+<td>533</td>
+<td>0.75</td>
+<td>59843.0</td>
+<td>0.174</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">churning</th>
+<td>295</td>
+<td>0.74</td>
+<td>14473.0</td>
+<td>0.025</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">loyal</th>
+<td>628</td>
+<td>0.78</td>
+<td>59469.0</td>
+<td>0.179</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">occasional</th>
+<td>673</td>
+<td>0.88</td>
+<td>19244.0</td>
+<td>0.068</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">reseller</th>
+<td>136</td>
+<td>0.81</td>
+<td>798112.0</td>
+<td>0.554</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>Frequency and average purchase value are practically independent, so the assumption of the gamma–gamma model holds. Customer value is very unevenly distributed: resellers make up a small fraction of customers yet contribute a substantial part of the expected value, and the median value of loyal customers and bargain hunters is several times that of occasional and churning customers. This distribution determines how much it is worth spending on retaining each customer group.</p>
+</div>
+</section>
+<section id="recommendations-for-the-second-half-year" class="level3" data-number="14.7.3">
+<h3 data-number="14.7.3" class="anchored" data-anchor-id="recommendations-for-the-second-half-year"><span class="header-section-number">14.7.3</span> Recommendations for the second half-year</h3>
+<div class="case-business">
+<p>Which products not yet purchased by the customer should we recommend? We learn from the purchases of the calibration period and measure whether at least one of the products that customers bought for the first time in the second half-year appears on the five-item recommendation list (top-5 hit rate). We compare three methods: the popularity recommender, and item-based and user-based (50 neighbours) collaborative filtering.</p>
+</div>
+<div id="c37d0b1a" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> sparse</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> normalize</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>cal_tx, hold_tx <span class="op">=</span> tx[tx.InvoiceDate <span class="op">&lt;</span> cal_end], tx[(tx.InvoiceDate <span class="op">&gt;=</span> cal_end) <span class="op">&amp;</span> (tx.InvoiceDate <span class="op">&lt;</span> hold_end)]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>cust_idx <span class="op">=</span> {c: i <span class="cf">for</span> i, c <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">sorted</span>(cal_tx.CustomerID.unique()))}</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>products <span class="op">=</span> <span class="bu">sorted</span>(tx.StockCode.unique())<span class="op">;</span> prod_idx <span class="op">=</span> {p: j <span class="cf">for</span> j, p <span class="kw">in</span> <span class="bu">enumerate</span>(products)}</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> sparse.csr_matrix((np.ones(<span class="bu">len</span>(cal_tx)), (cal_tx.CustomerID.<span class="bu">map</span>(cust_idx), cal_tx.StockCode.<span class="bu">map</span>(prod_idx))),</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                      shape<span class="op">=</span>(<span class="bu">len</span>(cust_idx), <span class="bu">len</span>(products)))</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> (R <span class="op">&gt;</span> <span class="dv">0</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>Rs <span class="op">=</span> R.toarray()</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>popularity <span class="op">=</span> Rs.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>Rn <span class="op">=</span> normalize(R, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>S_item <span class="op">=</span> (Rn.T <span class="op">@</span> Rn).toarray()<span class="op">;</span> np.fill_diagonal(S_item, <span class="dv">0</span>)         <span class="co"># product–product cosine</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>Un <span class="op">=</span> normalize(Rs)                                                   <span class="co"># customer vectors normalised to unit length</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> user_based(u, k<span class="op">=</span><span class="dv">50</span>):</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    sim <span class="op">=</span> Un <span class="op">@</span> (u <span class="op">/</span> np.linalg.norm(u))</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    neighbours <span class="op">=</span> np.argsort(<span class="op">-</span>sim)[<span class="dv">1</span>:k <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sim[neighbours] <span class="op">@</span> Rs[neighbours]</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>methods <span class="op">=</span> {<span class="st">"popularity"</span>: <span class="kw">lambda</span> u: popularity,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>           <span class="st">"item-based CF"</span>: <span class="kw">lambda</span> u: S_item <span class="op">@</span> u,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>           <span class="st">"user-based CF (k = 50)"</span>: user_based}</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>later <span class="op">=</span> hold_tx.groupby(<span class="st">"CustomerID"</span>).StockCode.<span class="bu">apply</span>(<span class="bu">set</span>)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>hits <span class="op">=</span> {name: [] <span class="cf">for</span> name <span class="kw">in</span> methods}</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> <span class="bu">sorted</span>(<span class="bu">set</span>(cust_idx) <span class="op">&amp;</span> <span class="bu">set</span>(later.index)):</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> Rs[cust_idx[c]]</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    new <span class="op">=</span> {prod_idx[p] <span class="cf">for</span> p <span class="kw">in</span> later[c]} <span class="op">-</span> <span class="bu">set</span>(np.flatnonzero(u))</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> new:</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, f <span class="kw">in</span> methods.items():</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>        score <span class="op">=</span> f(u).astype(<span class="bu">float</span>)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>        score[u <span class="op">&gt;</span> <span class="dv">0</span>] <span class="op">=</span> <span class="op">-</span>np.inf                                       <span class="co"># recommend only new products</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>        hits[name].append(<span class="bu">len</span>(<span class="bu">set</span>(np.argsort(<span class="op">-</span>score)[:<span class="dv">5</span>]) <span class="op">&amp;</span> new) <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>pd.Series({name: np.mean(v) <span class="cf">for</span> name, v <span class="kw">in</span> hits.items()}, name<span class="op">=</span><span class="ss">f"top-5 hit rate (</span><span class="sc">{</span><span class="bu">len</span>(hits[<span class="st">'popularity'</span>])<span class="sc">}</span><span class="ss"> customers)"</span>).<span class="bu">round</span>(<span class="dv">3</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">top-5 hit rate (1121 customers)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">popularity</th>
+<td>0.709</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">item-based CF</th>
+<td>0.675</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">user-based CF (k = 50)</th>
+<td>0.782</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>The popularity recommender is a strong baseline: out of sixty products, the most popular ones hit the next purchase for many customers. The simple, summing item-based filter does not even reach it – for customers who buy many products the similarities of the frequent products add up, and the list is biased towards popular products. User-based filtering, on the other hand, beats the popularity recommender: in the simulation, customers with similar purchase patterns belong to the same customer type, and their characteristic product categories also predict the next purchase. The lesson is general: the accuracy of a recommender system must always be measured against a popularity baseline, and the details of the scoring rule (normalisation, number of neighbours) substantially affect the result.</p>
+</div>
+</section>
+<section id="retention-campaign-experiment-and-uplift-model" class="level3" data-number="14.7.4">
+<h3 data-number="14.7.4" class="anchored" data-anchor-id="retention-campaign-experiment-and-uplift-model"><span class="header-section-number">14.7.4</span> Retention campaign: experiment and uplift model</h3>
+<div class="case-business">
+<p>On 1 July 2025 PannonShop launches a retention campaign (a personalised coupon) and – in line with good practice – first tests it in a randomised experiment: half of the customers, chosen at random, receive the coupon. Here the experiment is simulated. The effect of the campaign is fixed by customer type: it reduces the churn of bargain hunters by 20, of churning customers by 10 and of occasional customers by 5 percentage points, has no effect on loyal customers, but drives away some of the resellers – who regard the unsolicited coupon offer as spam – increasing their churn probability by 6 percentage points. The analyst, of course, does not know the customer types, only the features and the outcome of the experiment.</p>
+</div>
+<div id="2684de0e" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>churn <span class="op">=</span> dm.churn_table(cutoff<span class="op">=</span><span class="st">"2025-07-01"</span>, horizon_days<span class="op">=</span><span class="dv">183</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ctype <span class="op">=</span> np.asarray(churn.index.<span class="bu">map</span>(dm.load_shop().truth[<span class="st">"segment"</span>]).fillna(<span class="st">"other"</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>effect <span class="op">=</span> {<span class="st">"bargain hunter"</span>: <span class="op">-</span><span class="fl">0.20</span>, <span class="st">"churning"</span>: <span class="op">-</span><span class="fl">0.10</span>, <span class="st">"occasional"</span>: <span class="op">-</span><span class="fl">0.05</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>          <span class="st">"loyal"</span>: <span class="fl">0.0</span>, <span class="st">"reseller"</span>: <span class="fl">0.06</span>, <span class="st">"other"</span>: <span class="fl">0.0</span>}</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>treated <span class="op">=</span> rng.random(<span class="bu">len</span>(churn)) <span class="op">&lt;</span> <span class="fl">0.5</span>                <span class="co"># random assignment</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>Y0 <span class="op">=</span> churn.churned.to_numpy().astype(<span class="bu">int</span>)             <span class="co"># outcome without the campaign</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> pd.Series(Y0).groupby(ctype).mean()</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> np.array([effect[t] <span class="cf">for</span> t <span class="kw">in</span> ctype])<span class="op">;</span> p_t <span class="op">=</span> np.array([base[t] <span class="cf">for</span> t <span class="kw">in</span> ctype])</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> rng.random(<span class="bu">len</span>(churn))</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>Y1 <span class="op">=</span> Y0.copy()                                        <span class="co"># outcome with the campaign</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>Y1[(tau <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (Y0 <span class="op">==</span> <span class="dv">1</span>) <span class="op">&amp;</span> (u <span class="op">&lt;</span> <span class="op">-</span>tau <span class="op">/</span> np.maximum(p_t, <span class="fl">1e-9</span>))] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>Y1[(tau <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (Y0 <span class="op">==</span> <span class="dv">0</span>) <span class="op">&amp;</span> (u <span class="op">&lt;</span> tau <span class="op">/</span> np.maximum(<span class="dv">1</span> <span class="op">-</span> p_t, <span class="fl">1e-9</span>))] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> np.where(treated, Y1, Y0)                         <span class="co"># only this is observable</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>p1, p0 <span class="op">=</span> Y[treated].mean(), Y[<span class="op">~</span>treated].mean()</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>se <span class="op">=</span> np.sqrt(p1 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p1) <span class="op">/</span> treated.<span class="bu">sum</span>() <span class="op">+</span> p0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p0) <span class="op">/</span> (<span class="op">~</span>treated).<span class="bu">sum</span>())</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"churn: treated </span><span class="sc">{</span>p1<span class="sc">:.3f}</span><span class="ss">, control </span><span class="sc">{</span>p0<span class="sc">:.3f}</span><span class="ss">; estimated effect </span><span class="sc">{</span>p1 <span class="op">-</span> p0<span class="sc">:+.3f}</span><span class="ss"> "</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(95% CI: </span><span class="sc">{</span>p1 <span class="op">-</span> p0 <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> se<span class="sc">:+.3f}</span><span class="ss"> … </span><span class="sc">{</span>p1 <span class="op">-</span> p0 <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> se<span class="sc">:+.3f}</span><span class="ss">); true average effect </span><span class="sc">{</span>np<span class="sc">.</span>mean(Y1 <span class="op">-</span> Y0)<span class="sc">:+.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>churn: treated 0.353, control 0.423; estimated effect -0.070 (95% CI: -0.113 … -0.027); true average effect -0.075</code></pre>
+</div>
+</div>
+<p>According to the experiment, the campaign reduces churn by about seven percentage points on average. But whom should we target if the budget covers only part of the customers? Let us train a two-model uplift model on 60% of the experimental data, evaluate it on the remaining 40%, and compare it with targeting by churn risk.</p>
+<div id="9d6f86d9" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, StandardScaler</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> churn.columns <span class="cf">if</span> c <span class="kw">not</span> <span class="kw">in</span> (<span class="st">"churned"</span>, <span class="st">"avg_interpurchase_days"</span>)]</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> churn[features].astype(<span class="bu">float</span>).to_numpy()</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>).random(<span class="bu">len</span>(X)) <span class="op">&lt;</span> <span class="fl">0.4</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="kw">lambda</span> C<span class="op">=</span><span class="fl">0.5</span>: make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), FunctionTransformer(np.log1p),</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>                                    StandardScaler(), LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, C<span class="op">=</span>C))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>m_control <span class="op">=</span> model().fit(X[<span class="op">~</span>test <span class="op">&amp;</span> <span class="op">~</span>treated], Y[<span class="op">~</span>test <span class="op">&amp;</span> <span class="op">~</span>treated])</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>m_treated <span class="op">=</span> model().fit(X[<span class="op">~</span>test <span class="op">&amp;</span> treated], Y[<span class="op">~</span>test <span class="op">&amp;</span> treated])</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>uplift <span class="op">=</span> m_control.predict_proba(X)[:, <span class="dv">1</span>] <span class="op">-</span> m_treated.predict_proba(X)[:, <span class="dv">1</span>]     <span class="co"># (-@eq-uplift)</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>risk <span class="op">=</span> m_control.predict_proba(X)[:, <span class="dv">1</span>]                                          <span class="co"># risk without the campaign</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co"># In the simulation both potential outcomes are known, so the true benefit of targeting – the number</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co"># of targeted customers retained because of the campaign – can be computed directly.</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>gain <span class="op">=</span> (Y0 <span class="op">-</span> Y1)[test]</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> true_benefit(score):</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> np.argsort(<span class="op">-</span>score[test])</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.cumsum(gain[order])</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>n_test <span class="op">=</span> test.<span class="bu">sum</span>()</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>curves <span class="op">=</span> {<span class="st">"uplift model"</span>: true_benefit(uplift),</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>          <span class="st">"targeting by risk"</span>: true_benefit(risk),</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>          <span class="st">"random targeting"</span>: true_benefit(np.random.default_rng(<span class="dv">5</span>).random(<span class="bu">len</span>(X)))}</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({name: {<span class="ss">f"top </span><span class="sc">{</span><span class="bu">int</span>(f <span class="op">*</span> <span class="dv">100</span>)<span class="sc">}</span><span class="ss">%"</span>: c[<span class="bu">int</span>(f <span class="op">*</span> n_test) <span class="op">-</span> <span class="dv">1</span>] <span class="cf">for</span> f <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>)}</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> name, c <span class="kw">in</span> curves.items()}).T.astype(<span class="bu">int</span>).rename_axis(<span class="st">"additional customers retained (test group)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">top 10%</th>
+<th data-quarto-table-cell-role="th">top 30%</th>
+<th data-quarto-table-cell-role="th">top 50%</th>
+<th data-quarto-table-cell-role="th">top 100%</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">additional customers retained (test group)</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">uplift model</th>
+<td>14</td>
+<td>31</td>
+<td>41</td>
+<td>58</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">targeting by risk</th>
+<td>4</td>
+<td>24</td>
+<td>43</td>
+<td>58</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">random targeting</th>
+<td>2</td>
+<td>16</td>
+<td>29</td>
+<td>58</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="cell-fig-qini" class="cell" data-fig-height="3.4" data-fig-width="5.6" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (name, curve), colour, style <span class="kw">in</span> <span class="bu">zip</span>(curves.items(), [dm.PALETTE[<span class="dv">0</span>], dm.PALETTE[<span class="dv">1</span>], <span class="st">"#6B7785"</span>], [<span class="st">"-"</span>, <span class="st">"-"</span>, <span class="st">"--"</span>]):</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    ax.plot(np.arange(<span class="dv">1</span>, n_test <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> n_test, curve, color<span class="op">=</span>colour, ls<span class="op">=</span>style, lw<span class="op">=</span><span class="fl">1.6</span>, label<span class="op">=</span>name)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"targeted fraction"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"additional customers retained"</span>)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-qini" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-qini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="14-customer-analytics_files/figure-html/fig-qini-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;14.6: The true benefit of the targeting strategies on the test group (based on the potential outcomes known in the simulation): the cumulative number of customers retained because of the campaign as a function of the targeted fraction. The uplift model achieves most of the campaign effect with a smaller fraction of customers."><img src="14-customer-analytics_files/figure-html/fig-qini-output-1.png" width="693" height="406" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.6: The true benefit of the targeting strategies on the test group (based on the potential outcomes known in the simulation): the cumulative number of customers retained because of the campaign as a function of the targeted fraction. The uplift model achieves most of the campaign effect with a smaller fraction of customers.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"customers"</span>: pd.Series(ctype).value_counts(),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">"true effect [percentage points]"</span>: pd.Series({t: <span class="op">-</span><span class="dv">100</span> <span class="op">*</span> h <span class="op">+</span> <span class="fl">0.0</span> <span class="cf">for</span> t, h <span class="kw">in</span> effect.items()}),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>              <span class="st">"estimated uplift [percentage points]"</span>: pd.Series(<span class="dv">100</span> <span class="op">*</span> uplift).groupby(ctype).mean(),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>              <span class="st">"risk without campaign"</span>: pd.Series(risk).groupby(ctype).mean()}).drop(index<span class="op">=</span><span class="st">"other"</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-uplift-by-type" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="12">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-uplift-by-type-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.1: Estimated uplift and churn risk by customer type, compared with the true effect fixed in the simulation.
+</figcaption>
+<div aria-describedby="tbl-uplift-by-type-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">customers</th>
+<th data-quarto-table-cell-role="th">true effect [percentage points]</th>
+<th data-quarto-table-cell-role="th">estimated uplift [percentage points]</th>
+<th data-quarto-table-cell-role="th">risk without campaign</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">bargain hunter</th>
+<td>483</td>
+<td>20.0</td>
+<td>17.39</td>
+<td>0.46</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">churning</th>
+<td>187</td>
+<td>10.0</td>
+<td>7.33</td>
+<td>0.65</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">loyal</th>
+<td>611</td>
+<td>0.0</td>
+<td>1.76</td>
+<td>0.23</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">occasional</th>
+<td>553</td>
+<td>5.0</td>
+<td>13.08</td>
+<td>0.65</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">reseller</th>
+<td>133</td>
+<td>-6.0</td>
+<td>-4.12</td>
+<td>0.12</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="case-business">
+<p>Targeting by risk aims at the customers with the highest churn probability – mainly occasional and churning customers – for whom the coupon has only a small effect; the uplift model, in contrast, puts the bargain hunters first, for whom the campaign really makes a difference. By targeting 30% of the customers the uplift model achieves about half of the total campaign effect, targeting by risk considerably less, though more than random targeting; if, however, half of the customers or more are targeted, the difference disappears – good targeting really matters for campaigns with a small budget. (In practice the potential outcomes are not known; there the benefit of targeting has to be estimated by comparing the treated and the control group of the experiment, with the Qini curve, which involves considerable random fluctuation at this sample size – see the exercises.) The estimated individual effects are noisy – for loyal customers, for example, the model estimates a positive effect although there is none in the simulation – which is a known weakness of the two-model approach: the errors of the two models add up. In practice, therefore, the uplift model must always be validated in a new randomised experiment before it is applied to the whole customer base.</p>
+</div>
+<div class="pe-app"><div class="pe-app-bar"><span>Customer lifetime value calculator: retention rate, margin, discount rate</span><a href="../apps/clv.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/clv.html" style="height:520px" loading="lazy" title="Customer lifetime value calculator: retention rate, margin, discount rate"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/14-customer-analytics.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 14 – customer analytics</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/14-customer-analytics.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-customer-analytics-summary" class="level2" data-number="14.8">
+<h2 data-number="14.8" class="anchored" data-anchor-id="sec-customer-analytics-summary"><span class="header-section-number">14.8</span> Summary</h2>
+<ul>
+<li>The tasks of customer analytics are linked to the stages of the customer lifecycle; their common yardstick is customer lifetime value.</li>
+<li>RFM analysis gives a simple, communicable segmentation, but it is a snapshot.</li>
+<li>In a non-contractual relationship the BG/NBD model estimates the probability that a customer is still active and how many times they will purchase; the gamma–gamma model estimates the value of the purchases. Together they give the forecast of customer lifetime value.</li>
+<li>Recommender systems learn from the shared purchase patterns of customers; the popularity recommender is a strong baseline.</li>
+<li>The causal effect of campaigns has to be measured with a randomised experiment; for targeting, the individual effect of the campaign (uplift) has to be estimated instead of the churn risk.</li>
+<li>Customer analytics is profiling: the principles of the GDPR and ethical considerations (transparency, fairness) are part of the methodology.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>How does a contractual customer relationship differ from a non-contractual one, and why is a probabilistic model needed to estimate customer lifetime value in the latter?</li>
+<li>What do the parameters of the BG/NBD model mean, and what kind of heterogeneity do they describe?</li>
+<li>Why does the probability of a customer’s inactivity grow faster according to <a href="#eq-p-alive" class="quarto-xref">Equation&nbsp;<span>14.3</span></a> if the customer used to purchase frequently?</li>
+<li>What does shrinkage mean in the gamma–gamma model, and when is it strong?</li>
+<li>Why should a retention campaign not target the customers with the highest churn risk?</li>
+<li>Why can an uplift model not be evaluated prediction by prediction, and what does the Qini curve show?</li>
+<li>What GDPR obligations are associated with scoring customers?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Retention rate.</strong> The monthly margin per customer of a subscription service is 3,000 HUF, the monthly retention rate is 0.9 and the monthly discount rate is 1%. What is the customer lifetime value over an infinite horizon? How does it change if the retention rate increases to 0.92?</li>
+<li><strong>Probability of being active.</strong> Plot the BG/NBD probability <span class="math inline">\(P(\text{active})\)</span> as a function of the inactive time <span class="math inline">\(T - t_x\)</span> for <span class="math inline">\(x = 1, 5, 15\)</span> repeat purchases. Interpret the result.</li>
+<li><strong>Seasonality.</strong> Fit the BG/NBD model with a calibration period ending on 31 December 2024, and check it on the following half-year. How much does the error of the aggregate forecast change?</li>
+<li><strong>Recommender.</strong> Examine the hit rate of user-based filtering as a function of the number of neighbours (<span class="math inline">\(k = 10, 25, 50, 100, 200\)</span>). Build a hybrid recommender that weights the popularity and the user-based scores.</li>
+<li><strong>Qini curve.</strong> Compute the Qini curve on the test group – for the top of the list, the difference between the churn rates of the control and the treated group multiplied by the number of treated customers – and compare it with the true benefit curve. How large is the random fluctuation? (Hint: repeat the random assignment of the experiment with several random seeds.)</li>
+<li><strong>Campaign profit.</strong> Suppose that a retained customer brings a margin of 20,000 HUF and the coupon costs 1,500 HUF. Plot the profit of the campaign as a function of the targeted fraction for the uplift model and for targeting by risk. What is the optimal fraction?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>On the strategic framework of CRM <span class="citation" data-cites="payne2005">Payne &amp; Frow (<a href="../references.html#ref-payne2005" role="doc-biblioref">2005</a>)</span> and <span class="citation" data-cites="kumar2018">Kumar &amp; Reinartz (<a href="../references.html#ref-kumar2018" role="doc-biblioref">2018</a>)</span>, and on the applications of data mining methods in CRM the review of <span class="citation" data-cites="ngai2009">Ngai et al. (<a href="../references.html#ref-ngai2009" role="doc-biblioref">2009</a>)</span> are recommended. An overview of customer lifetime value modelling is given by <span class="citation" data-cites="gupta2006">Gupta et al. (<a href="../references.html#ref-gupta2006" role="doc-biblioref">2006</a>)</span>; the founding papers of BTYD models are <span class="citation" data-cites="schmittlein1987">Schmittlein et al. (<a href="../references.html#ref-schmittlein1987" role="doc-biblioref">1987</a>)</span>, <span class="citation" data-cites="fader2005">Fader et al. (<a href="../references.html#ref-fader2005" role="doc-biblioref">2005a</a>)</span> and <span class="citation" data-cites="fader2005jmr">Fader et al. (<a href="../references.html#ref-fader2005jmr" role="doc-biblioref">2005b</a>)</span>. On recommender systems the textbook of <span class="citation" data-cites="aggarwal2016rec">Aggarwal (<a href="../references.html#ref-aggarwal2016rec" role="doc-biblioref">2016</a>)</span>, on online experiments the book of <span class="citation" data-cites="kohavi2020">Kohavi et al. (<a href="../references.html#ref-kohavi2020" role="doc-biblioref">2020</a>)</span>, and on uplift modelling the reviews of <span class="citation" data-cites="gutierrez2017">Gutierrez &amp; Gérardy (<a href="../references.html#ref-gutierrez2017" role="doc-biblioref">2017</a>)</span> and <span class="citation" data-cites="devriendt2018">Devriendt et al. (<a href="../references.html#ref-devriendt2018" role="doc-biblioref">2018</a>)</span> are recommended.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-aggarwal2016rec" class="csl-entry" role="listitem">
+Aggarwal, C. C. (2016). <em>Recommender systems: The textbook</em>. Springer. <a href="https://doi.org/10.1007/978-3-319-29659-3">https://doi.org/10.1007/978-3-319-29659-3</a>
+</div>
+<div id="ref-barocas2023" class="csl-entry" role="listitem">
+Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). <em>Fairness and machine learning: Limitations and opportunities</em>. MIT Press.
+</div>
+<div id="ref-devriendt2018" class="csl-entry" role="listitem">
+Devriendt, F., Moldovan, D., &amp; Verbeke, W. (2018). A literature survey and experimental evaluation of the state-of-the-art in uplift modeling: A stepping stone toward the development of prescriptive analytics. <em>Big Data</em>, <em>6</em>(1), 13–41. <a href="https://doi.org/10.1089/big.2017.0104">https://doi.org/10.1089/big.2017.0104</a>
+</div>
+<div id="ref-gdpr2016" class="csl-entry" role="listitem">
+Európai Parlament és Tanács. (2016). <em>Az európai parlament és a tanács (EU) 2016/679 rendelete (2016. Április 27.) a természetes személyeknek a személyes adatok kezelése tekintetében történő védelméről és az ilyen adatok szabad áramlásáról (általános adatvédelmi rendelet)</em>. Az Európai Unió Hivatalos Lapja, L 119, 2016.5.4., 1–88. o.
+</div>
+<div id="ref-fader2005" class="csl-entry" role="listitem">
+Fader, P. S., Hardie, B. G. S., &amp; Lee, K. L. (2005a). <span>‘Counting your customers’</span> the easy way: An alternative to the <span>Pareto/NBD</span> model. <em>Marketing Science</em>, <em>24</em>(2), 275–284.
+</div>
+<div id="ref-fader2005jmr" class="csl-entry" role="listitem">
+Fader, P. S., Hardie, B. G. S., &amp; Lee, K. L. (2005b). <span>RFM</span> and <span>CLV</span>: Using iso-value curves for customer base analysis. <em>Journal of Marketing Research</em>, <em>42</em>(4), 415–430. <a href="https://doi.org/10.1509/jmkr.2005.42.4.415">https://doi.org/10.1509/jmkr.2005.42.4.415</a>
+</div>
+<div id="ref-gupta2006" class="csl-entry" role="listitem">
+Gupta, S., Hanssens, D., Hardie, B., Kahn, W., Kumar, V., Lin, N., Ravishanker, N., &amp; Sriram, S. (2006). Modeling customer lifetime value. <em>Journal of Service Research</em>, <em>9</em>(2), 139–155.
+</div>
+<div id="ref-gutierrez2017" class="csl-entry" role="listitem">
+Gutierrez, P., &amp; Gérardy, J.-Y. (2017). Causal inference and uplift modelling: A review of the literature. <em>Proceedings of the 3rd International Conference on Predictive Applications and APIs, Proceedings of Machine Learning Research</em>, <em>67</em>, 1–13.
+</div>
+<div id="ref-herlocker2004" class="csl-entry" role="listitem">
+Herlocker, J. L., Konstan, J. A., Terveen, L. G., &amp; Riedl, J. T. (2004). Evaluating collaborative filtering recommender systems. <em>ACM Transactions on Information Systems</em>, <em>22</em>(1), 5–53. <a href="https://doi.org/10.1145/963770.963772">https://doi.org/10.1145/963770.963772</a>
+</div>
+<div id="ref-hughes1994" class="csl-entry" role="listitem">
+Hughes, A. M. (1994). <em>Strategic database marketing</em>. Probus.
+</div>
+<div id="ref-kohavi2020" class="csl-entry" role="listitem">
+Kohavi, R., Tang, D., &amp; Xu, Y. (2020). <em>Trustworthy online controlled experiments: A practical guide to <span>A/B</span> testing</em>. Cambridge University Press.
+</div>
+<div id="ref-koren2009" class="csl-entry" role="listitem">
+Koren, Y., Bell, R., &amp; Volinsky, C. (2009). Matrix factorization techniques for recommender systems. <em>Computer</em>, <em>42</em>(8), 30–37. <a href="https://doi.org/10.1109/MC.2009.263">https://doi.org/10.1109/MC.2009.263</a>
+</div>
+<div id="ref-kumar2018" class="csl-entry" role="listitem">
+Kumar, V., &amp; Reinartz, W. (2018). <em>Customer relationship management: Concept, strategy, and tools</em> (3rd edn). Springer.
+</div>
+<div id="ref-kunzel2019" class="csl-entry" role="listitem">
+Künzel, S. R., Sekhon, J. S., Bickel, P. J., &amp; Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. <em>Proceedings of the National Academy of Sciences</em>, <em>116</em>(10), 4156–4165. <a href="https://doi.org/10.1073/pnas.1804597116">https://doi.org/10.1073/pnas.1804597116</a>
+</div>
+<div id="ref-linden2003" class="csl-entry" role="listitem">
+Linden, G., Smith, B., &amp; York, J. (2003). Amazon.com recommendations: Item-to-item collaborative filtering. <em>IEEE Internet Computing</em>, <em>7</em>(1), 76–80. <a href="https://doi.org/10.1109/MIC.2003.1167344">https://doi.org/10.1109/MIC.2003.1167344</a>
+</div>
+<div id="ref-ngai2009" class="csl-entry" role="listitem">
+Ngai, E. W. T., Xiu, L., &amp; Chau, D. C. K. (2009). Application of data mining techniques in customer relationship management: A literature review and classification. <em>Expert Systems with Applications</em>, <em>36</em>(2), 2592–2602.
+</div>
+<div id="ref-payne2005" class="csl-entry" role="listitem">
+Payne, A., &amp; Frow, P. (2005). A strategic framework for customer relationship management. <em>Journal of Marketing</em>, <em>69</em>(4), 167–176.
+</div>
+<div id="ref-sarwar2001" class="csl-entry" role="listitem">
+Sarwar, B., Karypis, G., Konstan, J., &amp; Riedl, J. (2001). Item-based collaborative filtering recommendation algorithms. <em>Proceedings of the 10th International Conference on World Wide Web</em>, 285–295. <a href="https://doi.org/10.1145/371920.372071">https://doi.org/10.1145/371920.372071</a>
+</div>
+<div id="ref-schmittlein1987" class="csl-entry" role="listitem">
+Schmittlein, D. C., Morrison, D. G., &amp; Colombo, R. (1987). Counting your customers: Who are they and what will they do next? <em>Management Science</em>, <em>33</em>(1), 1–24. <a href="https://doi.org/10.1287/mnsc.33.1.1">https://doi.org/10.1287/mnsc.33.1.1</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/13-text-mining.html" class="pagination-link" aria-label="Text Mining">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/15-process-analytics.html" class="pagination-link" aria-label="Industrial process analytics">
+        <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/14-customer-analytics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/14-customer-analytics.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

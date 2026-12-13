@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polynomial regression and ridge regularisation</title><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<header><h1>Polynomial regression and ridge regularisation</h1><p>How model complexity, regularisation and overfitting are related, shown on training and test data.</p></header>
+<main>
+<div class="controls">
+  <label>Degree of the polynomial <span class="val" id="deg-v"></span></label><input type="range" id="deg" min="1" max="15" value="3">
+  <label>Ridge parameter: log₁₀ λ <span class="val" id="lam-v"></span></label><input type="range" id="lam" min="-8" max="2" step="0.25" value="-8">
+  <label>Number of training points <span class="val" id="n-v"></span></label><input type="range" id="n" min="8" max="80" value="15">
+  <label>Noise standard deviation <span class="val" id="sd-v"></span></label><input type="range" id="sd" min="0.05" max="0.8" step="0.05" value="0.25">
+  <button id="gen">New sample</button>
+  <div class="stat" id="st"></div>
+  <div class="note">The true function is sin(2πx) (dashed line). At high degrees the model also follows the noise of the training points: the training error falls while the test error rises. The ridge penalty (λ‖w‖²) reduces overfitting.</div>
+</div>
+<div class="panel"><svg id="s" width="560" height="380" viewBox="0 0 560 380"></svg></div>
+</main>
+<script>
+const svg = document.getElementById("s"); let tr = [], te = [], seed = 3; const f = x => Math.sin(2 * Math.PI * x);
+function gen() { const r = PE.rng(seed++), n = PE.v("n"), sd = PE.v("sd"); tr = Array.from({ length: n }, () => { const x = r(); return [x, f(x) + sd * PE.normal(r)]; });
+  te = Array.from({ length: 200 }, () => { const x = r(); return [x, f(x) + sd * PE.normal(r)]; }); fit(); }
+function solve(A, b) { const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[p][i])) p = k; [M[i], M[p]] = [M[p], M[i]];
+    for (let k = i + 1; k < n; k++) { const c = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= c * M[i][j]; } }
+  const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; } return x; }
+function fit() { const d = PE.v("deg"), lam = 10 ** PE.v("lam"), phi = x => Array.from({ length: d + 1 }, (_, j) => (2 * x - 1) ** j);
+  const P = tr.map(p => phi(p[0])), A = Array.from({ length: d + 1 }, (_, i) => Array.from({ length: d + 1 }, (_, j) => P.reduce((s, r) => s + r[i] * r[j], 0) + (i === j && i > 0 ? lam * tr.length : 0)));
+  const b = Array.from({ length: d + 1 }, (_, i) => P.reduce((s, r, k) => s + r[i] * tr[k][1], 0)), w = solve(A, b), pred = x => phi(x).reduce((s, v, j) => s + v * w[j], 0);
+  const rmse = D => Math.sqrt(D.reduce((s, p) => s + (p[1] - pred(p[0])) ** 2, 0) / D.length);
+  PE.clear(svg); const Ax = PE.axes(svg, [0, 1], [-2, 2], { xlab: "x", ylab: "y" }); const g = []; for (let x = 0; x <= 1.0001; x += 0.004) g.push([x, Math.max(-2.5, Math.min(2.5, pred(x)))]);
+  const t = []; for (let x = 0; x <= 1.0001; x += 0.01) t.push([x, f(x)]);
+  PE.el("path", { d: PE.path(t, Ax.x, Ax.y), fill: "none", stroke: PE.muted, "stroke-dasharray": "5 4", "stroke-width": 1.5 }, svg);
+  te.forEach(p => PE.el("circle", { cx: Ax.x(p[0]), cy: Ax.y(p[1]), r: 1.8, fill: "#b9c4cf" }, svg));
+  PE.el("path", { d: PE.path(g, Ax.x, Ax.y), fill: "none", stroke: PE.pal[0], "stroke-width": 2.2 }, svg);
+  tr.forEach(p => PE.el("circle", { cx: Ax.x(p[0]), cy: Ax.y(p[1]), r: 4, fill: PE.pal[1], stroke: "#fff" }, svg));
+  document.getElementById("st").innerHTML = `Training RMSE: <b>${PE.fmt(rmse(tr), 3)}</b><br>Test RMSE: <b>${PE.fmt(rmse(te), 3)}</b><br>Number of parameters: <b>${d + 1}</b><br>‖w‖₂ = <b>${PE.fmt(Math.hypot(...w.slice(1)), 2)}</b>`; }
+PE.bind("deg", fit); PE.bind("lam", fit, v => v <= -8 ? "0 (none)" : PE.fmt(v, 2)); PE.bind("n", gen); PE.bind("sd", gen, v => PE.fmt(v));
+document.getElementById("gen").onclick = gen; gen();
+</script></body></html>

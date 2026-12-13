@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>15&nbsp; Industrial process analytics – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../references.html" rel="next">
+<link href="../chapters/14-customer-analytics.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="15&nbsp; Industrial process analytics – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="15&nbsp; Industrial process analytics – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-process-analytics" class="quarto-section-identifier"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-industrial-data" id="toc-sec-industrial-data" class="nav-link active" data-scroll-target="#sec-industrial-data"><span class="header-section-number">15.1</span> Characteristics of industrial data</a></li>
+  <li><a href="#sec-soft-sensors" id="toc-sec-soft-sensors" class="nav-link" data-scroll-target="#sec-soft-sensors"><span class="header-section-number">15.2</span> Soft sensors</a></li>
+  <li><a href="#sec-multimode-monitoring" id="toc-sec-multimode-monitoring" class="nav-link" data-scroll-target="#sec-multimode-monitoring"><span class="header-section-number">15.3</span> Monitoring processes with multiple operating modes</a></li>
+  <li><a href="#sec-fault-diagnosis" id="toc-sec-fault-diagnosis" class="nav-link" data-scroll-target="#sec-fault-diagnosis"><span class="header-section-number">15.4</span> Fault diagnosis</a></li>
+  <li><a href="#sec-alarm-management" id="toc-sec-alarm-management" class="nav-link" data-scroll-target="#sec-alarm-management"><span class="header-section-number">15.5</span> Alarm management</a></li>
+  <li><a href="#sec-predictive-maintenance" id="toc-sec-predictive-maintenance" class="nav-link" data-scroll-target="#sec-predictive-maintenance"><span class="header-section-number">15.6</span> Predictive maintenance</a></li>
+  <li><a href="#sec-process-practice" id="toc-sec-process-practice" class="nav-link" data-scroll-target="#sec-process-practice"><span class="header-section-number">15.7</span> Practice: the process analytics system of the Pannon Plant</a>
+  <ul class="collapse">
+  <li><a href="#a-soft-sensor-for-the-product-concentration" id="toc-a-soft-sensor-for-the-product-concentration" class="nav-link" data-scroll-target="#a-soft-sensor-for-the-product-concentration"><span class="header-section-number">15.7.1</span> A soft sensor for the product concentration</a></li>
+  <li><a href="#global-or-mode-wise-monitoring-model" id="toc-global-or-mode-wise-monitoring-model" class="nav-link" data-scroll-target="#global-or-mode-wise-monitoring-model"><span class="header-section-number">15.7.2</span> Global or mode-wise monitoring model?</a></li>
+  <li><a href="#evaluating-the-alarm-system" id="toc-evaluating-the-alarm-system" class="nav-link" data-scroll-target="#evaluating-the-alarm-system"><span class="header-section-number">15.7.3</span> Evaluating the alarm system</a></li>
+  <li><a href="#health-indicator-and-remaining-time-for-cooling-jacket-fouling" id="toc-health-indicator-and-remaining-time-for-cooling-jacket-fouling" class="nav-link" data-scroll-target="#health-indicator-and-remaining-time-for-cooling-jacket-fouling"><span class="header-section-number">15.7.4</span> Health indicator and remaining time for cooling-jacket fouling</a></li>
+  </ul></li>
+  <li><a href="#sec-model-operation" id="toc-sec-model-operation" class="nav-link" data-scroll-target="#sec-model-operation"><span class="header-section-number">15.8</span> Operating models in production</a></li>
+  <li><a href="#sec-process-summary" id="toc-sec-process-summary" class="nav-link" data-scroll-target="#sec-process-summary"><span class="header-section-number">15.9</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/15-process-analytics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/15-process-analytics.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Industrial processes – chemical reactors, power plants, production lines – are among the most data-rich systems there are: thousands of sensors measure them at a resolution of seconds or minutes, with records going back decades. Following the business applications of <a href="14-customer-analytics.html" class="quarto-xref"><span>Chapter 14</span></a>, this chapter closes the engineering thread: it brings together the methods tried out on the Pannon Plant data in earlier chapters – regression, classification, anomaly detection, time series, text mining – as the building blocks of an industrial process analytics system. We work through the characteristics of industrial data, soft sensors, the monitoring of processes with multiple operating modes, fault diagnosis, alarm management and predictive maintenance, and finally the questions of operating the models in production.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to design and evaluate a soft sensor and use its residual for diagnostic purposes; judge when it is worth building a separate monitoring model for each operating mode; evaluate an alarm system with the standard indicators; build a data-driven health indicator and estimate the remaining time; and understand the conditions under which data-driven models can be operated in industry over the long term.</p>
+</div>
+<section id="sec-industrial-data" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="sec-industrial-data"><span class="header-section-number">15.1</span> Characteristics of industrial data</h2>
+<p>Industrial data arise at different levels of the enterprise information system hierarchy (<a href="#fig-process-architecture" class="quarto-xref">Figure&nbsp;<span>15.1</span></a>). The ISA-95 (IEC 62264) model <span class="citation" data-cites="iec62264">(<a href="../references.html#ref-iec62264" role="doc-biblioref">IEC, 2013</a>)</span> describes these levels from sensors and actuators through process control (DCS, PLC, SCADA) and manufacturing operations management (MES, laboratory information management system) up to enterprise resource planning (ERP). For data analysis the most important source is the <strong>process historian</strong>, which stores the measured signals with time stamps in compressed form, complemented by laboratory results, alarm and event logs, maintenance tickets and the production schedule.</p>
+<div id="fig-process-architecture" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-process-architecture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/15-architecture.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;15.1: Sources of industrial data at the ISA-95 levels and the main applications of process analytics. The results of the analyses return to the operators and to maintenance as decision support."><img src="../figures/build/15-architecture.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-process-architecture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15.1: Sources of industrial data at the ISA-95 levels and the main applications of process analytics. The results of the analyses return to the operators and to maintenance as decision support.
+</figcaption>
+</figure>
+</div>
+<p>A few characteristics distinguish industrial data from business data <span class="citation" data-cites="qin2014 ge2013">(<a href="../references.html#ref-ge2013" role="doc-biblioref">Ge et al., 2013</a>; <a href="../references.html#ref-qin2014" role="doc-biblioref">Qin, 2014</a>)</span>:</p>
+<ul>
+<li><strong>Dynamics and autocorrelation</strong>: the signals follow continuous physical processes, with dead times and inertia; the samples are not independent (<a href="12-time-series.html" class="quarto-xref"><span>Chapter 12</span></a>).</li>
+<li><strong>Different sampling rates</strong>: online measurements are available every minute, laboratory results only every few hours and with a delay.</li>
+<li><strong>Feedback control</strong>: controllers mask disturbances – the controlled variable stays at its setpoint, and the disturbance appears in the manipulated variable or in other variables. This is why, in the case of the sensor drift, we saw that the faulty measurement itself barely deviates.</li>
+<li><strong>Multiple operating modes</strong>: grade changes, load changes, start-ups and shutdowns create different relationships.</li>
+<li><strong>Slow changes</strong>: equipment wear, fouling, catalyst ageing and the seasons mean that even “normal” operation changes over time.</li>
+<li><strong>Few labelled faults</strong>: faults are rare and diverse, and data from fault-free operation dominate (<a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>).</li>
+</ul>
+<p>These characteristics explain why process knowledge is so valuable in industrial analysis: features and grey-box models built on physical relationships consistently gave better results in earlier chapters than purely data-driven approaches. The concept of the <strong>digital twin</strong> <span class="citation" data-cites="tao2019">(<a href="../references.html#ref-tao2019" role="doc-biblioref">Tao et al., 2019</a>)</span> takes this idea to its full extent: a continuously updated, data-calibrated model of the physical system that can be used for monitoring, forecasting and optimisation alike.</p>
+</section>
+<section id="sec-soft-sensors" class="level2" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="sec-soft-sensors"><span class="header-section-number">15.2</span> Soft sensors</h2>
+<p>A <strong>soft sensor</strong> (inferential sensor) is a model that estimates a variable that is difficult, expensive, infrequent or slow to measure – typically a quality attribute determined in the laboratory – from continuously measured variables <span class="citation" data-cites="fortuna2007 kadlec2009">(<a href="../references.html#ref-fortuna2007" role="doc-biblioref">Fortuna et al., 2007</a>; <a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>)</span>. Its applications include filling the gaps between laboratory values (and thus faster quality control), checking or replacing a physical instrument, and “what-if” analyses (<a href="#fig-soft-sensor" class="quarto-xref">Figure&nbsp;<span>15.2</span></a>).</p>
+<div id="fig-soft-sensor" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-soft-sensor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/15-soft-sensor.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;15.2: The role of the soft sensor between data with different sampling rates. Instead of the infrequent and delayed laboratory results, the model provides a continuous estimate from the online measurements."><img src="../figures/build/15-soft-sensor.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-sensor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15.2: The role of the soft sensor between data with different sampling rates. Instead of the infrequent and delayed laboratory results, the model provides a continuous estimate from the online measurements.
+</figcaption>
+</figure>
+</div>
+<p>The model of a soft sensor may be based on first principles (physical), data-driven, or a grey-box model combining the two (<a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>). Among data-driven models, the most widespread in the chemical industry is <strong>partial least squares</strong> (PLS) regression <span class="citation" data-cites="wold2001">(<a href="../references.html#ref-wold2001" role="doc-biblioref">Wold et al., 2001</a>)</span>. Like PCA, PLS describes many strongly correlated inputs with a few latent variables, but it chooses the latent directions not by maximising the variance of the inputs but by maximising their covariance with the output:</p>
+<p><span id="eq-pls"><span class="math display">\[
+\mathbf{w}_1 = \arg\max_{\lVert\mathbf{w}\rVert = 1}\operatorname{cov}(\mathbf{X}\mathbf{w},\, \mathbf{y})^2 ,
+\tag{15.1}\]</span></span></p>
+<p>then removes the part explained by the first latent variable from the inputs and the output, and determines the further directions in the same way. The number of latent variables is chosen by cross-validation. PLS handles collinearity (like ridge regression), and its latent variables can also be interpreted in process monitoring.</p>
+<p>In developing a soft sensor, <em>maintaining</em> the model is at least as important as its initial accuracy <span class="citation" data-cites="kadlec2009">(<a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>)</span>. Slow changes in the process (fouling, catalyst ageing, new raw material) degrade the model’s accuracy, so the model must be updated regularly – with a moving window, recursive estimation or a bias correction adjusted to the new laboratory results. The difference between the laboratory result and the estimate is meanwhile a valuable diagnostic signal: if it suddenly grows, it points to the model losing its validity or to a measurement fault.</p>
+</section>
+<section id="sec-multimode-monitoring" class="level2" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="sec-multimode-monitoring"><span class="header-section-number">15.3</span> Monitoring processes with multiple operating modes</h2>
+<p>The PCA-based monitoring of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> assumes a single “normal” operation that is constant in time. For processes operating with several products, load levels or season-dependent conditions, this assumption is violated. The possible strategies <span class="citation" data-cites="ge2013">(<a href="../references.html#ref-ge2013" role="doc-biblioref">Ge et al., 2013</a>)</span> are: (1) a single global model that treats the differences between operating modes as “normal” too – this is simple but reduces sensitivity; (2) a separate (local) model for each mode, identifying the mode from the production schedule or by clustering (for example with the Gaussian mixture model of <a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>); (3) mode-wise centring and scaling before a common model; (4) adaptive models that track slow changes by recursive updating <span class="citation" data-cites="li2000">(<a href="../references.html#ref-li2000" role="doc-biblioref">Li et al., 2000</a>)</span>. Local models are in principle more sensitive, but each mode requires sufficient and representative normal data – if a mode has been observed in only one season, the model will give false alarms in the other.</p>
+</section>
+<section id="sec-fault-diagnosis" class="level2" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="sec-fault-diagnosis"><span class="header-section-number">15.4</span> Fault diagnosis</h2>
+<p>Anomaly detection tells us <em>that</em> something is wrong; <strong>fault diagnosis</strong> tells us <em>what</em> is wrong and <em>where</em>. <span class="citation" data-cites="venkatasubramanian2003">Venkatasubramanian et al. (<a href="../references.html#ref-venkatasubramanian2003" role="doc-biblioref">2003</a>)</span> sorts the methods into three groups: quantitative model-based (analysis of residuals between the measurements and a physical model, analytical redundancy), qualitative model-based (causal graphs, fault trees, expert systems) and process-history-based (data-driven) methods. The book has given examples of all three types: the pressure residual in <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a> was analytical redundancy, the alarm sequences in <a href="06-association-rules.html" class="quarto-xref"><span>Chapter 6</span></a> helped uncover cause-and-effect chains, and the supervised classifier and the contribution plot provided data-driven diagnosis.</p>
+<p>In practice, diagnosis means comparing several sources of information: the alarm and contribution plot of the data-driven monitoring, the order of the conventional alarms, the operators’ log entries (<a href="13-text-mining.html" class="quarto-xref"><span>Chapter 13</span></a>) and the maintenance history together give the full picture. Data mining does not replace the expert here; it directs the expert’s attention to the relevant signals.</p>
+</section>
+<section id="sec-alarm-management" class="level2" data-number="15.5">
+<h2 data-number="15.5" class="anchored" data-anchor-id="sec-alarm-management"><span class="header-section-number">15.5</span> Alarm management</h2>
+<p>The alarms of process control systems are the operator’s primary source of information about abnormal situations. A poorly designed alarm system, however, can do more harm than good: too many unnecessary, repeated alarms distract attention, and during an upset an “alarm flood” can leave the operator unable to act <span class="citation" data-cites="wang2016">(<a href="../references.html#ref-wang2016" role="doc-biblioref">Wang et al., 2016</a>)</span>. The alarm management standards – ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> – govern the entire life cycle of the alarm system (philosophy, identification, rationalisation, design, implementation, operation, monitoring, review) and provide measurable performance indicators. According to EEMUA 191, an operator should receive on average no more than a few alarms per hour (one every 10 minutes is already hard to manage), more than 10 alarms in 10 minutes counts as a flood, and most alarms are caused by a few “bad actors”, which should be reviewed first.</p>
+<p>Data mining supports several steps of alarm management: frequent sequential patterns and association rules reveal redundant alarms that occur together or one after another, which can be grouped or suppressed <span class="citation" data-cites="dorgo2018">(<a href="../references.html#ref-dorgo2018" role="doc-biblioref">Dorgo &amp; Abonyi, 2018</a>)</span>; chattering alarms – switching on and off many times within a short period – can be identified with simple statistics; and data-driven monitoring can be compared with conventional, limit-based alarms.</p>
+</section>
+<section id="sec-predictive-maintenance" class="level2" data-number="15.6">
+<h2 data-number="15.6" class="anchored" data-anchor-id="sec-predictive-maintenance"><span class="header-section-number">15.6</span> Predictive maintenance</h2>
+<p>Maintenance strategies have evolved from <strong>reactive</strong> maintenance (repair after failure) and <strong>preventive</strong> maintenance (at fixed intervals) towards <strong>condition-based</strong> and <strong>predictive</strong> maintenance <span class="citation" data-cites="jardine2006">(<a href="../references.html#ref-jardine2006" role="doc-biblioref">Jardine et al., 2006</a>)</span>. The latter track the actual condition of the equipment with a <strong>health indicator</strong> calculated from measurements, and schedule the intervention when the indicator – or its forecast – reaches a threshold (<a href="#fig-maintenance" class="quarto-xref">Figure&nbsp;<span>15.3</span></a>). Estimating the <strong>remaining useful life</strong> (RUL) is the central task of prognostics <span class="citation" data-cites="lei2018">(<a href="../references.html#ref-lei2018" role="doc-biblioref">Lei et al., 2018</a>)</span>; the estimate is always uncertain, so it is good practice to also give a probabilistic interval.</p>
+<div id="fig-maintenance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-maintenance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/15-maintenance.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicator tracks the degradation of the equipment; extrapolating the current trend (with an uncertainty band) gives the time remaining until the maintenance threshold is reached."><img src="../figures/build/15-maintenance.svg" class="img-fluid figure-img" style="width:80.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-maintenance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicator tracks the degradation of the equipment; extrapolating the current trend (with an uncertainty band) gives the time remaining until the maintenance threshold is reached.
+</figcaption>
+</figure>
+</div>
+<p>The health indicator may be a direct physical quantity (vibration level, temperature), the residual of a model (the deviation of the actual behaviour from the behaviour characteristic of the “fault-free state”) or a multivariate statistic (for example <span class="math inline">\(Q\)</span>). In the Pannon Plant, fouling of the cooling jacket is the typical degradation process: after cleaning, heat transfer deteriorates, the cooling demand grows, and in summer the saturation of cooling causes quality problems. We build the health indicator following the cooling demand model of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>.</p>
+</section>
+<section id="sec-process-practice" class="level2" data-number="15.7">
+<h2 data-number="15.7" class="anchored" data-anchor-id="sec-process-practice"><span class="header-section-number">15.7</span> Practice: the process analytics system of the Pannon Plant</h2>
+<section id="a-soft-sensor-for-the-product-concentration" class="level3" data-number="15.7.1">
+<h3 data-number="15.7.1" class="anchored" data-anchor-id="a-soft-sensor-for-the-product-concentration"><span class="header-section-number">15.7.1</span> A soft sensor for the product concentration</h3>
+<div class="case-engineering">
+<p>The laboratory measures the product concentration every four hours, and the result arrives one to two hours later. Let us build a soft sensor that continuously estimates the concentration from the 10-minute online measurements. We compare four models: PLS tuned by cross-validation, ridge regression, a random forest and the grey-box model of <a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>, which multiplies the feed concentration by the conversion calculated from Arrhenius kinetics.</p>
+</div>
+<div id="f0943629" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cross_decomposition <span class="im">import</span> PLSRegression</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> RidgeCV</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, TimeSeriesSplit</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> r2_score, mean_absolute_error</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datamining.plant <span class="im">import</span> conversion</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> dm.load_plant()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> dm.quality_table()</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>q[<span class="st">"state"</span>] <span class="op">=</span> P.truth[<span class="st">"fault"</span>].reindex(q.time.dt.floor(<span class="st">"10min"</span>)).to_numpy()</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"T_setpoint"</span>, <span class="st">"F_coolant"</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>          <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> (q.time <span class="op">&lt;</span> <span class="st">"2025-07-01"</span>).to_numpy()</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> q.c_product.to_numpy()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"PLS"</span>: GridSearchCV(make_pipeline(StandardScaler(), PLSRegression()),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                        {<span class="st">"plsregression__n_components"</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>]}, cv<span class="op">=</span>TimeSeriesSplit(<span class="dv">5</span>)),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ridge"</span>: make_pipeline(StandardScaler(), RidgeCV(alphas<span class="op">=</span>np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">13</span>))),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"random forest"</span>: RandomForestRegressor(n_estimators<span class="op">=</span><span class="dv">300</span>, min_samples_leaf<span class="op">=</span><span class="dv">3</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>preds <span class="op">=</span> {}</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, m <span class="kw">in</span> models.items():</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    m.fit(q.loc[train, inputs], y[train])</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    preds[name] <span class="op">=</span> np.ravel(m.predict(q[inputs]))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>preds[<span class="st">"grey-box"</span>] <span class="op">=</span> (q.c_feed <span class="op">*</span> conversion(q.T_reactor, q.F_feed)).to_numpy()</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"number of PLS latent variables:"</span>, models[<span class="st">"PLS"</span>].best_params_[<span class="st">"plsregression__n_components"</span>])</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> <span class="op">~</span>train</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> {}</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, p <span class="kw">in</span> preds.items():</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> np.<span class="bu">abs</span>(y <span class="op">-</span> p)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    table[name] <span class="op">=</span> {<span class="st">"R² (2nd half)"</span>: r2_score(y[test], p[test]), <span class="st">"MAE (2nd half)"</span>: err[test].mean()}</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> state <span class="kw">in</span> [<span class="st">"normal"</span>, <span class="st">"sensor_drift"</span>, <span class="st">"feed_disturbance"</span>, <span class="st">"valve_stiction"</span>, <span class="st">"coolant_failure"</span>]:</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        table[name][<span class="ss">f"MAE: </span><span class="sc">{</span>state<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> err[test <span class="op">&amp;</span> (q.state <span class="op">==</span> state).to_numpy()].mean()</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(table).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>number of PLS latent variables: 6</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">R² (2nd half)</th>
+<th data-quarto-table-cell-role="th">MAE (2nd half)</th>
+<th data-quarto-table-cell-role="th">MAE: normal</th>
+<th data-quarto-table-cell-role="th">MAE: sensor_drift</th>
+<th data-quarto-table-cell-role="th">MAE: feed_disturbance</th>
+<th data-quarto-table-cell-role="th">MAE: valve_stiction</th>
+<th data-quarto-table-cell-role="th">MAE: coolant_failure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PLS</th>
+<td>0.9808</td>
+<td>0.0155</td>
+<td>0.0139</td>
+<td>0.0420</td>
+<td>0.0189</td>
+<td>0.0180</td>
+<td>0.0193</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ridge</th>
+<td>0.9828</td>
+<td>0.0151</td>
+<td>0.0139</td>
+<td>0.0340</td>
+<td>0.0189</td>
+<td>0.0181</td>
+<td>0.0204</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">random forest</th>
+<td>0.9754</td>
+<td>0.0175</td>
+<td>0.0154</td>
+<td>0.0451</td>
+<td>0.0521</td>
+<td>0.0177</td>
+<td>0.0359</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">grey-box</th>
+<td>0.9790</td>
+<td>0.0154</td>
+<td>0.0133</td>
+<td>0.0532</td>
+<td>0.0140</td>
+<td>0.0146</td>
+<td>0.0164</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>All four models are accurate (R² ≈ 0.98), and the grey-box model built on physical knowledge is among the best even without any training – this is the value of known kinetics. The random forest is the least accurate, mainly during the feed disturbance, when the feed concentration falls outside the range of the training data. The most interesting feature is the pattern in the last columns: during the sensor drift, the error of <em>every</em> model grows several-fold. The soft sensor computes from the faulty temperature measurement, so its estimate departs from the laboratory result – in other words, the soft sensor’s residual is a sensitive indicator of the instrument fault.</p>
+</div>
+<div id="cell-fig-soft-sensor-drift" class="cell" data-fig-height="2.8" data-fig-width="7.2" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m10 <span class="op">=</span> dm.plant_clean()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m10 <span class="op">=</span> m10[<span class="op">~</span>m10.shutdown].set_index(<span class="st">"time"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>window <span class="op">=</span> m10[<span class="st">"2025-10-24"</span>:<span class="st">"2025-11-05"</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>continuous <span class="op">=</span> np.ravel(models[<span class="st">"PLS"</span>].predict(window[inputs].rolling(<span class="st">"60min"</span>).mean()))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>lab <span class="op">=</span> q[(q.time <span class="op">&gt;=</span> <span class="st">"2025-10-24"</span>) <span class="op">&amp;</span> (q.time <span class="op">&lt;</span> <span class="st">"2025-11-06"</span>)]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>drift <span class="op">=</span> P.truth[<span class="st">"faults"</span>].query(<span class="st">"fault == 'sensor_drift' and start &gt; '2025-10-01'"</span>).iloc[<span class="dv">0</span>]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax.axvspan(drift.start, drift.end, color<span class="op">=</span><span class="st">"#6B7785"</span>, alpha<span class="op">=</span><span class="fl">0.18</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.plot(window.index, continuous, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">"soft sensor (PLS)"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ax.scatter(lab.time, lab.c_product, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], s<span class="op">=</span><span class="dv">16</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"laboratory result"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"product concentration [mol/L]"</span>)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>fig.autofmt_xdate()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-soft-sensor-drift" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-soft-sensor-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results."><img src="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-sensor-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="global-or-mode-wise-monitoring-model" class="level3" data-number="15.7.2">
+<h3 data-number="15.7.2" class="anchored" data-anchor-id="global-or-mode-wise-monitoring-model"><span class="header-section-number">15.7.2</span> Global or mode-wise monitoring model?</h3>
+<div class="case-engineering">
+<p>The Pannon Plant makes three products with different setpoints and feeds. Is it worth building a separate PCA model for each product? Let us compare the global model of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> (with empirical limits and three-sample persistence) with product-wise models and with a common model applied to product-wise centred data.</p>
+</div>
+<div id="8dfa90e9" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> m[<span class="op">~</span>m.shutdown].copy()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"fault"</span>] <span class="op">=</span> P.truth[<span class="st">"fault"</span>].reindex(m.time).to_numpy()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>mi <span class="op">=</span> m.set_index(<span class="st">"time"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>signals <span class="op">=</span> [<span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>, <span class="st">"T_coolant"</span>, <span class="st">"P_reactor"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>           <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>, <span class="st">"T_ambient"</span>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> mi[signals].copy()</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>X[<span class="st">"F_cool_std_1h"</span>] <span class="op">=</span> mi.F_coolant.rolling(<span class="st">"60min"</span>).std()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> X.dropna()</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>state <span class="op">=</span> mi.loc[X.index, <span class="st">"fault"</span>].to_numpy()</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>grade <span class="op">=</span> mi.loc[X.index, <span class="st">"grade"</span>].to_numpy()</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>tr <span class="op">=</span> X.index <span class="op">&lt;</span> <span class="st">"2025-07-01"</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>nt <span class="op">=</span> tr <span class="op">&amp;</span> (state <span class="op">==</span> <span class="st">"normal"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pca_alarm(X_train, X_all, q):</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""PCA monitoring with empirical (99.5%) T² and Q limits; returns a Boolean alarm vector."""</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    sc <span class="op">=</span> StandardScaler().fit(X_train)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    Zt, Z <span class="op">=</span> sc.transform(X_train), sc.transform(X_all)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    pca <span class="op">=</span> PCA(n_components<span class="op">=</span>q).fit(Zt)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> stat(A):</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> pca.transform(A)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (T <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> pca.explained_variance_).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>), ((A <span class="op">-</span> pca.inverse_transform(T)) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    T2t, Qt <span class="op">=</span> stat(Zt)<span class="op">;</span> T2, Q <span class="op">=</span> stat(Z)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (T2 <span class="op">&gt;</span> np.quantile(T2t, <span class="fl">0.995</span>)) <span class="op">|</span> (Q <span class="op">&gt;</span> np.quantile(Qt, <span class="fl">0.995</span>))</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>variants <span class="op">=</span> {<span class="st">"global model"</span>: pca_alarm(X[nt], X, <span class="dv">5</span>)}</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>local <span class="op">=</span> np.zeros(<span class="bu">len</span>(X), <span class="bu">bool</span>)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>centred <span class="op">=</span> X.copy()</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g <span class="kw">in</span> [<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>]:</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> grade <span class="op">==</span> g</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    local[s] <span class="op">=</span> pca_alarm(X[nt <span class="op">&amp;</span> s], X[s], <span class="dv">4</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    centred[s] <span class="op">=</span> (X[s] <span class="op">-</span> X[nt <span class="op">&amp;</span> s].mean()) <span class="op">/</span> X[nt <span class="op">&amp;</span> s].std()</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>variants[<span class="st">"product-wise models"</span>] <span class="op">=</span> local</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>variants[<span class="st">"common model, product-wise centred"</span>] <span class="op">=</span> pca_alarm(centred[nt], centred, <span class="dv">5</span>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {}</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, r <span class="kw">in</span> variants.items():</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    r3 <span class="op">=</span> pd.Series(r, index<span class="op">=</span>X.index).rolling(<span class="dv">3</span>).<span class="bu">sum</span>().eq(<span class="dv">3</span>).to_numpy()</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    results[name] <span class="op">=</span> {<span class="st">"false alarm (2nd half)"</span>: r3[<span class="op">~</span>tr <span class="op">&amp;</span> (state <span class="op">==</span> <span class="st">"normal"</span>)].mean()}</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    results[name].update({f: r3[<span class="op">~</span>tr <span class="op">&amp;</span> (state <span class="op">==</span> f)].mean() <span class="cf">for</span> f <span class="kw">in</span> [<span class="st">"sensor_drift"</span>, <span class="st">"feed_disturbance"</span>, <span class="st">"valve_stiction"</span>, <span class="st">"coolant_failure"</span>]})</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(results).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">false alarm (2nd half)</th>
+<th data-quarto-table-cell-role="th">sensor_drift</th>
+<th data-quarto-table-cell-role="th">feed_disturbance</th>
+<th data-quarto-table-cell-role="th">valve_stiction</th>
+<th data-quarto-table-cell-role="th">coolant_failure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">global model</th>
+<td>0.005</td>
+<td>0.078</td>
+<td>0.993</td>
+<td>0.991</td>
+<td>0.933</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">product-wise models</th>
+<td>0.022</td>
+<td>0.129</td>
+<td>0.167</td>
+<td>0.991</td>
+<td>0.620</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">common model, product-wise centred</th>
+<td>0.015</td>
+<td>0.086</td>
+<td>0.979</td>
+<td>0.991</td>
+<td>0.700</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="13c08eb1" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(pd.Series(grade, name<span class="op">=</span><span class="st">"product"</span>), pd.Series(np.where(tr, <span class="st">"1st half"</span>, <span class="st">"2nd half"</span>), name<span class="op">=</span><span class="st">"period"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">period</th>
+<th data-quarto-table-cell-role="th">1st half</th>
+<th data-quarto-table-cell-role="th">2nd half</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">product</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>8496</td>
+<td>10414</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>7294</td>
+<td>9550</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">C</th>
+<td>10126</td>
+<td>6336</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>At first sight the result is surprising: the product-wise models give more false alarms and recognise the feed disturbance and the coolant failure less well than the global model. The explanation lies in the coverage of the training data. The products ran in different proportions and in different seasons during the year, so the training data of a product-wise model cover the conditions (ambient and coolant temperature, fouling) of only part of the year; the model sees the different conditions of the second half-year as abnormal, and its limits are more uncertain because of the smaller amount of data. The global model has seen all conditions of all products, and its empirical limits also absorb the differences between products. The lesson is not that local models are bad, but that mode-dependent monitoring helps only if the correlation structure of the modes really differs and sufficient, representative normal data are available for each of them; otherwise adaptive models that track slow changes, or the global model, are the better choice.</p>
+</div>
+</section>
+<section id="evaluating-the-alarm-system" class="level3" data-number="15.7.3">
+<h3 data-number="15.7.3" class="anchored" data-anchor-id="evaluating-the-alarm-system"><span class="header-section-number">15.7.3</span> Evaluating the alarm system</h3>
+<div id="50a73010" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>alarms <span class="op">=</span> P.alarms.copy()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>per_10min <span class="op">=</span> alarms.groupby(alarms.time.dt.floor(<span class="st">"10min"</span>)).size()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> alarms.groupby(alarms.time.dt.floor(<span class="st">"1h"</span>)).size()</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>alarms <span class="op">=</span> alarms.sort_values(<span class="st">"time"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>alarms[<span class="st">"since_prev"</span>] <span class="op">=</span> alarms.groupby(<span class="st">"alarm"</span>).time.diff()</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>pd.Series({</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"number of alarms (1 year)"</span>: <span class="bu">len</span>(alarms),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"average alarms / day"</span>: <span class="bu">round</span>(<span class="bu">len</span>(alarms) <span class="op">/</span> <span class="dv">365</span>, <span class="dv">2</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"most alarms in 10 minutes"</span>: <span class="bu">int</span>(per_10min.<span class="bu">max</span>()),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"flood 10-minute windows (≥ 10 alarms)"</span>: <span class="bu">int</span>((per_10min <span class="op">&gt;=</span> <span class="dv">10</span>).<span class="bu">sum</span>()),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"most alarms in one hour"</span>: <span class="bu">int</span>(hourly.<span class="bu">max</span>()),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"share of alarms repeated within 30 minutes"</span>: <span class="bu">round</span>((alarms.since_prev <span class="op">&lt;</span> pd.Timedelta(<span class="st">"30min"</span>)).mean(), <span class="dv">3</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}, name<span class="op">=</span><span class="st">"value"</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">number of alarms (1 year)</th>
+<td>605.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">average alarms / day</th>
+<td>1.66</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">most alarms in 10 minutes</th>
+<td>3.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">flood 10-minute windows (≥ 10 alarms)</th>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">most alarms in one hour</th>
+<td>3.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">share of alarms repeated within 30 minutes</th>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The alarm load stays far below the EEMUA 191 recommendations – the alarm system of the simulated plant is “rationalised”. The more important question is how relevant the alarms are: what fraction of them is related to a real upset, and which upset do they indicate?</p>
+<div class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>events <span class="op">=</span> P.truth[<span class="st">"faults"</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_event(t):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    found <span class="op">=</span> events[(events.start <span class="op">&lt;=</span> t) <span class="op">&amp;</span> (events.end <span class="op">+</span> pd.Timedelta(<span class="st">"2h"</span>) <span class="op">&gt;=</span> t)]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> found.fault.iloc[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(found) <span class="cf">else</span> <span class="st">"none (normal operation)"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>alarms[<span class="st">"event"</span>] <span class="op">=</span> alarms.time.<span class="bu">apply</span>(to_event)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> pd.crosstab(alarms.alarm, alarms.event)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>summary.insert(<span class="dv">0</span>, <span class="st">"total"</span>, summary.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>summary[<span class="st">"share linked to events"</span>] <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> summary[<span class="st">"none (normal operation)"</span>] <span class="op">/</span> summary[<span class="st">"total"</span>]).<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>summary.sort_values(<span class="st">"total"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-alarm-relevance" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alarm-relevance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;15.1: Frequency of the alarm types and the share linked to fault events (the alarm occurred during a fault event or within two hours after it).
+</figcaption>
+<div aria-describedby="tbl-alarm-relevance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">event</th>
+<th data-quarto-table-cell-role="th">total</th>
+<th data-quarto-table-cell-role="th">coolant_failure</th>
+<th data-quarto-table-cell-role="th">feed_disturbance</th>
+<th data-quarto-table-cell-role="th">none (normal operation)</th>
+<th data-quarto-table-cell-role="th">sensor_drift</th>
+<th data-quarto-table-cell-role="th">valve_stiction</th>
+<th data-quarto-table-cell-role="th">share linked to events</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">alarm</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QUALITY_DEVIATION</th>
+<td>189</td>
+<td>2</td>
+<td>25</td>
+<td>138</td>
+<td>19</td>
+<td>5</td>
+<td>0.27</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">COOLANT_OSCILLATION</th>
+<td>103</td>
+<td>13</td>
+<td>2</td>
+<td>78</td>
+<td>8</td>
+<td>2</td>
+<td>0.24</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">COOLING_SATURATED</th>
+<td>92</td>
+<td>5</td>
+<td>0</td>
+<td>79</td>
+<td>8</td>
+<td>0</td>
+<td>0.14</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_HIGH</th>
+<td>73</td>
+<td>5</td>
+<td>0</td>
+<td>65</td>
+<td>2</td>
+<td>1</td>
+<td>0.11</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">COOLANT_HOT</th>
+<td>72</td>
+<td>8</td>
+<td>3</td>
+<td>60</td>
+<td>1</td>
+<td>0</td>
+<td>0.17</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">FEED_CONC_LOW</th>
+<td>43</td>
+<td>0</td>
+<td>2</td>
+<td>40</td>
+<td>1</td>
+<td>0</td>
+<td>0.07</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PRESSURE_HIGH</th>
+<td>26</td>
+<td>0</td>
+<td>0</td>
+<td>24</td>
+<td>1</td>
+<td>1</td>
+<td>0.08</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">FEED_STOPPED</th>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>2</td>
+<td>0</td>
+<td>0.29</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="cb6f31a1" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> first_alarm(e):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> alarms[(alarms.time <span class="op">&gt;=</span> e.start) <span class="op">&amp;</span> (alarms.time <span class="op">&lt;=</span> e.end)]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({<span class="st">"first alarm"</span>: r.alarm.iloc[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(r) <span class="cf">else</span> <span class="st">"—"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"delay [h]"</span>: <span class="bu">round</span>((r.time.iloc[<span class="dv">0</span>] <span class="op">-</span> e.start).total_seconds() <span class="op">/</span> <span class="dv">3600</span>, <span class="dv">1</span>) <span class="cf">if</span> <span class="bu">len</span>(r) <span class="cf">else</span> np.nan})</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>events.join(events.<span class="bu">apply</span>(first_alarm, axis<span class="op">=</span><span class="dv">1</span>))[[<span class="st">"fault"</span>, <span class="st">"start"</span>, <span class="st">"first alarm"</span>, <span class="st">"delay [h]"</span>]] <span class="op">\</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    .query(<span class="st">"start &gt;= '2025-07-01'"</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">fault</th>
+<th data-quarto-table-cell-role="th">start</th>
+<th data-quarto-table-cell-role="th">first alarm</th>
+<th data-quarto-table-cell-role="th">delay [h]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>sensor_drift</td>
+<td>2025-07-10 06:50:00</td>
+<td>COOLING_SATURATED</td>
+<td>0.5</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>coolant_failure</td>
+<td>2025-07-11 02:20:00</td>
+<td>COOLANT_HOT</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>coolant_failure</td>
+<td>2025-07-24 10:20:00</td>
+<td>COOLANT_HOT</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>coolant_failure</td>
+<td>2025-08-05 06:30:00</td>
+<td>COOLANT_HOT</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>coolant_failure</td>
+<td>2025-08-18 15:30:00</td>
+<td>COOLING_SATURATED</td>
+<td>0.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>feed_disturbance</td>
+<td>2025-08-19 06:30:00</td>
+<td>FEED_CONC_LOW</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>coolant_failure</td>
+<td>2025-09-01 16:20:00</td>
+<td>COOLANT_OSCILLATION</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>valve_stiction</td>
+<td>2025-09-23 17:00:00</td>
+<td>COOLANT_OSCILLATION</td>
+<td>0.3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>sensor_drift</td>
+<td>2025-10-28 03:30:00</td>
+<td>COOLANT_OSCILLATION</td>
+<td>7.3</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-engineering">
+<p>The most frequent alarm, the quality deviation (QUALITY_DEVIATION), occurs mostly during normal operation: these are after-the-fact signals arising from the summer saturation of cooling and from fluctuations around the product target, and because of the laboratory delay they arrive hours after the cause. The warming of the coolant, the feed disturbance and the valve stiction are signalled quickly by the limit-based alarms, with a message that matches the nature of the fault. The first alarms during the sensor drift (cooling saturation, coolant flow oscillation), however, are linked to simultaneous, unrelated phenomena and give no hint at all of the cause – the faulty temperature measurement looks “normal” as far as the limits are concerned. Data-driven monitoring (<a href="11-anomaly-detection.html#tbl-detection-delay" class="quarto-xref">Table&nbsp;<span>11.1</span></a>) detected the abrupt faults similarly quickly, and the drifts after 10 and 50 hours respectively, on the basis of the broken correlations. The two systems are therefore complementary: limit-based alarms are simple and easy to understand, while data-driven monitoring also notices when the relationships between variables break down.</p>
+</div>
+</section>
+<section id="health-indicator-and-remaining-time-for-cooling-jacket-fouling" class="level3" data-number="15.7.4">
+<h3 data-number="15.7.4" class="anchored" data-anchor-id="health-indicator-and-remaining-time-for-cooling-jacket-fouling"><span class="header-section-number">15.7.4</span> Health indicator and remaining time for cooling-jacket fouling</h3>
+<div class="case-engineering">
+<p>The cooling jacket is currently cleaned roughly every seven weeks. Let us build a health indicator that estimates the degree of fouling from the operating data, and examine how far in advance we can tell when it will reach a maintenance threshold. The indicator is the relative excess of the cooling demand over the demand characteristic of the <em>clean</em> state: the cooling demand model (second-order polynomial ridge regression) is trained only on the data of the first seven days after each cleaning, so that the model describes the behaviour of the clean cooling jacket.</p>
+</div>
+<div id="c174e696" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>last <span class="op">=</span> m.time.where(m.shutdown).ffill()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"days_since_cleaning"</span>] <span class="op">=</span> ((m.time <span class="op">-</span> last).dt.total_seconds() <span class="op">/</span> <span class="dv">86400</span>).fillna((m.time <span class="op">-</span> m.time.iloc[<span class="dv">0</span>]).dt.total_seconds() <span class="op">/</span> <span class="dv">86400</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> m[<span class="op">~</span>m.shutdown].copy()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"fault"</span>] <span class="op">=</span> P.truth[<span class="st">"fault"</span>].reindex(m.time).to_numpy()</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>feats <span class="op">=</span> [<span class="st">"T_reactor"</span>, <span class="st">"T_setpoint"</span>, <span class="st">"T_coolant"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_feed"</span>, <span class="st">"T_ambient"</span>]</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> (m[m.fault <span class="op">==</span> <span class="st">"normal"</span>].set_index(<span class="st">"time"</span>)[feats <span class="op">+</span> [<span class="st">"F_coolant"</span>, <span class="st">"days_since_cleaning"</span>]]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>     .resample(<span class="st">"1h"</span>).mean().dropna())</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> h.days_since_cleaning <span class="op">&lt;</span> <span class="dv">7</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>model_clean <span class="op">=</span> make_pipeline(StandardScaler(), PolynomialFeatures(<span class="dv">2</span>), StandardScaler(),</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                            RidgeCV(alphas<span class="op">=</span>np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">13</span>))).fit(h.loc[clean, feats], h.F_coolant[clean])</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>h[<span class="st">"HI"</span>] <span class="op">=</span> h.F_coolant <span class="op">/</span> model_clean.predict(h[feats]) <span class="op">-</span> <span class="dv">1</span>          <span class="co"># relative excess demand</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> h[[<span class="st">"HI"</span>, <span class="st">"days_since_cleaning"</span>]].resample(<span class="st">"1D"</span>).mean().dropna()</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"fouling"</span>] <span class="op">=</span> P.truth[<span class="st">"fouling"</span>].resample(<span class="st">"1D"</span>).mean().reindex(daily.index)   <span class="co"># for checking only</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of the health indicator with the (simulated, not measurable in reality) fouling: "</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>daily<span class="sc">.</span>HI<span class="sc">.</span>corr(daily.fouling)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>correlation of the health indicator with the (simulated, not measurable in reality) fouling: 0.892</code></pre>
+</div>
+</div>
+<div id="cell-fig-health-indicator" class="cell" data-fig-height="2.8" data-fig-width="7.2" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ax.plot(daily.index, daily.HI, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> P.truth[<span class="st">"cleanings"</span>]:</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    ax.axvline(d, color<span class="op">=</span><span class="st">"#6B7785"</span>, lw<span class="op">=</span><span class="fl">0.8</span>, ls<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="fl">0.30</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">4</span>], lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"health indicator"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-health-indicator" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-health-indicator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="15-process-analytics_files/figure-html/fig-health-indicator-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;15.5: Health indicator of the cooling jacket (relative excess of the cooling demand over the clean state, daily mean) over the year. The vertical lines mark the cleanings, the dashed horizontal line the 30% maintenance threshold."><img src="15-process-analytics_files/figure-html/fig-health-indicator-output-1.png" width="690" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-health-indicator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15.5: Health indicator of the cooling jacket (relative excess of the cooling demand over the clean state, daily mean) over the year. The vertical lines mark the cleanings, the dashed horizontal line the 30% maintenance threshold.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>After each cleaning the indicator drops to near zero and then grows at an accelerating rate – fouling impairs heat transfer, and the required coolant flow grows nonlinearly as the heat transfer coefficient decreases. To estimate the remaining time, we learn a common degradation curve from the previous cycles (<span class="math inline">\(\mathrm{HI}(t) \approx \beta_1t + \beta_2t^2\)</span>) and fit it to the current cycle with a single scale factor, using the data of the first twenty days of that cycle; the estimated threshold crossing is the intersection of the fitted curve with the threshold.</p>
+<div class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>threshold, k <span class="op">=</span> <span class="fl">0.30</span>, <span class="dv">20</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"cycle"</span>] <span class="op">=</span> (daily.days_since_cleaning.diff() <span class="op">&lt;</span> <span class="op">-</span><span class="dv">1</span>).cumsum()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>cycles <span class="op">=</span> [g.sort_values(<span class="st">"days_since_cleaning"</span>) <span class="cf">for</span> _, g <span class="kw">in</span> daily.groupby(<span class="st">"cycle"</span>) <span class="cf">if</span> <span class="bu">len</span>(g) <span class="op">&gt;=</span> <span class="dv">30</span>]</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cycles)):</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> pd.concat(cycles[:i])</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> history[history.days_since_cleaning <span class="op">&lt;=</span> <span class="dv">45</span>]</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.column_stack([history.days_since_cleaning, history.days_since_cleaning <span class="op">**</span> <span class="dv">2</span>])</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    beta, <span class="op">*</span>_ <span class="op">=</span> np.linalg.lstsq(A, history.HI.to_numpy(), rcond<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> cycles[i]</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    actual <span class="op">=</span> g.days_since_cleaning[g.HI.rolling(<span class="dv">3</span>, center<span class="op">=</span><span class="va">True</span>).mean() <span class="op">&gt;=</span> threshold].<span class="bu">min</span>()</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> g[(g.days_since_cleaning <span class="op">&gt;=</span> <span class="dv">2</span>) <span class="op">&amp;</span> (g.days_since_cleaning <span class="op">&lt;=</span> k)]</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    shape <span class="op">=</span> beta[<span class="dv">0</span>] <span class="op">*</span> s.days_since_cleaning <span class="op">+</span> beta[<span class="dv">1</span>] <span class="op">*</span> s.days_since_cleaning <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    scale <span class="op">=</span> <span class="bu">float</span>(shape <span class="op">@</span> s.HI <span class="op">/</span> (shape <span class="op">@</span> shape))</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">120</span>, <span class="dv">4801</span>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    estimated <span class="op">=</span> t[np.argmax(scale <span class="op">*</span> (beta[<span class="dv">0</span>] <span class="op">*</span> t <span class="op">+</span> beta[<span class="dv">1</span>] <span class="op">*</span> t <span class="op">**</span> <span class="dv">2</span>) <span class="op">&gt;=</span> threshold)]</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"cycle start"</span>: g.index[<span class="dv">0</span>].date(), <span class="st">"scale factor"</span>: <span class="bu">round</span>(scale, <span class="dv">2</span>),</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"estimated crossing [days]"</span>: <span class="bu">round</span>(estimated, <span class="dv">1</span>), <span class="st">"actual crossing [days]"</span>: <span class="bu">round</span>(actual, <span class="dv">1</span>),</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"error [days]"</span>: <span class="bu">round</span>(estimated <span class="op">-</span> actual, <span class="dv">1</span>)})</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>rul <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"mean absolute error: </span><span class="sc">{</span>rul[<span class="st">'error [days]'</span>]<span class="sc">.</span><span class="bu">abs</span>()<span class="sc">.</span>mean()<span class="sc">:.1f}</span><span class="ss"> days"</span>)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>rul</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>mean absolute error: 5.1 days</code></pre>
+</div>
+<div id="tbl-rul" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="11">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rul-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;15.2: Estimated and actual time of crossing the 30% threshold for each cycle (in days since cleaning), based on the forecast made on day 20 of the cycle.
+</figcaption>
+<div aria-describedby="tbl-rul-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">cycle start</th>
+<th data-quarto-table-cell-role="th">scale factor</th>
+<th data-quarto-table-cell-role="th">estimated crossing [days]</th>
+<th data-quarto-table-cell-role="th">actual crossing [days]</th>
+<th data-quarto-table-cell-role="th">error [days]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2025-02-15</td>
+<td>1.27</td>
+<td>31.1</td>
+<td>34.2</td>
+<td>-3.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2025-04-01</td>
+<td>1.66</td>
+<td>25.6</td>
+<td>29.8</td>
+<td>-4.1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2025-05-26</td>
+<td>2.06</td>
+<td>21.8</td>
+<td>26.2</td>
+<td>-4.3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2025-07-15</td>
+<td>1.77</td>
+<td>22.3</td>
+<td>21.2</td>
+<td>1.1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2025-08-25</td>
+<td>1.36</td>
+<td>23.8</td>
+<td>29.0</td>
+<td>-5.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>2025-10-12</td>
+<td>1.30</td>
+<td>24.2</td>
+<td>37.2</td>
+<td>-13.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="case-engineering">
+<p>The health indicator tracks fouling well, but the remaining-time estimate carries an error of about five days on average, and of nearly two weeks in one cycle; the estimate is mostly early, that is, conservative. The main source of the errors is that the indicator does not depend on fouling alone: in the summer cycles, the warmer coolant and the higher load cause faster growth (the scale factor is also larger), which the curve learned from previous cycles cannot anticipate. In predictive maintenance practice, the estimate is therefore given with a probabilistic interval, the model is extended with forecasts of the conditions (season, load), and the decision is based not on a single point estimate but on weighing the risk against the maintenance cost. Even the indicator on its own is a significant step forward compared with cleaning at fixed intervals: it shows when intervention is really needed and when it can be postponed.</p>
+</div>
+</section>
+</section>
+<section id="sec-model-operation" class="level2" data-number="15.8">
+<h2 data-number="15.8" class="anchored" data-anchor-id="sec-model-operation"><span class="header-section-number">15.8</span> Operating models in production</h2>
+<p>The value of a data-driven model is realised only if it works reliably over the long term in the plant environment. This is also a software engineering and organisational task: the “hidden technical debt” of machine learning systems – data dependencies, feedback loops, configuration complexity – is often greater than the model itself <span class="citation" data-cites="sculley2015">(<a href="../references.html#ref-sculley2015" role="doc-biblioref">Sculley et al., 2015</a>)</span>. The CRISP-ML(Q) process model <span class="citation" data-cites="studer2021">(<a href="../references.html#ref-studer2021" role="doc-biblioref">Studer et al., 2021</a>)</span> therefore extends the CRISP-DM model of <a href="01-introduction.html" class="quarto-xref"><span>Chapter 1</span></a> with quality assurance and model operation (monitoring, maintenance). The most important questions in industrial applications are:</p>
+<ul>
+<li><strong>Data quality and access</strong>: compression of historian data, and handling missing and faulty measurements in real time (<a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>).</li>
+<li><strong>Monitoring model validity</strong>: continuous tracking of the input distributions and of the model error, detection of concept drift <span class="citation" data-cites="gama2014">(<a href="../references.html#ref-gama2014" role="doc-biblioref">Gama et al., 2014</a>)</span>, and a controlled process for retraining the model.</li>
+<li><strong>The role of people</strong>: the operator must understand why the system raises an alarm or what it recommends; interpretable models and contribution plots serve this purpose. The responsibility for the decision remains with people.</li>
+<li><strong>Safety and regulation</strong>: models that intervene in process control are subject to functional safety requirements, and AI systems to the provisions of the European AI Act <span class="citation" data-cites="aiact2024">(<a href="../references.html#ref-aiact2024" role="doc-biblioref">Európai Parlament és Tanács, 2024</a>)</span>.</li>
+</ul>
+<div class="pe-app"><div class="pe-app-bar"><span>Soft sensor: inputs, model and laboratory results</span><a href="../apps/soft-sensor.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/soft-sensor.html" style="height:560px" loading="lazy" title="Soft sensor: inputs, model and laboratory results"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/15-process-analytics.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 15 – process analytics</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/15-process-analytics.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-process-summary" class="level2" data-number="15.9">
+<h2 data-number="15.9" class="anchored" data-anchor-id="sec-process-summary"><span class="header-section-number">15.9</span> Summary</h2>
+<ul>
+<li>Industrial data come from dynamic, controlled processes with different sampling rates and multiple operating modes; process knowledge is therefore the key to the analysis.</li>
+<li>A soft sensor estimates infrequently measured quality attributes from online measurements; the difference between the laboratory result and the estimate signals both the validity of the model and instrument faults.</li>
+<li>In monitoring processes with multiple operating modes, local models are advantageous only when sufficient and representative data are available for each mode.</li>
+<li>Fault diagnosis combines model-based, knowledge-based and data-driven tools with several sources of information.</li>
+<li>An alarm system should be evaluated with the standard indicators (alarm rate, floods, chattering, relevance); data mining helps to identify redundant and unnecessary alarms.</li>
+<li>Predictive maintenance rests on a health indicator and on a forecast of the remaining time that also quantifies its uncertainty.</li>
+<li>The industrial value of data-driven models depends on how they are operated: data quality, monitoring, retraining, transparency and human responsibility.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>How do industrial process data differ from the transaction data of an online shop?</li>
+<li>Why is it difficult to detect the measurement error of a controlled variable directly?</li>
+<li>How does PLS differ from principal component regression?</li>
+<li>Why can the residual of a soft sensor be a diagnostic signal?</li>
+<li>When is it worth building a separate monitoring model for each operating mode?</li>
+<li>Which indicators can be used to evaluate an alarm system according to EEMUA 191?</li>
+<li>Why should the remaining useful life be given as an interval?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Adaptive soft sensor.</strong> Update the PLS soft sensor with a moving window (weekly, using the laboratory results of the last 60 days). Does the accuracy in the second half-year improve? How does updating affect the detectability of the sensor drift?</li>
+<li><strong>Soft sensor as a detector.</strong> Build an EWMA chart for the residual of the soft sensor (the difference between the laboratory result and the estimate). How long does it take to signal during the sensor drift?</li>
+<li><strong>Mode identification by clustering.</strong> Identify the operating modes without the product identifier, using a Gaussian mixture model (<a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>), and build mode-wise monitoring models. How does the result compare with the product-wise models?</li>
+<li><strong>Alarm sequences.</strong> Search for frequent alarm sequences around the fault events (<a href="06-association-rules.html" class="quarto-xref"><span>Chapter 6</span></a>), and propose an alarm grouping that merges the redundant alarms into a single summary signal.</li>
+<li><strong>Probabilistic RUL.</strong> Using the distribution of the scale factors of previous cycles, give an 80% prediction interval for the time of the threshold crossing. In how many cycles does the actual value fall within the interval?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>On soft sensors, the book by <span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span> and the review by <span class="citation" data-cites="kadlec2009">Kadlec et al. (<a href="../references.html#ref-kadlec2009" role="doc-biblioref">2009</a>)</span> are recommended, and on PLS, <span class="citation" data-cites="wold2001">Wold et al. (<a href="../references.html#ref-wold2001" role="doc-biblioref">2001</a>)</span>. Reviews of data-driven process monitoring and diagnosis are <span class="citation" data-cites="venkatasubramanian2003">Venkatasubramanian et al. (<a href="../references.html#ref-venkatasubramanian2003" role="doc-biblioref">2003</a>)</span>, <span class="citation" data-cites="qin2012">Qin (<a href="../references.html#ref-qin2012" role="doc-biblioref">2012</a>)</span> and <span class="citation" data-cites="ge2013">Ge et al. (<a href="../references.html#ref-ge2013" role="doc-biblioref">2013</a>)</span>; <span class="citation" data-cites="qin2014">Qin (<a href="../references.html#ref-qin2014" role="doc-biblioref">2014</a>)</span> writes about the challenges of analysing process data. On alarm management, the review by <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> and the ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> standards are recommended, and on predictive maintenance, <span class="citation" data-cites="jardine2006">Jardine et al. (<a href="../references.html#ref-jardine2006" role="doc-biblioref">2006</a>)</span> and <span class="citation" data-cites="lei2018">Lei et al. (<a href="../references.html#ref-lei2018" role="doc-biblioref">2018</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-dorgo2018" class="csl-entry" role="listitem">
+Dorgo, G., &amp; Abonyi, J. (2018). Sequence mining based alarm suppression. <em>IEEE Access</em>, <em>6</em>.
+</div>
+<div id="ref-eemua2013" class="csl-entry" role="listitem">
+EEMUA. (2013). <em><span>EEMUA</span> publication 191: Alarm systems – a guide to design, management and procurement</em> (3rd edn). Engineering Equipment; Materials Users Association.
+</div>
+<div id="ref-aiact2024" class="csl-entry" role="listitem">
+Európai Parlament és Tanács. (2024). <em>Az európai parlament és a tanács (EU) 2024/1689 rendelete (2024. Június 13.) a mesterséges intelligenciára vonatkozó harmonizált szabályok megállapításáról (a mesterséges intelligenciáról szóló rendelet)</em>. Az Európai Unió Hivatalos Lapja, L sorozat, 2024/1689, 2024.7.12.
+</div>
+<div id="ref-fortuna2007" class="csl-entry" role="listitem">
+Fortuna, L., Graziani, S., Rizzo, A., &amp; Xibilia, M. G. (2007). <em>Soft sensors for monitoring and control of industrial processes</em>. Springer.
+</div>
+<div id="ref-gama2014" class="csl-entry" role="listitem">
+Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M., &amp; Bouchachia, A. (2014). A survey on concept drift adaptation. <em>ACM Computing Surveys</em>, <em>46</em>(4), 44:1–44:37.
+</div>
+<div id="ref-ge2013" class="csl-entry" role="listitem">
+Ge, Z., Song, Z., &amp; Gao, F. (2013). Review of recent research on data-based process monitoring. <em>Industrial &amp; Engineering Chemistry Research</em>, <em>52</em>(10), 3543–3562.
+</div>
+<div id="ref-iec62264" class="csl-entry" role="listitem">
+IEC. (2013). <em><span>IEC</span> 62264-1:2013 enterprise-control system integration – part 1: Models and terminology</em>. International Electrotechnical Commission.
+</div>
+<div id="ref-isa2016" class="csl-entry" role="listitem">
+International Society of Automation. (2016). <em><span>ANSI/ISA-18.2-2016</span>: Management of alarm systems for the process industries</em>. ISA.
+</div>
+<div id="ref-jardine2006" class="csl-entry" role="listitem">
+Jardine, A. K. S., Lin, D., &amp; Banjevic, D. (2006). A review on machinery diagnostics and prognostics implementing condition-based maintenance. <em>Mechanical Systems and Signal Processing</em>, <em>20</em>(7), 1483–1510.
+</div>
+<div id="ref-kadlec2009" class="csl-entry" role="listitem">
+Kadlec, P., Gabrys, B., &amp; Strandt, S. (2009). Data-driven soft sensors in the process industry. <em>Computers &amp; Chemical Engineering</em>, <em>33</em>(4), 795–814.
+</div>
+<div id="ref-lei2018" class="csl-entry" role="listitem">
+Lei, Y., Li, N., Guo, L., Li, N., Yan, T., &amp; Lin, J. (2018). Machinery health prognostics: A systematic review from data acquisition to <span>RUL</span> prediction. <em>Mechanical Systems and Signal Processing</em>, <em>104</em>, 799–834. <a href="https://doi.org/10.1016/j.ymssp.2017.11.016">https://doi.org/10.1016/j.ymssp.2017.11.016</a>
+</div>
+<div id="ref-li2000" class="csl-entry" role="listitem">
+Li, W., Yue, H. H., Valle-Cervantes, S., &amp; Qin, S. J. (2000). Recursive <span>PCA</span> for adaptive process monitoring. <em>Journal of Process Control</em>, <em>10</em>(5), 471–486. <a href="https://doi.org/10.1016/S0959-1524(00)00022-6">https://doi.org/10.1016/S0959-1524(00)00022-6</a>
+</div>
+<div id="ref-qin2012" class="csl-entry" role="listitem">
+Qin, S. J. (2012). Survey on data-driven industrial process monitoring and diagnosis. <em>Annual Reviews in Control</em>, <em>36</em>(2), 220–234.
+</div>
+<div id="ref-qin2014" class="csl-entry" role="listitem">
+Qin, S. J. (2014). Process data analytics in the era of big data. <em>AIChE Journal</em>, <em>60</em>(9), 3092–3100. <a href="https://doi.org/10.1002/aic.14523">https://doi.org/10.1002/aic.14523</a>
+</div>
+<div id="ref-sculley2015" class="csl-entry" role="listitem">
+Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., &amp; Dennison, D. (2015). Hidden technical debt in machine learning systems. <em>Advances in Neural Information Processing Systems 28</em>, 2503–2511.
+</div>
+<div id="ref-studer2021" class="csl-entry" role="listitem">
+Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &amp; Müller, K.-R. (2021). Towards <span>CRISP-ML(Q)</span>: A machine learning process model with quality assurance methodology. <em>Machine Learning and Knowledge Extraction</em>, <em>3</em>(2), 392–413. <a href="https://doi.org/10.3390/make3020020">https://doi.org/10.3390/make3020020</a>
+</div>
+<div id="ref-tao2019" class="csl-entry" role="listitem">
+Tao, F., Zhang, H., Liu, A., &amp; Nee, A. Y. C. (2019). Digital twin in industry: State-of-the-art. <em>IEEE Transactions on Industrial Informatics</em>, <em>15</em>(4), 2405–2415. <a href="https://doi.org/10.1109/TII.2018.2873186">https://doi.org/10.1109/TII.2018.2873186</a>
+</div>
+<div id="ref-venkatasubramanian2003" class="csl-entry" role="listitem">
+Venkatasubramanian, V., Rengaswamy, R., Kavuri, S. N., &amp; Yin, K. (2003). A review of process fault detection and diagnosis: Part <span>III</span>: Process history based methods. <em>Computers &amp; Chemical Engineering</em>, <em>27</em>(3), 327–346.
+</div>
+<div id="ref-wang2016" class="csl-entry" role="listitem">
+Wang, J., Yang, F., Chen, T., &amp; Shah, S. L. (2016). An overview of industrial alarm systems: Main causes for alarm overloading, research status, and open problems. <em>IEEE Transactions on Automation Science and Engineering</em>, <em>13</em>(2), 1045–1061.
+</div>
+<div id="ref-wold2001" class="csl-entry" role="listitem">
+Wold, S., Sjöström, M., &amp; Eriksson, L. (2001). <span>PLS</span>-regression: A basic tool of chemometrics. <em>Chemometrics and Intelligent Laboratory Systems</em>, <em>58</em>(2), 109–130. <a href="https://doi.org/10.1016/S0169-7439(01)00155-1">https://doi.org/10.1016/S0169-7439(01)00155-1</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/14-customer-analytics.html" class="pagination-link" aria-label="Customer Relationship Management and Customer Analytics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/15-process-analytics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/15-process-analytics.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

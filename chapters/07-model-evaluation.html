@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Foundations of Supervised Learning and Model Evaluation – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/08-regression.html" rel="next">
+<link href="../chapters/06-association-rules.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="7&nbsp; Foundations of Supervised Learning and Model Evaluation – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="7&nbsp; Foundations of Supervised Learning and Model Evaluation – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html">III. Predictive Modelling</a></li><li class="breadcrumb-item"><a href="../chapters/07-model-evaluation.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-model-evaluation" class="quarto-section-identifier"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-generalisation" id="toc-sec-generalisation" class="nav-link active" data-scroll-target="#sec-generalisation"><span class="header-section-number">7.1</span> The problem of generalisation</a>
+  <ul class="collapse">
+  <li><a href="#the-biasvariance-decomposition" id="toc-the-biasvariance-decomposition" class="nav-link" data-scroll-target="#the-biasvariance-decomposition"><span class="header-section-number">7.1.1</span> The bias–variance decomposition</a></li>
+  </ul></li>
+  <li><a href="#sec-validation-schemes" id="toc-sec-validation-schemes" class="nav-link" data-scroll-target="#sec-validation-schemes"><span class="header-section-number">7.2</span> Data splitting and validation</a>
+  <ul class="collapse">
+  <li><a href="#training-validation-and-test-sets" id="toc-training-validation-and-test-sets" class="nav-link" data-scroll-target="#training-validation-and-test-sets"><span class="header-section-number">7.2.1</span> Training, validation and test sets</a></li>
+  <li><a href="#cross-validation" id="toc-cross-validation" class="nav-link" data-scroll-target="#cross-validation"><span class="header-section-number">7.2.2</span> Cross-validation</a></li>
+  <li><a href="#hyperparameter-tuning-and-nested-cross-validation" id="toc-hyperparameter-tuning-and-nested-cross-validation" class="nav-link" data-scroll-target="#hyperparameter-tuning-and-nested-cross-validation"><span class="header-section-number">7.2.3</span> Hyperparameter tuning and nested cross-validation</a></li>
+  </ul></li>
+  <li><a href="#sec-regression-metrics" id="toc-sec-regression-metrics" class="nav-link" data-scroll-target="#sec-regression-metrics"><span class="header-section-number">7.3</span> Regression metrics</a></li>
+  <li><a href="#sec-classification-metrics" id="toc-sec-classification-metrics" class="nav-link" data-scroll-target="#sec-classification-metrics"><span class="header-section-number">7.4</span> Classification metrics</a>
+  <ul class="collapse">
+  <li><a href="#the-confusion-matrix-and-the-metrics-derived-from-it" id="toc-the-confusion-matrix-and-the-metrics-derived-from-it" class="nav-link" data-scroll-target="#the-confusion-matrix-and-the-metrics-derived-from-it"><span class="header-section-number">7.4.1</span> The confusion matrix and the metrics derived from it</a></li>
+  <li><a href="#the-roc-curve-and-the-auc" id="toc-the-roc-curve-and-the-auc" class="nav-link" data-scroll-target="#the-roc-curve-and-the-auc"><span class="header-section-number">7.4.2</span> The ROC curve and the AUC</a></li>
+  <li><a href="#choosing-the-decision-threshold" id="toc-choosing-the-decision-threshold" class="nav-link" data-scroll-target="#choosing-the-decision-threshold"><span class="header-section-number">7.4.3</span> Choosing the decision threshold</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration"><span class="header-section-number">7.4.4</span> Calibration</a></li>
+  <li><a href="#imbalanced-classes" id="toc-imbalanced-classes" class="nav-link" data-scroll-target="#imbalanced-classes"><span class="header-section-number">7.4.5</span> Imbalanced classes</a></li>
+  </ul></li>
+  <li><a href="#sec-model-comparison" id="toc-sec-model-comparison" class="nav-link" data-scroll-target="#sec-model-comparison"><span class="header-section-number">7.5</span> Comparing models</a></li>
+  <li><a href="#sec-evaluation-practice" id="toc-sec-evaluation-practice" class="nav-link" data-scroll-target="#sec-evaluation-practice"><span class="header-section-number">7.6</span> Practice: churn and product quality</a>
+  <ul class="collapse">
+  <li><a href="#the-pannonshop-churn-problem" id="toc-the-pannonshop-churn-problem" class="nav-link" data-scroll-target="#the-pannonshop-churn-problem"><span class="header-section-number">7.6.1</span> The PannonShop churn problem</a></li>
+  <li><a href="#the-pannon-plant-product-quality-problem" id="toc-the-pannon-plant-product-quality-problem" class="nav-link" data-scroll-target="#the-pannon-plant-product-quality-problem"><span class="header-section-number">7.6.2</span> The Pannon Plant product quality problem</a></li>
+  </ul></li>
+  <li><a href="#sec-evaluation-summary" id="toc-sec-evaluation-summary" class="nav-link" data-scroll-target="#sec-evaluation-summary"><span class="header-section-number">7.7</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/07-model-evaluation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/07-model-evaluation.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Before surveying the families of regression and classification models, we clarify what it means for a model to be “good” and how this can be measured reliably. The chapter starts from the general framework of supervised learning: the concepts of generalisation error, overfitting and the bias–variance decomposition. It then turns to the practical tools of model evaluation: splitting the data into training, validation and test sets, cross-validation (including its time-series and grouped variants), regression and classification metrics, ROC and PR curves, cost-based choice of the decision threshold, calibration of probabilities and the handling of imbalanced classes.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to estimate the expected performance of a model without bias; choose a validation scheme that matches the structure of the data; select and interpret a metric suited to the task; and set the decision threshold on the basis of business costs.</p>
+</div>
+<section id="sec-generalisation" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="sec-generalisation"><span class="header-section-number">7.1</span> The problem of generalisation</h2>
+<p>In <a href="01-introduction.html" class="quarto-xref"><span>Chapter 1</span></a> we wrote supervised learning as the minimisation of the average loss computed on the training data (<a href="01-introduction.html#eq-erm" class="quarto-xref">Equation&nbsp;<span>1.3</span></a>). The real goal, however, is not to reproduce the training data as accurately as possible but for the model to perform well on <em>new</em> data coming from the same process. If the data are drawn from a joint distribution <span class="math inline">\(p(\mathbf{x}, y)\)</span>, the <strong>generalisation error</strong> (expected risk) of the model is</p>
+<p><span id="eq-expected-risk"><span class="math display">\[
+R(f) = \mathbb{E}_{(\mathbf{x},y)\sim p}\bigl[L\bigl(y, f(\mathbf{x})\bigr)\bigr],
+\tag{7.1}\]</span></span></p>
+<p>which is unknown and can only be estimated. The training error is an <em>optimistic</em> estimate of it, since the parameters of the model were tuned precisely to these data. The more flexible the model family, the larger the gap can be.</p>
+<p><a href="#fig-model-complexity" class="quarto-xref">Figure&nbsp;<span>7.1</span></a> illustrates this with a simple experiment. Polynomials of increasing degree are fitted to 25 noisy measurement points. The training error decreases monotonically with the degree (a polynomial of sufficiently high degree can pass through every point), whereas the error measured on an independent test set first decreases and then starts to grow. The low-degree model <strong>underfits</strong> (it cannot describe the true relationship), while the high-degree model <strong>overfits</strong> (it learns the noise as well).</p>
+<div id="fig-model-complexity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-model-complexity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/07-complexity.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;7.1: The effect of model complexity. (a)–(c) Polynomials of degree one, four and twelve fitted to the same 25 noisy points (dashed line: the true function). (d) Training and test error as a function of the degree; the dashed horizontal line is the noise variance, below which the test error cannot fall."><img src="../figures/build/07-complexity.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-model-complexity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.1: The effect of model complexity. (a)–(c) Polynomials of degree one, four and twelve fitted to the same 25 noisy points (dashed line: the true function). (d) Training and test error as a function of the degree; the dashed horizontal line is the noise variance, below which the test error cannot fall.
+</figcaption>
+</figure>
+</div>
+<section id="the-biasvariance-decomposition" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="the-biasvariance-decomposition"><span class="header-section-number">7.1.1</span> The bias–variance decomposition</h3>
+<p>For squared loss the phenomenon can be analysed exactly <span class="citation" data-cites="geman1992 hastie2009">(<a href="../references.html#ref-geman1992" role="doc-biblioref">Geman et al., 1992</a>; <a href="../references.html#ref-hastie2009" role="doc-biblioref">Hastie et al., 2009</a>)</span>. Suppose that <span class="math inline">\(y = g(\mathbf{x}) + \varepsilon\)</span>, where <span class="math inline">\(\varepsilon\)</span> is noise with zero mean and variance <span class="math inline">\(\sigma^2\)</span>, and the model <span class="math inline">\(\hat f\)</span> is estimated from a random training set. At a fixed point <span class="math inline">\(\mathbf{x}_0\)</span> the expected squared error, taken over the randomness of both the noise and the training set, splits into three parts:</p>
+<p><span id="eq-bias-variance"><span class="math display">\[
+\mathbb{E}\bigl[(y_0 - \hat f(\mathbf{x}_0))^2\bigr]
+= \underbrace{\sigma^2}_{\text{irreducible noise}}
++ \underbrace{\bigl(\mathbb{E}[\hat f(\mathbf{x}_0)] - g(\mathbf{x}_0)\bigr)^2}_{\text{bias}^2}
++ \underbrace{\mathbb{E}\bigl[(\hat f(\mathbf{x}_0) - \mathbb{E}[\hat f(\mathbf{x}_0)])^2\bigr]}_{\text{variance}} .
+\tag{7.2}\]</span></span></p>
+<p>The <strong>bias</strong> measures how far the <em>average</em> prediction of the model (over many possible training sets) is from the true function; the <strong>variance</strong> measures how much the prediction fluctuates from one training set to another. Simple models have large bias and small variance; flexible models the reverse. A good model strikes a balance between the two. To derive the decomposition (<a href="#eq-bias-variance" class="quarto-xref">Equation&nbsp;<span>7.2</span></a>), square the sum <span class="math inline">\(y_0 - \hat f = (y_0 - g) + (g - \mathbb{E}\hat f) + (\mathbb{E}\hat f - \hat f)\)</span>; the cross terms have zero expectation because the noise is independent of the training set and <span class="math inline">\(\mathbb{E}[\mathbb{E}\hat f - \hat f] = 0\)</span>.</p>
+<p>In practice the decomposition points in two directions. Bias can be reduced with a more flexible model family or better features; variance with more data, a simpler model, <strong>regularisation</strong> (<a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>) or by averaging many models (ensemble models, <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
+</section>
+</section>
+<section id="sec-validation-schemes" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="sec-validation-schemes"><span class="header-section-number">7.2</span> Data splitting and validation</h2>
+<section id="training-validation-and-test-sets" class="level3" data-number="7.2.1">
+<h3 data-number="7.2.1" class="anchored" data-anchor-id="training-validation-and-test-sets"><span class="header-section-number">7.2.1</span> Training, validation and test sets</h3>
+<p>Estimating the generalisation error requires data that the model did not see during training. The simplest approach is the <strong>hold-out</strong> method: the data are split at random into a training set and a test set (for example in an 80–20% ratio). If the model also has <strong>hyperparameters</strong> to tune (for example the degree of a polynomial or the depth of a tree), the test set cannot be used for tuning, otherwise it too becomes optimistic. In this case the data are split three ways: the parameters are fitted on the <strong>training set</strong>, the hyperparameters are chosen on the <strong>validation set</strong>, and the <strong>test set</strong> is used only once, to evaluate the final model.</p>
+</section>
+<section id="cross-validation" class="level3" data-number="7.2.2">
+<h3 data-number="7.2.2" class="anchored" data-anchor-id="cross-validation"><span class="header-section-number">7.2.2</span> Cross-validation</h3>
+<p>On a small data set hold-out is wasteful, and the estimate depends strongly on the random split. <strong><span class="math inline">\(K\)</span>-fold cross-validation</strong> <span class="citation" data-cites="stone1974">(<a href="../references.html#ref-stone1974" role="doc-biblioref">Stone, 1974</a>)</span> divides the data into <span class="math inline">\(K\)</span> parts (folds) of roughly equal size and trains <span class="math inline">\(K\)</span> times, each time using one part as the validation set and the rest as the training set (<a href="#fig-cross-validation" class="quarto-xref">Figure&nbsp;<span>7.2</span></a>). The estimate of the generalisation error is the average of the <span class="math inline">\(K\)</span> validation errors:</p>
+<p><span id="eq-cross-validation"><span class="math display">\[
+\hat{E}_{\mathrm{CV}} = \frac{1}{K}\sum_{j=1}^{K}\frac{1}{|\mathcal{V}_j|}
+\sum_{k\in\mathcal{V}_j}L\bigl(y_k, \hat f^{(-j)}(\mathbf{x}_k)\bigr),
+\tag{7.3}\]</span></span></p>
+<p>where <span class="math inline">\(\mathcal{V}_j\)</span> is the <span class="math inline">\(j\)</span>-th validation part and <span class="math inline">\(\hat f^{(-j)}\)</span> is the model trained without it. In practice <span class="math inline">\(K = 5\)</span> or <span class="math inline">\(K = 10\)</span> is a good compromise between the bias and the variance of the estimate <span class="citation" data-cites="kohavi1995">(<a href="../references.html#ref-kohavi1995" role="doc-biblioref">Kohavi, 1995</a>)</span>. In classification, <strong>stratified</strong> cross-validation preserves the class proportions in every fold, which is particularly important for imbalanced classes.</p>
+<div id="fig-cross-validation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cross-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/07-cv.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;7.2: (a) Five-fold cross-validation: each round holds out a different part for validation, and the estimate is the average over the rounds. (b) Time-series validation: we always train on the past and validate on the period immediately following it."><img src="../figures/build/07-cv.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cross-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.2: (a) Five-fold cross-validation: each round holds out a different part for validation, and the estimate is the average over the rounds. (b) Time-series validation: we always train on the past and validate on the period immediately following it.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Random splitting assumes independence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Cross-validation assumes that the observations are independent. If they are not, random splitting gives an optimistic estimate:</p>
+<ul>
+<li><strong>In time series</strong> neighbouring time points are highly similar; with a random split the model “interpolates” between nearby points of the training set, whereas in production it has to forecast <em>ahead</em>. Here expanding-window validation must be used, in which the model always learns from the past only (<a href="#fig-cross-validation" class="quarto-xref">Figure&nbsp;<span>7.2</span></a> (b)) <span class="citation" data-cites="bergmeir2012">(<a href="../references.html#ref-bergmeir2012" role="doc-biblioref">Bergmeir &amp; Benítez, 2012</a>)</span>.</li>
+<li><strong>In grouped data</strong> (several records of one customer, several measurements of one machine) records of the same group must not end up in both the training and the validation set; grouped cross-validation ensures this.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="hyperparameter-tuning-and-nested-cross-validation" class="level3" data-number="7.2.3">
+<h3 data-number="7.2.3" class="anchored" data-anchor-id="hyperparameter-tuning-and-nested-cross-validation"><span class="header-section-number">7.2.3</span> Hyperparameter tuning and nested cross-validation</h3>
+<p>Hyperparameters are usually chosen by grid search (trying every combination) or by random search; the latter is often more efficient when there are many hyperparameters, because it tries more distinct values of the important ones <span class="citation" data-cites="bergstra2012">(<a href="../references.html#ref-bergstra2012" role="doc-biblioref">Bergstra &amp; Bengio, 2012</a>)</span>. The cross-validation error of the selected model is, however, already optimistic, since we picked the best of many. An unbiased estimate requires <strong>nested</strong> cross-validation: an outer loop estimates the performance, and in every outer round an inner cross-validation tunes the hyperparameters, using only the training part of that outer round.</p>
+</section>
+</section>
+<section id="sec-regression-metrics" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="sec-regression-metrics"><span class="header-section-number">7.3</span> Regression metrics</h2>
+<p>If <span class="math inline">\(y_k\)</span> is the true and <span class="math inline">\(\hat y_k\)</span> the predicted value, the most common metrics are</p>
+<p><span id="eq-regression-metrics"><span class="math display">\[
+\mathrm{MAE} = \frac1N\sum_{k}\lvert y_k - \hat y_k\rvert,\qquad
+\mathrm{RMSE} = \sqrt{\frac1N\sum_{k}(y_k - \hat y_k)^2},\qquad
+R^2 = 1 - \frac{\sum_k (y_k - \hat y_k)^2}{\sum_k (y_k - \bar y)^2} .
+\tag{7.4}\]</span></span></p>
+<p>MAE and RMSE express the error in the units of the target variable; RMSE penalises large errors more heavily. <span class="math inline">\(R^2\)</span> (the coefficient of determination) measures the fraction of the variance of the target that the model explains; predicting the mean gives <span class="math inline">\(R^2 = 0\)</span>, and on new data <span class="math inline">\(R^2\)</span> can even be negative. Percentage errors (MAPE) are easy to interpret but useless when the true values are close to zero.</p>
+</section>
+<section id="sec-classification-metrics" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="sec-classification-metrics"><span class="header-section-number">7.4</span> Classification metrics</h2>
+<section id="the-confusion-matrix-and-the-metrics-derived-from-it" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="the-confusion-matrix-and-the-metrics-derived-from-it"><span class="header-section-number">7.4.1</span> The confusion matrix and the metrics derived from it</h3>
+<p>In a two-class problem one class, usually the rarer one that we are “looking for” (a churning customer, a defective product), is called <strong>positive</strong> and the other negative. The <strong>confusion matrix</strong> sorts the cases into four cells according to the true and the predicted class (<a href="#fig-confusion-matrix" class="quarto-xref">Figure&nbsp;<span>7.3</span></a>): true positive (TP), false negative (FN), false positive (FP) and true negative (TN).</p>
+<div id="fig-confusion-matrix" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-confusion-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/07-confusion.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;7.3: The confusion matrix and the main metrics computed from it. A false positive is a “false alarm”, a false negative a “missed case”."><img src="../figures/build/07-confusion.svg" class="img-fluid figure-img" style="width:95.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-confusion-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.3: The confusion matrix and the main metrics computed from it. A false positive is a “false alarm”, a false negative a “missed case”.
+</figcaption>
+</figure>
+</div>
+<p><strong>Accuracy</strong> is the fraction of correctly classified cases. With imbalanced classes it is misleading: if 9% of the products are defective, the trivial classifier “every product is good” achieves 91% accuracy while finding not a single defect. We therefore need to look at class-specific metrics:</p>
+<ul>
+<li><strong>recall</strong> (sensitivity, true positive rate): the fraction of positives that the model finds;</li>
+<li><strong>specificity</strong> (true negative rate): the fraction of negatives classified correctly;</li>
+<li><strong>precision</strong>: the fraction of cases flagged as positive that are truly positive;</li>
+<li>the <strong>F1 score</strong> is the harmonic mean of precision and recall, <span class="math inline">\(F_1 = 2PR/(P+R)\)</span>;</li>
+<li><strong>balanced accuracy</strong> is the average of recall and specificity.</li>
+</ul>
+<p>The Hungarian translation of <em>precision</em> is not standardised in the literature (pontosság, megbízhatóság, precizitás); the Hungarian edition of this book uses <em>pontosság</em> for precision and <em>helyes arány</em> for accuracy. In multi-class problems the metrics are computed per class and then averaged: the <em>macro average</em> weights every class equally, the <em>weighted average</em> weights them by class frequency.</p>
+</section>
+<section id="the-roc-curve-and-the-auc" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="the-roc-curve-and-the-auc"><span class="header-section-number">7.4.2</span> The ROC curve and the AUC</h3>
+<p>Most classifiers return not only a class label but also a <strong>score</strong> (for example the estimated probability of the positive class), and the label is determined by a threshold. Lowering the threshold flags more cases as positive: recall increases, but so does the false positive rate. The <strong>ROC curve</strong> (receiver operating characteristic) plots the true positive rate against the false positive rate (<span class="math inline">\(1 -\)</span> specificity) for every possible threshold <span class="citation" data-cites="fawcett2006">(<a href="../references.html#ref-fawcett2006" role="doc-biblioref">Fawcett, 2006</a>)</span>. Random guessing gives the diagonal, and a perfect classifier passes through the top left corner.</p>
+<p>The area under the curve (<strong>AUC</strong>) summarises the ranking ability of the classifier in a single number. It has an important interpretation: the AUC is the probability that the score of a randomly chosen positive case is higher than that of a randomly chosen negative case:</p>
+<p><span id="eq-auc"><span class="math display">\[
+\mathrm{AUC} = P\bigl(\hat s(\mathbf{x}^{+}) &gt; \hat s(\mathbf{x}^{-})\bigr).
+\tag{7.5}\]</span></span></p>
+<p>The AUC is independent of the threshold and of the class ratio. In strongly imbalanced problems, however, it can give an overly favourable picture, because the many negative cases keep the false positive rate small even when the number of false positives is large. Here the <strong>precision–recall (PR) curve</strong> and the area under it (average precision) are more informative <span class="citation" data-cites="saito2015">(<a href="../references.html#ref-saito2015" role="doc-biblioref">Saito &amp; Rehmsmeier, 2015</a>)</span>. On the PR curve the level of a random classifier is the proportion of the positive class.</p>
+</section>
+<section id="choosing-the-decision-threshold" class="level3" data-number="7.4.3">
+<h3 data-number="7.4.3" class="anchored" data-anchor-id="choosing-the-decision-threshold"><span class="header-section-number">7.4.3</span> Choosing the decision threshold</h3>
+<p>The default threshold of 0.5 is rarely optimal. Choosing the threshold is a business decision: the costs of the two types of error usually differ greatly. If losing a churning customer costs <span class="math inline">\(C_{FN}\)</span> and an unnecessary retention offer costs <span class="math inline">\(C_{FP}\)</span>, and the model’s probabilities are well calibrated, then the expected cost is minimised by the decision that flags as positive every case for which</p>
+<p><span id="eq-cost-threshold"><span class="math display">\[
+\hat p(\mathbf{x})\,C_{FN} &gt; \bigl(1-\hat p(\mathbf{x})\bigr)\,C_{FP}
+\quad\Longleftrightarrow\quad
+\hat p(\mathbf{x}) &gt; \frac{C_{FP}}{C_{FP}+C_{FN}} .
+\tag{7.6}\]</span></span></p>
+<p>If a missed case is ten times as expensive as a false alarm, the optimal threshold is <span class="math inline">\(1/11 \approx 0.09\)</span>, far below 0.5. Formula (<a href="#eq-cost-threshold" class="quarto-xref">Equation&nbsp;<span>7.6</span></a>) holds only for well-calibrated probabilities; otherwise the threshold has to be determined on a validation set by minimising the expected cost directly.</p>
+</section>
+<section id="calibration" class="level3" data-number="7.4.4">
+<h3 data-number="7.4.4" class="anchored" data-anchor-id="calibration"><span class="header-section-number">7.4.4</span> Calibration</h3>
+<p>A classifier is <strong>calibrated</strong> if its estimated probabilities reflect the true relative frequencies: of the cases for which it estimates 0.3, roughly 30% should be positive. Calibration is checked with a <strong>reliability diagram</strong> (the actual positive rate plotted within intervals of the estimated probability), and the overall quality of the probabilities with the <strong>Brier score</strong>, <span class="math inline">\(\frac1N\sum_k(\hat p_k - y_k)^2\)</span> <span class="citation" data-cites="brier1950">(<a href="../references.html#ref-brier1950" role="doc-biblioref">Brier, 1950</a>)</span>. Many popular models (for example decision trees, support vector machines and naive Bayes) produce poorly calibrated probabilities; these can be calibrated afterwards (Platt scaling, isotonic regression) <span class="citation" data-cites="niculescu2005">(<a href="../references.html#ref-niculescu2005" role="doc-biblioref">Niculescu-Mizil &amp; Caruana, 2005</a>)</span>.</p>
+</section>
+<section id="imbalanced-classes" class="level3" data-number="7.4.5">
+<h3 data-number="7.4.5" class="anchored" data-anchor-id="imbalanced-classes"><span class="header-section-number">7.4.5</span> Imbalanced classes</h3>
+<p>If the positive class is rare, the learning algorithm “prefers” the majority class. The main remedies are <span class="citation" data-cites="he2009">(<a href="../references.html#ref-he2009" role="doc-biblioref">He &amp; Garcia, 2009</a>)</span>: (1) building the costs into training (class weighting, the <code>class_weight</code> parameter in <code>scikit-learn</code>); (2) resampling: oversampling the rare class or undersampling the frequent one, or generating synthetic positive cases (SMOTE) <span class="citation" data-cites="chawla2002">(<a href="../references.html#ref-chawla2002" role="doc-biblioref">Chawla et al., 2002</a>)</span>; (3) shifting the decision threshold. Resampling may be applied only to the training set; the original distribution of the validation and test sets must be preserved. In practice a well-chosen threshold and class weighting are often worth as much as resampling.</p>
+</section>
+</section>
+<section id="sec-model-comparison" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="sec-model-comparison"><span class="header-section-number">7.5</span> Comparing models</h2>
+<p>The difference between the cross-validation results of two models may be due to chance. Results of models evaluated on the same folds can be compared pairwise, but the fold results are not independent (the training sets overlap), so the usual <span class="math inline">\(t\)</span>-test detects a “significant” difference too often. For comparisons across several data sets, non-parametric tests are recommended <span class="citation" data-cites="demsar2006">(<a href="../references.html#ref-demsar2006" role="doc-biblioref">Demšar, 2006</a>)</span>. The most important practical rule is simpler, however: <strong>always compare with a simple baseline model</strong> (majority class, mean, previous value), because only then does it become clear how much the complex model is worth.</p>
+</section>
+<section id="sec-evaluation-practice" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="sec-evaluation-practice"><span class="header-section-number">7.6</span> Practice: churn and product quality</h2>
+<section id="the-pannonshop-churn-problem" class="level3" data-number="7.6.1">
+<h3 data-number="7.6.1" class="anchored" data-anchor-id="the-pannonshop-churn-problem"><span class="header-section-number">7.6.1</span> The PannonShop churn problem</h3>
+<div class="case-business">
+<p>The first and most important step in churn prediction is a precise definition of the target variable. We choose 1 July 2025 as the cutoff date: the features are computed only from purchases made before it, and a customer is considered to have churned if they bought in the preceding year but not in the half year following the cutoff. In this way the model receives during training exactly the information that would be available for a real decision taken on 1 July.</p>
+</div>
+<div id="da0687ff" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>churn <span class="op">=</span> dm.churn_table(cutoff<span class="op">=</span><span class="st">"2025-07-01"</span>, horizon_days<span class="op">=</span><span class="dv">183</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_basket_size"</span>, <span class="st">"avg_quantity"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"first_purchase_days"</span>, <span class="st">"promo_share"</span>, <span class="st">"share_coffee"</span>, <span class="st">"share_appliance"</span>, <span class="st">"share_kitchen"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"share_decor"</span>, <span class="st">"share_gift"</span>, <span class="st">"share_stationery"</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> churn[features], churn.churned</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"active customers: </span><span class="sc">{</span><span class="bu">len</span>(y)<span class="sc">}</span><span class="ss">, churn rate: </span><span class="sc">{</span>y<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>active customers: 1979, churn rate: 42.4%</code></pre>
+</div>
+</div>
+<p>A logistic regression model (<a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>) is compared with a baseline model that predicts the majority class, using stratified 5-fold cross-validation. Preprocessing is part of the pipeline, so there is no leakage (<a href="03-data-preparation.html#sec-data-leakage" class="quarto-xref"><span>Section 3.7</span></a>).</p>
+<div id="35ccbb0f" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, StandardScaler</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> StratifiedKFold, cross_validate, cross_val_predict</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>prep <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), FunctionTransformer(np.log1p), StandardScaler())</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"majority class"</span>: DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"logistic regression"</span>: make_pipeline(prep, LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>)),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>metrics <span class="op">=</span> [<span class="st">"accuracy"</span>, <span class="st">"balanced_accuracy"</span>, <span class="st">"precision"</span>, <span class="st">"recall"</span>, <span class="st">"f1"</span>, <span class="st">"roc_auc"</span>, <span class="st">"average_precision"</span>]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({name: {m: cross_validate(mod, X, y, cv<span class="op">=</span>cv, scoring<span class="op">=</span>metrics)[<span class="ss">f"test_</span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">"</span>].mean()</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">for</span> m <span class="kw">in</span> metrics} <span class="cf">for</span> name, mod <span class="kw">in</span> models.items()}).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">majority class</th>
+<th data-quarto-table-cell-role="th">logistic regression</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">accuracy</th>
+<td>0.576</td>
+<td>0.728</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">balanced_accuracy</th>
+<td>0.500</td>
+<td>0.719</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">precision</th>
+<td>0.000</td>
+<td>0.687</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">recall</th>
+<td>0.000</td>
+<td>0.661</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">f1</th>
+<td>0.000</td>
+<td>0.674</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">roc_auc</th>
+<td>0.500</td>
+<td>0.790</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">average_precision</th>
+<td>0.424</td>
+<td>0.700</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The accuracy of the majority-class model is substantial, because most customers do not churn; its recall and precision, however, are zero. Logistic regression is better on every metric, and its AUC indicates good ranking ability.</p>
+<div id="cell-fig-roc-pr" class="cell" data-fig-height="3.1" data-fig-width="7" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> roc_curve, precision_recall_curve, roc_auc_score, average_precision_score</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p_cv <span class="op">=</span> cross_val_predict(models[<span class="st">"logistic regression"</span>], X, y, cv<span class="op">=</span>cv, method<span class="op">=</span><span class="st">"predict_proba"</span>)[:, <span class="dv">1</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fpr, tpr, _ <span class="op">=</span> roc_curve(y, p_cv)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>prec, rec, _ <span class="op">=</span> precision_recall_curve(y, p_cv)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot(fpr, tpr, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], label<span class="op">=</span><span class="ss">f"AUC = </span><span class="sc">{</span>roc_auc_score(y, p_cv)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"0.6"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_xlabel(<span class="st">"false positive rate (1 − specificity)"</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_ylabel(<span class="st">"recall"</span>)<span class="op">;</span> ax[<span class="dv">0</span>].legend(loc<span class="op">=</span><span class="st">"lower right"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(rec, prec, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], label<span class="op">=</span><span class="ss">f"average precision = </span><span class="sc">{</span>average_precision_score(y, p_cv)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].axhline(y.mean(), ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"0.6"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_xlabel(<span class="st">"recall"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_ylabel(<span class="st">"precision"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"lower left"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-roc-pr" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-roc-pr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="07-model-evaluation_files/figure-html/fig-roc-pr-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;7.4: ROC curve (left) and precision–recall curve (right) of the logistic regression churn model, from cross-validated predictions. The dashed line is the level of a random classifier."><img src="07-model-evaluation_files/figure-html/fig-roc-pr-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-roc-pr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.4: ROC curve (left) and precision–recall curve (right) of the logistic regression churn model, from cross-validated predictions. The dashed line is the level of a random classifier.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Suppose that a retention offer (a coupon) costs 2,000 HUF, that losing a churning customer means on average 20,000 HUF of lost margin, and that the offer retains half of the churners contacted. A false positive then costs 2,000 HUF, a false negative 20,000 HUF, and a true positive <span class="math inline">\(2\,000 + 0.5\cdot 20\,000 = 12\,000\)</span> HUF. The expected cost as a function of the threshold is computed from the cross-validated probabilities:</p>
+<div id="cell-fig-threshold-cost" class="cell" data-fig-height="2.8" data-fig-width="5.5" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>C_FP, C_FN, C_TP <span class="op">=</span> <span class="dv">2_000</span>, <span class="dv">20_000</span>, <span class="dv">2_000</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="dv">20_000</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>thresholds <span class="op">=</span> np.linspace(<span class="fl">0.01</span>, <span class="fl">0.99</span>, <span class="dv">99</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> []</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> thresholds:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    flagged <span class="op">=</span> p_cv <span class="op">&gt;=</span> t</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    tp, fp <span class="op">=</span> np.<span class="bu">sum</span>(flagged <span class="op">&amp;</span> (y <span class="op">==</span> <span class="dv">1</span>)), np.<span class="bu">sum</span>(flagged <span class="op">&amp;</span> (y <span class="op">==</span> <span class="dv">0</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    fn <span class="op">=</span> np.<span class="bu">sum</span>(<span class="op">~</span>flagged <span class="op">&amp;</span> (y <span class="op">==</span> <span class="dv">1</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    cost.append((tp <span class="op">*</span> C_TP <span class="op">+</span> fp <span class="op">*</span> C_FP <span class="op">+</span> fn <span class="op">*</span> C_FN) <span class="op">/</span> <span class="bu">len</span>(y))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.array(cost)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>t_opt <span class="op">=</span> thresholds[cost.argmin()]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>ax.plot(thresholds, cost <span class="op">/</span> <span class="dv">1000</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>])</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(t_opt, color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], ls<span class="op">=</span><span class="st">"--"</span>)<span class="op">;</span> ax.axvline(<span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"0.6"</span>, ls<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"decision threshold"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"expected cost [thousand HUF/customer]"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"optimal threshold: </span><span class="sc">{</span>t_opt<span class="sc">:.2f}</span><span class="ss">;  cost: </span><span class="sc">{</span>cost<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:,.0f}</span><span class="ss"> HUF/customer "</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(at the 0.5 threshold: </span><span class="sc">{</span>cost[<span class="dv">49</span>]<span class="sc">:,.0f}</span><span class="ss"> HUF/customer)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>optimal threshold: 0.27;  cost: 6,015 HUF/customer (at the 0.5 threshold: 6,501 HUF/customer)</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-threshold-cost" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-threshold-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="07-model-evaluation_files/figure-html/fig-threshold-cost-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;7.5: Expected cost of churn management per customer as a function of the decision threshold. The minimum lies far below the default of 0.5, because a missed churner is much more expensive than an unnecessary offer."><img src="07-model-evaluation_files/figure-html/fig-threshold-cost-output-2.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-threshold-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.5: Expected cost of churn management per customer as a function of the decision threshold. The minimum lies far below the default of 0.5, because a missed churner is much more expensive than an unnecessary offer.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The cost-optimal threshold is much lower than 0.5, and the saving per customer is noticeable. The same model can thus give very different business results depending on the threshold, so a model must always be evaluated together with the decision it will support.</p>
+<div id="cell-fig-calibration" class="cell" data-fig-height="3.4" data-fig-width="4.2" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.calibration <span class="im">import</span> calibration_curve</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> brier_score_loss</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>frac, mean_p <span class="op">=</span> calibration_curve(y, p_cv, n_bins<span class="op">=</span><span class="dv">10</span>, strategy<span class="op">=</span><span class="st">"quantile"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>ax.plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"0.6"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax.plot(mean_p, frac, marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], label<span class="op">=</span><span class="ss">f"Brier = </span><span class="sc">{</span>brier_score_loss(y, p_cv)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"estimated probability"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"actual rate"</span>)<span class="op">;</span> ax.legend(loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-calibration" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-calibration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="07-model-evaluation_files/figure-html/fig-calibration-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;7.6: Reliability diagram of the churn probabilities: the actual churn rate within deciles of the estimated probability. The logistic regression is well calibrated; the points lie close to the diagonal."><img src="07-model-evaluation_files/figure-html/fig-calibration-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-calibration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.6: Reliability diagram of the churn probabilities: the actual churn rate within deciles of the estimated probability. The logistic regression is well calibrated; the points lie close to the diagonal.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-pannon-plant-product-quality-problem" class="level3" data-number="7.6.2">
+<h3 data-number="7.6.2" class="anchored" data-anchor-id="the-pannon-plant-product-quality-problem"><span class="header-section-number">7.6.2</span> The Pannon Plant product quality problem</h3>
+<div class="case-engineering">
+<p>About 9% of the laboratory samples are out of specification. We would like to predict the off-spec batches from the process variables before the laboratory result arrives. This is an imbalanced classification problem in which, moreover, the temporal order of the data also matters.</p>
+</div>
+<div id="e76b379c" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> dm.quality_table()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>variables <span class="op">=</span> [<span class="st">"T_ambient"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_reactor"</span>, <span class="st">"F_coolant"</span>, <span class="st">"T_coolant"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">"P_reactor"</span>, <span class="st">"P_mixer"</span>, <span class="st">"E_power"</span>, <span class="st">"dT"</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>Xq, yq <span class="op">=</span> q[variables], (<span class="op">~</span>q.in_spec).astype(<span class="bu">int</span>)          <span class="co"># positive class: off-spec</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"samples: </span><span class="sc">{</span><span class="bu">len</span>(yq)<span class="sc">}</span><span class="ss">, off-spec rate: </span><span class="sc">{</span>yq<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>classifier <span class="op">=</span> make_pipeline(StandardScaler(), LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>weighted <span class="op">=</span> make_pipeline(StandardScaler(), LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, class_weight<span class="op">=</span><span class="st">"balanced"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>samples: 2176, off-spec rate: 8.7%</code></pre>
+</div>
+</div>
+<p>First we examine how much the validation scheme matters, comparing random cross-validation with time-series (expanding-window) validation:</p>
+<div id="633584a8" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold, TimeSeriesSplit</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>forest <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, min_samples_leaf<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>schemes <span class="op">=</span> {<span class="st">"random 5-fold"</span>: KFold(<span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>), <span class="st">"time-series 5-fold"</span>: TimeSeriesSplit(<span class="dv">5</span>)}</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {}</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name_m, mod <span class="kw">in</span> {<span class="st">"logistic regression"</span>: classifier, <span class="st">"random forest"</span>: forest}.items():</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name_s, s <span class="kw">in</span> schemes.items():</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> cross_validate(mod, Xq, yq, cv<span class="op">=</span>s, scoring<span class="op">=</span>[<span class="st">"roc_auc"</span>, <span class="st">"average_precision"</span>])</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        rows[(name_m, name_s)] <span class="op">=</span> {<span class="st">"AUC"</span>: r[<span class="st">"test_roc_auc"</span>].mean(), <span class="st">"average precision"</span>: r[<span class="st">"test_average_precision"</span>].mean()}</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AUC</th>
+<th data-quarto-table-cell-role="th">average precision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">logistic regression</th>
+<th data-quarto-table-cell-role="th">random 5-fold</th>
+<td>0.591</td>
+<td>0.292</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">time-series 5-fold</th>
+<td>0.550</td>
+<td>0.168</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">random forest</th>
+<th data-quarto-table-cell-role="th">random 5-fold</th>
+<td>0.958</td>
+<td>0.763</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">time-series 5-fold</th>
+<td>0.863</td>
+<td>0.532</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The table yields two lessons. First, the random forest (<a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a>) looks considerably better with random splitting than with time-series validation. The reason is temporal dependence: with a random split, samples taken next to a validation sample, under almost identical conditions, are in the training set, and the flexible model “memorises” these conditions. Time-series validation reflects the real application: the model has to predict for future, possibly previously unseen situations. Second, logistic regression is weak here: the quality deviation from the target can occur in both directions (conversion too low or too high, or overheating), which a single linear decision boundary cannot describe; the nonlinear models of <a href="09-classification.html" class="quarto-xref"><span>Chapter 9</span></a> offer a solution.</p>
+<p>Finally, we examine the handling of the imbalance with the random forest. The data of the last quarter form the test set, and the model is trained on the preceding period:</p>
+<div id="3e9975d9" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> confusion_matrix</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> q.time <span class="op">&gt;=</span> <span class="st">"2025-10-01"</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>Xtr, Xte, ytr, yte <span class="op">=</span> Xq[<span class="op">~</span>split], Xq[split], yq[<span class="op">~</span>split], yq[split]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>forest_w <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, min_samples_leaf<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                                  class_weight<span class="op">=</span><span class="st">"balanced_subsample"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>p_forest <span class="op">=</span> forest.fit(Xtr, ytr).predict_proba(Xte)[:, <span class="dv">1</span>]</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>p_weighted <span class="op">=</span> forest_w.fit(Xtr, ytr).predict_proba(Xte)[:, <span class="dv">1</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, p, t <span class="kw">in</span> [(<span class="st">"threshold 0.5"</span>, p_forest, <span class="fl">0.5</span>), (<span class="st">"threshold 0.3"</span>, p_forest, <span class="fl">0.3</span>),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                   (<span class="st">"threshold 0.15"</span>, p_forest, <span class="fl">0.15</span>), (<span class="st">"class weighting, threshold 0.5"</span>, p_weighted, <span class="fl">0.5</span>)]:</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    tn, fp, fn, tp <span class="op">=</span> confusion_matrix(yte, p <span class="op">&gt;=</span> t).ravel()</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:31s}</span><span class="ss"> TP=</span><span class="sc">{</span>tp<span class="sc">:3d}</span><span class="ss"> FN=</span><span class="sc">{</span>fn<span class="sc">:3d}</span><span class="ss"> FP=</span><span class="sc">{</span>fp<span class="sc">:3d}</span><span class="ss"> TN=</span><span class="sc">{</span>tn<span class="sc">:4d}</span><span class="ss">  "</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"recall=</span><span class="sc">{</span>tp <span class="op">/</span> (tp <span class="op">+</span> fn)<span class="sc">:.2f}</span><span class="ss">  precision=</span><span class="sc">{</span>tp <span class="op">/</span> <span class="bu">max</span>(tp <span class="op">+</span> fp, <span class="dv">1</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>threshold 0.5                   TP= 10 FN= 29 FP=  1 TN= 508  recall=0.26  precision=0.91
+threshold 0.3                   TP= 16 FN= 23 FP=  6 TN= 503  recall=0.41  precision=0.73
+threshold 0.15                  TP= 32 FN=  7 FP= 34 TN= 475  recall=0.82  precision=0.48
+class weighting, threshold 0.5  TP= 12 FN= 27 FP=  5 TN= 504  recall=0.31  precision=0.71</code></pre>
+</div>
+</div>
+<p>With the default threshold of 0.5 the model finds only a small fraction of the off-spec batches, albeit with high precision. Lowering the threshold, and to a lesser extent class weighting, increases recall at the expense of precision. Which operating point is better again depends on the cost of the errors: shipping a missed off-spec batch is usually far more expensive than an unnecessary extra laboratory test.</p>
+<div class="pe-app"><div class="pe-app-bar"><span>Decision threshold, confusion matrix, ROC and PR curves</span><a href="../apps/roc-threshold.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/roc-threshold.html" style="height:600px" loading="lazy" title="Decision threshold, confusion matrix, ROC and PR curves"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/07-model-evaluation.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 7 – model evaluation</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/07-model-evaluation.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-evaluation-summary" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="sec-evaluation-summary"><span class="header-section-number">7.7</span> Summary</h2>
+<ul>
+<li>The goal is generalisation: the training error is an optimistic estimate of the generalisation error; an overly flexible model overfits, an overly rigid one underfits.</li>
+<li>For squared loss the expected error is the sum of the noise, the squared bias and the variance (<a href="#eq-bias-variance" class="quarto-xref">Equation&nbsp;<span>7.2</span></a>).</li>
+<li>Hyperparameters should be tuned on a validation set or by cross-validation, and the final evaluation should use an untouched test set or nested cross-validation.</li>
+<li>In time series and grouped data random splitting is optimistic; time-series or grouped validation is needed instead.</li>
+<li>With imbalanced classes accuracy is misleading; recall, precision, F1, the PR curve and cost-based evaluation are more informative.</li>
+<li>The decision threshold is a business decision; with calibrated probabilities it can be computed directly from the costs of the errors (<a href="#eq-cost-threshold" class="quarto-xref">Equation&nbsp;<span>7.6</span></a>).</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why is the training error an optimistic estimate? When is the optimism larger?</li>
+<li>What do bias and variance mean? How do they change as the flexibility of the model increases?</li>
+<li>Why must hyperparameters not be tuned on the test set?</li>
+<li>Why does random cross-validation give an optimistic estimate on time series?</li>
+<li>A classifier has a sensitivity of 0.9 and a specificity of 0.9, and the positive class makes up 1% of the cases. What is its precision?</li>
+<li>What is the probabilistic meaning of the AUC? When is the PR curve more informative?</li>
+<li>If a missed fault is five times as expensive as a false alarm, what is the optimal threshold according to (<a href="#eq-cost-threshold" class="quarto-xref">Equation&nbsp;<span>7.6</span></a>)?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Bias and variance experimentally.</strong> Repeat the polynomial fit on 200 different random training sets, and at a fixed point <span class="math inline">\(x_0\)</span> estimate the bias and the variance as a function of the degree. Check the decomposition (<a href="#eq-bias-variance" class="quarto-xref">Equation&nbsp;<span>7.2</span></a>).</li>
+<li><strong>Spread of the cross-validation estimate.</strong> Run the 5-fold cross-validation of the churn model with 20 different random splits. What is the standard deviation of the AUC estimate? How does it change with 10-fold cross-validation?</li>
+<li><strong>Grouped validation.</strong> Build a churn table in which the same customer appears for several cutoff dates (1 January, 1 April and 1 July 2025). Compare the results of random cross-validation and of cross-validation grouped by customer (<code>GroupKFold</code>).</li>
+<li><strong>Calibration.</strong> Examine the calibration of the random forest’s probabilities on the quality problem, and calibrate them with isotonic regression (<code>CalibratedClassifierCV</code>).</li>
+<li><strong>Cost sensitivity.</strong> How do the optimal threshold and the expected cost change if the coupon retains only 20% of the churners contacted?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The theory of the bias–variance decomposition and of model selection is covered by <span class="citation" data-cites="hastie2009">Hastie et al. (<a href="../references.html#ref-hastie2009" role="doc-biblioref">2009</a>)</span> and <span class="citation" data-cites="james2023">James et al. (<a href="../references.html#ref-james2023" role="doc-biblioref">2023</a>)</span>. <span class="citation" data-cites="kohavi1995">Kohavi (<a href="../references.html#ref-kohavi1995" role="doc-biblioref">1995</a>)</span> surveys cross-validation and <span class="citation" data-cites="bergmeir2012">Bergmeir &amp; Benítez (<a href="../references.html#ref-bergmeir2012" role="doc-biblioref">2012</a>)</span> time-series validation. <span class="citation" data-cites="fawcett2006">Fawcett (<a href="../references.html#ref-fawcett2006" role="doc-biblioref">2006</a>)</span> is an introduction to ROC analysis, and <span class="citation" data-cites="saito2015">Saito &amp; Rehmsmeier (<a href="../references.html#ref-saito2015" role="doc-biblioref">2015</a>)</span> discusses the advantages of PR curves. Calibration is treated by <span class="citation" data-cites="niculescu2005">Niculescu-Mizil &amp; Caruana (<a href="../references.html#ref-niculescu2005" role="doc-biblioref">2005</a>)</span> and imbalanced learning by <span class="citation" data-cites="he2009">He &amp; Garcia (<a href="../references.html#ref-he2009" role="doc-biblioref">2009</a>)</span>. The methodology of statistical comparison of classifiers is summarised by <span class="citation" data-cites="demsar2006">Demšar (<a href="../references.html#ref-demsar2006" role="doc-biblioref">2006</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-bergmeir2012" class="csl-entry" role="listitem">
+Bergmeir, C., &amp; Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. <em>Information Sciences</em>, <em>191</em>, 192–213.
+</div>
+<div id="ref-bergstra2012" class="csl-entry" role="listitem">
+Bergstra, J., &amp; Bengio, Y. (2012). Random search for hyper-parameter optimization. <em>Journal of Machine Learning Research</em>, <em>13</em>, 281–305.
+</div>
+<div id="ref-brier1950" class="csl-entry" role="listitem">
+Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. <em>Monthly Weather Review</em>, <em>78</em>(1), 1–3.
+</div>
+<div id="ref-chawla2002" class="csl-entry" role="listitem">
+Chawla, N. V., Bowyer, K. W., Hall, L. O., &amp; Kegelmeyer, W. P. (2002). <span>SMOTE</span>: Synthetic minority over-sampling technique. <em>Journal of Artificial Intelligence Research</em>, <em>16</em>, 321–357.
+</div>
+<div id="ref-demsar2006" class="csl-entry" role="listitem">
+Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. <em>Journal of Machine Learning Research</em>, <em>7</em>, 1–30.
+</div>
+<div id="ref-fawcett2006" class="csl-entry" role="listitem">
+Fawcett, T. (2006). An introduction to <span>ROC</span> analysis. <em>Pattern Recognition Letters</em>, <em>27</em>(8), 861–874.
+</div>
+<div id="ref-geman1992" class="csl-entry" role="listitem">
+Geman, S., Bienenstock, E., &amp; Doursat, R. (1992). Neural networks and the bias/variance dilemma. <em>Neural Computation</em>, <em>4</em>(1), 1–58.
+</div>
+<div id="ref-hastie2009" class="csl-entry" role="listitem">
+Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: Data mining, inference, and prediction</em> (2nd edn). Springer.
+</div>
+<div id="ref-he2009" class="csl-entry" role="listitem">
+He, H., &amp; Garcia, E. A. (2009). Learning from imbalanced data. <em>IEEE Transactions on Knowledge and Data Engineering</em>, <em>21</em>(9), 1263–1284.
+</div>
+<div id="ref-james2023" class="csl-entry" role="listitem">
+James, G., Witten, D., Hastie, T., Tibshirani, R., &amp; Taylor, J. (2023). <em>An introduction to statistical learning with applications in python</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-38747-0">https://doi.org/10.1007/978-3-031-38747-0</a>
+</div>
+<div id="ref-kohavi1995" class="csl-entry" role="listitem">
+Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation and model selection. <em>Proceedings of the 14th International Joint Conference on Artificial Intelligence</em>, 1137–1145.
+</div>
+<div id="ref-niculescu2005" class="csl-entry" role="listitem">
+Niculescu-Mizil, A., &amp; Caruana, R. (2005). Predicting good probabilities with supervised learning. <em>Proceedings of the 22nd International Conference on Machine Learning</em>, 625–632.
+</div>
+<div id="ref-saito2015" class="csl-entry" role="listitem">
+Saito, T., &amp; Rehmsmeier, M. (2015). The precision-recall plot is more informative than the <span>ROC</span> plot when evaluating binary classifiers on imbalanced datasets. <em>PLoS ONE</em>, <em>10</em>(3), e0118432.
+</div>
+<div id="ref-stone1974" class="csl-entry" role="listitem">
+Stone, M. (1974). Cross-validatory choice and assessment of statistical predictions. <em>Journal of the Royal Statistical Society: Series B</em>, <em>36</em>(2), 111–147.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/06-association-rules.html" class="pagination-link" aria-label="Frequent patterns and association rules">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/08-regression.html" class="pagination-link" aria-label="Regression">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/07-model-evaluation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/07-model-evaluation.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

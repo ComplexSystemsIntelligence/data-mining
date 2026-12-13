@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; Analysing Time Series – Data Mining</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/13-text-mining.html" rel="next">
+<link href="../chapters/11-anomaly-detection.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="12&nbsp; Analysing Time Series – Data Mining">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta property="og:site_name" content="Data Mining">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="12&nbsp; Analysing Time Series – Data Mining">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
+    <span class="navbar-title">Data Mining</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/data-mining/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/adatbanyaszat/"> 
+<span class="menu-text">Magyar kiadás</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/data-mining" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../data-mining.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/12-time-series.html">IV. Special Data Types</a></li><li class="breadcrumb-item"><a href="../chapters/12-time-series.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/12-time-series.html">IV. Special Data Types</a></li><li class="breadcrumb-item"><a href="../chapters/12-time-series.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-time-series" class="quarto-section-identifier"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/data-mining/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">From Data to Knowledge: The Data Mining Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-warehouses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Warehouses and Analytical Data Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-exploratory-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis and Dimensionality Reduction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Unsupervised Pattern Discovery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Predictive Modelling</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-model-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Foundations of Supervised Learning and Model Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-anomaly-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Special Data Types</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-time-series.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Analysing Time Series</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-text-mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-customer-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Customer Relationship Management and Customer Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/e-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-ts-structure" id="toc-sec-ts-structure" class="nav-link active" data-scroll-target="#sec-ts-structure"><span class="header-section-number">12.1</span> The structure of time series</a>
+  <ul class="collapse">
+  <li><a href="#decomposition" id="toc-decomposition" class="nav-link" data-scroll-target="#decomposition"><span class="header-section-number">12.1.1</span> Decomposition</a></li>
+  <li><a href="#stationarity-and-autocorrelation" id="toc-stationarity-and-autocorrelation" class="nav-link" data-scroll-target="#stationarity-and-autocorrelation"><span class="header-section-number">12.1.2</span> Stationarity and autocorrelation</a></li>
+  </ul></li>
+  <li><a href="#sec-forecasting" id="toc-sec-forecasting" class="nav-link" data-scroll-target="#sec-forecasting"><span class="header-section-number">12.2</span> Forecasting</a>
+  <ul class="collapse">
+  <li><a href="#benchmark-methods" id="toc-benchmark-methods" class="nav-link" data-scroll-target="#benchmark-methods"><span class="header-section-number">12.2.1</span> Benchmark methods</a></li>
+  <li><a href="#exponential-smoothing" id="toc-exponential-smoothing" class="nav-link" data-scroll-target="#exponential-smoothing"><span class="header-section-number">12.2.2</span> Exponential smoothing</a></li>
+  <li><a href="#arima-models" id="toc-arima-models" class="nav-link" data-scroll-target="#arima-models"><span class="header-section-number">12.2.3</span> ARIMA models</a></li>
+  <li><a href="#evaluating-forecasts" id="toc-evaluating-forecasts" class="nav-link" data-scroll-target="#evaluating-forecasts"><span class="header-section-number">12.2.4</span> Evaluating forecasts</a></li>
+  </ul></li>
+  <li><a href="#sec-ts-similarity" id="toc-sec-ts-similarity" class="nav-link" data-scroll-target="#sec-ts-similarity"><span class="header-section-number">12.3</span> Similarity and representation</a>
+  <ul class="collapse">
+  <li><a href="#dynamic-time-warping" id="toc-dynamic-time-warping" class="nav-link" data-scroll-target="#dynamic-time-warping"><span class="header-section-number">12.3.1</span> Dynamic time warping</a></li>
+  <li><a href="#a-worked-example" id="toc-a-worked-example" class="nav-link" data-scroll-target="#a-worked-example"><span class="header-section-number">12.3.2</span> A worked example</a></li>
+  <li><a href="#compact-representations" id="toc-compact-representations" class="nav-link" data-scroll-target="#compact-representations"><span class="header-section-number">12.3.3</span> Compact representations</a></li>
+  </ul></li>
+  <li><a href="#sec-ts-classification" id="toc-sec-ts-classification" class="nav-link" data-scroll-target="#sec-ts-classification"><span class="header-section-number">12.4</span> Classifying and segmenting time series</a></li>
+  <li><a href="#sec-ts-practice" id="toc-sec-ts-practice" class="nav-link" data-scroll-target="#sec-ts-practice"><span class="header-section-number">12.5</span> Practice: sales forecasting, cooling demand and signal shapes</a>
+  <ul class="collapse">
+  <li><a href="#forecasting-the-weekly-number-of-orders" id="toc-forecasting-the-weekly-number-of-orders" class="nav-link" data-scroll-target="#forecasting-the-weekly-number-of-orders"><span class="header-section-number">12.5.1</span> Forecasting the weekly number of orders</a></li>
+  <li><a href="#forecasting-the-hourly-cooling-demand" id="toc-forecasting-the-hourly-cooling-demand" class="nav-link" data-scroll-target="#forecasting-the-hourly-cooling-demand"><span class="header-section-number">12.5.2</span> Forecasting the hourly cooling demand</a></li>
+  <li><a href="#classifying-signal-shapes-with-dynamic-time-warping" id="toc-classifying-signal-shapes-with-dynamic-time-warping" class="nav-link" data-scroll-target="#classifying-signal-shapes-with-dynamic-time-warping"><span class="header-section-number">12.5.3</span> Classifying signal shapes with dynamic time warping</a></li>
+  <li><a href="#periodicity-and-compression" id="toc-periodicity-and-compression" class="nav-link" data-scroll-target="#periodicity-and-compression"><span class="header-section-number">12.5.4</span> Periodicity and compression</a></li>
+  </ul></li>
+  <li><a href="#sec-ts-summary" id="toc-sec-ts-summary" class="nav-link" data-scroll-target="#sec-ts-summary"><span class="header-section-number">12.6</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/12-time-series.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/12-time-series.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Time series – observations recorded in time order – play a central role in every running case: the sales of the online shop, the measurements of the plant and the alarm log are all time series. Temporal ordering brings new opportunities and new dangers: the observations are not independent, the future can be forecast from the past, but random cross-validation is misleading. The chapter begins with the decomposition of time series and with autocorrelation, and then covers the classic forecasting methods (exponential smoothing, ARIMA models, dynamic regression) and the correct way to evaluate them. Next we present the similarity of time series (dynamic time warping) and their compact representations (Fourier and wavelet transforms, PAA, SAX), and finally the classification and segmentation of time series.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to decompose a time series into trend, seasonality and remainder; interpret the autocorrelation function; fit exponential smoothing and (S)ARIMA models and compare them with simple benchmark methods using rolling-origin evaluation; compute the DTW distance by hand and in code; and apply the most important time-series representations.</p>
+</div>
+<section id="sec-ts-structure" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="sec-ts-structure"><span class="header-section-number">12.1</span> The structure of time series</h2>
+<section id="decomposition" class="level3" data-number="12.1.1">
+<h3 data-number="12.1.1" class="anchored" data-anchor-id="decomposition"><span class="header-section-number">12.1.1</span> Decomposition</h3>
+<p>The variation of a time series <span class="math inline">\(y_1, y_2, \dots, y_T\)</span> is usually decomposed into three components (<a href="#fig-ts-components" class="quarto-xref">Figure&nbsp;<span>12.1</span></a>): the long-term <strong>trend</strong> (<span class="math inline">\(T_t\)</span>), the <strong>seasonality</strong> that repeats with a fixed period (<span class="math inline">\(S_t\)</span>, with period <span class="math inline">\(m\)</span>: for hourly data <span class="math inline">\(m = 24\)</span> for the daily cycle, for weekly data <span class="math inline">\(m \approx 52\)</span> for the annual cycle), and the <strong>remainder</strong> (<span class="math inline">\(R_t\)</span>). In an additive decomposition <span class="math inline">\(y_t = T_t + S_t + R_t\)</span>; if the seasonal fluctuation is proportional to the level, a multiplicative decomposition (<span class="math inline">\(y_t = T_t\cdot S_t\cdot R_t\)</span>) or the additive decomposition of the logged series is appropriate. Classical decomposition estimates the trend with a centred moving average of length <span class="math inline">\(m\)</span>, and the seasonal component as the per-period average of the detrended values. <strong>STL</strong> (seasonal-trend decomposition using LOESS) <span class="citation" data-cites="cleveland1990">(<a href="../references.html#ref-cleveland1990" role="doc-biblioref">Cleveland et al., 1990</a>)</span> estimates the components iteratively with local regression; the seasonal pattern may change slowly, and its robust version is also insensitive to outliers <span class="citation" data-cites="hyndman2021">(<a href="../references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>.</p>
+<div id="fig-ts-components" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ts-components-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/12-components.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;12.1: Additive time-series decomposition: the observed series (top) is the sum of the trend, the periodic seasonal component and the remainder."><img src="../figures/build/12-components.svg" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ts-components-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.1: Additive time-series decomposition: the observed series (top) is the sum of the trend, the periodic seasonal component and the remainder.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="stationarity-and-autocorrelation" class="level3" data-number="12.1.2">
+<h3 data-number="12.1.2" class="anchored" data-anchor-id="stationarity-and-autocorrelation"><span class="header-section-number">12.1.2</span> Stationarity and autocorrelation</h3>
+<p>A time series is (weakly) <strong>stationary</strong> if its expected value and standard deviation are constant over time, and the covariance between two time points depends only on the lag. Stationarity is a basic assumption of most forecasting models; trend and seasonality violate it, so they are removed by differencing (<span class="math inline">\(\nabla y_t = y_t - y_{t-1}\)</span>, or seasonally <span class="math inline">\(\nabla_m y_t = y_t - y_{t-m}\)</span>) or by decomposition. Stationarity can also be tested formally, for example with the augmented Dickey–Fuller test <span class="citation" data-cites="dickey1979">(<a href="../references.html#ref-dickey1979" role="doc-biblioref">Dickey &amp; Fuller, 1979</a>)</span>.</p>
+<p>The internal dependence structure of a time series is described by the <strong>autocorrelation function</strong> (ACF):</p>
+<p><span id="eq-acf"><span class="math display">\[
+r_k = \frac{\sum_{t=k+1}^{T}(y_t - \bar y)(y_{t-k} - \bar y)}{\sum_{t=1}^{T}(y_t - \bar y)^2},\qquad k = 1, 2, \dots
+\tag{12.1}\]</span></span></p>
+<p>The <strong>partial autocorrelation function</strong> (PACF) measures the correlation at lag <span class="math inline">\(k\)</span> after removing the effect of the intermediate lags. The patterns of the two functions help in choosing the order of ARIMA models, and the ACF of the model residuals shows whether the model is adequate: the residuals of a good model are white noise, which the Ljung–Box test <span class="citation" data-cites="ljung1978">(<a href="../references.html#ref-ljung1978" role="doc-biblioref">Ljung &amp; Box, 1978</a>)</span> checks for several lags at once. Autocorrelation also caused problems with the control charts of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>, and it is also the reason why random cross-validation gives an overly optimistic picture for time series (<a href="07-model-evaluation.html" class="quarto-xref"><span>Chapter 7</span></a>).</p>
+</section>
+</section>
+<section id="sec-forecasting" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="sec-forecasting"><span class="header-section-number">12.2</span> Forecasting</h2>
+<section id="benchmark-methods" class="level3" data-number="12.2.1">
+<h3 data-number="12.2.1" class="anchored" data-anchor-id="benchmark-methods"><span class="header-section-number">12.2.1</span> Benchmark methods</h3>
+<p>Every forecasting model must be compared with simple benchmark methods <span class="citation" data-cites="hyndman2021">(<a href="../references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>. The <strong>naive</strong> forecast repeats the last observation, <span class="math inline">\(\hat y_{T+h} = y_T\)</span>; the <strong>seasonal naive</strong> forecast repeats the value one period earlier, <span class="math inline">\(\hat y_{T+h} = y_{T+h-m}\)</span>; the <strong>drift</strong> variant shifts the naive forecast by the average change so far. One recurring lesson of the large international forecasting competitions is that these methods are surprisingly hard to beat, and that complex methods are better only when the structure of the data justifies them <span class="citation" data-cites="makridakis2018">(<a href="../references.html#ref-makridakis2018" role="doc-biblioref">Makridakis et al., 2018</a>)</span>.</p>
+</section>
+<section id="exponential-smoothing" class="level3" data-number="12.2.2">
+<h3 data-number="12.2.2" class="anchored" data-anchor-id="exponential-smoothing"><span class="header-section-number">12.2.2</span> Exponential smoothing</h3>
+<p><strong>Simple exponential smoothing</strong> forms the forecast as an average of past values with exponentially decreasing weights: <span class="math inline">\(\ell_t = \alpha y_t + (1 - \alpha)\ell_{t-1}\)</span>, and <span class="math inline">\(\hat y_{T+h} = \ell_T\)</span>. Holt <span class="citation" data-cites="holt2004">(<a href="../references.html#ref-holt2004" role="doc-biblioref">Holt, 2004</a>)</span> extended it with a trend component, and Winters <span class="citation" data-cites="winters1960">(<a href="../references.html#ref-winters1960" role="doc-biblioref">Winters, 1960</a>)</span> with a seasonal component; the equations of the additive <strong>Holt–Winters method</strong> are</p>
+<p><span id="eq-holt-winters"><span class="math display">\[
+\begin{aligned}
+\ell_t &amp;= \alpha(y_t - s_{t-m}) + (1 - \alpha)(\ell_{t-1} + b_{t-1}), &amp;
+b_t &amp;= \beta(\ell_t - \ell_{t-1}) + (1 - \beta)b_{t-1},\\
+s_t &amp;= \gamma(y_t - \ell_{t-1} - b_{t-1}) + (1 - \gamma)s_{t-m}, &amp;
+\hat y_{T+h} &amp;= \ell_T + h\,b_T + s_{T+h-m(k+1)},
+\end{aligned}
+\tag{12.2}\]</span></span></p>
+<p>where <span class="math inline">\(\ell_t\)</span> is the level, <span class="math inline">\(b_t\)</span> the trend, <span class="math inline">\(s_t\)</span> the seasonal component, and <span class="math inline">\(k\)</span> the integer part of <span class="math inline">\((h-1)/m\)</span>. The excessive slope of long-term forecasts is moderated by the <strong>damped trend</strong>, which multiplies the trend by a factor <span class="math inline">\(\phi &lt; 1\)</span> at each step. The smoothing parameters are estimated by maximum likelihood or least squares; the method family can also be written as a state-space model (ETS: error–trend–seasonal), which makes prediction intervals and model selection based on information criteria possible <span class="citation" data-cites="hyndman2021">(<a href="../references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>.</p>
+</section>
+<section id="arima-models" class="level3" data-number="12.2.3">
+<h3 data-number="12.2.3" class="anchored" data-anchor-id="arima-models"><span class="header-section-number">12.2.3</span> ARIMA models</h3>
+<p>The <strong>autoregressive</strong> AR(<span class="math inline">\(p\)</span>) model describes a time series as a linear function of its own lagged values, and the <strong>moving-average</strong> MA(<span class="math inline">\(q\)</span>) model as a linear combination of earlier random shocks. Their combination applied to the differenced series is the <strong>ARIMA(<span class="math inline">\(p,d,q\)</span>)</strong> model <span class="citation" data-cites="box2015">(<a href="../references.html#ref-box2015" role="doc-biblioref">Box et al., 2015</a>)</span>:</p>
+<p><span id="eq-arima"><span class="math display">\[
+\Bigl(1 - \sum_{i=1}^{p}\phi_iB^i\Bigr)(1 - B)^d y_t = c + \Bigl(1 + \sum_{j=1}^{q}\theta_jB^j\Bigr)\varepsilon_t ,
+\tag{12.3}\]</span></span></p>
+<p>where <span class="math inline">\(B\)</span> is the backshift operator (<span class="math inline">\(By_t = y_{t-1}\)</span>) and <span class="math inline">\(\varepsilon_t\)</span> is white noise. The seasonal <strong>SARIMA(<span class="math inline">\(p,d,q\)</span>)(<span class="math inline">\(P,D,Q\)</span>)<span class="math inline">\(_m\)</span></strong> model applies the same structure to the seasonal lags (<span class="math inline">\(B^m\)</span>) as well. The steps of the Box–Jenkins methodology are: making the series stationary (differencing, transformation), identifying the order from the ACF and the PACF (or with an information criterion such as AIC), estimating the parameters, and diagnosing the residuals. When there are known or forecastable external variables that influence future values (production plan, weather forecast, promotions), <strong>dynamic regression</strong> – linear regression with an ARIMA error term (ARIMAX, SARIMAX) – makes use of them as well.</p>
+</section>
+<section id="evaluating-forecasts" class="level3" data-number="12.2.4">
+<h3 data-number="12.2.4" class="anchored" data-anchor-id="evaluating-forecasts"><span class="header-section-number">12.2.4</span> Evaluating forecasts</h3>
+<p>A forecast must always be evaluated on data that were not yet known when the model was fitted. Instead of a single training–test split, <strong>rolling-origin evaluation</strong> (time-series cross-validation) produces forecasts from several origins, always using only the data before the origin (<a href="#fig-rolling-origin" class="quarto-xref">Figure&nbsp;<span>12.2</span></a>) <span class="citation" data-cites="bergmeir2012 hyndman2021">(<a href="../references.html#ref-bergmeir2012" role="doc-biblioref">Bergmeir &amp; Benítez, 2012</a>; <a href="../references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>.</p>
+<div id="fig-rolling-origin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rolling-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/12-rolling.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;12.2: Rolling-origin evaluation: at each origin the model is fitted only to earlier data, and the forecast for the next h time points is evaluated."><img src="../figures/build/12-rolling.svg" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rolling-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.2: Rolling-origin evaluation: at each origin the model is fitted only to earlier data, and the forecast for the next <span class="math inline">\(h\)</span> time points is evaluated.
+</figcaption>
+</figure>
+</div>
+<p>Of the error measures, MAE and RMSE are interpretable in the original units but cannot be compared across series. MAPE (mean absolute percentage error) is unstable for values close to zero, and it penalises over- and underestimation asymmetrically. <span class="citation" data-cites="hyndman2006">Hyndman &amp; Koehler (<a href="../references.html#ref-hyndman2006" role="doc-biblioref">2006</a>)</span> therefore proposed the <strong>mean absolute scaled error</strong> (MASE), which divides the MAE by the MAE of the naive (or seasonal naive) one-step forecast computed on the training data: a value below 1 means that the method is better than the naive benchmark.</p>
+</section>
+</section>
+<section id="sec-ts-similarity" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="sec-ts-similarity"><span class="header-section-number">12.3</span> Similarity and representation</h2>
+<section id="dynamic-time-warping" class="level3" data-number="12.3.1">
+<h3 data-number="12.3.1" class="anchored" data-anchor-id="dynamic-time-warping"><span class="header-section-number">12.3.1</span> Dynamic time warping</h3>
+<p>The Euclidean distance of two time series compares values at the same time points, so even a small time shift or a different speed gives a large distance. <strong>Dynamic time warping</strong> (DTW) <span class="citation" data-cites="sakoe1978 berndt1994">(<a href="../references.html#ref-berndt1994" role="doc-biblioref">Berndt &amp; Clifford, 1994</a>; <a href="../references.html#ref-sakoe1978" role="doc-biblioref">Sakoe &amp; Chiba, 1978</a>)</span> “warps” the time axis flexibly: it looks for the monotone alignment between the points of the two series along which the total deviation is smallest (<a href="#fig-dtw" class="quarto-xref">Figure&nbsp;<span>12.3</span></a>). The cumulative cost matrix of the series <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{b}\)</span> is filled in by dynamic programming:</p>
+<p><span id="eq-dtw"><span class="math display">\[
+D(i, j) = (a_i - b_j)^2 + \min\bigl\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\bigr\},
+\qquad D(0, 0) = 0 ,
+\tag{12.4}\]</span></span></p>
+<p>and <span class="math inline">\(\operatorname{DTW}(\mathbf{a}, \mathbf{b}) = \sqrt{D(n, m)}\)</span>. The optimal alignment (the warping path) can be traced back from cell <span class="math inline">\(D(n, m)\)</span>. The computation costs <span class="math inline">\(O(nm)\)</span>; the <strong>Sakoe–Chiba band</strong> restricts the path to a neighbourhood of width <span class="math inline">\(w\)</span> around the main diagonal, which speeds up the computation and prevents physically meaningless, excessive warping. In large databases DTW is combined with cheap lower bounds (for example the LB_Keogh bound <span class="citation" data-cites="keogh2005">(<a href="../references.html#ref-keogh2005" role="doc-biblioref">Keogh &amp; Ratanamahatana, 2005</a>)</span>), so that most candidates can be excluded without the full computation <span class="citation" data-cites="rakthanmanon2012">(<a href="../references.html#ref-rakthanmanon2012" role="doc-biblioref">Rakthanmanon et al., 2012</a>)</span>.</p>
+<div id="fig-dtw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dtw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/12-dtw.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;12.3: A worked example of dynamic time warping. (a) The Euclidean distance compares points with the same index, whereas DTW aligns the shapes with each other. (b) The cumulative cost matrix with the warping path (highlighted); the dashed line is the main diagonal corresponding to the Euclidean alignment."><img src="../figures/build/12-dtw.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dtw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.3: A worked example of dynamic time warping. (a) The Euclidean distance compares points with the same index, whereas DTW aligns the shapes with each other. (b) The cumulative cost matrix with the warping path (highlighted); the dashed line is the main diagonal corresponding to the Euclidean alignment.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="a-worked-example" class="level3" data-number="12.3.2">
+<h3 data-number="12.3.2" class="anchored" data-anchor-id="a-worked-example"><span class="header-section-number">12.3.2</span> A worked example</h3>
+<p>The two short shapes in the companion package are the same “hill”, shifted by one step. The Euclidean distance can be computed from the pointwise deviations, without the recursion of <a href="#eq-dtw" class="quarto-xref">Equation&nbsp;<span>12.4</span></a>:</p>
+<div id="bcece1fa" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> dm.mini.timeseries_mini()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"a ="</span>, a, <span class="st">"</span><span class="ch">\n</span><span class="st">b ="</span>, b)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Euclidean distance: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(((a <span class="op">-</span> b) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>())<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dtw(a, b, w<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cumulative cost matrix by the recursion of @eq-dtw, with an optional Sakoe–Chiba band."""</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    n, m <span class="op">=</span> <span class="bu">len</span>(a), <span class="bu">len</span>(b)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> np.full((n <span class="op">+</span> <span class="dv">1</span>, m <span class="op">+</span> <span class="dv">1</span>), np.inf)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    D[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        jlo, jhi <span class="op">=</span> (<span class="dv">1</span>, m) <span class="cf">if</span> w <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> (<span class="bu">max</span>(<span class="dv">1</span>, i <span class="op">-</span> w), <span class="bu">min</span>(m, i <span class="op">+</span> w))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(jlo, jhi <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            D[i, j] <span class="op">=</span> (a[i <span class="op">-</span> <span class="dv">1</span>] <span class="op">-</span> b[j <span class="op">-</span> <span class="dv">1</span>]) <span class="op">**</span> <span class="dv">2</span> <span class="op">+</span> <span class="bu">min</span>(D[i <span class="op">-</span> <span class="dv">1</span>, j], D[i, j <span class="op">-</span> <span class="dv">1</span>], D[i <span class="op">-</span> <span class="dv">1</span>, j <span class="op">-</span> <span class="dv">1</span>])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> D</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> dtw(a, b)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DTW distance: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(D[<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>])<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(D[<span class="dv">1</span>:, <span class="dv">1</span>:].astype(<span class="bu">int</span>), index<span class="op">=</span>[<span class="ss">f"a</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">=</span><span class="sc">{</span>v<span class="sc">:g}</span><span class="ss">"</span> <span class="cf">for</span> i, v <span class="kw">in</span> <span class="bu">enumerate</span>(a)],</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>             columns<span class="op">=</span>[<span class="ss">f"b</span><span class="sc">{</span>j<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">=</span><span class="sc">{</span>v<span class="sc">:g}</span><span class="ss">"</span> <span class="cf">for</span> j, v <span class="kw">in</span> <span class="bu">enumerate</span>(b)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>a = [0. 1. 3. 4. 3. 1. 0. 0.] 
+b = [0. 0. 1. 3. 4. 3. 1. 0.]
+Euclidean distance: 3.464
+DTW distance: 0.000</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">b1=0</th>
+<th data-quarto-table-cell-role="th">b2=0</th>
+<th data-quarto-table-cell-role="th">b3=1</th>
+<th data-quarto-table-cell-role="th">b4=3</th>
+<th data-quarto-table-cell-role="th">b5=4</th>
+<th data-quarto-table-cell-role="th">b6=3</th>
+<th data-quarto-table-cell-role="th">b7=1</th>
+<th data-quarto-table-cell-role="th">b8=0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">a1=0</th>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>10</td>
+<td>26</td>
+<td>35</td>
+<td>36</td>
+<td>36</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">a2=1</th>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>13</td>
+<td>17</td>
+<td>17</td>
+<td>18</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">a3=3</th>
+<td>10</td>
+<td>10</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>5</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">a4=4</th>
+<td>26</td>
+<td>26</td>
+<td>13</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>10</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">a5=3</th>
+<td>35</td>
+<td>35</td>
+<td>17</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">a6=1</th>
+<td>36</td>
+<td>36</td>
+<td>17</td>
+<td>5</td>
+<td>10</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">a7=0</th>
+<td>36</td>
+<td>36</td>
+<td>18</td>
+<td>14</td>
+<td>21</td>
+<td>13</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">a8=0</th>
+<td>36</td>
+<td>36</td>
+<td>19</td>
+<td>23</td>
+<td>30</td>
+<td>22</td>
+<td>2</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The DTW distance is zero: the warping path assigns <span class="math inline">\(a_1\)</span> to both <span class="math inline">\(b_1\)</span> and <span class="math inline">\(b_2\)</span>, aligns the hill perfectly despite the one-step shift, and finally assigns <span class="math inline">\(a_8\)</span> to <span class="math inline">\(b_8\)</span> as well. The Euclidean distance, by contrast, is 3.46, although the two shapes are visibly the same.</p>
+</section>
+<section id="compact-representations" class="level3" data-number="12.3.3">
+<h3 data-number="12.3.3" class="anchored" data-anchor-id="compact-representations"><span class="header-section-number">12.3.3</span> Compact representations</h3>
+<p>Similarity search, clustering and indexing of long time series require a compact <strong>representation</strong> that describes the series with few coefficients and in which the distance approximates the original distance well (preferably as a lower bound) <span class="citation" data-cites="faloutsos1994">(<a href="../references.html#ref-faloutsos1994" role="doc-biblioref">Faloutsos et al., 1994</a>)</span>. The most important ones are:</p>
+<ul>
+<li>The <strong>discrete Fourier transform</strong> (DFT) describes the series as a sum of sinusoids of different frequencies, <span class="math inline">\(X_k = \sum_{t=0}^{T-1}y_te^{-2\pi ikt/T}\)</span>; the first few coefficients preserve the slow changes <span class="citation" data-cites="agrawal1993ts">(<a href="../references.html#ref-agrawal1993ts" role="doc-biblioref">Agrawal et al., 1993</a>)</span>. The <strong>periodogram</strong> (<span class="math inline">\(|X_k|^2\)</span> as a function of frequency) is a tool for uncovering hidden periodicities.</li>
+<li>The <strong>discrete wavelet transform</strong> (DWT) <span class="citation" data-cites="daubechies1992">(<a href="../references.html#ref-daubechies1992" role="doc-biblioref">Daubechies, 1992</a>)</span> uses basis functions localised in both time and frequency; for the simplest, Haar wavelet the coefficients are the averages and differences of adjacent segments <span class="citation" data-cites="chan1999">(<a href="../references.html#ref-chan1999" role="doc-biblioref">Chan &amp; Fu, 1999</a>)</span>. It describes sudden changes and transients better than the DFT.</li>
+<li><strong>Piecewise aggregate approximation</strong> (PAA) <span class="citation" data-cites="keogh2001">(<a href="../references.html#ref-keogh2001" role="doc-biblioref">Keogh et al., 2001</a>)</span> divides the series into <span class="math inline">\(w\)</span> segments of equal length and replaces each with its mean.</li>
+<li><strong>SAX</strong> (symbolic aggregate approximation) <span class="citation" data-cites="lin2007">(<a href="../references.html#ref-lin2007" role="doc-biblioref">Lin et al., 2007</a>)</span> converts the PAA values of the <span class="math inline">\(z\)</span>-normalised series into letters according to bands defined by the quantiles of the standard normal distribution (<a href="#fig-sax" class="quarto-xref">Figure&nbsp;<span>12.4</span></a>). The text-like representation obtained in this way is amenable to the tools of text mining and sequential pattern mining (for example the methods of <a href="06-association-rules.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+</ul>
+<div id="fig-sax" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sax-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/12-sax.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;12.4: The PAA and SAX representations of a three-day, z-normalised hourly series of the coolant flow. The means of the 12 segments (thick line) are converted into the symbols of a four-letter alphabet according to the quantiles of the normal distribution (dashed lines)."><img src="../figures/build/12-sax.svg" class="img-fluid figure-img" style="width:95.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sax-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.4: The PAA and SAX representations of a three-day, <span class="math inline">\(z\)</span>-normalised hourly series of the coolant flow. The means of the 12 segments (thick line) are converted into the symbols of a four-letter alphabet according to the quantiles of the normal distribution (dashed lines).
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="sec-ts-classification" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="sec-ts-classification"><span class="header-section-number">12.4</span> Classifying and segmenting time series</h2>
+<p>The task of time-series classification is to assign a whole time series (or a segment of one) to a class: whether a machine start-up ran well or badly, or which fault type characterises a signal window. According to extensive comparative studies, the 1-nearest-neighbour classifier with the DTW distance was a benchmark that was hard to beat for decades <span class="citation" data-cites="bagnall2017">(<a href="../references.html#ref-bagnall2017" role="doc-biblioref">Bagnall et al., 2017</a>)</span>; newer methods – ROCKET <span class="citation" data-cites="dempster2020">(<a href="../references.html#ref-dempster2020" role="doc-biblioref">Dempster et al., 2020</a>)</span>, which extracts features of time series with random convolutional filters, and the convolutional networks of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a> – have brought progress in both accuracy and speed. The common basis for evaluating these methods is the public UCR time-series archive <span class="citation" data-cites="dau2019">(<a href="../references.html#ref-dau2019" role="doc-biblioref">Dau et al., 2019</a>)</span>.</p>
+<p><strong>Segmentation</strong> divides a time series into internally homogeneous segments: operating states, grade changes, fault episodes. The classic algorithms (sliding-window, top-down and bottom-up methods) approximate the segments with simple – for example linear – models and cut on the basis of the approximation error <span class="citation" data-cites="keogh2004seg">(<a href="../references.html#ref-keogh2004seg" role="doc-biblioref">Keogh et al., 2004</a>)</span>; <strong>change-point detection</strong> determines the number and boundaries of the segments as the optimum of a penalised cost function, for which the PELT algorithm gives an exact solution in linear time <span class="citation" data-cites="killick2012">(<a href="../references.html#ref-killick2012" role="doc-biblioref">Killick et al., 2012</a>)</span>. For multivariate process data the homogeneity of segments can also be measured through the relationships between the variables (for example local PCA models); one such approach is segmentation based on fuzzy clustering, which also handles the uncertainty of segment boundaries <span class="citation" data-cites="abonyi2005seg">(<a href="../references.html#ref-abonyi2005seg" role="doc-biblioref">Abonyi et al., 2005</a>)</span>.</p>
+</section>
+<section id="sec-ts-practice" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="sec-ts-practice"><span class="header-section-number">12.5</span> Practice: sales forecasting, cooling demand and signal shapes</h2>
+<section id="forecasting-the-weekly-number-of-orders" class="level3" data-number="12.5.1">
+<h3 data-number="12.5.1" class="anchored" data-anchor-id="forecasting-the-weekly-number-of-orders"><span class="header-section-number">12.5.1</span> Forecasting the weekly number of orders</h3>
+<div class="case-business">
+<p>PannonShop’s logistics team would like to foresee the number of orders for the next four weeks in order to plan warehouse staffing. The weekly order count covers two years of data; it is characterised by strong annual seasonality (the year-end peak), two promotional periods and growth.</p>
+</div>
+<div id="cell-fig-weekly-orders" class="cell" data-fig-height="2.6" data-fig-width="7.2" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tx <span class="op">=</span> dm.shop_clean()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>weekly <span class="op">=</span> tx.set_index(<span class="st">"InvoiceDate"</span>).groupby(pd.Grouper(freq<span class="op">=</span><span class="st">"W-SUN"</span>)).Invoice.nunique()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>weekly <span class="op">=</span> weekly[(weekly.index <span class="op">&gt;</span> <span class="st">"2024-01-01"</span>) <span class="op">&amp;</span> (weekly.index <span class="op">&lt;=</span> <span class="st">"2025-12-28"</span>)]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>week_no <span class="op">=</span> weekly.index.isocalendar().week.to_numpy().astype(<span class="bu">int</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>promo <span class="op">=</span> np.isin(week_no, dm.load_shop().truth[<span class="st">"promo_weeks"</span>][<span class="dv">2025</span>]).astype(<span class="bu">float</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax.plot(weekly.index, weekly.values, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">1.3</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax.scatter(weekly.index[promo <span class="op">==</span> <span class="dv">1</span>], weekly.values[promo <span class="op">==</span> <span class="dv">1</span>], color<span class="op">=</span>dm.PALETTE[<span class="dv">1</span>], s<span class="op">=</span><span class="dv">18</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"promotional week"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"orders / week"</span>)<span class="op">;</span> ax.legend()</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(weekly.groupby(weekly.index.year).<span class="bu">sum</span>().rename(<span class="st">"number of orders"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>InvoiceDate
+2024    7001
+2025    8207
+Name: number of orders, dtype: int64</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-weekly-orders" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-weekly-orders-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="12-time-series_files/figure-html/fig-weekly-orders-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;12.5: Weekly number of PannonShop orders. The year-end peak and the promotional weeks (dots) determine the structure of the series; sales are higher in the second year."><img src="12-time-series_files/figure-html/fig-weekly-orders-output-2.png" width="690" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-weekly-orders-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.5: Weekly number of PannonShop orders. The year-end peak and the promotional weeks (dots) determine the structure of the series; sales are higher in the second year.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>We compare four methods with rolling-origin evaluation (every four weeks from week 65, with a four-week horizon): the naive and the seasonal naive forecast, a growth-corrected version of the seasonal naive forecast (corrected by the difference between the log level of the last eight weeks and that of the same eight weeks a year earlier), and a dynamic harmonic regression that explains the logged order count with Fourier terms (the annual seasonality), a trend, and indicators of promotional and holiday weeks, with an AR(1) error term. Two years are too few for Holt–Winters and SARIMA models with an annual period: estimating the seasonal component would require at least two full periods even at the very first origin.</p>
+<div id="86328b44" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.statespace.sarimax <span class="im">import</span> SARIMAX</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.log(weekly.to_numpy())</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="bu">len</span>(y))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>holiday <span class="op">=</span> np.isin(week_no, [<span class="dv">49</span>, <span class="dv">50</span>, <span class="dv">51</span>, <span class="dv">52</span>]).astype(<span class="bu">float</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fourier(t, K, P<span class="op">=</span><span class="fl">52.18</span>):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.column_stack([f(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> k <span class="op">*</span> t <span class="op">/</span> P) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, K <span class="op">+</span> <span class="dv">1</span>) <span class="cf">for</span> f <span class="kw">in</span> (np.sin, np.cos)])</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Xdhr <span class="op">=</span> np.column_stack([fourier(t, <span class="dv">3</span>), t <span class="op">/</span> <span class="dv">52</span>, promo, holiday])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>origins <span class="op">=</span> <span class="bu">range</span>(<span class="dv">64</span>, <span class="bu">len</span>(y) <span class="op">-</span> H <span class="op">+</span> <span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> naive(o):                 <span class="cf">return</span> np.repeat(y[o <span class="op">-</span> <span class="dv">1</span>], H)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> seasonal_naive(o):        <span class="cf">return</span> y[o <span class="op">-</span> <span class="dv">52</span>:o <span class="op">-</span> <span class="dv">52</span> <span class="op">+</span> H]</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> seasonal_naive_growth(o): <span class="cf">return</span> y[o <span class="op">-</span> <span class="dv">52</span>:o <span class="op">-</span> <span class="dv">52</span> <span class="op">+</span> H] <span class="op">+</span> (y[o <span class="op">-</span> <span class="dv">8</span>:o].mean() <span class="op">-</span> y[o <span class="op">-</span> <span class="dv">60</span>:o <span class="op">-</span> <span class="dv">52</span>].mean())</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dhr(o):</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    fitted <span class="op">=</span> SARIMAX(y[:o], exog<span class="op">=</span>Xdhr[:o], order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), trend<span class="op">=</span><span class="st">"c"</span>).fit(disp<span class="op">=</span><span class="va">False</span>, maxiter<span class="op">=</span><span class="dv">200</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fitted.forecast(H, exog<span class="op">=</span>Xdhr[o:o <span class="op">+</span> H])</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>scale <span class="op">=</span> np.mean(np.<span class="bu">abs</span>(np.diff(weekly.to_numpy()[:<span class="dv">64</span>])))     <span class="co"># naive one-step MAE on the training data</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {}</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, f <span class="kw">in</span> [(<span class="st">"naive"</span>, naive), (<span class="st">"seasonal naive"</span>, seasonal_naive),</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>                (<span class="st">"seasonal naive + growth"</span>, seasonal_naive_growth), (<span class="st">"dynamic harmonic regression"</span>, dhr)]:</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    errors <span class="op">=</span> np.concatenate([np.<span class="bu">abs</span>(np.exp(f(o)) <span class="op">-</span> weekly.to_numpy()[o:o <span class="op">+</span> H]) <span class="cf">for</span> o <span class="kw">in</span> origins])</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    results[name] <span class="op">=</span> {<span class="st">"MAE [orders/week]"</span>: errors.mean(), <span class="st">"MASE"</span>: errors.mean() <span class="op">/</span> scale}</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(results).T.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE [orders/week]</th>
+<th data-quarto-table-cell-role="th">MASE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">naive</th>
+<td>45.45</td>
+<td>1.48</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">seasonal naive</th>
+<td>28.12</td>
+<td>0.91</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">seasonal naive + growth</th>
+<td>16.65</td>
+<td>0.54</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dynamic harmonic regression</th>
+<td>26.73</td>
+<td>0.87</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="case-business">
+<p>The best result comes from the simplest method, the one that uses domain knowledge (the annual repetition and the growth) directly: the MASE of the growth-corrected seasonal naive forecast is well below 1. The dynamic harmonic regression is better than the seasonal naive method, but with two years of data the coefficients of the Fourier terms and of the indicator variables are uncertain, and they describe the sudden year-end surge only in a blurred way. The lesson is general: for short, strongly seasonal series a well-chosen benchmark method is often the best choice, and the introduction of a more complex model must always be measured against it.</p>
+</div>
+</section>
+<section id="forecasting-the-hourly-cooling-demand" class="level3" data-number="12.5.2">
+<h3 data-number="12.5.2" class="anchored" data-anchor-id="forecasting-the-hourly-cooling-demand"><span class="header-section-number">12.5.2</span> Forecasting the hourly cooling demand</h3>
+<div class="case-engineering">
+<p>The operator of the cooling-water system would like to foresee the coolant demand 24 hours ahead. Hourly data are plentiful; the series has a daily periodicity (because of the daily cycle of the ambient temperature), and its level depends on the grade being produced and on the condition of the cooling jacket. Let us decompose the series with STL and examine its autocorrelation.</p>
+</div>
+<div id="cell-fig-stl" class="cell" data-fig-height="4.6" data-fig-width="7.2" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.seasonal <span class="im">import</span> STL</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> dm.load_plant().hourly.set_index(<span class="st">"time"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> hourly.F_coolant[<span class="st">"2025-08-26"</span>:<span class="st">"2025-12-05"</span>]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>stl <span class="op">=</span> STL(s[<span class="st">"2025-10-01"</span>:<span class="st">"2025-10-28"</span>], period<span class="op">=</span><span class="dv">24</span>, robust<span class="op">=</span><span class="va">True</span>).fit()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">4</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, (series, name) <span class="kw">in</span> <span class="bu">zip</span>(ax, [(stl.observed, <span class="st">"observed"</span>), (stl.trend, <span class="st">"trend"</span>), (stl.seasonal, <span class="st">"daily seasonality"</span>), (stl.resid, <span class="st">"remainder"</span>)]):</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    a.plot(series.index, series.values, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">0.8</span>)<span class="op">;</span> a.set_ylabel(name, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fig.autofmt_xdate()</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-stl" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="12-time-series_files/figure-html/fig-stl-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;12.6: STL decomposition of the hourly coolant-flow series (24-hour period, robust version) over four weeks. The trend drops substantially after the shutdown of 12 October – the cleaning of the cooling jacket – because the clean heat-transfer surface requires less coolant; the amplitude of the daily seasonality follows the daily fluctuation of the ambient temperature."><img src="12-time-series_files/figure-html/fig-stl-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.6: STL decomposition of the hourly coolant-flow series (24-hour period, robust version) over four weeks. The trend drops substantially after the shutdown of 12 October – the cleaning of the cooling jacket – because the clean heat-transfer surface requires less coolant; the amplitude of the daily seasonality follows the daily fluctuation of the ambient temperature.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="cell-fig-acf" class="cell" data-fig-height="2.6" data-fig-width="7.2" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.graphics.tsaplots <span class="im">import</span> plot_acf, plot_pacf</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>plot_acf(s[<span class="st">"2025-09-01"</span>:<span class="st">"2025-09-14"</span>], lags<span class="op">=</span><span class="dv">72</span>, ax<span class="op">=</span>ax[<span class="dv">0</span>], color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], vlines_kwargs<span class="op">=</span>{<span class="st">"colors"</span>: dm.PALETTE[<span class="dv">0</span>]})</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>plot_pacf(s[<span class="st">"2025-09-01"</span>:<span class="st">"2025-09-14"</span>], lags<span class="op">=</span><span class="dv">72</span>, ax<span class="op">=</span>ax[<span class="dv">1</span>], color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], vlines_kwargs<span class="op">=</span>{<span class="st">"colors"</span>: dm.PALETTE[<span class="dv">0</span>]}, method<span class="op">=</span><span class="st">"ywm"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, title <span class="kw">in</span> <span class="bu">zip</span>(ax, [<span class="st">"ACF"</span>, <span class="st">"PACF"</span>]):</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    a.set_title(title, fontsize<span class="op">=</span><span class="dv">9</span>)<span class="op">;</span> a.set_xlabel(<span class="st">"lag [h]"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="12-time-series_files/figure-html/fig-acf-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;12.7: Autocorrelation (left) and partial autocorrelation function (right) of the hourly coolant-flow series for the first two weeks. The peaks repeating every 24 hours indicate the daily seasonality."><img src="12-time-series_files/figure-html/fig-acf-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.7: Autocorrelation (left) and partial autocorrelation function (right) of the hourly coolant-flow series for the first two weeks. The peaks repeating every 24 hours indicate the daily seasonality.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>We compare five methods with fifteen origins (every three days from mid-October) and a 24-hour horizon, always fitting to the previous three weeks of data: the seasonal naive forecast (the same hour yesterday), the Holt–Winters method with damped trend, a SARIMA<span class="math inline">\((1,0,1)(0,1,1)_{24}\)</span> model, and two dynamic regressions. The latter also use the setpoint, feed flow and feed concentration known from the production plan, as well as the ambient temperature; the future ambient temperature is replaced here by the measured value, which ignores the error of the weather forecast and is therefore somewhat optimistic compared with reality.</p>
+<div id="07ad7d5e" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.holtwinters <span class="im">import</span> ExponentialSmoothing</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.diagnostic <span class="im">import</span> acorr_ljungbox</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>exog <span class="op">=</span> hourly.loc[<span class="st">"2025-08-26"</span>:<span class="st">"2025-12-05"</span>, [<span class="st">"T_setpoint"</span>, <span class="st">"F_feed"</span>, <span class="st">"c_feed"</span>, <span class="st">"T_ambient"</span>]]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> <span class="dv">24</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>starts <span class="op">=</span> pd.date_range(<span class="st">"2025-10-15"</span>, <span class="st">"2025-11-28"</span>, freq<span class="op">=</span><span class="st">"3D"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>methods <span class="op">=</span> {</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"seasonal naive"</span>: <span class="kw">lambda</span> tr, Xtr, Xte: tr.to_numpy()[<span class="op">-</span><span class="dv">24</span>:],</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Holt–Winters (damped)"</span>: <span class="kw">lambda</span> tr, Xtr, Xte: ExponentialSmoothing(</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        tr.to_numpy(), trend<span class="op">=</span><span class="st">"add"</span>, damped_trend<span class="op">=</span><span class="va">True</span>, seasonal<span class="op">=</span><span class="st">"add"</span>, seasonal_periods<span class="op">=</span><span class="dv">24</span>).fit().forecast(H),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SARIMA(1,0,1)(0,1,1)₂₄"</span>: <span class="kw">lambda</span> tr, Xtr, Xte: SARIMAX(</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        tr.to_numpy(), order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), seasonal_order<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">24</span>)).fit(disp<span class="op">=</span><span class="va">False</span>).forecast(H),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"regression + AR(1) error"</span>: <span class="kw">lambda</span> tr, Xtr, Xte: SARIMAX(</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        tr.to_numpy(), exog<span class="op">=</span>Xtr, order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), trend<span class="op">=</span><span class="st">"c"</span>).fit(disp<span class="op">=</span><span class="va">False</span>).forecast(H, exog<span class="op">=</span>Xte),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SARIMAX"</span>: <span class="kw">lambda</span> tr, Xtr, Xte: SARIMAX(</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        tr.to_numpy(), exog<span class="op">=</span>Xtr, order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), seasonal_order<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">24</span>)).fit(disp<span class="op">=</span><span class="va">False</span>).forecast(H, exog<span class="op">=</span>Xte),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {}</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, f <span class="kw">in</span> methods.items():</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    mae, mase <span class="op">=</span> [], []</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> o <span class="kw">in</span> starts:</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        tr_idx <span class="op">=</span> <span class="bu">slice</span>(o <span class="op">-</span> pd.Timedelta(days<span class="op">=</span><span class="dv">21</span>), o <span class="op">-</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        te_idx <span class="op">=</span> <span class="bu">slice</span>(o, o <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span>H <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        forecast <span class="op">=</span> f(s[tr_idx], exog[tr_idx].to_numpy(), exog[te_idx].to_numpy())</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        error <span class="op">=</span> np.mean(np.<span class="bu">abs</span>(forecast <span class="op">-</span> s[te_idx].to_numpy()))</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        scale <span class="op">=</span> np.mean(np.<span class="bu">abs</span>(s[tr_idx].diff(<span class="dv">24</span>).dropna()))         <span class="co"># seasonal naive MAE on the training window</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        mae.append(error)<span class="op">;</span> mase.append(error <span class="op">/</span> scale)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    results[name] <span class="op">=</span> {<span class="st">"MAE [m³/h]"</span>: np.mean(mae), <span class="st">"MASE (seasonal)"</span>: np.mean(mase),</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"share of origins better than seas. naive"</span>: <span class="va">None</span>}</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    results[name][<span class="st">"_mae"</span>] <span class="op">=</span> mae</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> np.array(results[<span class="st">"seasonal naive"</span>][<span class="st">"_mae"</span>])</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> results:</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    results[name][<span class="st">"share of origins better than seas. naive"</span>] <span class="op">=</span> np.mean(np.array(results[name].pop(<span class="st">"_mae"</span>)) <span class="op">&lt;</span> base)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(results).T.astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE [m³/h]</th>
+<th data-quarto-table-cell-role="th">MASE (seasonal)</th>
+<th data-quarto-table-cell-role="th">share of origins better than seas. naive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">seasonal naive</th>
+<td>0.528</td>
+<td>0.846</td>
+<td>0.000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Holt–Winters (damped)</th>
+<td>0.509</td>
+<td>0.783</td>
+<td>0.533</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SARIMA(1,0,1)(0,1,1)₂₄</th>
+<td>0.540</td>
+<td>0.810</td>
+<td>0.600</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regression + AR(1) error</th>
+<td>0.456</td>
+<td>0.654</td>
+<td>0.733</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SARIMAX</th>
+<td>0.393</td>
+<td>0.612</td>
+<td>0.867</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="fc5f29b3" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>last <span class="op">=</span> SARIMAX(s[<span class="st">"2025-11-05"</span>:<span class="st">"2025-11-25"</span>].to_numpy(), order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), seasonal_order<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">24</span>)).fit(disp<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>lb <span class="op">=</span> acorr_ljungbox(last.resid[<span class="dv">25</span>:], lags<span class="op">=</span>[<span class="dv">24</span>, <span class="dv">48</span>])</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ljung–Box test on the SARIMA residuals (p-value):"</span>, lb[<span class="st">"lb_pvalue"</span>].<span class="bu">round</span>(<span class="dv">4</span>).to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Ljung–Box test on the SARIMA residuals (p-value): {24: 0.022, 48: 0.1285}</code></pre>
+</div>
+</div>
+<div class="case-engineering">
+<p>The purely time-series models (Holt–Winters, SARIMA) are at most slightly better than the seasonal naive forecast – depending on the choice of origins they may even be worse – and the really large improvement comes from the external variables: knowing the production plan and the ambient temperature, the changes in the level of the cooling demand – which the purely time-series models follow only after the fact – can be foreseen. SARIMAX, which also contains the seasonal term, is the best. According to the Ljung–Box test, significant short-term (up to 24 hours) autocorrelation remains in the residuals of the SARIMA model: the purely time-series model cannot describe the level jumps caused by grade changes – another argument for using the external variables. The last column of the table also warns that the mean error hides large variation from origin to origin: with few origins the ranking of the methods can be reversed by chance, so it is worth using many origins and also looking at the distribution of the errors. This is the same lesson as with the cooling-demand model of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>: using inputs known from the physics of the process is worth more than the complexity of the model.</p>
+</div>
+</section>
+<section id="classifying-signal-shapes-with-dynamic-time-warping" class="level3" data-number="12.5.3">
+<h3 data-number="12.5.3" class="anchored" data-anchor-id="classifying-signal-shapes-with-dynamic-time-warping"><span class="header-section-number">12.5.3</span> Classifying signal shapes with dynamic time warping</h3>
+<p>The advantage of DTW shows where shapes belonging to the same class are shifted in time or unfold at different speeds. The classic example is the Cylinder–Bell–Funnel (CBF) problem <span class="citation" data-cites="saito1994">(<a href="../references.html#ref-saito1994" role="doc-biblioref">Saito, 1994</a>)</span>, which is also one of the reference data sets of the UCR archive <span class="citation" data-cites="dau2019">(<a href="../references.html#ref-dau2019" role="doc-biblioref">Dau et al., 2019</a>)</span>: three shapes (a segment of constant level, a rising ramp and a falling ramp) with random onset, length and amplitude, corrupted by noise. DTW is computed for many pairs of series at once, vectorised across the pairs.</p>
+<div id="2abd254d" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cbf(n_per_class, rng, L<span class="op">=</span><span class="dv">128</span>):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Generator of the Cylinder–Bell–Funnel data set (Saito, 1994)."""</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(L)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    X, y <span class="op">=</span> [], []</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_per_class):</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>            a <span class="op">=</span> rng.integers(<span class="dv">16</span>, <span class="dv">33</span>)<span class="op">;</span> b <span class="op">=</span> <span class="bu">min</span>(a <span class="op">+</span> rng.integers(<span class="dv">32</span>, <span class="dv">97</span>), L <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            chi <span class="op">=</span> ((t <span class="op">&gt;=</span> a) <span class="op">&amp;</span> (t <span class="op">&lt;=</span> b)).astype(<span class="bu">float</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            shape <span class="op">=</span> [chi, chi <span class="op">*</span> (t <span class="op">-</span> a) <span class="op">/</span> (b <span class="op">-</span> a), chi <span class="op">*</span> (b <span class="op">-</span> t) <span class="op">/</span> (b <span class="op">-</span> a)][c]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            X.append((<span class="dv">6</span> <span class="op">+</span> rng.normal()) <span class="op">*</span> shape <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">1</span>, L))<span class="op">;</span> y.append(c)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(X), np.array(y)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dtw_pairs(A, B, w<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""DTW distance for the pairs of series A[k] and B[k], vectorised across the pairs."""</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    n, L <span class="op">=</span> A.shape</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    prev <span class="op">=</span> np.full((n, L <span class="op">+</span> <span class="dv">1</span>), np.inf)<span class="op">;</span> prev[:, <span class="dv">0</span>] <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, L <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        cur <span class="op">=</span> np.full((n, L <span class="op">+</span> <span class="dv">1</span>), np.inf)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        jlo, jhi <span class="op">=</span> (<span class="dv">1</span>, L) <span class="cf">if</span> w <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> (<span class="bu">max</span>(<span class="dv">1</span>, i <span class="op">-</span> w), <span class="bu">min</span>(L, i <span class="op">+</span> w))</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(jlo, jhi <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            c <span class="op">=</span> (A[:, i <span class="op">-</span> <span class="dv">1</span>] <span class="op">-</span> B[:, j <span class="op">-</span> <span class="dv">1</span>]) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>            cur[:, j] <span class="op">=</span> c <span class="op">+</span> np.minimum(np.minimum(prev[:, j], cur[:, j <span class="op">-</span> <span class="dv">1</span>]), prev[:, j <span class="op">-</span> <span class="dv">1</span>])</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        prev <span class="op">=</span> cur</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(prev[:, L])</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>Xtr, ytr <span class="op">=</span> cbf(<span class="dv">10</span>, rng)<span class="op">;</span> Xte, yte <span class="op">=</span> cbf(<span class="dv">100</span>, rng)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>znorm <span class="op">=</span> <span class="kw">lambda</span> X: (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>Xtr, Xte <span class="op">=</span> znorm(Xtr), znorm(Xte)</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>ii, jj <span class="op">=</span> np.meshgrid(np.arange(<span class="bu">len</span>(Xte)), np.arange(<span class="bu">len</span>(Xtr)), indexing<span class="op">=</span><span class="st">"ij"</span>)</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>dist <span class="op">=</span> {<span class="st">"Euclidean"</span>: np.sqrt(((Xte[ii.ravel()] <span class="op">-</span> Xtr[jj.ravel()]) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>))}</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> w <span class="kw">in</span> [<span class="dv">4</span>, <span class="dv">12</span>, <span class="va">None</span>]:</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    dist[<span class="ss">f"DTW, w = </span><span class="sc">{</span>w <span class="cf">if</span> w <span class="cf">else</span> <span class="st">'no limit'</span><span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> dtw_pairs(Xte[ii.ravel()], Xtr[jj.ravel()], w<span class="op">=</span>w)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>pd.Series({name: (ytr[d.reshape(<span class="bu">len</span>(Xte), <span class="bu">len</span>(Xtr)).argmin(axis<span class="op">=</span><span class="dv">1</span>)] <span class="op">!=</span> yte).mean() <span class="cf">for</span> name, d <span class="kw">in</span> dist.items()},</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>          name<span class="op">=</span><span class="st">"1-NN error rate"</span>).<span class="bu">round</span>(<span class="dv">3</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">1-NN error rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Euclidean</th>
+<td>0.177</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DTW, w = 4</th>
+<td>0.067</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">DTW, w = 12</th>
+<td>0.010</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DTW, w = no limit</th>
+<td>0.003</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="cell-fig-cbf" class="cell" data-fig-height="2.4" data-fig-width="7.2" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, name <span class="kw">in</span> <span class="bu">enumerate</span>([<span class="st">"cylinder"</span>, <span class="st">"bell"</span>, <span class="st">"funnel"</span>]):</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        ax[c].plot(Xtr[ytr <span class="op">==</span> c][k], color<span class="op">=</span>dm.PALETTE[c], lw<span class="op">=</span><span class="fl">0.9</span>, alpha<span class="op">=</span><span class="fl">0.9</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    ax[c].set_title(name, fontsize<span class="op">=</span><span class="dv">9</span>)<span class="op">;</span> ax[c].set_xlabel(<span class="st">"time"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-cbf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cbf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="12-time-series_files/figure-html/fig-cbf-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;12.8: Three examples per class of the Cylinder–Bell–Funnel problem. The within-class variation is mainly temporal (onset, length); the Euclidean distance perceives it as a large difference, whereas DTW compensates for it."><img src="12-time-series_files/figure-html/fig-cbf-output-1.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cbf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.8: Three examples per class of the Cylinder–Bell–Funnel problem. The within-class variation is mainly temporal (onset, length); the Euclidean distance perceives it as a large difference, whereas DTW compensates for it.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With only ten training examples per class, the Euclidean 1-NN classifier misclassifies about a sixth of the test examples; with DTW the error drops to a few per cent, and with unconstrained warping to almost zero – in line with the results reported in the UCR archive. The width of the Sakoe–Chiba band is a compromise here: a narrow band is faster but allows too little warping. In the running plant case DTW would not bring such an improvement: there the faults differ not in shifted shapes but in levels and fluctuations – the distance measure must always be chosen to suit the nature of the task.</p>
+</section>
+<section id="periodicity-and-compression" class="level3" data-number="12.5.4">
+<h3 data-number="12.5.4" class="anchored" data-anchor-id="periodicity-and-compression"><span class="header-section-number">12.5.4</span> Periodicity and compression</h3>
+<p>Finally, let us see what the periodogram reveals about the ambient temperature, and how well the different representations preserve a one-week series of the coolant flow with the same number (24) of coefficients.</p>
+<div id="cell-fig-periodogram" class="cell" data-fig-height="2.6" data-fig-width="7.2" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> hourly.T_ambient[<span class="st">"2025-04-01"</span>:<span class="st">"2025-09-30"</span>]</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> (series <span class="op">-</span> series.rolling(<span class="dv">168</span>, center<span class="op">=</span><span class="va">True</span>, min_periods<span class="op">=</span><span class="dv">1</span>).mean()).to_numpy()   <span class="co"># subtract the weekly moving average (slow variation)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.fft.rfft(x)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(<span class="bu">len</span>(x), d<span class="op">=</span><span class="fl">1.0</span>)                  <span class="co"># cycles / hour</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> np.<span class="bu">abs</span>(X[<span class="dv">1</span>:]) <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> <span class="bu">len</span>(x)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>ax.semilogy(<span class="dv">1</span> <span class="op">/</span> freq[<span class="dv">1</span>:], P, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>ax.set_xscale(<span class="st">"log"</span>)<span class="op">;</span> ax.set_xlim(<span class="dv">4</span>, <span class="dv">1000</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>ax.set_xticks([<span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">24</span>, <span class="dv">48</span>, <span class="dv">168</span>, <span class="dv">720</span>], [<span class="st">"6"</span>, <span class="st">"12"</span>, <span class="st">"24"</span>, <span class="st">"48"</span>, <span class="st">"168"</span>, <span class="st">"720"</span>])</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"period [h]"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"power"</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"strongest period: </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> freq[<span class="dv">1</span>:][np.argmax(P)]<span class="sc">:.1f}</span><span class="ss"> hours"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>strongest period: 24.0 hours</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-periodogram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-periodogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="12-time-series_files/figure-html/fig-periodogram-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;12.9: Periodogram (on a logarithmic scale) of the hourly ambient-temperature series as a function of the period, after subtracting the weekly moving average. The strongest peak is the 24-hour daily cycle."><img src="12-time-series_files/figure-html/fig-periodogram-output-2.png" width="693" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-periodogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.9: Periodogram (on a logarithmic scale) of the hourly ambient-temperature series as a function of the period, after subtracting the weekly moving average. The strongest peak is the 24-hour daily cycle.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="7f5090fd" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pywt</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>week <span class="op">=</span> hourly.F_coolant[<span class="st">"2025-10-20"</span>:<span class="st">"2025-10-26"</span>].to_numpy()       <span class="co"># 168 hours</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="dv">24</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (week <span class="op">-</span> week.mean()) <span class="op">/</span> week.std()</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>paa <span class="op">=</span> np.repeat(z.reshape(k, <span class="op">-</span><span class="dv">1</span>).mean(axis<span class="op">=</span><span class="dv">1</span>), <span class="bu">len</span>(z) <span class="op">//</span> k)         <span class="co"># 24 segments of 7 hours each</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># DFT: the 12 lowest-frequency complex coefficients = 24 real numbers</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> np.fft.rfft(z)<span class="op">;</span> F[<span class="dv">12</span>:] <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> dft <span class="op">=</span> np.fft.irfft(F, n<span class="op">=</span><span class="bu">len</span>(z))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Haar DWT: the 24 coefficients with the largest absolute value</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>coeffs <span class="op">=</span> pywt.wavedec(z, <span class="st">"haar"</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>flat, struct <span class="op">=</span> pywt.coeffs_to_array(coeffs)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>threshold <span class="op">=</span> np.sort(np.<span class="bu">abs</span>(flat))[<span class="op">-</span>k]</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>dwt <span class="op">=</span> pywt.waverec(pywt.array_to_coeffs(np.where(np.<span class="bu">abs</span>(flat) <span class="op">&gt;=</span> threshold, flat, <span class="dv">0</span>), struct, output_format<span class="op">=</span><span class="st">"wavedec"</span>), <span class="st">"haar"</span>)[:<span class="bu">len</span>(z)]</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>rmse <span class="op">=</span> <span class="kw">lambda</span> r: <span class="bu">float</span>(np.sqrt(np.mean((z <span class="op">-</span> r) <span class="op">**</span> <span class="dv">2</span>)))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>pd.Series({<span class="st">"PAA (24 segments)"</span>: rmse(paa), <span class="st">"DFT (12 complex = 24 real coefficients)"</span>: rmse(dft),</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Haar DWT (24 largest coefficients)"</span>: rmse(dwt)}, name<span class="op">=</span><span class="st">"RMSE (z-normalised)"</span>).<span class="bu">round</span>(<span class="dv">3</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">RMSE (z-normalised)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PAA (24 segments)</th>
+<td>0.342</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DFT (12 complex = 24 real coefficients)</th>
+<td>0.221</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Haar DWT (24 largest coefficients)</th>
+<td>0.241</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>On this weekly series the DFT is the most accurate, because the signal is dominated by the smooth daily cycle, which a few low-frequency sinusoids describe well. By keeping the largest coefficients, the Haar wavelet transform adapts to local changes, so it has the advantage for series containing sudden level jumps and transients; PAA, with its uniform resolution, is the least accurate. The advantages of PAA and SAX are their simplicity and the fact that their distance is a lower bound of the Euclidean distance of the original series, which enables fast indexing <span class="citation" data-cites="keogh2001 lin2007">(<a href="../references.html#ref-keogh2001" role="doc-biblioref">Keogh et al., 2001</a>; <a href="../references.html#ref-lin2007" role="doc-biblioref">Lin et al., 2007</a>)</span>.</p>
+<div class="pe-app"><div class="pe-app-bar"><span>Dynamic time warping: alignment, cost matrix and Sakoe–Chiba band</span><a href="../apps/dtw.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe src="../apps/dtw.html" style="height:620px" loading="lazy" title="Dynamic time warping: alignment, cost matrix and Sakoe–Chiba band"></iframe></div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/12-time-series.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 12 – time series</a><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/12-time-series.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+</section>
+<section id="sec-ts-summary" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="sec-ts-summary"><span class="header-section-number">12.6</span> Summary</h2>
+<ul>
+<li>Time series can be decomposed into trend, seasonality and remainder; STL gives a robust, flexible decomposition.</li>
+<li>Autocorrelation is a fundamental property of time series: forecasting builds on it, but it misleads methods that assume independent sampling (random cross-validation, control charts).</li>
+<li>Exponential smoothing and (S)ARIMA models are the classic forecasting tools; dynamic regression (SARIMAX) makes use of external variables.</li>
+<li>Forecasts must be evaluated with rolling-origin evaluation, with a scaled error measure (MASE), and against simple benchmark methods.</li>
+<li>Dynamic time warping is a distance measure that compensates for time shifts and differences in speed; the Sakoe–Chiba band and lower bounds speed it up.</li>
+<li>DFT, DWT, PAA and SAX are compact representations; SAX turns the time series into a symbolic sequence.</li>
+<li>1-NN DTW is a strong benchmark for time-series classification; segmentation divides the series into homogeneous segments.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>When do we use a multiplicative decomposition, and how can it be reduced to an additive one?</li>
+<li>What does it indicate if the ACF shows peaks at lags of 24, 48 and 72 hours?</li>
+<li>Why is random cross-validation unsuitable for evaluating time-series forecasters?</li>
+<li>What does it mean if a method has a MASE greater than 1?</li>
+<li>What is the difference between the additive and the multiplicative version of the Holt–Winters method?</li>
+<li>Why can the DTW distance between two series of different lengths be zero?</li>
+<li>How does the SAX representation depend on the alphabet size and the number of segments?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>DTW by hand.</strong> Compute by hand the DTW distance and the warping path of the series <span class="math inline">\(\mathbf{a} = (1, 2, 3)\)</span> and <span class="math inline">\(\mathbf{b} = (1, 1, 2, 3)\)</span>. Check the result with the <code>dtw()</code> function.</li>
+<li><strong>Weekly forecast.</strong> Extend the forecasting of the weekly order count with a variant that corrects the seasonal naive forecast separately for the promotional weeks. Does the MASE improve?</li>
+<li><strong>SARIMA order selection.</strong> Choose the order of the SARIMA model of the cooling demand by AIC on a small grid (<span class="math inline">\(p, q \in \{0, 1, 2\}\)</span>, <span class="math inline">\(Q \in \{0, 1\}\)</span>), and examine the ACF of the residuals.</li>
+<li><strong>Prediction interval.</strong> Plot the 24-hour forecast of the SARIMAX model with a 95% prediction interval (<code>get_forecast().conf_int()</code>) for a selected day. How many measured values fall outside the interval over the forecast origins?</li>
+<li><strong>Segmentation.</strong> Divide the joint hourly series of the reactor temperature setpoint and the coolant flow into segments with a simple bottom-up algorithm (piecewise constant approximation). How well do the segment boundaries coincide with the grade changes?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>An excellent, freely available textbook on forecasting methods is <span class="citation" data-cites="hyndman2021">Hyndman &amp; Athanasopoulos (<a href="../references.html#ref-hyndman2021" role="doc-biblioref">2021</a>)</span>; the classic work on ARIMA models is <span class="citation" data-cites="box2015">Box et al. (<a href="../references.html#ref-box2015" role="doc-biblioref">2015</a>)</span>. Time-series classification methods are reviewed by <span class="citation" data-cites="bagnall2017">Bagnall et al. (<a href="../references.html#ref-bagnall2017" role="doc-biblioref">2017</a>)</span>, and deep learning approaches by <span class="citation" data-cites="ismail2019">Ismail Fawaz et al. (<a href="../references.html#ref-ismail2019" role="doc-biblioref">2019</a>)</span>. For the fast computation of DTW the articles by <span class="citation" data-cites="keogh2005">Keogh &amp; Ratanamahatana (<a href="../references.html#ref-keogh2005" role="doc-biblioref">2005</a>)</span> and <span class="citation" data-cites="rakthanmanon2012">Rakthanmanon et al. (<a href="../references.html#ref-rakthanmanon2012" role="doc-biblioref">2012</a>)</span>, and for time-series representations the article by <span class="citation" data-cites="lin2007">Lin et al. (<a href="../references.html#ref-lin2007" role="doc-biblioref">2007</a>)</span> are recommended; the methods of segmentation are summarised by <span class="citation" data-cites="keogh2004seg">Keogh et al. (<a href="../references.html#ref-keogh2004seg" role="doc-biblioref">2004</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-abonyi2005seg" class="csl-entry" role="listitem">
+Abonyi, J., Feil, B., Németh, S., &amp; Árva, P. (2005). Modified <span>Gath–Geva</span> clustering for fuzzy segmentation of multivariate time-series. <em>Fuzzy Sets and Systems</em>, <em>149</em>(1), 39–56. <a href="https://doi.org/10.1016/j.fss.2004.07.008">https://doi.org/10.1016/j.fss.2004.07.008</a>
+</div>
+<div id="ref-agrawal1993ts" class="csl-entry" role="listitem">
+Agrawal, R., Faloutsos, C., &amp; Swami, A. (1993). Efficient similarity search in sequence databases. <em>Foundations of Data Organization and Algorithms (FODO 1993), Lecture Notes in Computer Science</em>, <em>730</em>, 69–84.
+</div>
+<div id="ref-bagnall2017" class="csl-entry" role="listitem">
+Bagnall, A., Lines, J., Bostrom, A., Large, J., &amp; Keogh, E. (2017). The great time series classification bake off: A review and experimental evaluation of recent algorithmic advances. <em>Data Mining and Knowledge Discovery</em>, <em>31</em>(3), 606–660.
+</div>
+<div id="ref-bergmeir2012" class="csl-entry" role="listitem">
+Bergmeir, C., &amp; Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. <em>Information Sciences</em>, <em>191</em>, 192–213.
+</div>
+<div id="ref-berndt1994" class="csl-entry" role="listitem">
+Berndt, D. J., &amp; Clifford, J. (1994). Using dynamic time warping to find patterns in time series. <em>KDD Workshop (AAAI Technical Report WS-94-03)</em>, 359–370.
+</div>
+<div id="ref-box2015" class="csl-entry" role="listitem">
+Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M. (2015). <em>Time series analysis: Forecasting and control</em> (5th edn). Wiley.
+</div>
+<div id="ref-chan1999" class="csl-entry" role="listitem">
+Chan, K.-P., &amp; Fu, A. W.-C. (1999). Efficient time series matching by wavelets. <em>Proceedings of the 15th International Conference on Data Engineering</em>, 126–133.
+</div>
+<div id="ref-cleveland1990" class="csl-entry" role="listitem">
+Cleveland, R. B., Cleveland, W. S., McRae, J. E., &amp; Terpenning, I. (1990). <span>STL</span>: A seasonal-trend decomposition procedure based on loess. <em>Journal of Official Statistics</em>, <em>6</em>(1), 3–73.
+</div>
+<div id="ref-dau2019" class="csl-entry" role="listitem">
+Dau, H. A., Bagnall, A., Kamgar, K., Yeh, C.-C. M., Zhu, Y., Gharghabi, S., Ratanamahatana, C. A., &amp; Keogh, E. (2019). The <span>UCR</span> time series archive. <em>IEEE/CAA Journal of Automatica Sinica</em>, <em>6</em>(6), 1293–1305. <a href="https://doi.org/10.1109/JAS.2019.1911747">https://doi.org/10.1109/JAS.2019.1911747</a>
+</div>
+<div id="ref-daubechies1992" class="csl-entry" role="listitem">
+Daubechies, I. (1992). <em>Ten lectures on wavelets</em>. SIAM.
+</div>
+<div id="ref-dempster2020" class="csl-entry" role="listitem">
+Dempster, A., Petitjean, F., &amp; Webb, G. I. (2020). <span>ROCKET</span>: Exceptionally fast and accurate time series classification using random convolutional kernels. <em>Data Mining and Knowledge Discovery</em>, <em>34</em>(5), 1454–1495. <a href="https://doi.org/10.1007/s10618-020-00701-z">https://doi.org/10.1007/s10618-020-00701-z</a>
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, D. A., &amp; Fuller, W. A. (1979). Distribution of the estimators for autoregressive time series with a unit root. <em>Journal of the American Statistical Association</em>, <em>74</em>(366a), 427–431.
+</div>
+<div id="ref-faloutsos1994" class="csl-entry" role="listitem">
+Faloutsos, C., Ranganathan, M., &amp; Manolopoulos, Y. (1994). Fast subsequence matching in time-series databases. <em>Proceedings of the 1994 ACM SIGMOD International Conference on Management of Data</em>, 419–429.
+</div>
+<div id="ref-holt2004" class="csl-entry" role="listitem">
+Holt, C. C. (2004). Forecasting seasonals and trends by exponentially weighted moving averages. <em>International Journal of Forecasting</em>, <em>20</em>(1), 5–10.
+</div>
+<div id="ref-hyndman2021" class="csl-entry" role="listitem">
+Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3rd edn). OTexts. <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a>
+</div>
+<div id="ref-hyndman2006" class="csl-entry" role="listitem">
+Hyndman, R. J., &amp; Koehler, A. B. (2006). Another look at measures of forecast accuracy. <em>International Journal of Forecasting</em>, <em>22</em>(4), 679–688. <a href="https://doi.org/10.1016/j.ijforecast.2006.03.001">https://doi.org/10.1016/j.ijforecast.2006.03.001</a>
+</div>
+<div id="ref-ismail2019" class="csl-entry" role="listitem">
+Ismail Fawaz, H., Forestier, G., Weber, J., Idoumghar, L., &amp; Muller, P.-A. (2019). Deep learning for time series classification: A review. <em>Data Mining and Knowledge Discovery</em>, <em>33</em>(4), 917–963. <a href="https://doi.org/10.1007/s10618-019-00619-1">https://doi.org/10.1007/s10618-019-00619-1</a>
+</div>
+<div id="ref-keogh2001" class="csl-entry" role="listitem">
+Keogh, E., Chakrabarti, K., Pazzani, M., &amp; Mehrotra, S. (2001). Dimensionality reduction for fast similarity search in large time series databases. <em>Knowledge and Information Systems</em>, <em>3</em>(3), 263–286.
+</div>
+<div id="ref-keogh2004seg" class="csl-entry" role="listitem">
+Keogh, E., Chu, S., Hart, D., &amp; Pazzani, M. (2004). Segmenting time series: A survey and novel approach. In M. Last, A. Kandel, &amp; H. Bunke (Eds), <em>Data mining in time series databases</em> (pp. 1–21). World Scientific.
+</div>
+<div id="ref-keogh2005" class="csl-entry" role="listitem">
+Keogh, E., &amp; Ratanamahatana, C. A. (2005). Exact indexing of dynamic time warping. <em>Knowledge and Information Systems</em>, <em>7</em>(3), 358–386.
+</div>
+<div id="ref-killick2012" class="csl-entry" role="listitem">
+Killick, R., Fearnhead, P., &amp; Eckley, I. A. (2012). Optimal detection of changepoints with a linear computational cost. <em>Journal of the American Statistical Association</em>, <em>107</em>(500), 1590–1598. <a href="https://doi.org/10.1080/01621459.2012.737745">https://doi.org/10.1080/01621459.2012.737745</a>
+</div>
+<div id="ref-lin2007" class="csl-entry" role="listitem">
+Lin, J., Keogh, E., Wei, L., &amp; Lonardi, S. (2007). Experiencing <span>SAX</span>: A novel symbolic representation of time series. <em>Data Mining and Knowledge Discovery</em>, <em>15</em>(2), 107–144.
+</div>
+<div id="ref-ljung1978" class="csl-entry" role="listitem">
+Ljung, G. M., &amp; Box, G. E. P. (1978). On a measure of lack of fit in time series models. <em>Biometrika</em>, <em>65</em>(2), 297–303.
+</div>
+<div id="ref-makridakis2018" class="csl-entry" role="listitem">
+Makridakis, S., Spiliotis, E., &amp; Assimakopoulos, V. (2018). The <span>M4</span> competition: Results, findings, conclusion and way forward. <em>International Journal of Forecasting</em>, <em>34</em>(4), 802–808. <a href="https://doi.org/10.1016/j.ijforecast.2018.06.001">https://doi.org/10.1016/j.ijforecast.2018.06.001</a>
+</div>
+<div id="ref-rakthanmanon2012" class="csl-entry" role="listitem">
+Rakthanmanon, T., Campana, B., Mueen, A., Batista, G., Westover, B., Zhu, Q., Zakaria, J., &amp; Keogh, E. (2012). Searching and mining trillions of time series subsequences under dynamic time warping. <em>Proceedings of the 18th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em>, 262–270.
+</div>
+<div id="ref-saito1994" class="csl-entry" role="listitem">
+Saito, N. (1994). <em>Local feature extraction and its applications using a library of bases</em> [PhD thesis]. Yale University.
+</div>
+<div id="ref-sakoe1978" class="csl-entry" role="listitem">
+Sakoe, H., &amp; Chiba, S. (1978). Dynamic programming algorithm optimization for spoken word recognition. <em>IEEE Transactions on Acoustics, Speech, and Signal Processing</em>, <em>26</em>(1), 43–49.
+</div>
+<div id="ref-winters1960" class="csl-entry" role="listitem">
+Winters, P. R. (1960). Forecasting sales by exponentially weighted moving averages. <em>Management Science</em>, <em>6</em>(3), 324–342.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/data-mining\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/11-anomaly-detection.html" class="pagination-link" aria-label="Detecting Anomalies and Deviations">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Detecting Anomalies and Deviations</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/13-text-mining.html" class="pagination-link" aria-label="Text Mining">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Text Mining</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/edit/main/chapters/12-time-series.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/data-mining/blob/main/chapters/12-time-series.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
