@@ -1,0 +1,80 @@
+# Notation {#sec-app-notation}
+
+The book follows the notation common in the machine learning literature [@hastie2009; @bishop2006].
+Where a symbol has a different meaning in the context of a chapter (for example, $T$ denotes
+temperature, the length of a time series and the treatment variable), the chapter points
+this out explicitly.
+
+## General notation {.unnumbered}
+
+| Symbol | Meaning |
+|---|---|
+| $x$, $\mathbf{x}$, $\mathbf{X}$ | scalar, (column) vector, matrix |
+| $\mathbf{x}^\top$, $\mathbf{X}^\top$ | transpose |
+| $\mathbf{I}$ | identity matrix |
+| $\mathbf{X}\in\mathbb{R}^{N\times n}$ | data matrix: $N$ objects (rows), $n$ features (columns) |
+| $\mathbf{x}_k$ | feature vector of the $k$-th object (the $k$-th row of $\mathbf{X}$, as a column vector) |
+| $x_{kj}$ | the $j$-th feature of the $k$-th object |
+| $y_k$, $\mathbf{y}$ | target variable of the $k$-th object; vector of target variables |
+| $\hat y$, $\hat{\boldsymbol\theta}$ | prediction and estimated parameter, respectively |
+| $C$, $c$ | number of classes, a class |
+| $K$ | number of clusters (components, topics) |
+| $\lVert\mathbf{x}\rVert_p$ | $\ell_p$ norm; without a subscript, the Euclidean ($\ell_2$) norm |
+| $d(\mathbf{x}, \mathbf{y})$ | distance |
+| $\mathbf{x}^\top\mathbf{y}$ | scalar (dot) product |
+| $\odot$ | element-wise (Hadamard) product |
+| $\operatorname{tr}(\mathbf{A})$, $\det(\mathbf{A})$, $\operatorname{rank}(\mathbf{A})$ | trace, determinant, rank |
+| $\nabla f$, $\partial f/\partial x$ | gradient, partial derivative |
+| $\arg\min$, $\arg\max$ | argument of the minimum and of the maximum, respectively |
+| $\mathbb{1}[\cdot]$, $\delta_{x>0}$ | indicator function (1 if the condition holds, 0 otherwise) |
+| $\ln$, $\log_2$ | natural and base-2 logarithm, respectively |
+
+## Probability and statistics {.unnumbered}
+
+| Symbol | Meaning |
+|---|---|
+| $P(A)$, $P(A\mid B)$ | probability, conditional probability |
+| $p(\mathbf{x})$ | probability density function |
+| $E[X]$, $\operatorname{Var}(X)$, $\operatorname{Cov}(X, Y)$ | expected value, variance, covariance |
+| $\boldsymbol\mu$, $\boldsymbol\Sigma$ | mean vector, covariance matrix |
+| $\bar x$, $s$, $\mathbf{S}$ | sample mean, corrected sample standard deviation, sample covariance matrix |
+| $\mathcal{N}(\mu, \sigma^2)$ | normal distribution |
+| $\sigma(z) = 1/(1 + e^{-z})$ | sigmoid (logistic) function |
+| $\ell(\boldsymbol\theta)$ | log-likelihood |
+| $\chi^2_n$, $F(n_1, n_2)$ | chi-squared and $F$ distribution |
+
+## Models and learning {.unnumbered}
+
+| Symbol | Meaning |
+|---|---|
+| $\mathbf{w}$, $b$ | weight vector, bias (linear models, neurons) |
+| $J(\boldsymbol\theta)$ | objective function (loss and regularisation) |
+| $L(y, \hat y)$, $\ell$ | loss function |
+| $\lambda$, $\alpha$ | regularisation parameter (in `scikit-learn`, `alpha` and `C = 1/λ`, respectively) |
+| $\eta$ | learning rate |
+| $\mathbf{W}^{(l)}$, $\mathbf{h}^{(l)}$, $\boldsymbol\delta^{(l)}$ | weight matrix, output and error signal of the $l$-th layer of a neural network |
+| $\varphi$ | activation function |
+| $\mathbf{P}$, $\mathbf{t}$, $\lambda_a$ | matrix of principal component directions, principal component scores, eigenvalues |
+| $T^2$, $Q$ | Hotelling's statistic, squared prediction error (PCA-based monitoring) |
+| $u_{ik}$, $m$ | fuzzy membership value and fuzzifier exponent (FCM) |
+| $\sigma(X)$, $s(X\Rightarrow Y)$, $c(X\Rightarrow Y)$ | support (count and ratio), confidence (association rules) |
+| $H$, $G$, $IG$ | entropy, Gini index, information gain |
+| $\tau(\mathbf{x})$ | individual (conditional) treatment effect, uplift |
+
+## Time series {.unnumbered}
+
+| Symbol | Meaning |
+|---|---|
+| $y_t$, $T$ | the $t$-th value of the time series, the length of the time series |
+| $T_t$, $S_t$, $R_t$ | trend, seasonal and remainder components |
+| $m$ | seasonal period |
+| $B$, $\nabla$ | backshift operator ($By_t = y_{t-1}$), difference operator |
+| $r_k$ | autocorrelation at lag $k$ |
+| $\hat y_{T+h\mid T}$ | $h$-step-ahead forecast made at time $T$ |
+| $D(i, j)$ | cumulative cost matrix of DTW |
+
+## Units and number formatting {.unnumbered}
+
+Both the text and the program code and outputs use a decimal point; in the text, thousands
+are separated by commas (2,176; 0.95). Monetary amounts are in Hungarian forints (HUF),
+temperatures in degrees Celsius, flows in m³/h and concentrations in mol/L.

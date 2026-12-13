@@ -1,0 +1,773 @@
+# Neural networks and deep learning {#sec-neural-networks}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Artificial neural networks are flexible function classes with many parameters, which are
+fitted to the data by gradient-based optimisation. The chapter starts from the simplest
+building block, the artificial neuron, and then discusses multilayer networks,
+backpropagation, which makes their training possible, and the practical tools of
+optimisation and regularisation. We then present three deep learning architectures that
+are important in data mining: convolutional networks, recurrent networks and autoencoders.
+In the practice section we program a network “from scratch” in NumPy, and then use
+`scikit-learn` and PyTorch to build a cooling demand model, an autoencoder-based anomaly
+detector and a convolutional fault diagnosis model. Large language models (LLMs) and the
+transformer architecture are beyond the scope of this book.
+
+**By the end of the chapter, the reader** will be able to derive the forward pass and
+backpropagation of a multilayer network and implement them in vectorised form; check the
+gradient numerically; choose the loss function, the optimiser and the regularisation;
+recognise when a deep network is worth using and when it is not; and apply a
+convolutional network and an autoencoder to time-series process data.
+:::
+
+## The artificial neuron {#sec-neuron}
+
+The artificial neuron [@mcculloch1943] passes the weighted sum of its inputs through a
+nonlinear **activation function** (@fig-neuron):
+
+$$
+a = \varphi\Bigl(\sum_{j=1}^{n}w_jx_j + b\Bigr) = \varphi(\mathbf{w}^\top\mathbf{x} + b) .
+$$ {#eq-neuron}
+
+![The artificial neuron: a nonlinear activation function maps the weighted sum of the inputs plus the bias ($b$) to the output.](../figures/build/10-neuron.svg){#fig-neuron width=85%}
+
+If $\varphi$ is the sigmoid function, the neuron is exactly logistic regression
+(@sec-logistic-regression); if it is the step function, it is the **perceptron** [@rosenblatt1958].
+The perceptron learning rule moves the weights towards every misclassified sample
+($y_k\in\{-1,+1\}$): $\mathbf{w} \leftarrow \mathbf{w} + \eta\,y_k\mathbf{x}_k$.
+On linearly separable data this finds a separating hyperplane in a finite number of
+steps, but a single neuron can only represent a linear decision boundary: it cannot
+learn the exclusive or (XOR) function, for example. This limitation was analysed in
+detail by @minsky1969, and it was only overcome by multilayer networks and by
+backpropagation, which makes their training possible.
+
+## Multilayer networks {#sec-mlp}
+
+### Structure and activation functions
+
+The neurons of a **multilayer perceptron** (MLP) are organised into layers, and each layer
+receives the output of the previous layer as its input (@fig-mlp). A network with $L$
+layers is a composition of nested functions:
+
+$$
+\mathbf{h}^{(0)} = \mathbf{x},\qquad
+\mathbf{z}^{(l)} = \mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)},\qquad
+\mathbf{h}^{(l)} = \varphi\bigl(\mathbf{z}^{(l)}\bigr),\quad l = 1,\dots,L-1,
+\qquad
+\hat{\mathbf{y}} = g\bigl(\mathbf{z}^{(L)}\bigr),
+$$ {#eq-mlp}
+
+where $\mathbf{W}^{(l)}$ is the weight matrix of layer $l$, $\varphi$ is the activation
+function of the hidden layers, applied elementwise, and $g$ is an output function suited to
+the task: the identity for regression, the sigmoid for binary classification and the
+softmax for multiclass classification. The nonlinearity is essential: if $\varphi$ were
+linear, the layers would collapse into a single linear mapping, and even a deep network
+could do no more than a linear model.
+
+![A fully connected network with two hidden layers. The forward pass computes the prediction from the input; backpropagation computes the gradients with respect to the weights, proceeding from the output towards the input.](../figures/build/10-mlp.svg){#fig-mlp width=100%}
+
+Historically, the sigmoid and $\tanh$ were the most important activation functions, but
+today the hidden layers typically use the **ReLU** (rectified linear unit,
+$\varphi(z) = \max(0, z)$) [@nair2010] and its variants (@fig-activation). The reason
+lies in the derivatives: the derivative of the sigmoid is at most 0.25, and close to zero on
+the saturating parts of the function. During backpropagation the gradient is multiplied by
+such factors layer by layer, so in deep networks the gradient of the layers near the input
+can become exponentially small (the **vanishing gradient**). The derivative of ReLU is 1 on
+the positive range, so it largely avoids this problem, and it is also cheap to compute.
+
+![Common activation functions (solid line) and their derivatives (dashed line). The derivatives of the sigmoid and $\tanh$ tend to zero in the saturating ranges, whereas the derivative of ReLU is constant on the positive range.](../figures/build/10-activation.svg){#fig-activation width=100%}
+
+### Universal approximation
+
+According to the universal approximation theorem [@cybenko1989; @hornik1991], a single
+hidden layer with sufficiently many neurons can approximate any continuous function on a
+compact set to arbitrary accuracy. The theorem asserts *existence*: it does not claim that
+the required number of neurons is small, nor that gradient-based training will actually
+find suitable weights, and it says nothing about generalisation. In practice, deeper
+networks (with more layers) represent hierarchically structured relationships more
+efficiently in many tasks than wide, shallow networks with the same number of parameters
+[@goodfellow2016; @prince2023].
+
+## Training neural networks {#sec-backprop}
+
+### Loss functions
+
+The parameters of the network, collectively denoted by $\boldsymbol\theta$ (all the
+$\mathbf{W}^{(l)}$ and $\mathbf{b}^{(l)}$), are determined by minimising the regularised
+empirical risk (@eq-erm). The loss function follows from the probabilistic model of the
+task: for regression, assuming normally distributed errors, it is the squared error,
+$\ell = \frac12\lVert\hat{\mathbf{y}} - \mathbf{y}\rVert^2$; for classification, it is the
+negative log-likelihood of the categorical distribution, the **cross-entropy**,
+$\ell = -\sum_{c}y_c\ln\hat y_c$, where $\mathbf{y}$ is the one-hot encoding of the true
+class. The pairing of output function and loss is no accident: for the sigmoid–cross-entropy
+and softmax–cross-entropy pairs, the gradient of the loss with respect to
+$\mathbf{z}^{(L)}$, the input of the output function, is simply
+$\hat{\mathbf{y}} - \mathbf{y}$, and it does not saturate.
+
+### Backpropagation
+
+The loss is not convex in the parameters, so it is minimised with gradient-based iterative
+methods. The gradient is computed efficiently by **backpropagation** [@rumelhart1986],
+the systematic application of the chain rule on the computational graph of the network
+(@fig-backprop). Let us introduce the **error signal** of layer $l$,
+$\boldsymbol\delta^{(l)} = \partial\ell/\partial\mathbf{z}^{(l)}$. In the output layer
+(with the pairing above) $\boldsymbol\delta^{(L)} = \hat{\mathbf{y}} - \mathbf{y}$, and in
+the hidden layers the chain rule gives
+
+$$
+\boldsymbol\delta^{(l)} = \bigl(\mathbf{W}^{(l+1)\top}\boldsymbol\delta^{(l+1)}\bigr)\odot\varphi'\bigl(\mathbf{z}^{(l)}\bigr),
+$$ {#eq-delta}
+
+where $\odot$ denotes elementwise multiplication. From this, the gradients with respect to
+the parameters are
+
+$$
+\frac{\partial\ell}{\partial\mathbf{W}^{(l)}} = \boldsymbol\delta^{(l)}\,\mathbf{h}^{(l-1)\top},
+\qquad
+\frac{\partial\ell}{\partial\mathbf{b}^{(l)}} = \boldsymbol\delta^{(l)} .
+$$ {#eq-backprop-grad}
+
+The algorithm thus computes and stores the values $\mathbf{z}^{(l)}$ and $\mathbf{h}^{(l)}$
+of the layers in a forward pass, and then, in a backward pass from the output towards the
+input, computes the error signals and the gradients layer by layer. The cost of computing
+the full gradient is therefore of the same order as that of a single forward pass, whereas
+finite differences would require an additional forward pass for every parameter. Modern
+frameworks (PyTorch, JAX, TensorFlow) derive the gradient from the computational graph
+automatically (**automatic differentiation** [@baydin2018]); backpropagation is its
+reverse-mode variant.
+
+![Backpropagation on a single neuron. From the values computed in the forward pass, the chain rule yields the gradient of the loss step by step, proceeding backwards from the output.](../figures/build/10-backprop.svg){#fig-backprop width=95%}
+
+::: {.callout-important}
+## Algorithm summary: one training step
+1. Select a mini-batch of $B$ samples from the training set.
+2. **Forward pass:** compute and store the values $\mathbf{z}^{(l)}$, $\mathbf{h}^{(l)}$
+   and the loss (@eq-mlp).
+3. **Backward pass:** $\boldsymbol\delta^{(L)} = \hat{\mathbf{y}} - \mathbf{y}$, then
+   for $l = L-1,\dots,1$ apply @eq-delta; compute the gradients by @eq-backprop-grad,
+   averaged over the elements of the mini-batch.
+4. **Update:** modify the parameters according to the rule of the optimiser (for example,
+   $\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\nabla_{\boldsymbol\theta}J$).
+5. Repeat as long as the validation loss improves (early stopping).
+:::
+
+### Optimisation
+
+Instead of the gradient computed on the whole training set, in practice we use an estimate
+computed on small, randomly selected **mini-batches** (**stochastic gradient descent**,
+SGD [@robbins1951]). The estimate is noisy but cheap, and the noise helps to avoid poor
+stationary points of the non-convex loss surface. Two ideas have become widespread for
+speeding up the basic version. **Momentum** [@polyak1964; @sutskever2013] steps with an
+exponentially weighted moving average of the gradients, which damps oscillation in
+“valleys” and speeds up progress. **Adam** [@kingma2015] additionally uses a per-parameter
+adaptive step size based on an estimate of the second moment of the gradient:
+
+$$
+\begin{aligned}
+\mathbf{m}_t &= \beta_1\mathbf{m}_{t-1} + (1-\beta_1)\mathbf{g}_t, &
+\mathbf{v}_t &= \beta_2\mathbf{v}_{t-1} + (1-\beta_2)\mathbf{g}_t^2,\\
+\hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1-\beta_1^t},\quad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1-\beta_2^t}, &
+\boldsymbol\theta_t &= \boldsymbol\theta_{t-1} - \eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \varepsilon},
+\end{aligned}
+$$ {#eq-adam}
+
+where $\mathbf{g}_t$ is the mini-batch gradient, the operations are elementwise, and the
+usual values are $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$. The bias
+correction ($\hat{\mathbf{m}}_t$, $\hat{\mathbf{v}}_t$) compensates for the initial
+underestimation of the moving averages, which start from zero.
+
+The most important hyperparameter is the **learning rate** ($\eta$): if it is too large,
+training diverges; if it is too small, training is slow. The initial values of the weights
+are also decisive: the weights are initialised randomly, with a standard deviation scaled to
+the layer sizes, so that the magnitude of the signals and gradients neither grows nor
+shrinks from layer to layer. Examples are Glorot initialisation [@glorot2010], recommended
+for $\tanh$, in which the weights are uniformly distributed on the interval
+$\pm\sqrt{6/(n_\text{in} + n_\text{out})}$, and He initialisation [@he2015], recommended
+for ReLU, in which the standard deviation is $\sqrt{2/n_\text{in}}$.
+
+### Regularisation
+
+The number of parameters of a neural network is often comparable to or larger than the
+number of training samples, so regularisation is indispensable [@goodfellow2016]:
+
+- **Weight decay**, similarly to ridge regression (@sec-regularisation), adds a penalty term
+  $\lambda\lVert\boldsymbol\theta\rVert_2^2$ to the loss; with Adam, the penalty is best
+  applied separately from the gradient (AdamW, [@loshchilov2019]).
+- **Early stopping** [@prechelt1998] monitors the validation loss and stops training (restoring
+  the best parameters) when it no longer improves.
+- **Dropout** [@srivastava2014] randomly zeroes a fraction of the neurons at every training
+  step, so the network cannot rely on any single neuron; its effect resembles averaging
+  many subnetworks that share weights.
+- **Batch normalisation** [@ioffe2015] standardises the inputs of the layers for each
+  mini-batch; it primarily stabilises and speeds up training, and it also has a mild
+  regularising effect.
+- **Data augmentation** multiplies the training data with transformations that are
+  irrelevant to the task (mirroring images, small shifts of time series, adding noise).
+
+## Deep learning architectures {#sec-deep-learning}
+
+The adjective “deep” refers to the many stacked layers, which learn increasingly abstract
+features from the raw data step by step [@lecun2015]. In classical data mining we designed
+the features ourselves (see, for example, the fault diagnosis features of
+@sec-classification); the promise of deep learning is that, given enough data, the features
+themselves are also learned. The price is the large demand for data and computation, and
+reduced interpretability. Architectures differ in the structural assumptions about the data
+(the **inductive bias**) that they build in.
+
+### Convolutional networks
+
+**Convolutional neural networks** (CNN) [@lecun1998] recognise local patterns in grid-like
+data such as images, time series and signal sequences. In the one-dimensional case, a
+filter of length $K$ computes a weighted sum with the same weights at every position of the
+input sequence (@fig-cnn1d):
+
+$$
+y_t = \sum_{k=0}^{K-1}w_k\,x_{t+k} + b .
+$$ {#eq-convolution}
+
+(Strictly speaking, this is cross-correlation; the deep learning literature nevertheless
+calls it convolution.) Two structural assumptions make CNNs efficient: **local
+connectivity** (an output depends only on a small window of the input) and **weight
+sharing** (the same filter at every position), from which translation equivariance follows:
+a pattern is recognised by the same filter wherever it occurs. For multichannel input (for
+example, the signals of several sensors) the filter spans all channels, and a layer contains
+several filters, each producing a feature map. **Pooling** layers downsample the feature maps
+(for example, by taking the maximum of neighbouring values), so deeper layers “see”
+ever longer time spans. One-dimensional CNNs are strong general-purpose methods for
+time-series classification and machine condition monitoring
+[@wang2017; @ismail2019; @kiranyaz2021].
+
+![One-dimensional convolution: the three-element filter (here a differencing filter) slides along the input and computes with the same weights at every position. After ReLU and max pooling, a shorter sequence indicates where the local pattern of interest occurred.](../figures/build/10-cnn1d.svg){#fig-cnn1d width=100%}
+
+### Recurrent networks
+
+**Recurrent neural networks** (RNN) process sequences element by element and summarise the
+past in a hidden state $\mathbf{h}_t$ (@fig-rnn):
+
+$$
+\mathbf{h}_t = \tanh\bigl(\mathbf{W}_{hh}\mathbf{h}_{t-1} + \mathbf{W}_{xh}\mathbf{x}_t + \mathbf{b}_h\bigr) .
+$$ {#eq-rnn}
+
+This is a nonlinear state-space model whose parameters are the same at every time step.
+It is trained by backpropagation on the network unrolled in time (backpropagation through
+time). On long sequences the gradient vanishes or explodes because of the repeated
+multiplication by $\mathbf{W}_{hh}$, so the simple RNN has difficulty learning long-term
+dependencies [@bengio1994]. **Long short-term memory** (LSTM) [@hochreiter1997] solves this
+with a separate cell state $\mathbf{c}_t$ and three gates with sigmoid activation:
+
+$$
+\begin{aligned}
+\mathbf{f}_t &= \sigma(\mathbf{W}_f[\mathbf{h}_{t-1};\mathbf{x}_t] + \mathbf{b}_f), &
+\mathbf{i}_t &= \sigma(\mathbf{W}_i[\mathbf{h}_{t-1};\mathbf{x}_t] + \mathbf{b}_i), &
+\mathbf{o}_t &= \sigma(\mathbf{W}_o[\mathbf{h}_{t-1};\mathbf{x}_t] + \mathbf{b}_o),\\
+\tilde{\mathbf{c}}_t &= \tanh(\mathbf{W}_c[\mathbf{h}_{t-1};\mathbf{x}_t] + \mathbf{b}_c), &
+\mathbf{c}_t &= \mathbf{f}_t\odot\mathbf{c}_{t-1} + \mathbf{i}_t\odot\tilde{\mathbf{c}}_t, &
+\mathbf{h}_t &= \mathbf{o}_t\odot\tanh(\mathbf{c}_t) .
+\end{aligned}
+$$ {#eq-lstm}
+
+The forget gate ($\mathbf{f}_t$) decides how much of the previous cell state is kept, the
+input gate ($\mathbf{i}_t$) how much new information enters it, and the output gate
+($\mathbf{o}_t$) how much of it appears in the hidden state. Because the cell state is
+updated additively, the gradient can propagate back along the cell state over many time
+steps. The simpler **GRU** [@cho2014] achieves similar performance with two gates.
+Recurrent networks are used for time-series forecasting, sequence classification and
+anomaly detection [@hundman2018]. In natural language processing, RNNs have by now been
+replaced by the transformer architecture based on the attention mechanism [@vaswani2017];
+it underlies large language models, but its treatment is beyond the scope of this book.
+
+![(a) The recurrent network unrolled in time: at every time step the same weights process the input and the previous hidden state. (b) The LSTM cell: the gates control what enters the cell state, what is retained in it and what appears at the output.](../figures/build/10-rnn.svg){#fig-rnn width=100%}
+
+### Autoencoders
+
+An **autoencoder** is an unsupervised network that tries to reproduce its input through a
+bottleneck (@fig-autoencoder). The encoder ($\mathbf{z} = f_\theta(\mathbf{x})$) maps the
+input to a low-dimensional code, and the decoder ($\hat{\mathbf{x}} = g_\phi(\mathbf{z})$)
+reconstructs the input from it; training minimises the reconstruction error
+$\sum_k\lVert\mathbf{x}_k - g_\phi(f_\theta(\mathbf{x}_k))\rVert^2$. With linear
+activations and squared error, the optimal autoencoder learns exactly the subspace spanned
+by the first $q$ principal components of principal component analysis [@baldi1989]; with
+nonlinear activations the autoencoder is a nonlinear generalisation of PCA
+[@kramer1991; @hinton2006]. Its two main applications are dimensionality reduction (the code
+as features) and **anomaly detection**: an autoencoder trained only on normal operation
+reconstructs unusual patterns poorly, so the reconstruction error can be used as an anomaly
+score [@pang2021].
+
+![Autoencoder: the encoder compresses the input into a code with a narrow bottleneck, and the decoder reconstructs the input from it. For an autoencoder trained on normal operation, the reconstruction error is large on unusual patterns.](../figures/build/10-autoencoder.svg){#fig-autoencoder width=100%}
+
+### When is a deep network worth using?
+
+Deep learning has brought a breakthrough in processing unstructured data (images, audio,
+text, raw signal sequences), where good features are hard to design by hand and plenty of
+data are available. On tabular data the situation is different: on medium-sized data sets,
+gradient boosting and random forests are typically at least as accurate, faster to train
+and require less tuning [@grinsztajn2022]. Neural networks are favoured when the
+relationship is smooth and the model must also behave sensibly outside the range of the
+training data (trees give a constant value there), when the input is a raw time series or
+an image, when several tasks must be solved with a single model, or when the model has to be
+embedded in other gradient-based systems (in control, for example). Against them speak small
+amounts of data, the need for interpretability and the cost of tuning. The practice
+sections below give examples of both cases.
+
+## Practice: networks in NumPy, `scikit-learn` and PyTorch {#sec-neural-networks-practice}
+
+### A network from scratch
+
+The code below implements a network with two hidden layers ($2\to16\to16\to1$) in NumPy:
+$\tanh$ activation in the hidden layers and sigmoid activation at the output, with
+cross-entropy loss, Glorot initialisation and the Adam optimiser. The task is the
+“two moons” data set, a nonlinearly separable two-class toy data set.
+
+```{python}
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+
+X, y = make_moons(n_samples=600, noise=0.25, random_state=0)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)
+ytr, yte = ytr[:, None].astype(float), yte[:, None].astype(float)
+
+def init(sizes, rng):
+    """Glorot initialisation: W ~ U(-a, a), a = sqrt(6/(n_in + n_out))."""
+    W, b = [], []
+    for n_in, n_out in zip(sizes[:-1], sizes[1:]):
+        a = np.sqrt(6 / (n_in + n_out))
+        W.append(rng.uniform(-a, a, (n_in, n_out)))
+        b.append(np.zeros(n_out))
+    return W, b
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+def forward(X, W, b):
+    """Forward pass: tanh in the hidden layers, sigmoid at the output."""
+    A = [X]
+    for l in range(len(W)):
+        Z = A[-1] @ W[l] + b[l]
+        A.append(sigmoid(Z) if l == len(W) - 1 else np.tanh(Z))
+    return A
+
+def cross_entropy(p, y, eps=1e-12):
+    return float(-np.mean(y * np.log(p + eps) + (1 - y) * np.log(1 - p + eps)))
+
+def backward(A, y, W):
+    """Backpropagation according to equations (-@eq-delta) and (-@eq-backprop-grad)."""
+    N = len(y)
+    dW, db = [None] * len(W), [None] * len(W)
+    delta = (A[-1] - y) / N                       # sigmoid + cross-entropy: dJ/dz = p - y
+    for l in reversed(range(len(W))):
+        dW[l] = A[l].T @ delta
+        db[l] = delta.sum(axis=0)
+        if l > 0:
+            delta = (delta @ W[l].T) * (1 - A[l] ** 2)    # tanh'(z) = 1 - tanh(z)^2
+    return dW, db
+```
+
+Before training the network, let us check the gradient. If a selected weight is changed by
+a small value $h$, the central difference quotient of the loss,
+$(J(\theta + h) - J(\theta - h))/(2h)$, approximates the partial derivative with accuracy
+$O(h^2)$. If backpropagation is correct, the two agree to many decimal places:
+
+```{python}
+rng = np.random.default_rng(0)
+W, b = init([2, 16, 16, 1], rng)
+A = forward(Xtr[:20], W, b)
+dW, _ = backward(A, ytr[:20], W)
+h = 1e-6
+W[1][3, 5] += h;      Jp = cross_entropy(forward(Xtr[:20], W, b)[-1], ytr[:20])
+W[1][3, 5] -= 2 * h;  Jm = cross_entropy(forward(Xtr[:20], W, b)[-1], ytr[:20])
+W[1][3, 5] += h
+print(f"analytical: {dW[1][3, 5]:.10f}   numerical: {(Jp - Jm) / (2 * h):.10f}")
+```
+
+Training uses mini-batches of 32 samples and the Adam rule (@eq-adam); at the end of every
+epoch we record the loss on the training and the test set.
+
+```{python}
+eta, beta1, beta2, eps = 0.01, 0.9, 0.999, 1e-8
+params = W + b                                   # the lists refer to the same arrays
+m_ = [np.zeros_like(p) for p in params]
+v_ = [np.zeros_like(p) for p in params]
+t, history = 0, []
+for epoch in range(300):
+    perm = rng.permutation(len(Xtr))
+    for k in range(0, len(Xtr), 32):
+        idx = perm[k:k + 32]
+        dW, db = backward(forward(Xtr[idx], W, b), ytr[idx], W)
+        t += 1
+        for i, (p, g) in enumerate(zip(params, dW + db)):
+            m_[i] = beta1 * m_[i] + (1 - beta1) * g
+            v_[i] = beta2 * v_[i] + (1 - beta2) * g ** 2
+            mhat, vhat = m_[i] / (1 - beta1 ** t), v_[i] / (1 - beta2 ** t)
+            p -= eta * mhat / (np.sqrt(vhat) + eps)          # updates in place
+    history.append((cross_entropy(forward(Xtr, W, b)[-1], ytr), cross_entropy(forward(Xte, W, b)[-1], yte)))
+history = np.array(history)
+accuracy = lambda X_, y_: float(np.mean((forward(X_, W, b)[-1] > 0.5) == y_))
+print(f"training accuracy: {accuracy(Xtr, ytr):.3f}, test accuracy: {accuracy(Xte, yte):.3f}")
+print(f"lowest test loss: {history[:, 1].min():.3f} at epoch {history[:, 1].argmin() + 1}; "
+      f"at the end: {history[-1, 1]:.3f}")
+```
+
+```{python}
+#| label: fig-moons
+#| fig-cap: "Learning of the network programmed in NumPy. Left: the loss on the training and the test set as a function of the epochs; the test loss reaches its minimum early and then increases (overfitting). Right: the decision boundary after 300 epochs, with the points of the test set."
+#| fig-width: 7.2
+#| fig-height: 3
+fig, ax = plt.subplots(1, 2, gridspec_kw={"width_ratios": [1, 1.1]})
+ax[0].plot(np.arange(1, 301), history[:, 0], color=dm.PALETTE[0], label="training")
+ax[0].plot(np.arange(1, 301), history[:, 1], color=dm.PALETTE[1], label="test")
+ax[0].axvline(history[:, 1].argmin() + 1, color="#6B7785", ls=":", lw=1)
+ax[0].set_xlabel("epoch"); ax[0].set_ylabel("cross-entropy"); ax[0].legend()
+g0, g1 = np.meshgrid(np.linspace(-2, 3, 300), np.linspace(-1.5, 2, 240))
+P = forward(np.c_[g0.ravel(), g1.ravel()], W, b)[-1].reshape(g0.shape)
+ax[1].contourf(g0, g1, P, levels=[0, 0.5, 1], colors=["#DCE7F3", "#F6E3CF"], alpha=0.9)
+ax[1].contour(g0, g1, P, levels=[0.5], colors="#1F2933", linewidths=1)
+for c, (colour, marker) in enumerate([(dm.PALETTE[0], "o"), (dm.PALETTE[1], "s")]):
+    sel = yte[:, 0] == c
+    ax[1].scatter(Xte[sel, 0], Xte[sel, 1], s=14, color=colour, marker=marker, edgecolor="white", lw=0.4)
+ax[1].set_xlabel("$x_1$"); ax[1].set_ylabel("$x_2$"); ax[1].grid(False)
+fig.tight_layout()
+```
+
+The training loss decreases steadily, but the test loss reaches its minimum after a few
+dozen epochs and then starts to grow: the network tries to classify correctly even the
+noisy, overlapping points of the training samples, and the decision boundary becomes
+increasingly irregular. Early stopping exploits exactly this: it monitors the loss on a
+validation set and stops training in the best state.
+
+### Cooling demand model: where the neural network has the edge
+
+::: {.case-engineering}
+The cooling water demand of the reactor is physically nonlinear: according to the heat
+balance, the required coolant flow depends on the heat of reaction, on the temperature
+difference between the reactor and the coolant and on the heat transfer coefficient, which
+deteriorates continuously between two cleanings because of fouling of the cooling jacket.
+A data-driven cooling demand model serves two purposes: it forecasts the expected coolant
+demand (for example, the risk of saturation in summer), and its residual allows the
+fouling to be tracked. The times of the cleanings can be read from the data (they are the
+shutdowns), so the time elapsed since the last shutdown can also be used as an input.
+:::
+
+The models are trained on hourly averages of normal operation in the first half of the
+year and evaluated on the second half. This is a demanding test: the warmer coolant and
+higher load of the summer months lie outside the range of the training data.
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.linear_model import RidgeCV
+from sklearn.neural_network import MLPRegressor
+from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
+from sklearn.metrics import r2_score, mean_absolute_error
+
+m = dm.plant_clean()
+last_shutdown = m.time.where(m.shutdown).ffill()
+m["days_since_shutdown"] = ((m.time - last_shutdown).dt.total_seconds() / 86400) \
+    .fillna((m.time - m.time.iloc[0]).dt.total_seconds() / 86400)
+m = m[~m.shutdown].copy()
+m["fault"] = dm.load_plant().truth["fault"].reindex(m.time).to_numpy()
+inputs = ["T_reactor", "T_setpoint", "T_coolant", "F_feed", "c_feed", "T_feed",
+          "T_ambient", "days_since_shutdown"]
+h = (m[m.fault == "normal"].set_index("time")[inputs + ["F_coolant"]]
+     .resample("1h").mean().dropna())
+tr = h.index < "2025-07-01"
+grid = np.logspace(-3, 3, 13)
+models = {
+    "linear (ridge)": make_pipeline(StandardScaler(), RidgeCV(alphas=grid)),
+    "quadratic polynomial (ridge)": make_pipeline(StandardScaler(), PolynomialFeatures(2),
+                                                  StandardScaler(), RidgeCV(alphas=grid)),
+    "random forest": RandomForestRegressor(n_estimators=300, min_samples_leaf=3, n_jobs=-1, random_state=0),
+    "gradient boosting": HistGradientBoostingRegressor(random_state=0),
+    "MLP (32, 16)": make_pipeline(StandardScaler(),
+                                  MLPRegressor(hidden_layer_sizes=(32, 16), alpha=1e-3, early_stopping=True,
+                                               max_iter=3000, random_state=0)),
+}
+results, preds = {}, {}
+for name, mod in models.items():
+    mod.fit(h.loc[tr, inputs], h.F_coolant[tr])
+    preds[name] = mod.predict(h.loc[~tr, inputs])
+    results[name] = {"R² (2nd half)": r2_score(h.F_coolant[~tr], preds[name]),
+                     "MAE [m³/h]": mean_absolute_error(h.F_coolant[~tr], preds[name])}
+# hours of the 2nd half in which some input lies outside the range of the training data
+outside = ((h.loc[~tr, inputs] > h.loc[tr, inputs].max()) |
+           (h.loc[~tr, inputs] < h.loc[tr, inputs].min())).any(axis=1).to_numpy()
+for name in models:
+    err = np.abs(h.F_coolant[~tr].to_numpy() - preds[name])
+    results[name]["MAE, out of range"] = err[outside].mean()
+print(f"hours outside the training range: {outside.sum()} / {len(outside)}")
+pd.DataFrame(results).T.round(3)
+```
+
+```{python}
+#| label: fig-cooling-demand
+#| fig-cap: "Forecasts of the cooling demand models for a summer week in the second half of the year (the gap is a fault event, omitted when modelling normal operation). The linear model underestimates the peaks, gradient boosting is step-like and occasionally far off, while the neural network closely follows the measured values."
+#| fig-width: 7.2
+#| fig-height: 2.8
+test = pd.DataFrame(preds, index=h.index[~tr]).assign(measured=h.F_coolant[~tr])
+test = test.loc["2025-07-21":"2025-07-27"].asfreq("1h")       # missing hours break the line as NaN
+fig, ax = plt.subplots()
+ax.plot(test.index, test.measured, color="#1F2933", lw=1.6, label="measured")
+for name, colour in [("MLP (32, 16)", dm.PALETTE[0]), ("gradient boosting", dm.PALETTE[1]),
+                     ("linear (ridge)", dm.PALETTE[2])]:
+    ax.plot(test.index, test[name], color=colour, lw=1.1, label=name)
+ax.set_ylabel("coolant flow [m³/h]"); ax.legend(ncol=4, fontsize=8, loc="upper left")
+fig.autofmt_xdate()
+fig.tight_layout()
+```
+
+::: {.case-engineering}
+This is the situation in which the neural network performs best: the relationship is
+smooth and strongly nonlinear (the heat transfer coefficient and the temperature difference
+act as a product), the number of inputs is small, and the evaluation period lies partly
+outside the range of the training data. The linear model cannot describe the interactions,
+whereas the quadratic polynomial expansion already improves a lot. Tree-based models
+approximate a smooth, product-like interaction with a piecewise constant function, which is
+inaccurate with this amount of data, and outside the range of the training data they give a
+constant value: their error there is several times larger than within the range. Outside
+the range the error of the neural network also grows; smooth extrapolation is not
+guaranteed to be correct either, and is a good approximation here only because the physical
+relationship is smooth. We return to the use of such models for maintenance in
+@sec-process-analytics.
+:::
+
+### A neural network on the churn task
+
+::: {.case-business}
+On tabular, medium-sized data the situation is different. Let us compare the MLP with the
+churn models of @sec-classification using the same cross-validation.
+:::
+
+```{python}
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import FunctionTransformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+churn = dm.churn_table(cutoff="2025-07-01", horizon_days=183)
+features = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_basket_size", "avg_quantity",
+            "first_purchase_days", "promo_share", "share_coffee", "share_appliance", "share_kitchen",
+            "share_decor", "share_gift", "share_stationery"]
+X, y = churn[features].astype(float), churn.churned
+prep = make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.log1p), StandardScaler())
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+candidates = {
+    "logistic regression": make_pipeline(prep, LogisticRegression(max_iter=2000)),
+    "MLP (32), α = 0.01": make_pipeline(prep, MLPClassifier(hidden_layer_sizes=(32,), alpha=0.01,
+                                         early_stopping=True, max_iter=2000, random_state=0)),
+    "MLP (64, 32), α = 0.1": make_pipeline(prep, MLPClassifier(hidden_layer_sizes=(64, 32), alpha=0.1,
+                                            early_stopping=True, max_iter=2000, random_state=0)),
+    "random forest": make_pipeline(SimpleImputer(strategy="median"),
+                                   RandomForestClassifier(n_estimators=400, min_samples_leaf=5,
+                                                          random_state=0, n_jobs=-1)),
+}
+pd.DataFrame({name: {"AUC": (s := cross_val_score(mod, X, y, cv=cv, scoring="roc_auc")).mean(),
+                     "AUC std": s.std()} for name, mod in candidates.items()}).T.round(3)
+```
+
+Here the neural network brings no substantial improvement over logistic regression (the
+difference is within the standard deviation), and it falls behind the random forest; the
+result of the smaller, less regularised network also varies more across the folds. With
+two thousand customers and fourteen well-designed features, the flexibility of the network
+does not pay off, in line with the benchmark studies cited above.
+
+### Autoencoder for process monitoring
+
+::: {.case-engineering}
+Let us train an autoencoder on the standardised 10-minute measurements of normal operation
+in the first half of the year, and use the reconstruction error as an anomaly score in the
+second half. For comparison, we also compute the PCA reconstruction, which is equivalent to
+a linear autoencoder, with the same (four-dimensional) code.
+:::
+
+```{python}
+from sklearn.decomposition import PCA
+from sklearn.metrics import roc_auc_score
+
+signals = ["T_reactor", "T_setpoint", "F_coolant", "T_coolant", "P_reactor", "F_feed", "c_feed",
+           "T_feed", "P_mixer", "E_power", "T_ambient"]
+Xp = m[signals].reset_index(drop=True)
+state = m.fault.reset_index(drop=True)
+first_half = (m.time < "2025-07-01").to_numpy()
+normal_train = first_half & (state == "normal").to_numpy()
+sk = StandardScaler().fit(Xp[normal_train])
+Z = sk.transform(Xp)
+
+pca = PCA(n_components=4).fit(Z[normal_train])
+err_pca = ((Z - pca.inverse_transform(pca.transform(Z))) ** 2).sum(axis=1)
+ae = MLPRegressor(hidden_layer_sizes=(16, 4, 16), activation="tanh", alpha=1e-4,
+                  early_stopping=True, max_iter=500, random_state=0).fit(Z[normal_train], Z[normal_train])
+err_ae = ((Z - ae.predict(Z)) ** 2).sum(axis=1)
+
+second_half = ~first_half
+rows = {}
+for name, e in [("PCA (4 components)", err_pca), ("autoencoder (16-4-16)", err_ae)]:
+    rows[name] = {"all faults": roc_auc_score(state[second_half] != "normal", e[second_half])}
+    for f in ["sensor_drift", "feed_disturbance", "valve_stiction", "coolant_failure"]:
+        sel = second_half & state.isin(["normal", f]).to_numpy()
+        rows[name][f] = roc_auc_score(state[sel] == f, e[sel])
+pd.DataFrame(rows).T.round(3).rename_axis("AUC (2nd half)")
+```
+
+::: {.case-engineering}
+The reconstruction error signals the coolant failure and the feed disturbance almost
+perfectly and the sensor drift partly, but the valve stiction hardly at all: the latter does
+not disturb the relationships between the variables, it only increases the fluctuation of
+the coolant flow, which an input made up of instantaneous values does not “see”. It is
+instructive that the nonlinear autoencoder is no better than PCA. In normal operation the
+relationships between the variables are nearly linear within the operating range, so the
+linear subspace describes them well; a nonlinear autoencoder is useful when normal operation
+genuinely lies on a curved manifold, as with spectra, vibration signals or images.
+@sec-anomaly discusses anomaly detection methods in detail, including PCA-based
+statistical process monitoring.
+:::
+
+### A convolutional network for fault diagnosis (PyTorch)
+
+In the fault diagnosis model of @sec-classification we designed the features (moving-window
+standard deviations, deviations from the nominal value, the pressure residual) ourselves,
+based on domain knowledge. A one-dimensional convolutional network can learn the temporal
+patterns of the faults by itself from raw six-hour signal windows. The code below uses the
+PyTorch framework [@paszke2019]; it is not executed when the book is built, but it can be
+run in the accompanying Colab notebook (where PyTorch is preinstalled).
+
+```{python}
+#| eval: false
+import torch
+import torch.nn as nn
+from sklearn.metrics import classification_report
+
+# --- windows: 6 hours (36 samples) × 7 signals; label: the state at the end of the window ---
+full = dm.plant_clean()
+full["fault"] = dm.load_plant().truth["fault"].reindex(full.time).to_numpy()
+signals = ["T_reactor", "T_setpoint", "F_coolant", "T_coolant", "P_reactor", "c_feed", "F_feed"]
+train_period = (full.time < "2025-07-01").to_numpy()
+normal = train_period & (full.fault == "normal").to_numpy() & ~full.shutdown.to_numpy()
+mu, sd = full.loc[normal, signals].mean(), full.loc[normal, signals].std()
+Z = ((full[signals] - mu) / sd).to_numpy(dtype="float32")
+L = 36
+valid = ~full.shutdown.to_numpy() & ~np.isnan(Z).any(axis=1)
+ends = [t for t in range(L - 1, len(Z)) if valid[t - L + 1:t + 1].all()]
+Xw = np.stack([Z[t - L + 1:t + 1].T for t in ends])          # (sample, channel, time)
+classes = ["normal", "sensor_drift", "feed_disturbance", "valve_stiction", "coolant_failure"]
+yw = np.array([classes.index(full.fault.iloc[t]) for t in ends])
+tr = train_period[ends]
+
+class CNN1D(nn.Module):
+    def __init__(self, n_channels, n_classes):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(n_channels, 32, kernel_size=5, padding=2), nn.BatchNorm1d(32), nn.ReLU(),
+            nn.Conv1d(32, 32, kernel_size=5, padding=2), nn.BatchNorm1d(32), nn.ReLU(),
+            nn.MaxPool1d(2),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1), nn.BatchNorm1d(64), nn.ReLU(),
+            nn.AdaptiveAvgPool1d(1), nn.Flatten(),
+            nn.Dropout(0.3), nn.Linear(64, n_classes))
+
+    def forward(self, x):
+        return self.net(x)
+
+torch.manual_seed(0)
+model = CNN1D(len(signals), len(classes))
+counts = np.bincount(yw[tr], minlength=len(classes))
+criterion = nn.CrossEntropyLoss(weight=torch.tensor(len(yw[tr]) / (len(classes) * counts), dtype=torch.float32))
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+Xt, yt = torch.from_numpy(Xw[tr]), torch.from_numpy(yw[tr])
+for epoch in range(15):
+    model.train()
+    perm = torch.randperm(len(Xt))
+    for k in range(0, len(Xt), 256):
+        idx = perm[k:k + 256]
+        opt.zero_grad()
+        loss = criterion(model(Xt[idx]), yt[idx])
+        loss.backward()                                  # automatic differentiation
+        opt.step()
+
+model.eval()
+with torch.no_grad():
+    pred = model(torch.from_numpy(Xw[~tr])).argmax(dim=1).numpy()
+print(classification_report(yw[~tr], pred, labels=range(len(classes)), target_names=classes, zero_division=0))
+```
+
+In one of our trial runs (half a minute on a CPU), the convolutional network recognised the
+feed disturbance and the valve stiction with an accuracy similar to that of the model built
+on hand-designed features; it recognised the feed disturbance even though the comparison
+with the nominal concentration was not given to it, since the setpoint in the window also
+identifies the product grade. For the coolant failure, however, it gave more false alarms,
+and it likewise recognised the slowly developing sensor drift only to a small extent: with
+one to three training events per fault type, the network cannot work miracles either. The
+result also depends on the random initialisation and the length of training, which is worth
+trying with several random seeds in the notebook.
+
+{{< app neural-network title="Training a neural network in the browser: layers, activation, learning rate" height=620 >}}
+
+{{< notebook 10-deep-learning label="Chapter 10 – neural networks" >}}
+
+## Summary {#sec-neural-networks-summary}
+
+- The artificial neuron passes the weighted sum of its inputs through a nonlinear
+  activation function; a single neuron is a linear classifier.
+- Multilayer networks are nested nonlinear mappings; without the nonlinearity, depth would
+  be worthless.
+- Backpropagation uses the chain rule to compute the gradient with respect to all parameters
+  at the cost of a single forward pass; its correctness is worth verifying with a numerical
+  gradient check.
+- Training uses mini-batch stochastic gradient descent, typically with the Adam optimiser;
+  the learning rate and the initialisation are decisive.
+- The tools of regularisation are weight decay, early stopping, dropout, batch
+  normalisation and data augmentation.
+- Convolutional networks learn local, translation-invariant patterns, and recurrent networks
+  (LSTM, GRU) learn temporal dependencies; autoencoders compress without supervision, and
+  their reconstruction error can be used as an anomaly score.
+- On tabular, medium-sized data, tree-based ensemble models are usually better; neural
+  networks have the edge for raw signals, smooth nonlinear relationships and extrapolation.
+
+## Review questions {.unnumbered}
+
+1. Why can a single perceptron not learn the XOR function?
+2. Why would a deep network with linear activation functions be worthless?
+3. What does the universal approximation theorem state, and what does it not state?
+4. Derive the recursion @eq-delta for the case of one hidden layer.
+5. Why is bias correction useful in the Adam optimiser?
+6. What is the vanishing gradient problem, and how do ReLU and the LSTM, respectively,
+   mitigate it?
+7. What is the relationship between a linear autoencoder and principal component analysis?
+8. When would you choose a neural network instead of gradient boosting, and when the other
+   way round?
+
+## Exercises {.unnumbered}
+
+1. **XOR.** Train the NumPy network on the XOR function with one and then with two hidden
+   neurons. How many hidden neurons are needed, and how much does the result depend on the
+   random initialisation?
+2. **Early stopping.** Extend the training of the NumPy network with a validation set and
+   early stopping (patience: 20 epochs). Compare the test accuracy with that of the
+   300-epoch training.
+3. **Activations and initialisation.** Replace the $\tanh$ activation with ReLU, and study
+   learning with Glorot, He and too large ($\sigma = 2$) initialisation. Plot the layer-wise
+   gradient norms in the first epochs.
+4. **Cooling demand.** Remove the time since the last shutdown from the inputs of the model,
+   and plot the residual of the neural model in the second half of the year. What does the
+   residual show between cleanings? (Hint: fouling.)
+5. **LSTM forecaster.** Following the CNN model of the notebook, build an LSTM model in
+   PyTorch that forecasts the coolant flow of the next hour from the data of the past 12
+   hours. Compare it with a naive forecast (one that repeats the last value).
+
+## Further reading {.unnumbered}
+
+The foundations of neural networks and deep learning are covered in the textbooks of
+@goodfellow2016, @bishop2024 and @prince2023; the interactive, code-based book of
+@zhang2023 accompanies the theory with PyTorch examples. For deep learning models of time
+series, the review of @ismail2019 is recommended; for engineering applications of
+one-dimensional convolutional networks, that of @kiranyaz2021; and for anomaly detection
+based on deep learning, that of @pang2021.

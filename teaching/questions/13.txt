@@ -1,0 +1,120 @@
+# 13. Text Mining
+
+@ sec-text-as-data
+P: Match each preprocessing step with its description.
+~ tokenisation :: splitting the text into sentences and words
+~ stemming :: strips suffixes by rules (for example, the Porter algorithm)
+~ lemmatisation :: produces the dictionary form by morphological analysis
+~ stop-word filtering :: removing very frequent words with little content
+= In sentiment analysis the negation “not” is not a stop word but an essential one.
+
+E: Why are character n-grams useful for texts in morphologically rich languages such as Hungarian?
++ because the many word forms of an agglutinative language share pieces of a common stem, and misspellings or missing accents do not cause a complete mismatch either
+- because they produce fewer features
+- because such languages have no words
+- because they preserve word order
+= For Hungarian, HuSpaCy provides a modern lemmatisation pipeline.
+
+E: What does Zipf's law state?
++ the frequency of the r-th most frequent word is roughly proportional to 1/r
+- every word is equally frequent
+- word frequencies are normally distributed
+- rare words are the most frequent
+= This is the reason for the sparse structure of text data.
+
+@ sec-vector-space-model
+S: The word “coffee” occurs in three out of five documents. What is its idf with the natural logarithm? (two decimal places)
+> 0.51 ± 0.01
+= idf = ln(N/df) = ln(5/3) ≈ 0.51; if it occurs twice in the first document, its weight there is ≈ 1.02.
+
+E: What is the TF-IDF weight of a word that occurs in every document of the corpus?
++ zero, because idf = ln(N/N) = 0
+- the largest
+- one
+- equal to its frequency
+= Words occurring in only one or two documents receive a large weight.
+
+S: The vectors of two documents are (1, 0, 1) and (1, 1, 0). What is their cosine similarity?
+> 0.5 ± 0.001
+= cos = 1/(√2·√2) = 0.5.
+
+I+: For vectors normalised to unit length, the squared Euclidean distance is 2(1 − cos).
+= Therefore k-means and other Euclidean methods can also be applied to normalised TF-IDF vectors.
+
+E: Why is cosine similarity independent of document length?
++ because it compares the directions of the vectors: a document twice as long with words in the same proportions has a vector pointing in the same direction
+- because documents are truncated to the same length
+- because it only counts the words
+- it is not independent
+= With non-negative weights it lies between 0 and 1.
+
+@ sec-text-classification
+E: Why do linear models perform well on TF-IDF features?
++ because the vectors are high-dimensional and sparse while the number of documents is small in comparison; in this situation linear models are accurate and fast to train
+- because text is always linearly separable
+- because deep networks cannot handle text
+- because they need no training
+= Their coefficients show which words speak for or against a class.
+
+E: What does multinomial naive Bayes model in a document?
++ a sequence of independent draws of words, with per-class, Laplace-smoothed word probabilities
+- the order of the words
+- the length of the document
+- the relationships between sentences
+= Logistic regression and the linear SVM are usually more accurate.
+
+@ sec-topic-models
+P: Match each topic model with its characteristic.
+~ LSA :: truncated SVD of the TF-IDF matrix; hard to interpret because of negative weights
+~ NMF :: non-negative factorisation; documents are additive mixtures of topics, and topics can be interpreted directly
+~ LDA :: generative probabilistic model: a topic distribution per document, a word distribution per topic
+= In all three methods the number of topics has to be specified by us.
+
+E: How do topic models differ from text clustering?
++ they describe every document as a mixture of several topics, whereas clustering assigns it to a single group
+- they can only be applied to short texts
+- they require labelled data
+- they do not use word frequencies
+= A review may be about the product and the delivery at the same time.
+
+@ sec-word-embeddings
+E: What does the distributional hypothesis state?
++ words of similar meaning occur in similar contexts
+- frequent words are more important
+- all words are equally far apart
+- the meaning of a word follows from its length
+= Word embeddings are built on it.
+
+S: The joint probability of a word and a context is 0.02, and their individual probabilities are 0.1 and 0.1. What is the PPMI? (three decimal places)
+> 0.693 ± 0.002
+= PPMI = max(0, ln(0.02/(0.1·0.1))) = ln 2 ≈ 0.693.
+
+E: Why can the word “expensive” end up close to the word “cheap” in an embedding?
++ because words of opposite meaning occur in similar contexts; distributional similarity is not the same as synonymy
+- because the embedding is faulty
+- because both are adjectives
+- because they have the same length
+= word2vec with negative sampling is essentially an implicit factorisation of a shifted PMI matrix.
+
+@ sec-keyword-extraction
+E: What is the reliability advantage of extractive summarisation (for example, TextRank)?
++ it always returns sentences of the source, so it does not “invent” new statements
+- it is shorter than the original
+- it requires no preprocessing
+- it always selects the very first sentence
+= A sentence is the more important, the more other important sentences it resembles.
+
+@ sec-text-mining-practice
+E: What hidden problem did the coefficients of the sentiment classifier reveal?
++ product names also received large weights for the neutral class: the model partly learned the product rather than the sentiment
+- the model weighted every word equally
+- the negative class was empty
+- the model used too few words
+= Filtering out product names or replacing them with a common placeholder may be justified.
+
+E: Why is the neutral class the hardest in sentiment classification?
++ because three-star reviews are mixed in content, and the star rating is itself a noisy label
+- because neutral reviews are the longest
+- because there are no neutral reviews
+- because the model does not know neutral words
+= Macro-F1 is the mean of the per-class F1 scores.

@@ -1,0 +1,573 @@
+# Industrial process analytics {#sec-process-analytics}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+::: {.roadmap}
+Industrial processes – chemical reactors, power plants, production lines – are among the
+most data-rich systems there are: thousands of sensors measure them at a resolution of
+seconds or minutes, with records going back decades. Following the business applications
+of @sec-customer-analytics, this chapter closes the engineering thread: it brings together the methods
+tried out on the Pannon Plant data in earlier chapters – regression, classification,
+anomaly detection, time series, text mining – as the building blocks of an industrial
+process analytics system. We work through the characteristics of industrial data, soft
+sensors, the monitoring of processes with multiple operating modes, fault diagnosis,
+alarm management and predictive maintenance, and finally the questions of operating the
+models in production.
+
+**By the end of the chapter, the reader** will be able to design and evaluate a soft sensor
+and use its residual for diagnostic purposes; judge when it is worth building a separate
+monitoring model for each operating mode; evaluate an alarm system with the standard
+indicators; build a data-driven health indicator and estimate the remaining time; and
+understand the conditions under which data-driven models can be operated in industry over
+the long term.
+:::
+
+## Characteristics of industrial data {#sec-industrial-data}
+
+Industrial data arise at different levels of the enterprise information system hierarchy
+(@fig-process-architecture). The ISA-95 (IEC 62264) model [@iec62264] describes these levels from
+sensors and actuators through process control (DCS, PLC, SCADA) and manufacturing
+operations management (MES, laboratory information management system) up to enterprise
+resource planning (ERP). For data analysis the most important source is the **process
+historian**, which stores the measured signals with time stamps in compressed form,
+complemented by laboratory results, alarm and event logs, maintenance tickets and the
+production schedule.
+
+![Sources of industrial data at the ISA-95 levels and the main applications of process analytics. The results of the analyses return to the operators and to maintenance as decision support.](../figures/build/15-architecture.svg){#fig-process-architecture width=100%}
+
+A few characteristics distinguish industrial data from business data
+[@qin2014; @ge2013]:
+
+- **Dynamics and autocorrelation**: the signals follow continuous physical processes, with
+  dead times and inertia; the samples are not independent (@sec-time-series).
+- **Different sampling rates**: online measurements are available every minute, laboratory
+  results only every few hours and with a delay.
+- **Feedback control**: controllers mask disturbances – the controlled variable stays at
+  its setpoint, and the disturbance appears in the manipulated variable or in other
+  variables. This is why, in the case of the sensor drift, we saw that the faulty
+  measurement itself barely deviates.
+- **Multiple operating modes**: grade changes, load changes, start-ups and shutdowns create
+  different relationships.
+- **Slow changes**: equipment wear, fouling, catalyst ageing and the seasons mean that even
+  “normal” operation changes over time.
+- **Few labelled faults**: faults are rare and diverse, and data from fault-free operation
+  dominate (@sec-anomaly).
+
+These characteristics explain why process knowledge is so valuable in industrial analysis:
+features and grey-box models built on physical relationships consistently gave better
+results in earlier chapters than purely data-driven approaches. The concept of the
+**digital twin** [@tao2019] takes this idea to its full extent: a continuously updated,
+data-calibrated model of the physical system that can be used for monitoring, forecasting
+and optimisation alike.
+
+## Soft sensors {#sec-soft-sensors}
+
+A **soft sensor** (inferential sensor) is a model that estimates a variable that is
+difficult, expensive, infrequent or slow to measure – typically a quality attribute
+determined in the laboratory – from continuously measured variables
+[@fortuna2007; @kadlec2009]. Its applications include filling the gaps between laboratory
+values (and thus faster quality control), checking or replacing a physical instrument, and
+“what-if” analyses (@fig-soft-sensor).
+
+![The role of the soft sensor between data with different sampling rates. Instead of the infrequent and delayed laboratory results, the model provides a continuous estimate from the online measurements.](../figures/build/15-soft-sensor.svg){#fig-soft-sensor width=100%}
+
+The model of a soft sensor may be based on first principles (physical), data-driven, or a
+grey-box model combining the two (@sec-regression). Among data-driven models, the most
+widespread in the chemical industry is **partial least squares** (PLS) regression
+[@wold2001]. Like PCA, PLS describes many strongly correlated inputs with a few latent
+variables, but it chooses the latent directions not by maximising the variance of the
+inputs but by maximising their covariance with the output:
+
+$$
+\mathbf{w}_1 = \arg\max_{\lVert\mathbf{w}\rVert = 1}\operatorname{cov}(\mathbf{X}\mathbf{w},\, \mathbf{y})^2 ,
+$$ {#eq-pls}
+
+then removes the part explained by the first latent variable from the inputs and the
+output, and determines the further directions in the same way. The number of latent
+variables is chosen by cross-validation. PLS handles collinearity (like ridge regression),
+and its latent variables can also be interpreted in process monitoring.
+
+In developing a soft sensor, *maintaining* the model is at least as important as its
+initial accuracy [@kadlec2009]. Slow changes in the process (fouling, catalyst ageing, new
+raw material) degrade the model's accuracy, so the model must be updated regularly – with a
+moving window, recursive estimation or a bias correction adjusted to the new laboratory
+results. The difference between the laboratory result and the estimate is meanwhile a
+valuable diagnostic signal: if it suddenly grows, it points to the model losing its validity
+or to a measurement fault.
+
+## Monitoring processes with multiple operating modes {#sec-multimode-monitoring}
+
+The PCA-based monitoring of @sec-anomaly assumes a single “normal” operation that is
+constant in time. For processes operating with several products, load levels or
+season-dependent conditions, this assumption is violated. The possible strategies
+[@ge2013] are: (1) a single global model that treats the differences between operating
+modes as “normal” too – this is simple but reduces sensitivity; (2) a separate (local)
+model for each mode, identifying the mode from the production schedule or by clustering
+(for example with the Gaussian mixture model of @sec-clustering); (3) mode-wise centring
+and scaling before a common model; (4) adaptive models that track slow changes by recursive
+updating [@li2000]. Local models are in principle more sensitive, but each mode requires
+sufficient and representative normal data – if a mode has been observed in only one season,
+the model will give false alarms in the other.
+
+## Fault diagnosis {#sec-fault-diagnosis}
+
+Anomaly detection tells us *that* something is wrong; **fault diagnosis** tells us *what* is
+wrong and *where*. @venkatasubramanian2003 sorts the methods into three groups:
+quantitative model-based (analysis of residuals between the measurements and a physical
+model, analytical redundancy), qualitative model-based (causal graphs, fault trees, expert
+systems) and process-history-based (data-driven) methods. The book has given examples of
+all three types: the pressure residual in @sec-classification was analytical redundancy, the
+alarm sequences in @sec-association-rules helped uncover cause-and-effect chains, and the
+supervised classifier and the contribution plot provided data-driven diagnosis.
+
+In practice, diagnosis means comparing several sources of information: the alarm and
+contribution plot of the data-driven monitoring, the order of the conventional alarms, the
+operators' log entries (@sec-text-mining) and the maintenance history together give the full
+picture. Data mining does not replace the expert here; it directs the expert's attention to
+the relevant signals.
+
+## Alarm management {#sec-alarm-management}
+
+The alarms of process control systems are the operator's primary source of information
+about abnormal situations. A poorly designed alarm system, however, can do more harm than
+good: too many unnecessary, repeated alarms distract attention, and during an upset an
+“alarm flood” can leave the operator unable to act [@wang2016]. The alarm management
+standards – ANSI/ISA-18.2 [@isa2016] and EEMUA 191 [@eemua2013] – govern the entire life
+cycle of the alarm system (philosophy, identification, rationalisation, design,
+implementation, operation, monitoring, review) and provide measurable performance
+indicators. According to EEMUA 191, an operator should receive on average no more than a
+few alarms per hour (one every 10 minutes is already hard to manage), more than 10 alarms in
+10 minutes counts as a flood, and most alarms are caused by a few “bad actors”, which should
+be reviewed first.
+
+Data mining supports several steps of alarm management: frequent sequential patterns and
+association rules reveal redundant alarms that occur together or one after another, which
+can be grouped or suppressed [@dorgo2018]; chattering alarms – switching on and off many
+times within a short period – can be identified with simple statistics; and data-driven
+monitoring can be compared with conventional, limit-based alarms.
+
+## Predictive maintenance {#sec-predictive-maintenance}
+
+Maintenance strategies have evolved from **reactive** maintenance (repair after failure) and
+**preventive** maintenance (at fixed intervals) towards **condition-based** and
+**predictive** maintenance [@jardine2006]. The latter track the actual condition of the
+equipment with a **health indicator** calculated from measurements, and schedule the
+intervention when the indicator – or its forecast – reaches a threshold
+(@fig-maintenance). Estimating the **remaining useful life** (RUL) is the central task of
+prognostics [@lei2018]; the estimate is always uncertain, so it is good practice to also
+give a probabilistic interval.
+
+![Condition-based and predictive maintenance. The health indicator tracks the degradation of the equipment; extrapolating the current trend (with an uncertainty band) gives the time remaining until the maintenance threshold is reached.](../figures/build/15-maintenance.svg){#fig-maintenance width=80%}
+
+The health indicator may be a direct physical quantity (vibration level, temperature), the
+residual of a model (the deviation of the actual behaviour from the behaviour characteristic
+of the “fault-free state”) or a multivariate statistic (for example $Q$). In the Pannon
+Plant, fouling of the cooling jacket is the typical degradation process: after cleaning, heat
+transfer deteriorates, the cooling demand grows, and in summer the saturation of cooling
+causes quality problems. We build the health indicator following the cooling demand model
+of @sec-neural-networks.
+
+## Practice: the process analytics system of the Pannon Plant {#sec-process-practice}
+
+### A soft sensor for the product concentration
+
+::: {.case-engineering}
+The laboratory measures the product concentration every four hours, and the result arrives
+one to two hours later. Let us build a soft sensor that continuously estimates the
+concentration from the 10-minute online measurements. We compare four models: PLS tuned by
+cross-validation, ridge regression, a random forest and the grey-box model of
+@sec-regression, which multiplies the feed concentration by the conversion calculated from
+Arrhenius kinetics.
+:::
+
+```{python}
+from sklearn.cross_decomposition import PLSRegression
+from sklearn.linear_model import RidgeCV
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
+from sklearn.metrics import r2_score, mean_absolute_error
+from datamining.plant import conversion
+
+P = dm.load_plant()
+q = dm.quality_table()
+q["state"] = P.truth["fault"].reindex(q.time.dt.floor("10min")).to_numpy()
+inputs = ["T_ambient", "F_feed", "c_feed", "T_feed", "T_reactor", "T_setpoint", "F_coolant",
+          "T_coolant", "P_reactor", "P_mixer", "E_power"]
+train = (q.time < "2025-07-01").to_numpy()
+y = q.c_product.to_numpy()
+models = {
+    "PLS": GridSearchCV(make_pipeline(StandardScaler(), PLSRegression()),
+                        {"plsregression__n_components": [1, 2, 3, 4, 5, 6, 8]}, cv=TimeSeriesSplit(5)),
+    "ridge": make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 13))),
+    "random forest": RandomForestRegressor(n_estimators=300, min_samples_leaf=3, n_jobs=-1, random_state=0),
+}
+preds = {}
+for name, m in models.items():
+    m.fit(q.loc[train, inputs], y[train])
+    preds[name] = np.ravel(m.predict(q[inputs]))
+preds["grey-box"] = (q.c_feed * conversion(q.T_reactor, q.F_feed)).to_numpy()
+print("number of PLS latent variables:", models["PLS"].best_params_["plsregression__n_components"])
+test = ~train
+table = {}
+for name, p in preds.items():
+    err = np.abs(y - p)
+    table[name] = {"R² (2nd half)": r2_score(y[test], p[test]), "MAE (2nd half)": err[test].mean()}
+    for state in ["normal", "sensor_drift", "feed_disturbance", "valve_stiction", "coolant_failure"]:
+        table[name][f"MAE: {state}"] = err[test & (q.state == state).to_numpy()].mean()
+pd.DataFrame(table).T.round(4)
+```
+
+::: {.case-engineering}
+All four models are accurate (R² ≈ 0.98), and the grey-box model built on physical
+knowledge is among the best even without any training – this is the value of known
+kinetics. The random forest is the least accurate, mainly during the feed disturbance, when
+the feed concentration falls outside the range of the training data. The most interesting
+feature is the pattern in the last columns: during the sensor drift, the error of *every*
+model grows several-fold. The soft sensor computes from the faulty temperature measurement,
+so its estimate departs from the laboratory result – in other words, the soft sensor's
+residual is a sensitive indicator of the instrument fault.
+:::
+
+```{python}
+#| label: fig-soft-sensor-drift
+#| fig-cap: "Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results."
+#| fig-width: 7.2
+#| fig-height: 2.8
+m10 = dm.plant_clean()
+m10 = m10[~m10.shutdown].set_index("time")
+window = m10["2025-10-24":"2025-11-05"]
+continuous = np.ravel(models["PLS"].predict(window[inputs].rolling("60min").mean()))
+lab = q[(q.time >= "2025-10-24") & (q.time < "2025-11-06")]
+drift = P.truth["faults"].query("fault == 'sensor_drift' and start > '2025-10-01'").iloc[0]
+fig, ax = plt.subplots()
+ax.axvspan(drift.start, drift.end, color="#6B7785", alpha=0.18, lw=0)
+ax.plot(window.index, continuous, color=dm.PALETTE[0], lw=0.8, label="soft sensor (PLS)")
+ax.scatter(lab.time, lab.c_product, color=dm.PALETTE[1], s=16, zorder=3, label="laboratory result")
+ax.set_ylabel("product concentration [mol/L]"); ax.legend(fontsize=8)
+fig.autofmt_xdate()
+fig.tight_layout()
+```
+
+### Global or mode-wise monitoring model?
+
+::: {.case-engineering}
+The Pannon Plant makes three products with different setpoints and feeds. Is it worth
+building a separate PCA model for each product? Let us compare the global model of
+@sec-anomaly (with empirical limits and three-sample persistence) with product-wise models
+and with a common model applied to product-wise centred data.
+:::
+
+```{python}
+from sklearn.decomposition import PCA
+
+m = dm.plant_clean()
+m = m[~m.shutdown].copy()
+m["fault"] = P.truth["fault"].reindex(m.time).to_numpy()
+mi = m.set_index("time")
+signals = ["T_reactor", "F_coolant", "T_coolant", "P_reactor", "F_feed", "c_feed", "T_feed",
+           "P_mixer", "E_power", "T_ambient"]
+X = mi[signals].copy()
+X["F_cool_std_1h"] = mi.F_coolant.rolling("60min").std()
+X = X.dropna()
+state = mi.loc[X.index, "fault"].to_numpy()
+grade = mi.loc[X.index, "grade"].to_numpy()
+tr = X.index < "2025-07-01"
+nt = tr & (state == "normal")
+
+def pca_alarm(X_train, X_all, q):
+    """PCA monitoring with empirical (99.5%) T² and Q limits; returns a Boolean alarm vector."""
+    sc = StandardScaler().fit(X_train)
+    Zt, Z = sc.transform(X_train), sc.transform(X_all)
+    pca = PCA(n_components=q).fit(Zt)
+    def stat(A):
+        T = pca.transform(A)
+        return (T ** 2 / pca.explained_variance_).sum(axis=1), ((A - pca.inverse_transform(T)) ** 2).sum(axis=1)
+    T2t, Qt = stat(Zt); T2, Q = stat(Z)
+    return (T2 > np.quantile(T2t, 0.995)) | (Q > np.quantile(Qt, 0.995))
+
+variants = {"global model": pca_alarm(X[nt], X, 5)}
+local = np.zeros(len(X), bool)
+centred = X.copy()
+for g in ["A", "B", "C"]:
+    s = grade == g
+    local[s] = pca_alarm(X[nt & s], X[s], 4)
+    centred[s] = (X[s] - X[nt & s].mean()) / X[nt & s].std()
+variants["product-wise models"] = local
+variants["common model, product-wise centred"] = pca_alarm(centred[nt], centred, 5)
+
+results = {}
+for name, r in variants.items():
+    r3 = pd.Series(r, index=X.index).rolling(3).sum().eq(3).to_numpy()
+    results[name] = {"false alarm (2nd half)": r3[~tr & (state == "normal")].mean()}
+    results[name].update({f: r3[~tr & (state == f)].mean() for f in ["sensor_drift", "feed_disturbance", "valve_stiction", "coolant_failure"]})
+pd.DataFrame(results).T.round(3)
+```
+
+```{python}
+pd.crosstab(pd.Series(grade, name="product"), pd.Series(np.where(tr, "1st half", "2nd half"), name="period"))
+```
+
+::: {.case-engineering}
+At first sight the result is surprising: the product-wise models give more false alarms and
+recognise the feed disturbance and the coolant failure less well than the global model. The
+explanation lies in the coverage of the training data. The products ran in different
+proportions and in different seasons during the year, so the training data of a product-wise
+model cover the conditions (ambient and coolant temperature, fouling) of only part of the
+year; the model sees the different conditions of the second half-year as abnormal, and its
+limits are more uncertain because of the smaller amount of data. The global model has seen
+all conditions of all products, and its empirical limits also absorb the differences between
+products. The lesson is not that local models are bad, but that mode-dependent monitoring
+helps only if the correlation structure of the modes really differs and sufficient,
+representative normal data are available for each of them; otherwise adaptive models that
+track slow changes, or the global model, are the better choice.
+:::
+
+### Evaluating the alarm system
+
+```{python}
+alarms = P.alarms.copy()
+per_10min = alarms.groupby(alarms.time.dt.floor("10min")).size()
+hourly = alarms.groupby(alarms.time.dt.floor("1h")).size()
+alarms = alarms.sort_values("time")
+alarms["since_prev"] = alarms.groupby("alarm").time.diff()
+pd.Series({
+    "number of alarms (1 year)": len(alarms),
+    "average alarms / day": round(len(alarms) / 365, 2),
+    "most alarms in 10 minutes": int(per_10min.max()),
+    "flood 10-minute windows (≥ 10 alarms)": int((per_10min >= 10).sum()),
+    "most alarms in one hour": int(hourly.max()),
+    "share of alarms repeated within 30 minutes": round((alarms.since_prev < pd.Timedelta("30min")).mean(), 3),
+}, name="value").to_frame()
+```
+
+The alarm load stays far below the EEMUA 191 recommendations – the alarm system of the
+simulated plant is “rationalised”. The more important question is how relevant the alarms
+are: what fraction of them is related to a real upset, and which upset do they indicate?
+
+```{python}
+#| label: tbl-alarm-relevance
+#| tbl-cap: "Frequency of the alarm types and the share linked to fault events (the alarm occurred during a fault event or within two hours after it)."
+events = P.truth["faults"]
+def to_event(t):
+    found = events[(events.start <= t) & (events.end + pd.Timedelta("2h") >= t)]
+    return found.fault.iloc[0] if len(found) else "none (normal operation)"
+alarms["event"] = alarms.time.apply(to_event)
+summary = pd.crosstab(alarms.alarm, alarms.event)
+summary.insert(0, "total", summary.sum(axis=1))
+summary["share linked to events"] = (1 - summary["none (normal operation)"] / summary["total"]).round(2)
+summary.sort_values("total", ascending=False)
+```
+
+```{python}
+def first_alarm(e):
+    r = alarms[(alarms.time >= e.start) & (alarms.time <= e.end)]
+    return pd.Series({"first alarm": r.alarm.iloc[0] if len(r) else "—",
+                      "delay [h]": round((r.time.iloc[0] - e.start).total_seconds() / 3600, 1) if len(r) else np.nan})
+events.join(events.apply(first_alarm, axis=1))[["fault", "start", "first alarm", "delay [h]"]] \
+    .query("start >= '2025-07-01'").reset_index(drop=True)
+```
+
+::: {.case-engineering}
+The most frequent alarm, the quality deviation (QUALITY_DEVIATION), occurs mostly during
+normal operation: these are after-the-fact signals arising from the summer saturation of
+cooling and from fluctuations around the product target, and because of the laboratory
+delay they arrive hours after the cause. The warming of the coolant, the feed disturbance
+and the valve stiction are signalled quickly by the limit-based alarms, with a message that
+matches the nature of the fault. The first alarms during the sensor drift (cooling
+saturation, coolant flow oscillation), however, are linked to simultaneous, unrelated
+phenomena and give no hint at all of the cause – the faulty temperature measurement looks
+“normal” as far as the limits are concerned. Data-driven monitoring (@tbl-detection-delay)
+detected the abrupt faults similarly quickly, and the drifts after 10 and 50 hours
+respectively, on the basis of the broken correlations. The two systems are therefore
+complementary: limit-based alarms are simple and easy to understand, while data-driven
+monitoring also notices when the relationships between variables break down.
+:::
+
+### Health indicator and remaining time for cooling-jacket fouling
+
+::: {.case-engineering}
+The cooling jacket is currently cleaned roughly every seven weeks. Let us build a health
+indicator that estimates the degree of fouling from the operating data, and examine how far
+in advance we can tell when it will reach a maintenance threshold. The indicator is the
+relative excess of the cooling demand over the demand characteristic of the *clean* state:
+the cooling demand model (second-order polynomial ridge regression) is trained only on the
+data of the first seven days after each cleaning, so that the model describes the behaviour
+of the clean cooling jacket.
+:::
+
+```{python}
+from sklearn.preprocessing import PolynomialFeatures
+m = dm.plant_clean()
+last = m.time.where(m.shutdown).ffill()
+m["days_since_cleaning"] = ((m.time - last).dt.total_seconds() / 86400).fillna((m.time - m.time.iloc[0]).dt.total_seconds() / 86400)
+m = m[~m.shutdown].copy()
+m["fault"] = P.truth["fault"].reindex(m.time).to_numpy()
+feats = ["T_reactor", "T_setpoint", "T_coolant", "F_feed", "c_feed", "T_feed", "T_ambient"]
+h = (m[m.fault == "normal"].set_index("time")[feats + ["F_coolant", "days_since_cleaning"]]
+     .resample("1h").mean().dropna())
+clean = h.days_since_cleaning < 7
+model_clean = make_pipeline(StandardScaler(), PolynomialFeatures(2), StandardScaler(),
+                            RidgeCV(alphas=np.logspace(-3, 3, 13))).fit(h.loc[clean, feats], h.F_coolant[clean])
+h["HI"] = h.F_coolant / model_clean.predict(h[feats]) - 1          # relative excess demand
+daily = h[["HI", "days_since_cleaning"]].resample("1D").mean().dropna()
+daily["fouling"] = P.truth["fouling"].resample("1D").mean().reindex(daily.index)   # for checking only
+print(f"correlation of the health indicator with the (simulated, not measurable in reality) fouling: "
+      f"{daily.HI.corr(daily.fouling):.3f}")
+```
+
+```{python}
+#| label: fig-health-indicator
+#| fig-cap: "Health indicator of the cooling jacket (relative excess of the cooling demand over the clean state, daily mean) over the year. The vertical lines mark the cleanings, the dashed horizontal line the 30% maintenance threshold."
+#| fig-width: 7.2
+#| fig-height: 2.8
+fig, ax = plt.subplots()
+ax.plot(daily.index, daily.HI, color=dm.PALETTE[0], lw=1.2)
+for d in P.truth["cleanings"]:
+    ax.axvline(d, color="#6B7785", lw=0.8, ls=":")
+ax.axhline(0.30, color=dm.PALETTE[4], lw=1, ls="--")
+ax.set_ylabel("health indicator")
+fig.tight_layout()
+```
+
+After each cleaning the indicator drops to near zero and then grows at an accelerating rate –
+fouling impairs heat transfer, and the required coolant flow grows nonlinearly as the heat
+transfer coefficient decreases. To estimate the remaining time, we learn a common
+degradation curve from the previous cycles ($\mathrm{HI}(t) \approx \beta_1t + \beta_2t^2$)
+and fit it to the current cycle with a single scale factor, using the data of the first
+twenty days of that cycle; the estimated threshold crossing is the intersection of the
+fitted curve with the threshold.
+
+```{python}
+#| label: tbl-rul
+#| tbl-cap: "Estimated and actual time of crossing the 30% threshold for each cycle (in days since cleaning), based on the forecast made on day 20 of the cycle."
+threshold, k = 0.30, 20
+daily["cycle"] = (daily.days_since_cleaning.diff() < -1).cumsum()
+cycles = [g.sort_values("days_since_cleaning") for _, g in daily.groupby("cycle") if len(g) >= 30]
+rows = []
+for i in range(1, len(cycles)):
+    history = pd.concat(cycles[:i])
+    history = history[history.days_since_cleaning <= 45]
+    A = np.column_stack([history.days_since_cleaning, history.days_since_cleaning ** 2])
+    beta, *_ = np.linalg.lstsq(A, history.HI.to_numpy(), rcond=None)
+    g = cycles[i]
+    actual = g.days_since_cleaning[g.HI.rolling(3, center=True).mean() >= threshold].min()
+    s = g[(g.days_since_cleaning >= 2) & (g.days_since_cleaning <= k)]
+    shape = beta[0] * s.days_since_cleaning + beta[1] * s.days_since_cleaning ** 2
+    scale = float(shape @ s.HI / (shape @ shape))
+    t = np.linspace(0, 120, 4801)
+    estimated = t[np.argmax(scale * (beta[0] * t + beta[1] * t ** 2) >= threshold)]
+    rows.append({"cycle start": g.index[0].date(), "scale factor": round(scale, 2),
+                 "estimated crossing [days]": round(estimated, 1), "actual crossing [days]": round(actual, 1),
+                 "error [days]": round(estimated - actual, 1)})
+rul = pd.DataFrame(rows)
+print(f"mean absolute error: {rul['error [days]'].abs().mean():.1f} days")
+rul
+```
+
+::: {.case-engineering}
+The health indicator tracks fouling well, but the remaining-time estimate carries an error
+of about five days on average, and of nearly two weeks in one cycle; the estimate is mostly
+early, that is, conservative. The main source of the errors is that the indicator does not
+depend on fouling alone: in the summer cycles, the warmer coolant and the higher load cause
+faster growth (the scale factor is also larger), which the curve learned from previous
+cycles cannot anticipate. In predictive maintenance practice, the estimate is therefore
+given with a probabilistic interval, the model is extended with forecasts of the conditions
+(season, load), and the decision is based not on a single point estimate but on weighing
+the risk against the maintenance cost. Even the indicator on its own is a significant step
+forward compared with cleaning at fixed intervals: it shows when intervention is really
+needed and when it can be postponed.
+:::
+
+## Operating models in production {#sec-model-operation}
+
+The value of a data-driven model is realised only if it works reliably over the long term in
+the plant environment. This is also a software engineering and organisational task: the
+“hidden technical debt” of machine learning systems – data dependencies, feedback loops,
+configuration complexity – is often greater than the model itself [@sculley2015]. The
+CRISP-ML(Q) process model [@studer2021] therefore extends the CRISP-DM model of
+@sec-introduction with quality assurance and model operation (monitoring, maintenance). The
+most important questions in industrial applications are:
+
+- **Data quality and access**: compression of historian data, and handling missing and
+  faulty measurements in real time (@sec-data-preparation).
+- **Monitoring model validity**: continuous tracking of the input distributions and of the
+  model error, detection of concept drift [@gama2014], and a controlled process for
+  retraining the model.
+- **The role of people**: the operator must understand why the system raises an alarm or
+  what it recommends; interpretable models and contribution plots serve this purpose. The
+  responsibility for the decision remains with people.
+- **Safety and regulation**: models that intervene in process control are subject to
+  functional safety requirements, and AI systems to the provisions of the European AI Act
+  [@aiact2024].
+
+{{< app soft-sensor title="Soft sensor: inputs, model and laboratory results" height=560 >}}
+
+{{< notebook 15-process-analytics label="Chapter 15 – process analytics" >}}
+
+## Summary {#sec-process-summary}
+
+- Industrial data come from dynamic, controlled processes with different sampling rates and
+  multiple operating modes; process knowledge is therefore the key to the analysis.
+- A soft sensor estimates infrequently measured quality attributes from online
+  measurements; the difference between the laboratory result and the estimate signals both
+  the validity of the model and instrument faults.
+- In monitoring processes with multiple operating modes, local models are advantageous only
+  when sufficient and representative data are available for each mode.
+- Fault diagnosis combines model-based, knowledge-based and data-driven tools with several
+  sources of information.
+- An alarm system should be evaluated with the standard indicators (alarm rate, floods,
+  chattering, relevance); data mining helps to identify redundant and unnecessary alarms.
+- Predictive maintenance rests on a health indicator and on a forecast of the remaining
+  time that also quantifies its uncertainty.
+- The industrial value of data-driven models depends on how they are operated: data quality,
+  monitoring, retraining, transparency and human responsibility.
+
+## Review questions {.unnumbered}
+
+1. How do industrial process data differ from the transaction data of an online shop?
+2. Why is it difficult to detect the measurement error of a controlled variable directly?
+3. How does PLS differ from principal component regression?
+4. Why can the residual of a soft sensor be a diagnostic signal?
+5. When is it worth building a separate monitoring model for each operating mode?
+6. Which indicators can be used to evaluate an alarm system according to EEMUA 191?
+7. Why should the remaining useful life be given as an interval?
+
+## Exercises {.unnumbered}
+
+1. **Adaptive soft sensor.** Update the PLS soft sensor with a moving window (weekly, using
+   the laboratory results of the last 60 days). Does the accuracy in the second half-year
+   improve? How does updating affect the detectability of the sensor drift?
+2. **Soft sensor as a detector.** Build an EWMA chart for the residual of the soft sensor
+   (the difference between the laboratory result and the estimate). How long does it take to
+   signal during the sensor drift?
+3. **Mode identification by clustering.** Identify the operating modes without the product
+   identifier, using a Gaussian mixture model (@sec-clustering), and build mode-wise
+   monitoring models. How does the result compare with the product-wise models?
+4. **Alarm sequences.** Search for frequent alarm sequences around the fault events
+   (@sec-association-rules), and propose an alarm grouping that merges the redundant alarms into a
+   single summary signal.
+5. **Probabilistic RUL.** Using the distribution of the scale factors of previous cycles,
+   give an 80% prediction interval for the time of the threshold crossing. In how many cycles
+   does the actual value fall within the interval?
+
+## Further reading {.unnumbered}
+
+On soft sensors, the book by @fortuna2007 and the review by @kadlec2009 are recommended, and
+on PLS, @wold2001. Reviews of data-driven process monitoring and diagnosis are
+@venkatasubramanian2003, @qin2012 and @ge2013; @qin2014 writes about the challenges of
+analysing process data. On alarm management, the review by @wang2016 and the ANSI/ISA-18.2
+[@isa2016] and EEMUA 191 [@eemua2013] standards are recommended, and on predictive
+maintenance, @jardine2006 and @lei2018.

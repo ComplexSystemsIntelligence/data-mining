@@ -1,0 +1,123 @@
+# 7. Model evaluation
+
+@ sec-generalisation
+E: Why is the training error an optimistic estimate of the generalisation error?
++ because the model's parameters were tuned to exactly these data; the more flexible the model family, the larger the gap
+- because the training set is always smaller
+- because the training error is always zero
+- because the test data are noisier
+= A high-degree polynomial can pass through every point and still generalise poorly.
+
+P: Match each concept with its description!
+~ underfitting :: the model cannot describe the true relationship (high bias)
+~ overfitting :: the model learns the noise as well (high variance)
+~ irreducible noise :: the σ² term, which no model can remove
+= A good model strikes a balance between bias and variance.
+
+T: How can the variance of a model be reduced?
++ with more data
++ with a simpler model
++ with regularisation
++ by averaging many models (ensemble models)
+- with a more flexible model family
+= A more flexible model family reduces the bias and increases the variance.
+
+@ sec-validation-schemes
+E: Why must the data be split three ways (training, validation and test sets) when hyperparameters are also tuned?
++ because the result on the set used for tuning becomes optimistic; the test set may be used only once, to evaluate the final model
+- because scikit-learn requires it
+- because training is faster this way
+- it is not necessary; the test set can also be used for tuning
+= A hyperparameter is, for example, the degree of a polynomial or the depth of a tree.
+
+E: What kind of validation is needed for time-series data?
++ expanding-window validation, in which the model always learns from the past only
+- random K-fold cross-validation
+- leave-one-out in random order
+- none
+= With a random split the model interpolates, whereas in production it has to forecast ahead.
+
+E: What is nested cross-validation for?
++ unbiased performance estimation alongside hyperparameter tuning: the outer loop estimates, the inner loop tunes, using only the training part of the outer round
+- to speed up training
+- to filter out outliers
+- to preserve the class proportions
+= The plain cross-validation error of the selected model is optimistic, because we picked the best of many.
+
+P: Match each validation scheme with the situation!
+~ stratified cross-validation :: imbalanced classes, preserving the class proportions
+~ grouped cross-validation :: several records of one customer must not end up in both sets
+~ random search :: efficient tuning of many hyperparameters
+= K = 5 or 10 is a good compromise between the bias and the variance of the estimate.
+
+@ sec-regression-metrics
+S: The errors of three predictions are +1, −1 and +2. What is the RMSE? (three decimal places)
+> 1.414 ± 0.002
+= RMSE = √((1 + 1 + 4)/3) = √2 ≈ 1.414; the MAE = 4/3 ≈ 1.333.
+
+I+: On new data the coefficient of determination (R²) can even be negative.
+= Predicting the mean gives R² = 0; a model worse than that gets a negative R².
+
+@ sec-classification-metrics
+S: Confusion matrix: TP = 40, FN = 10, FP = 20, TN = 930. What is the recall (sensitivity)?
+> 0.8 ± 0.001
+= Recall = TP/(TP + FN) = 40/50 = 0.8.
+
+S: For the same matrix, what is the precision? (three decimal places)
+> 0.667 ± 0.002
+= Precision = TP/(TP + FP) = 40/60 ≈ 0.667; the F1 ≈ 0.727.
+
+E: If 9% of the products are defective, what accuracy does the trivial classifier “every product is good” achieve, and why is this misleading?
++ 91%, while it finds not a single defective product; with imbalanced classes accuracy is misleading
+- 9%
+- 50%
+- 100%
+= This is why recall, precision and F1 must be examined.
+
+E: What is the probabilistic interpretation of the AUC?
++ the probability that the score of a random positive case is higher than that of a random negative case
+- the fraction of correctly classified cases
+- the proportion of the positive class
+- the calibration error
+= The AUC is independent of the threshold and of the class ratio.
+
+E: Why is the precision–recall (PR) curve more informative than the ROC curve in a strongly imbalanced problem?
++ because the many negative cases keep the false positive rate small even when the number of false positives is large; the PR curve reveals this
+- because the PR curve is always higher
+- because the ROC curve cannot be plotted
+- it is not more informative
+= On the PR curve the level of a random classifier is the proportion of the positive class.
+
+S: A missed churning customer costs ten times as much as an unnecessary offer (C_FN = 10, C_FP = 1). What is the optimal decision threshold for well-calibrated probabilities? (three decimal places)
+> 0.091 ± 0.002
+= Threshold = C_FP/(C_FP + C_FN) = 1/11 ≈ 0.091, far below 0.5.
+
+E: What does it mean for a classifier to be calibrated?
++ its estimated probabilities reflect the true relative frequencies: about 30% of the cases that receive 0.3 are positive
+- its accuracy is 100%
+- its AUC is 1
+- it predicts every class in equal proportion
+= It is checked with a reliability diagram and the Brier score, and corrected afterwards with Platt scaling or isotonic regression.
+
+T: What are the main remedies for imbalanced classes?
++ class weighting
++ resampling (for example SMOTE), on the training set only
++ shifting the decision threshold
+- resampling the test set
+= The original distribution of the validation and test sets must be preserved.
+
+@ sec-model-comparison
+E: What is the most important practical rule for comparing models?
++ always compare with a simple baseline model (majority class, mean, previous value)
+- always choose the most complex model
+- comparing the training errors is enough
+- the t-test across folds is always reliable
+= The fold results are not independent, so the usual t-test finds a “significant” difference too often.
+
+@ sec-evaluation-practice
+E: How should the churn target variable be defined to avoid leakage?
++ choose a cutoff date: compute the features only from purchases before it, and take the label from the period after the cutoff
+- compute both the features and the label from the purchases of the whole period
+- compute the label from the customer's last purchase
+- at random
+= In this way the model receives exactly the information that would be available for a real decision.

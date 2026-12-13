@@ -1,0 +1,85 @@
+# Build the book (HTML, PDF, EPUB) and publish it on GitHub Pages via the gh-pages branch.
+# - every push to the main branch (or a manual run): the website is updated;
+# - new GitHub Release: the PDF and EPUB files in the release/ folder at the release tag are attached to the
+#   release (can also be run manually for an existing release with the "release_tag" input).
+#   Zenodo archives the source package of the release through the GitHub integration and assigns a DOI.
+name: Build and publish the book
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "apps/README.md"
+      - "notebooks/README.md"
+      - "assets/readme/**"
+      - "assets/social-preview.png"
+      - "release/**"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag of an existing release (e.g. v2.0.0) to which the files of the release/ folder should be attached; leave empty to rebuild the website"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  build-deploy:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_tag == '')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Python packages
+        run: pip install -r requirements.txt
+      - name: TeX Live (XeLaTeX, TikZ, pgfplots) and poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-xetex texlive-latex-base \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-pictures \
+            texlive-science texlive-lang-european texlive-lang-greek fonts-lmodern poppler-utils
+      - name: Compile the TikZ figures
+        run: python scripts/build_figures.py
+      - name: Generate the Colab notebooks
+        run: python scripts/make_notebooks.py --repo "${{ github.repository }}"
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
+          tinytex: false
+      - name: Lecture slides from the teaching-materials branch
+        run: |
+          mkdir -p teaching/slides
+          if git fetch -q --depth=1 origin teaching-materials; then
+            git archive FETCH_HEAD | tar -x -C teaching/slides
+          else
+            echo "The teaching-materials branch does not exist yet; the slides are skipped."
+          fi
+          ls teaching/slides | wc -l
+      - name: Render and publish on the gh-pages branch
+        uses: quarto-dev/quarto-actions/publish@v2
+        with:
+          target: gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-assets:
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.release_tag }}
+      - name: Attach the PDF and EPUB files of the release/ folder to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          ls -la release
+          gh release upload "$TAG" release/*.pdf release/*.epub --clobber

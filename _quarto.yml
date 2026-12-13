@@ -1,0 +1,197 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - apps/
+    - assets/webfonts/
+    - assets/logo/
+    - assets/social-preview.png
+    - data/*.csv
+    - data/*.csv.gz
+    - teaching/index.html
+    - teaching/quizzes/
+    - teaching/slides/
+  render:
+    - index.qmd
+    - "chapters/*.qmd"
+    - "appendices/*.qmd"
+    - references.qmd
+
+book:
+  title: "Data Mining"
+  subtitle: "A Tool for Efficiency – Theory and Practice in Python"
+  author: "János Abonyi"
+  date: "2026-12-13"
+  date-format: "MMMM YYYY"
+  edition: "2nd, completely revised edition"
+  publisher: "University of Pannonia"
+  publisher-place: "Veszprém"
+  site-url: "https://complexsystemsintelligence.github.io/data-mining/"
+  repo-url: "https://github.com/ComplexSystemsIntelligence/data-mining"
+  repo-actions: [edit, issue, source]
+  output-file: "data-mining"
+  downloads: [pdf, epub]
+  search: true
+  page-navigation: true
+  favicon: assets/logo/pe-betulogo-kek.svg
+  cover-image: assets/cover.png
+  cover-image-alt: "Cover of the book Data Mining – A Tool for Efficiency"
+  # Shared series bar: title → the book's opening page; on the right the teaching materials,
+  # the Hungarian edition and the series home page
+  navbar:
+    title: "Data Mining"
+    logo-href: https://complexsystemsintelligence.github.io/data-mining/
+    right:
+      - text: "Teaching materials"
+        href: https://complexsystemsintelligence.github.io/data-mining/teaching/
+      - text: "Magyar kiadás"
+        href: https://complexsystemsintelligence.github.io/adatbanyaszat/
+      - text: "All textbooks"
+        href: https://complexsystemsintelligence.github.io/#textbooks
+  sidebar:
+    logo: assets/logo/pe-cimer-nevjel-fekvo-kek.svg
+    logo-alt: "University of Pannonia"
+    logo-href: https://complexsystemsintelligence.github.io/data-mining/
+  page-footer:
+    background: "#285780"
+    foreground: "#FFFFFF"
+    left: |
+      © 2026 János Abonyi · [University of Pannonia](https://uni-pannon.hu/en/) ·
+      [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+    right: |
+      [![](/assets/logo/pe-cimer-nevjel-fekvo-feher.svg){height=38px fig-alt="University of Pannonia"}](https://uni-pannon.hu/en/)
+  open-graph:
+    image: assets/social-preview.png
+    locale: en_GB
+  twitter-card:
+    image: assets/social-preview.png
+    card-style: summary_large_image
+  chapters:
+    - index.qmd
+    - part: "I. Foundations"
+      chapters:
+        - chapters/01-introduction.qmd
+        - chapters/02-data-warehouses.qmd
+        - chapters/03-data-preparation.qmd
+        - chapters/04-exploratory-analysis.qmd
+    - part: "II. Unsupervised Pattern Discovery"
+      chapters:
+        - chapters/05-clustering.qmd
+        - chapters/06-association-rules.qmd
+    - part: "III. Predictive Modelling"
+      chapters:
+        - chapters/07-model-evaluation.qmd
+        - chapters/08-regression.qmd
+        - chapters/09-classification.qmd
+        - chapters/10-deep-learning.qmd
+        - chapters/11-anomaly-detection.qmd
+    - part: "IV. Special Data Types"
+      chapters:
+        - chapters/12-time-series.qmd
+        - chapters/13-text-mining.qmd
+    - part: "V. Applications"
+      chapters:
+        - chapters/14-customer-analytics.qmd
+        - chapters/15-process-analytics.qmd
+    - references.qmd
+  appendices:
+    - appendices/a-python.qmd
+    - appendices/b-linear-algebra.qmd
+    - appendices/c-probability.qmd
+    - appendices/d-datasets.qmd
+    - appendices/e-notation.qmd
+    - appendices/f-glossary.qmd
+
+# metadata used by the series extension (repository and website – editable in one place)
+book-repo: "ComplexSystemsIntelligence/data-mining"
+book-branch: "main"
+book-site: "https://complexsystemsintelligence.github.io/data-mining/"
+
+bibliography: references.bib
+csl: _extensions/pannon/apa.csl
+lang: en-GB
+filters:
+  - pannon
+  # links that launch programs and external links open in a new browser tab
+  - path: _extensions/pannon/new-tab.lua
+    at: post-render
+
+crossref:
+  chapters: true
+
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+  message: false
+
+jupyter: python3
+
+format:
+  html:
+    theme:
+      light: [cosmo, _extensions/pannon/pannon.scss, assets/series.scss]
+    css: assets/pannon-fonts.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    number-depth: 3
+    title-block-banner: true
+    title-block-banner-color: "#FFFFFF"
+    code-copy: true
+    code-overflow: wrap
+    code-fold: false
+    code-tools: false
+    html-math-method: mathjax
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    reference-location: margin
+    citation-location: document
+    lightbox: true
+  pdf:
+    documentclass: scrbook
+    classoption: [paper=b5, fontsize=10pt, DIV=12, headings=optiontoheadandtoc]
+    pdf-engine: xelatex
+    keep-tex: false
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 3
+    colorlinks: true
+    linkcolor: "peblue"
+    urlcolor: "peblue"
+    citecolor: "peblue"
+    mainfont: IBMPlexSerif
+    mainfontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-Bold
+      - ItalicFont=*-Italic
+      - BoldItalicFont=*-BoldItalic
+    sansfont: IBMPlexSans
+    sansfontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-SemiBold
+      - ItalicFont=*-Italic
+    monofont: IBMPlexMono
+    monofontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-Bold
+      - ItalicFont=*-Italic
+      - Scale=0.86
+    mathfont: latinmodern-math.otf
+    include-in-header: _extensions/pannon/pannon-header.tex
+    fig-pos: "htbp"
+    code-block-bg: "#F4F6F8"
+    code-block-border-left: "#285780"
+  epub:
+    cover-image: assets/cover.png
+    toc: true
+    number-sections: true
+    html-math-method: mathml
+    css: assets/epub.css

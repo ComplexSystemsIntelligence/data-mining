@@ -1,0 +1,134 @@
+# 5. Clustering
+
+@ sec-cluster-concept
+P: Match each form of clustering result with its description.
+~ hard :: every object belongs to exactly one cluster
+~ fuzzy :: every object belongs to every cluster with a membership value between 0 and 1
+~ probabilistic :: yields cluster membership probabilities
+~ hierarchical :: produces a tree of nested clusters
+= The meaning of “similarity” and “cluster” depends on the task.
+
+@ sec-distances
+S: What is the Euclidean distance between the points (0, 0) and (3, 4)?
+> 5 ± 0
+= d₂ = √(3² + 4²) = 5; the Manhattan distance is 7 and the Chebyshev distance 4.
+
+P: Match each parameter of the Minkowski distance with its name.
+~ p = 1 :: city-block (Manhattan) distance
+~ p = 2 :: Euclidean distance
+~ p → ∞ :: Chebyshev distance
+= Minkowski distances are sensitive to scale, so the variables must be standardised first.
+
+E: What does the Mahalanobis distance take into account, in contrast to the Euclidean distance?
++ the standard deviations of the variables and their correlations, through the inverse of the covariance matrix
+- only the means of the variables
+- the order of the points
+- the missing values
+= It turns elongated, correlated clusters into “spheres”; with the identity matrix it gives the Euclidean distance.
+
+S: In the purchase vectors of two customers, both bought a = 3 products, only the first bought b = 1, only the second bought c = 2, and neither bought d = 10. What is the Jaccard coefficient?
+> 0.5 ± 0.001
+= J = a/(a + b + c) = 3/6 = 0.5; the simple matching coefficient would be (3 + 10)/16 ≈ 0.81.
+
+E: Why is the Jaccard coefficient the appropriate similarity for shopping baskets?
++ because it ignores joint absences: two customers do not become similar because neither of them bought an Advent wreath
+- because it also counts shared zeros as matches
+- because it was designed for continuous variables
+- because it always gives a larger value
+= For variables of mixed types, Gower's similarity can be used.
+
+P: Match each distance between clusters with its definition.
+~ single linkage :: distance of the closest pair of points
+~ complete linkage :: distance of the most distant pair of points
+~ average linkage :: average distance over all pairs of points
+~ Ward's method :: increase in the within-cluster sum of squared deviations caused by the merger
+= The Lance–Williams formula updates all of them uniformly.
+
+@ sec-hierarchical
+E: What does the dendrogram show?
++ the order of the mergers of the agglomerative procedure and the merging distances; cut at a given height, it yields the clusters
+- the centres of the clusters
+- the correlation of the variables
+- the silhouette values
+= The agglomerative procedure starts with every object as a separate cluster.
+
+I+: For single linkage, the Lance–Williams formula gives min(d_ik, d_jk) as the distance of the merged cluster.
+= α = 1/2, β = 0, γ = −1/2: ½d_ik + ½d_jk − ½|d_ik − d_jk| = min(d_ik, d_jk).
+
+@ sec-partitioning
+T: What are the limitations of the k-means algorithm?
++ it assumes spherical clusters of similar size
++ it is sensitive to outliers
++ the number of clusters has to be specified in advance
++ it finds only a local minimum, which depends on the initial centres
+- it does not scale to large data sets
+= k-means++ initialisation and multiple runs help.
+
+E: Why does Lloyd's algorithm converge in a finite number of steps?
++ because neither step (assignment, update) increases the objective, and the number of possible assignments is finite
+- because it searches for the global optimum
+- because the centres are fixed
+- it does not converge
+= It stops only at a local minimum.
+
+E: What is the advantage of k-medoids over k-means?
++ it works with any dissimilarity matrix (also for categorical or mixed data) and is less sensitive to outliers
+- it is faster
+- the number of clusters need not be specified
+- it finds the global optimum
+= The centre is an actual object of the cluster, the medoid.
+
+@ sec-fcm
+S: Fuzzy c-means, two clusters, m = 2. A point is at distance D₁ = 1 from the first centre and D₂ = 2 from the second. What is its membership value in the first cluster?
+> 0.8 ± 0.001
+= μ₁ = 1/[(D₁/D₁)² + (D₁/D₂)²] = 1/(1 + 0.25) = 0.8.
+
+E: What is the effect of the fuzzy exponent as m → 1?
++ we recover the hard partition of k-means
+- every membership value becomes 1/c
+- the clusters become elongated
+- the algorithm does not converge
+= The larger m, the “blurrier” the clusters; typically m = 2.
+
+E: What can the Gustafson–Kessel algorithm do that Euclidean FCM cannot?
++ it assigns to every cluster its own adaptive norm derived from a fuzzy covariance matrix, so it also recognises elongated, hyperplane-like clusters
+- it runs faster
+- it does not require the number of clusters
+- it gives a hard partition
+= This is useful for identifying locally linear models of process data.
+
+@ sec-gmm
+P: Match each step of the EM algorithm with its content.
+~ E-step :: computing the responsibilities (component probabilities) with the current parameters
+~ M-step :: re-estimating the weights, means and covariances weighted by the responsibilities
+~ BIC :: choosing the number of clusters: penalises a better fit by the number of parameters
+= If every covariance is fixed at σ²I and σ → 0, we obtain k-means.
+
+@ sec-dbscan
+P: Match each DBSCAN point type with its definition.
+~ core point :: there are at least minPts points in its neighbourhood of radius ε
+~ border point :: not a core point, but lies in the neighbourhood of a core point
+~ noise point :: neither a core point nor a border point
+= DBSCAN recognises clusters of arbitrary shape; for different densities, HDBSCAN is the right choice.
+
+@ sec-som
+E: What does the U-matrix of a self-organising map show?
++ for every neuron, the average distance from the neighbouring prototypes; large values (ridges) indicate cluster boundaries
+- the learning rate of the neurons
+- the correlation of the input variables
+- the sizes of the clusters
+= The SOM maps similar objects to neighbouring neurons.
+
+@ sec-cluster-validation
+S: The average distance of an object within its own cluster is a = 2, and its average distance from the points of the nearest other cluster is b = 5. What is its silhouette value?
+> 0.6 ± 0.001
+= s = (b − a)/max(a, b) = 3/5 = 0.6.
+
+P: Match each evaluation index with its characteristic.
+~ silhouette coefficient :: internal index, between −1 and 1, larger is better
+~ Davies–Bouldin index :: internal index, smaller is better
+~ adjusted Rand index :: external index against a known classification, around 0 for chance
+= Stability analysis measures how much the clustering changes under small changes in the data.
+
+I-: Internal indices always determine the correct number of clusters unambiguously.
+= They often give no clear answer; the final decision also depends on the purpose.

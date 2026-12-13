@@ -1,0 +1,18 @@
+# Packages needed to build the book and run the examples
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+seaborn>=0.13
+scikit-learn>=1.4
+statsmodels>=0.14
+mlxtend>=0.23
+PyWavelets>=1.5
+pyarrow>=14
+networkx>=3.2
+jupyter
+nbclient
+nbformat
+# PyTorch examples of Chapter 10 (optional; pre-installed in Colab)
+# torch>=2.2
+-e .

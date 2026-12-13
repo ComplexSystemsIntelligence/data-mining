@@ -1,0 +1,661 @@
+# Customer Relationship Management and Customer Analytics {#sec-customer-analytics}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+::: {.roadmap}
+Customer relationship management (CRM) is one of the oldest and largest application areas
+of data mining. This chapter places the methods covered so far – segmentation, association
+rules, classification, evaluation – in a unified business framework: it assigns them to the
+stages of the customer lifecycle and complements them with new tools that answer the
+specific questions of customer analytics. These are RFM analysis, probabilistic modelling of
+customer lifetime value (CLV), recommender systems, and the A/B tests and uplift models that
+measure the true, causal effect of campaigns. The chapter closes with a summary of the legal
+and ethical framework of analysing customer data.
+
+**By the end of the chapter, the reader** will be able to compute RFM scores and segments;
+fit the BG/NBD and the gamma–gamma model and forecast customer lifetime value; implement
+simple collaborative filtering and compare it with a popularity baseline; evaluate a
+randomised campaign experiment; and understand why a campaign should target the customers
+who respond to it rather than those at highest risk.
+:::
+
+## The customer lifecycle and analytics {#sec-customer-lifecycle}
+
+The strategic framework of CRM [@payne2005; @kumar2018] describes the customer relationship
+as a lifecycle (@fig-customer-lifecycle): the customer has to be acquired, the relationship
+developed (more and more valuable purchases), the customer retained, and, if they leave
+nevertheless, possibly won back. Each stage comes with characteristic analytical tasks
+[@ngai2009], and the common yardstick of all these decisions is **customer value**: the
+future profit the customer is expected to generate over the relationship.
+
+![The stages of the customer lifecycle and the associated analytical tasks. Customer lifetime value (CLV) is the common yardstick of the decisions at every stage.](../figures/build/14-lifecycle.svg){#fig-customer-lifecycle width=100%}
+
+The data of customer analytics are typically transaction data (the sales fact table of
+@sec-data-warehouses), complemented by customer attributes, interaction data (web behaviour,
+campaign responses, customer service contacts) and textual feedback (@sec-text-mining). Such data
+are personal data, so their processing is governed by the GDPR (@sec-customer-analytics-ethics).
+
+## RFM analysis and segmentation {#sec-rfm-analysis}
+
+**RFM analysis** [@hughes1994] describes the purchasing behaviour of customers by three
+measures: how long ago they last purchased (*recency*), how often they purchase
+(*frequency*) and how much they spend (*monetary*). The three measures are simple and easy to
+communicate, and according to many studies they are among the strongest predictors of
+future behaviour – as we also saw in the churn models of @sec-classification. The classical
+procedure splits each measure into quintiles (1–5 points, where 5 is best: the most recent,
+most frequent, highest-value purchase) and forms named segments from the score
+combinations, such as “champions” (high R and F), “at risk” (customers who used to purchase
+frequently but have not purchased for a long time) or “dormant” (low R and F). A more
+flexible alternative is segmentation based on RFM and other behavioural features with the
+clustering methods of @sec-clustering – which we have already carried out there for the
+PannonShop customers.
+
+The limitation of RFM is that it is a snapshot: it does not tell us the *future* value of
+the customer, and it does not take into account that a longer gap may be perfectly normal for
+an infrequent customer but a sign of leaving for a frequent one. The probabilistic models of
+the next section address this.
+
+## Modelling customer lifetime value {#sec-clv-modelling}
+
+### The concept of customer lifetime value
+
+**Customer lifetime value** (CLV) is the present value of the future profit streams expected
+from the customer [@gupta2006]:
+
+$$
+\mathrm{CLV} = \sum_{t=1}^{H}\frac{m_t\,s_t}{(1 + d)^t} ,
+$$ {#eq-clv}
+
+where $m_t$ is the margin (profit) expected in period $t$, $s_t$ is the probability that the
+customer is still active in period $t$, $d$ is the discount rate and $H$ is the horizon.
+With a constant margin $m$ and retention rate $r$ over an infinite horizon, $s_t = r^t$, and
+the formula simplifies to the closed form $\mathrm{CLV} = m\,r/(1 + d - r)$. This is a good
+approximation in the “contractual” setting (subscriptions, where churn is observable).
+Customers of an online shop, however, are in a **non-contractual** relationship with the
+company: leaving cannot be observed directly, only the fact that the customer has not
+purchased for some time. In this case the question “are they still buying?” has to be
+answered with a probabilistic model.
+
+### The BG/NBD model
+
+The “buy till you die” (BTYD) model family [@schmittlein1987; @fader2005] assumes that a
+customer is active for a while, purchases at random during this time, and then becomes
+permanently inactive at an unobservable point in time (@fig-btyd). The assumptions of the
+**BG/NBD** model [@fader2005] are:
+
+1. While active, the customer's purchases follow a Poisson process with intensity $\lambda$.
+2. $\lambda$ follows a $\mathrm{Gamma}(r, \alpha)$ distribution across customers
+   (heterogeneity in purchase frequency).
+3. After each purchase the customer becomes inactive with probability $p$.
+4. $p$ follows a $\mathrm{Beta}(a, b)$ distribution across customers (heterogeneity in
+   loyalty).
+5. $\lambda$ and $p$ are independent of each other.
+
+![The history of one customer in the BG/NBD model. The model uses only the number of purchases ($x$), the time of the last purchase ($t_x$) and the length of the observation period ($T$); the time at which the customer became inactive is not observed.](../figures/build/14-btyd.svg){#fig-btyd width=100%}
+
+A remarkable property of the model is that instead of the customer's full purchase history
+three numbers suffice: the number of repeat purchases ($x$), the time of the last purchase
+measured from the first ($t_x$) and the length of the observation period ($T$) – essentially
+the RFM measures. The likelihood of a customer is
+
+$$
+L(r, \alpha, a, b\mid x, t_x, T) = \frac{B(a, b + x)}{B(a, b)}\,\frac{\Gamma(r + x)\,\alpha^r}{\Gamma(r)\,(\alpha + T)^{r + x}}
++ \delta_{x>0}\,\frac{B(a + 1, b + x - 1)}{B(a, b)}\,\frac{\Gamma(r + x)\,\alpha^r}{\Gamma(r)\,(\alpha + t_x)^{r + x}} ,
+$$ {#eq-bg-nbd}
+
+where $B$ is the beta function, $\Gamma$ the gamma function, and $\delta_{x>0}$ equals 1 if
+there was a repeat purchase. The first term corresponds to the customer still being active
+at the end of the observation period, the second to the customer having become inactive
+after their last purchase. The four parameters are estimated by maximising the sum of the
+customers' log-likelihoods, and the model gives in closed form the probability that the
+customer is still active,
+
+$$
+P(\text{active}\mid x, t_x, T) = \Biggl[1 + \delta_{x>0}\,\frac{a}{b + x - 1}\Bigl(\frac{\alpha + T}{\alpha + t_x}\Bigr)^{r + x}\Biggr]^{-1} ,
+$$ {#eq-p-alive}
+
+as well as the expected number of purchases in the next $t$ time units (see the practice
+section). @eq-p-alive formalises the intuition of RFM: the inactive time $T - t_x$ is the
+stronger a sign of leaving, the more frequently the customer purchased before (large $x$).
+
+The *value* of purchases is described by the **gamma–gamma model** [@fader2005jmr]: the
+transaction values of a customer are gamma-distributed around a customer-specific mean, and
+this mean is itself gamma-distributed across customers. The model gives the expected average
+purchase value of a customer as a weighted average of the population mean and the
+customer's own observed mean ($\bar z$):
+
+$$
+E[Z\mid\bar z, n] = \frac{q - 1}{pn + q - 1}\cdot\frac{\gamma p}{q - 1} + \frac{pn}{pn + q - 1}\,\bar z ,
+$$ {#eq-gamma-gamma}
+
+where $n$ is the number of the customer's transactions and $p, q, \gamma$ are the parameters
+of the model. With few transactions the estimate is pulled towards the population mean
+(shrinkage); with many transactions the customer's own mean dominates. The model assumes
+that the value of purchases is independent of their frequency – this has to be checked on
+the data.
+
+::: {.case-engineering}
+The logic of BTYD models – a hidden “active/inactive” state that can only be inferred from
+the observed events – is reminiscent of the models of engineering reliability theory, where
+the hidden state of a piece of equipment is inferred from failures and maintenance events.
+We shall meet a similar line of reasoning in @sec-process-analytics, in the condition-based
+maintenance of equipment.
+:::
+
+## Recommender systems {#sec-recommender-systems}
+
+The main tool for developing the relationship is **cross-selling and up-selling**:
+recommending products that are likely to interest the customer. The association rules of
+@sec-association-rules (“those who buy a coffee machine also buy coffee beans”) are the simplest
+form of recommendation; **recommender systems** are more general and give every customer a
+personalised list [@aggarwal2016rec].
+
+**Collaborative filtering** learns from the shared purchase patterns of customers. The
+*user-based* variant finds the customers most similar to the given customer (neighbours) and
+recommends the products the neighbours have bought but the customer has not. The
+*item-based* variant [@sarwar2001; @linden2003] computes the similarity of products from
+their shared buyers and recommends products similar to the customer's earlier purchases; with
+many customers this is more efficient, because the product–product similarity matrix is
+smaller and more stable. The customer–product matrix contains binary (purchased or not) or
+rating data; the similarity is usually the cosine similarity (@eq-cosine-similarity).
+**Matrix factorisation** methods [@koren2009] map customers and products into a common,
+low-dimensional latent space – a close relative of the NMF and LSA methods of @sec-text-mining.
+
+Recommender systems are evaluated by holding out future purchases: the model is trained on
+an earlier period, and we measure how many of the products actually purchased in the later
+period appear among the first $K$ places of the recommendation list (hit rate,
+precision@$K$, recall@$K$) [@herlocker2004]. It is always worth comparing with a simple
+popularity recommender (which recommends to everyone the most popular products not yet
+purchased): with a small product range it is surprisingly hard to beat.
+
+## Measuring campaign effects: A/B tests and uplift modelling {#sec-uplift-modelling}
+
+### Causal effect instead of correlation
+
+The churn model of @sec-classification tells us which customers are at highest risk. For
+targeting a retention campaign, however, the question is not this but *for whom the campaign
+changes* the outcome. Customers can be divided into four groups according to how they would
+behave with and without the campaign (@fig-uplift-quadrants): **persuadables** stay only
+because of the campaign, **sure things** would stay without it, **lost causes** do not stay
+even with the campaign, and **sleeping dogs** leave precisely because of the campaign (for
+example because an unsolicited contact reminds them to cancel the service). Risk-based
+targeting also targets the lost causes and the sleeping dogs, and spends unnecessarily on
+the sure things – the benefit of the campaign may therefore be smaller than expected, or even
+negative.
+
+![The four groups of customers from the point of view of a retention campaign. The campaign pays off only for the persuadables; for the sleeping dogs it does harm. For any customer only one of the two possible outcomes can ever be observed.](../figures/build/14-uplift.svg){#fig-uplift-quadrants width=75%}
+
+### The randomised experiment
+
+For a given customer we can never observe at the same time what happens with and without the
+campaign – this is the fundamental problem of causal inference. The **randomised controlled
+trial** (in the online world, the A/B test) [@kohavi2020] resolves it by randomly assigning
+customers to a treated ($T = 1$) and a control ($T = 0$) group; the two groups then have the
+same distribution in every other respect, and the difference of their outcomes estimates the
+average treatment effect (ATE) of the campaign:
+
+$$
+\hat\tau = \bar y_{T=1} - \bar y_{T=0},\qquad
+\mathrm{SE}(\hat\tau) = \sqrt{\frac{\hat p_1(1 - \hat p_1)}{n_1} + \frac{\hat p_0(1 - \hat p_0)}{n_0}} ,
+$$ {#eq-ate}
+
+where for a binary outcome $\hat p_1$ and $\hat p_0$ are the outcome rates of the two groups,
+and $n_1$ and $n_0$ are the group sizes.
+
+### Uplift models
+
+An **uplift model** estimates the individual (conditional) effect from the characteristics
+of the customers [@gutierrez2017; @devriendt2018]:
+
+$$
+\tau(\mathbf{x}) = P(Y = 1\mid\mathbf{x}, T = 0) - P(Y = 1\mid\mathbf{x}, T = 1) ,
+$$ {#eq-uplift}
+
+where $Y = 1$ denotes churn, so a positive $\tau(\mathbf{x})$ is the probability of churn
+prevented by the campaign. The simplest is the **two-model approach** (T-learner)
+[@kunzel2019]: separate classifiers are trained on the data of the treated and of the control
+group, and the difference of the estimated probabilities is the uplift. An uplift model
+cannot be evaluated in the usual way, prediction by prediction, since the individual effect
+is not observable. Instead, customers are ranked by the estimated uplift, and for the top of
+the list the difference between the outcomes of the treated and the control group is
+computed; the **Qini curve** shows this cumulative incremental effect as a function of the
+targeted fraction.
+
+## Legal and ethical framework {#sec-customer-analytics-ethics}
+
+Customer analytics works with personal data, so it is directly affected by the principles of
+the GDPR [@gdpr2016] (@sec-introduction). Under the principles of **purpose limitation** and
+**data minimisation**, only the data necessary for the stated purpose may be collected and
+used. Classifying customers by RFM, CLV or churn score is **profiling**, about which the
+customer has to be informed, and against decisions based solely on automated processing that
+significantly affect them (Article 22) customers have the right to request human
+intervention. Discrimination by customer value – for example different prices or levels of
+service – also raises ethical questions: the model may reproduce past inequalities, and
+features correlated with protected attributes (place of residence, device type) may lead to
+indirect discrimination [@barocas2023]. In practice, therefore, model development has to be
+documented, the impact of decisions monitored by group, and the approach communicated
+transparently to customers.
+
+## Practice: the value and retention of PannonShop customers {#sec-customer-analytics-practice}
+
+### RFM scores
+
+::: {.case-business}
+The PannonShop marketing team asks for simple, communicable customer segments as of
+1 July 2025. Let us form the RFM scores on the basis of quintiles.
+:::
+
+```{python}
+#| label: fig-rfm-heatmap
+#| fig-cap: "Average purchase value of customers (thousand HUF) by R and F score (5 = most recent and most frequent purchase, respectively). The cell labels give the number of customers."
+#| fig-width: 5.4
+#| fig-height: 3.8
+customers = dm.customer_table(ref_date="2025-07-01")
+rfm = pd.DataFrame(index=customers.index)
+rfm["R"] = pd.qcut(customers.R_days.rank(method="first"), 5, labels=[5, 4, 3, 2, 1]).astype(int)
+rfm["F"] = pd.qcut(customers.F_invoices.rank(method="first"), 5, labels=[1, 2, 3, 4, 5]).astype(int)
+rfm["M"] = pd.qcut(customers.M_value.rank(method="first"), 5, labels=[1, 2, 3, 4, 5]).astype(int)
+grid = customers.M_value.groupby([rfm.R, rfm.F]).mean().unstack() / 1000
+count = rfm.groupby(["R", "F"]).size().unstack()
+fig, ax = plt.subplots()
+im = ax.imshow(grid.loc[::-1].to_numpy(), cmap="Blues", aspect="auto")
+ax.set_xticks(range(5), grid.columns); ax.set_yticks(range(5), grid.index[::-1])
+ax.set_xlabel("F score"); ax.set_ylabel("R score"); ax.grid(False)
+for i, r_ in enumerate(grid.index[::-1]):
+    for j, f_ in enumerate(grid.columns):
+        n = count.loc[r_, f_] if f_ in count.columns and r_ in count.index else 0
+        ax.text(j, i, f"{0 if pd.isna(n) else int(n)}", ha="center", va="center", fontsize=8,
+                color="white" if grid.loc[r_, f_] > grid.to_numpy()[~np.isnan(grid.to_numpy())].mean() * 1.6 else "#1F2933")
+fig.colorbar(im, ax=ax, shrink=0.8, label="average value [thousand HUF]")
+fig.tight_layout()
+```
+
+```{python}
+def rfm_segment(s):
+    if s.R >= 4 and s.F >= 4: return "champion"
+    if s.R >= 3 and s.F >= 3: return "faithful"
+    if s.R <= 2 and s.F >= 4: return "at risk"
+    if s.R >= 4 and s.F <= 2: return "new or occasional"
+    if s.R <= 2 and s.F <= 2: return "dormant"
+    return "average"
+rfm["segment"] = rfm.apply(rfm_segment, axis=1)
+true_type = rfm.index.map(dm.load_shop().truth["segment"])
+pd.crosstab(rfm.segment, true_type, margins=True, margins_name="total")
+```
+
+::: {.case-business}
+The RFM segments reflect the simulated “true” customer types well: loyal customers dominate
+among the champions, bargain hunters and loyal customers among the faithful, and occasional
+and churning customers among the dormant. The “at risk” segment – customers who used to
+purchase frequently but have not purchased for a long time, many of them bargain hunters –
+could be the obvious target group of a retention campaign; whether it really is, we examine
+at the end of the chapter with the uplift model.
+:::
+
+### Customer lifetime value with the BG/NBD and the gamma–gamma model
+
+The model is fitted on the calibration period from 1 January 2024 to 30 June 2025 and checked
+on the second half of 2025. Purchases within one day are merged into a single transaction,
+and time is measured in weeks.
+
+```{python}
+from scipy.special import gammaln, betaln, hyp2f1
+from scipy.optimize import minimize
+
+tx = dm.shop_clean()
+tx = tx[tx.CustomerID.notna()]
+daily = (tx.assign(day=tx.InvoiceDate.dt.normalize())
+           .groupby(["CustomerID", "day"]).Value.sum().reset_index())
+cal_end, hold_end = pd.Timestamp("2025-07-01"), pd.Timestamp("2026-01-01")
+cal = daily[daily.day < cal_end]
+hold = daily[(daily.day >= cal_end) & (daily.day < hold_end)]
+g = cal.groupby("CustomerID")
+d = pd.DataFrame({"x": g.size() - 1, "first": g.day.min(), "last": g.day.max(), "z_mean": g.Value.mean()})
+d["t_x"] = (d["last"] - d["first"]).dt.days / 7
+d["T"] = (cal_end - d["first"]).dt.days / 7
+d["y_hold"] = hold.groupby("CustomerID").size().reindex(d.index).fillna(0)
+x, t_x, T = d.x.to_numpy(), d.t_x.to_numpy(), d["T"].to_numpy()
+
+def bgnbd_negloglik(log_par):
+    r, alpha, a, b = np.exp(log_par)                    # logarithmic parametrisation: positivity
+    A1 = gammaln(r + x) - gammaln(r) + r * np.log(alpha)
+    A2 = betaln(a, b + x) - betaln(a, b)
+    A3 = -(r + x) * np.log(alpha + T)
+    A4 = np.where(x > 0, np.log(a) - np.log(np.maximum(b + x - 1, 1e-12)) - (r + x) * np.log(alpha + t_x), -np.inf)
+    return -np.sum(A1 + A2 + np.logaddexp(A3, A4))      # the log-likelihood of (-@eq-bg-nbd)
+
+fit = minimize(bgnbd_negloglik, np.zeros(4), method="Nelder-Mead",
+               options={"maxiter": 5000, "xatol": 1e-6, "fatol": 1e-6})
+r, alpha, a, b = np.exp(fit.x)
+print(f"r = {r:.3f}, α = {alpha:.2f}, a = {a:.3f}, b = {b:.2f}  (converged: {fit.success})")
+print(f"mean weekly purchase intensity of an active customer: r/α = {r / alpha:.3f}; "
+      f"expected dropout probability per purchase: a/(a+b) = {a / (a + b):.3f}")
+```
+
+```{python}
+def p_alive(x, t_x, T):
+    return 1 / (1 + (x > 0) * a / (b + x - 1 + (x == 0)) * ((alpha + T) / (alpha + t_x)) ** (r + x))
+
+def expected_purchases(t, x, t_x, T):
+    """Expected number of purchases in the next t weeks (Fader, Hardie and Lee, 2005)."""
+    hyp = hyp2f1(r + x, b + x, a + b + x - 1, t / (alpha + T + t))
+    numerator = (a + b + x - 1) / (a - 1) * (1 - ((alpha + T) / (alpha + T + t)) ** (r + x) * hyp)
+    return numerator / (1 + (x > 0) * a / (b + x - 1 + (x == 0)) * ((alpha + T) / (alpha + t_x)) ** (r + x))
+
+H = (hold_end - cal_end).days / 7
+d["p_alive"] = p_alive(x, t_x, T)
+d["y_pred"] = expected_purchases(H, x, t_x, T)
+d["y_naive"] = (d.x + 1) / d["T"] * H                   # projecting the past average frequency
+print(f"purchases in the second half-year: actual {d.y_hold.sum():.0f}, BG/NBD {d.y_pred.sum():.0f}, naive {d.y_naive.sum():.0f}")
+print(f"mean absolute error per customer: BG/NBD {np.mean(np.abs(d.y_hold - d.y_pred)):.2f}, "
+      f"naive {np.mean(np.abs(d.y_hold - d.y_naive)):.2f}")
+```
+
+```{python}
+#| label: fig-bg-nbd-check
+#| fig-cap: "Checking the BG/NBD model: the expected and the actually observed average number of purchases in the second half-year, grouped by the number of repeat purchases in the calibration period."
+#| fig-width: 5.4
+#| fig-height: 3
+grp = d.groupby(d.x.clip(upper=8)).agg(actual=("y_hold", "mean"), predicted=("y_pred", "mean"))
+fig, ax = plt.subplots()
+ax.plot(grp.index, grp.actual, "o-", color=dm.PALETTE[0], label="actual")
+ax.plot(grp.index, grp.predicted, "s--", color=dm.PALETTE[1], label="BG/NBD")
+ax.set_xticks(grp.index, [str(i) for i in grp.index[:-1]] + ["8+"])
+ax.set_xlabel("repeat purchases in the calibration period ($x$)")
+ax.set_ylabel("purchases in the 2nd half-year"); ax.legend()
+fig.tight_layout()
+```
+
+::: {.case-business}
+The model ranks the customers well and is much more accurate per customer than a simple
+projection of past frequency, but in aggregate it underestimates the purchases of the second
+half-year. The reason lies in one of the model's basic assumptions: BG/NBD assumes a purchase
+intensity that is constant over time, whereas the second half-year contains the whole
+year-end seasonal peak, which the calibration period averages over a year and a half – and
+sales also grew in the meantime. To handle seasonality and growth, the model can be extended
+with time-varying intensity or covariates; the strength of the simple version lies in
+*ranking* customers.
+:::
+
+Finally, we estimate the purchase value with the gamma–gamma model, and then the one-year
+customer lifetime value as the product of the two (with a 30% margin, without discounting):
+
+```{python}
+n_tr, z = (d.x + 1).to_numpy(), d.z_mean.to_numpy()
+print(f"correlation of frequency and average value: {np.corrcoef(n_tr, z)[0, 1]:.3f}")
+
+def gg_negloglik(log_par):
+    p, q, gamma = np.exp(log_par)
+    ll = (gammaln(p * n_tr + q) - gammaln(p * n_tr) - gammaln(q) + q * np.log(gamma)
+          + (p * n_tr - 1) * np.log(z) + p * n_tr * np.log(n_tr) - (p * n_tr + q) * np.log(gamma + n_tr * z))
+    return -ll.sum()
+
+gg = minimize(gg_negloglik, np.log([1.0, 2.0, 1e4]), method="Nelder-Mead", options={"maxiter": 5000})
+p_, q_, gamma_ = np.exp(gg.x)
+d["z_expected"] = (gamma_ + n_tr * z) * p_ / (p_ * n_tr + q_ - 1)       # (-@eq-gamma-gamma)
+d["CLV_12m"] = expected_purchases(52, x, t_x, T) * d.z_expected * 0.30
+d["type"] = d.index.map(dm.load_shop().truth["segment"])
+(d.groupby("type")
+   .agg(customers=("x", "size"), p_alive=("p_alive", "mean"), CLV_median=("CLV_12m", "median"),
+        CLV_total=("CLV_12m", "sum"))
+   .assign(CLV_share=lambda t: t.CLV_total / t.CLV_total.sum())
+   .drop(columns="CLV_total").round({"p_alive": 2, "CLV_median": 0, "CLV_share": 3}))
+```
+
+::: {.case-business}
+Frequency and average purchase value are practically independent, so the assumption of the
+gamma–gamma model holds. Customer value is very unevenly distributed: resellers make up a
+small fraction of customers yet contribute a substantial part of the expected value, and the
+median value of loyal customers and bargain hunters is several times that of occasional and
+churning customers. This distribution determines how much it is worth spending on retaining
+each customer group.
+:::
+
+### Recommendations for the second half-year
+
+::: {.case-business}
+Which products not yet purchased by the customer should we recommend? We learn from the
+purchases of the calibration period and measure whether at least one of the products that
+customers bought for the first time in the second half-year appears on the five-item
+recommendation list (top-5 hit rate). We compare three methods: the popularity recommender,
+and item-based and user-based (50 neighbours) collaborative filtering.
+:::
+
+```{python}
+from scipy import sparse
+from sklearn.preprocessing import normalize
+
+cal_tx, hold_tx = tx[tx.InvoiceDate < cal_end], tx[(tx.InvoiceDate >= cal_end) & (tx.InvoiceDate < hold_end)]
+cust_idx = {c: i for i, c in enumerate(sorted(cal_tx.CustomerID.unique()))}
+products = sorted(tx.StockCode.unique()); prod_idx = {p: j for j, p in enumerate(products)}
+R = sparse.csr_matrix((np.ones(len(cal_tx)), (cal_tx.CustomerID.map(cust_idx), cal_tx.StockCode.map(prod_idx))),
+                      shape=(len(cust_idx), len(products)))
+R = (R > 0).astype(float)
+Rs = R.toarray()
+popularity = Rs.sum(axis=0)
+Rn = normalize(R, axis=0)
+S_item = (Rn.T @ Rn).toarray(); np.fill_diagonal(S_item, 0)         # product–product cosine
+Un = normalize(Rs)                                                   # customer vectors normalised to unit length
+
+def user_based(u, k=50):
+    sim = Un @ (u / np.linalg.norm(u))
+    neighbours = np.argsort(-sim)[1:k + 1]
+    return sim[neighbours] @ Rs[neighbours]
+
+methods = {"popularity": lambda u: popularity,
+           "item-based CF": lambda u: S_item @ u,
+           "user-based CF (k = 50)": user_based}
+later = hold_tx.groupby("CustomerID").StockCode.apply(set)
+hits = {name: [] for name in methods}
+for c in sorted(set(cust_idx) & set(later.index)):
+    u = Rs[cust_idx[c]]
+    new = {prod_idx[p] for p in later[c]} - set(np.flatnonzero(u))
+    if not new:
+        continue
+    for name, f in methods.items():
+        score = f(u).astype(float)
+        score[u > 0] = -np.inf                                       # recommend only new products
+        hits[name].append(len(set(np.argsort(-score)[:5]) & new) > 0)
+pd.Series({name: np.mean(v) for name, v in hits.items()}, name=f"top-5 hit rate ({len(hits['popularity'])} customers)").round(3).to_frame()
+```
+
+::: {.case-business}
+The popularity recommender is a strong baseline: out of sixty products, the most popular ones
+hit the next purchase for many customers. The simple, summing item-based filter does not even
+reach it – for customers who buy many products the similarities of the frequent products add
+up, and the list is biased towards popular products. User-based filtering, on the other hand,
+beats the popularity recommender: in the simulation, customers with similar purchase patterns
+belong to the same customer type, and their characteristic product categories also predict
+the next purchase. The lesson is general: the accuracy of a recommender system must always be
+measured against a popularity baseline, and the details of the scoring rule (normalisation,
+number of neighbours) substantially affect the result.
+:::
+
+### Retention campaign: experiment and uplift model
+
+::: {.case-business}
+On 1 July 2025 PannonShop launches a retention campaign (a personalised coupon) and – in
+line with good practice – first tests it in a randomised experiment: half of the customers,
+chosen at random, receive the coupon. Here the experiment is simulated. The effect of the
+campaign is fixed by customer type: it reduces the churn of bargain hunters by 20, of
+churning customers by 10 and of occasional customers by 5 percentage points, has no effect on
+loyal customers, but drives away some of the resellers – who regard the unsolicited coupon
+offer as spam – increasing their churn probability by 6 percentage points. The analyst, of
+course, does not know the customer types, only the features and the outcome of the
+experiment.
+:::
+
+```{python}
+churn = dm.churn_table(cutoff="2025-07-01", horizon_days=183)
+ctype = np.asarray(churn.index.map(dm.load_shop().truth["segment"]).fillna("other"))
+effect = {"bargain hunter": -0.20, "churning": -0.10, "occasional": -0.05,
+          "loyal": 0.0, "reseller": 0.06, "other": 0.0}
+rng = np.random.default_rng(0)
+treated = rng.random(len(churn)) < 0.5                # random assignment
+Y0 = churn.churned.to_numpy().astype(int)             # outcome without the campaign
+base = pd.Series(Y0).groupby(ctype).mean()
+tau = np.array([effect[t] for t in ctype]); p_t = np.array([base[t] for t in ctype])
+u = rng.random(len(churn))
+Y1 = Y0.copy()                                        # outcome with the campaign
+Y1[(tau < 0) & (Y0 == 1) & (u < -tau / np.maximum(p_t, 1e-9))] = 0
+Y1[(tau > 0) & (Y0 == 0) & (u < tau / np.maximum(1 - p_t, 1e-9))] = 1
+Y = np.where(treated, Y1, Y0)                         # only this is observable
+p1, p0 = Y[treated].mean(), Y[~treated].mean()
+se = np.sqrt(p1 * (1 - p1) / treated.sum() + p0 * (1 - p0) / (~treated).sum())
+print(f"churn: treated {p1:.3f}, control {p0:.3f}; estimated effect {p1 - p0:+.3f} "
+      f"(95% CI: {p1 - p0 - 1.96 * se:+.3f} … {p1 - p0 + 1.96 * se:+.3f}); true average effect {np.mean(Y1 - Y0):+.3f}")
+```
+
+According to the experiment, the campaign reduces churn by about seven percentage points on
+average. But whom should we target if the budget covers only part of the customers? Let us
+train a two-model uplift model on 60% of the experimental data, evaluate it on the remaining
+40%, and compare it with targeting by churn risk.
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+
+features = [c for c in churn.columns if c not in ("churned", "avg_interpurchase_days")]
+X = churn[features].astype(float).to_numpy()
+test = np.random.default_rng(1).random(len(X)) < 0.4
+model = lambda C=0.5: make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.log1p),
+                                    StandardScaler(), LogisticRegression(max_iter=2000, C=C))
+m_control = model().fit(X[~test & ~treated], Y[~test & ~treated])
+m_treated = model().fit(X[~test & treated], Y[~test & treated])
+uplift = m_control.predict_proba(X)[:, 1] - m_treated.predict_proba(X)[:, 1]     # (-@eq-uplift)
+risk = m_control.predict_proba(X)[:, 1]                                          # risk without the campaign
+
+# In the simulation both potential outcomes are known, so the true benefit of targeting – the number
+# of targeted customers retained because of the campaign – can be computed directly.
+gain = (Y0 - Y1)[test]
+def true_benefit(score):
+    order = np.argsort(-score[test])
+    return np.cumsum(gain[order])
+
+n_test = test.sum()
+curves = {"uplift model": true_benefit(uplift),
+          "targeting by risk": true_benefit(risk),
+          "random targeting": true_benefit(np.random.default_rng(5).random(len(X)))}
+pd.DataFrame({name: {f"top {int(f * 100)}%": c[int(f * n_test) - 1] for f in (0.1, 0.3, 0.5, 1.0)}
+              for name, c in curves.items()}).T.astype(int).rename_axis("additional customers retained (test group)")
+```
+
+```{python}
+#| label: fig-qini
+#| fig-cap: "The true benefit of the targeting strategies on the test group (based on the potential outcomes known in the simulation): the cumulative number of customers retained because of the campaign as a function of the targeted fraction. The uplift model achieves most of the campaign effect with a smaller fraction of customers."
+#| fig-width: 5.6
+#| fig-height: 3.4
+fig, ax = plt.subplots()
+for (name, curve), colour, style in zip(curves.items(), [dm.PALETTE[0], dm.PALETTE[1], "#6B7785"], ["-", "-", "--"]):
+    ax.plot(np.arange(1, n_test + 1) / n_test, curve, color=colour, ls=style, lw=1.6, label=name)
+ax.set_xlabel("targeted fraction"); ax.set_ylabel("additional customers retained"); ax.legend(fontsize=8)
+fig.tight_layout()
+```
+
+```{python}
+#| label: tbl-uplift-by-type
+#| tbl-cap: "Estimated uplift and churn risk by customer type, compared with the true effect fixed in the simulation."
+pd.DataFrame({"customers": pd.Series(ctype).value_counts(),
+              "true effect [percentage points]": pd.Series({t: -100 * h + 0.0 for t, h in effect.items()}),
+              "estimated uplift [percentage points]": pd.Series(100 * uplift).groupby(ctype).mean(),
+              "risk without campaign": pd.Series(risk).groupby(ctype).mean()}).drop(index="other").round(2)
+```
+
+::: {.case-business}
+Targeting by risk aims at the customers with the highest churn probability – mainly
+occasional and churning customers – for whom the coupon has only a small effect; the uplift
+model, in contrast, puts the bargain hunters first, for whom the campaign really makes a
+difference. By targeting 30% of the customers the uplift model achieves about half of the
+total campaign effect, targeting by risk considerably less, though more than random
+targeting; if, however, half of the customers or more are targeted, the difference
+disappears – good targeting really matters for campaigns with a small budget. (In practice
+the potential outcomes are not known; there the benefit of targeting has to be estimated by
+comparing the treated and the control group of the experiment, with the Qini curve, which
+involves considerable random fluctuation at this sample size – see the exercises.) The
+estimated individual effects are noisy – for loyal customers, for example, the model
+estimates a positive effect although there is none in the simulation – which is a known
+weakness of the two-model approach: the errors of the two models add up. In practice,
+therefore, the uplift model must always be validated in a new randomised experiment before it
+is applied to the whole customer base.
+:::
+
+{{< app clv title="Customer lifetime value calculator: retention rate, margin, discount rate" height=520 >}}
+
+{{< notebook 14-customer-analytics label="Chapter 14 – customer analytics" >}}
+
+## Summary {#sec-customer-analytics-summary}
+
+- The tasks of customer analytics are linked to the stages of the customer lifecycle; their
+  common yardstick is customer lifetime value.
+- RFM analysis gives a simple, communicable segmentation, but it is a snapshot.
+- In a non-contractual relationship the BG/NBD model estimates the probability that a
+  customer is still active and how many times they will purchase; the gamma–gamma model
+  estimates the value of the purchases. Together they give the forecast of customer lifetime
+  value.
+- Recommender systems learn from the shared purchase patterns of customers; the popularity
+  recommender is a strong baseline.
+- The causal effect of campaigns has to be measured with a randomised experiment; for
+  targeting, the individual effect of the campaign (uplift) has to be estimated instead of the
+  churn risk.
+- Customer analytics is profiling: the principles of the GDPR and ethical considerations
+  (transparency, fairness) are part of the methodology.
+
+## Review questions {.unnumbered}
+
+1. How does a contractual customer relationship differ from a non-contractual one, and why
+   is a probabilistic model needed to estimate customer lifetime value in the latter?
+2. What do the parameters of the BG/NBD model mean, and what kind of heterogeneity do they
+   describe?
+3. Why does the probability of a customer's inactivity grow faster according to @eq-p-alive
+   if the customer used to purchase frequently?
+4. What does shrinkage mean in the gamma–gamma model, and when is it strong?
+5. Why should a retention campaign not target the customers with the highest churn risk?
+6. Why can an uplift model not be evaluated prediction by prediction, and what does the Qini
+   curve show?
+7. What GDPR obligations are associated with scoring customers?
+
+## Exercises {.unnumbered}
+
+1. **Retention rate.** The monthly margin per customer of a subscription service is
+   3,000 HUF, the monthly retention rate is 0.9 and the monthly discount rate is 1%. What is
+   the customer lifetime value over an infinite horizon? How does it change if the retention
+   rate increases to 0.92?
+2. **Probability of being active.** Plot the BG/NBD probability $P(\text{active})$ as a
+   function of the inactive time $T - t_x$ for $x = 1, 5, 15$ repeat purchases. Interpret the
+   result.
+3. **Seasonality.** Fit the BG/NBD model with a calibration period ending on 31 December 2024,
+   and check it on the following half-year. How much does the error of the aggregate forecast
+   change?
+4. **Recommender.** Examine the hit rate of user-based filtering as a function of the number
+   of neighbours ($k = 10, 25, 50, 100, 200$). Build a hybrid recommender that weights the
+   popularity and the user-based scores.
+5. **Qini curve.** Compute the Qini curve on the test group – for the top of the list, the
+   difference between the churn rates of the control and the treated group multiplied by the
+   number of treated customers – and compare it with the true benefit curve. How large is the
+   random fluctuation? (Hint: repeat the random assignment of the experiment with several
+   random seeds.)
+6. **Campaign profit.** Suppose that a retained customer brings a margin of 20,000 HUF and the
+   coupon costs 1,500 HUF. Plot the profit of the campaign as a function of the targeted
+   fraction for the uplift model and for targeting by risk. What is the optimal fraction?
+
+## Further reading {.unnumbered}
+
+On the strategic framework of CRM @payne2005 and @kumar2018, and on the applications of data
+mining methods in CRM the review of @ngai2009 are recommended. An overview of customer
+lifetime value modelling is given by @gupta2006; the founding papers of BTYD models are
+@schmittlein1987, @fader2005 and @fader2005jmr. On recommender systems the textbook of
+@aggarwal2016rec, on online experiments the book of @kohavi2020, and on uplift modelling the
+reviews of @gutierrez2017 and @devriendt2018 are recommended.

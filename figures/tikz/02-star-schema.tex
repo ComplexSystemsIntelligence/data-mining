@@ -1,0 +1,19 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[
+  tbl/.style={rectangle split, rectangle split parts=2, draw=peblue, line width=0.8pt,
+     rounded corners=2pt, font=\scriptsize, align=left, text width=30mm,
+     rectangle split part fill={pelight,white}},
+  fact/.style={tbl, draw=cB, line width=1.1pt, rectangle split part fill={cB!15,white}, text width=34mm}]
+  \node[fact] (f) at (0,0) {\textbf{\small fact\_sales}
+     \nodepart{two} date\_key (FK)\\ product\_key (FK)\\ customer\_key (FK)\\ region\_key (FK)\\ invoice (degenerate dim.)\\[2pt]
+     \textit{quantity}\\ \textit{revenue}\\ \textit{line\_count}};
+  \node[tbl] (d) at (-5,2.3) {\textbf{\small dim\_date}\nodepart{two} date\_key (PK)\\ date\\ day, week, month\\ quarter, year\\ weekend?, promotion?};
+  \node[tbl] (t) at (5,2.3) {\textbf{\small dim\_product}\nodepart{two} product\_key (PK)\\ stock code, description\\ subcategory\\ category\\ list price};
+  \node[tbl] (v) at (-5,-2.3) {\textbf{\small dim\_customer}\nodepart{two} customer\_key (PK)\\ customer ID\\ registration\\ customer type\\ valid\_from/to (SCD2)};
+  \node[tbl] (r) at (5,-2.3) {\textbf{\small dim\_region}\nodepart{two} region\_key (PK)\\ region\\ country};
+  \foreach \x in {d,t,v,r}{\draw[pe/thin, draw=peblue] (\x) -- (f);}
+  \node[pe/note, text width=70mm, align=center] at (0,-3.6) {fact: measurable event (invoice line)\\ dimension: descriptive context of the fact};
+\end{tikzpicture}
+\end{document}

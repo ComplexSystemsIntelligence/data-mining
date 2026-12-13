@@ -1,0 +1,17 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm,
+  q/.style={rectangle, minimum width=44mm, minimum height=22mm, align=center, font=\small, draw=white, line width=1.5pt}]
+  \node[q, fill=cD!25] at (2.25,1.15) {\textbf{persuadables}\\[2pt]{\scriptsize stay only because of the campaign}\\[1pt]{\scriptsize\color{cD} these are the ones to target}};
+  \node[q, fill=grid] at (6.75,1.15) {\textbf{sure things}\\[2pt]{\scriptsize stay even without the campaign}\\[1pt]{\scriptsize\color{muted} the campaign cost is wasted}};
+  \node[q, fill=grid] at (2.25,-1.15) {\textbf{lost causes}\\[2pt]{\scriptsize leave even with the campaign}\\[1pt]{\scriptsize\color{muted} the campaign cost is wasted}};
+  \node[q, fill=cE!20] at (6.75,-1.15) {\textbf{sleeping dogs}\\[2pt]{\scriptsize leave because of the campaign}\\[1pt]{\scriptsize\color{cE} they must be avoided}};
+  \node[font=\small\bfseries, text=ink] at (4.5,2.75) {stays without the campaign?};
+  \node[font=\small, text=ink] at (2.25,2.35) {no};
+  \node[font=\small, text=ink] at (6.75,2.35) {yes};
+  \node[font=\small\bfseries, text=ink, rotate=90] at (-0.85,0) {stays with the campaign?};
+  \node[font=\small, text=ink, rotate=90] at (-0.35,1.15) {yes};
+  \node[font=\small, text=ink, rotate=90] at (-0.35,-1.15) {no};
+\end{tikzpicture}
+\end{document}

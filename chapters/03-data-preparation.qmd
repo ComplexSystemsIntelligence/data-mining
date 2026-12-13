@@ -1,0 +1,681 @@
+# Data Preparation {#sec-data-preparation}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Real data are incomplete, noisy and inconsistent. Before building any model, we have to
+understand the flaws in the data and decide how to deal with them. This chapter works
+through the main tasks of data preparation: identifying data types and measurement
+scales, assessing data quality, handling missing values, noise and outliers,
+transformations and encodings, and feature selection. A separate section is devoted to
+data leakage, one of the most common and most insidious errors in practical data mining.
+By the end of the chapter, the data of both running cases are cleaned and ready for
+analysis.
+
+**By the end of the chapter, the reader** will be able to explore the quality problems of
+a data table systematically; choose a treatment suited to the mechanism of missingness;
+search for outliers with robust methods; transform and encode features onto a scale that
+suits the model; and organise preprocessing into a leakage-free `scikit-learn` pipeline.
+:::
+
+## Data Types and Measurement Scales {#sec-measurement-scales}
+
+The operations that can be performed on a variable depend on the **measurement scale** on
+which it was measured. The classical classification of @stevens1946 distinguishes four
+scales:
+
+| Scale | Permitted comparison | Example | Meaningful central value |
+|:--|:--|:--|:--|
+| nominal | equal / not equal | region, product category | mode |
+| ordinal | less / greater | star rating, quality grade | median |
+| interval | difference | temperature in °C, date | mean |
+| ratio | difference and ratio | quantity, price, flow rate | mean, geometric mean |
+
+: Measurement scales and the operations defined on them. {#tbl-measurement-scales}
+
+Variables on nominal and ordinal scales are together called **categorical**, those on
+interval and ratio scales **numerical** (continuous or discrete) variables. The
+distinction is not formal hair-splitting: a postcode consists of digits but is a nominal
+variable, and averaging it is meaningless; 20 °C is not “twice as warm” as 10 °C, because
+the zero point of the Celsius scale is arbitrary. Most data mining algorithms expect
+numerical input, so categorical variables have to be encoded (@sec-categorical-encoding), but in such
+a way that the encoding does not introduce an order or a distance that does not exist.
+
+The data types of `pandas` follow this classification only in part: numbers are `int64`
+or `float64`, text is `object` or `string`, dates are `datetime64`, and there is also a
+separate `category` type for categorical variables.
+
+```{python}
+shop = dm.load_shop()
+tx = shop.transactions
+tx.dtypes
+```
+
+## Assessing Data Quality {#sec-data-quality}
+
+Data quality is not a single property. According to a classical result of user-centred
+data quality research, data users regard not only accuracy but also completeness,
+consistency, timeliness, interpretability and accessibility as dimensions of quality
+[@wang1996]. From the point of view of analysis, the principle of **tidy data** is also
+useful: each variable is a column, each observation is a row, and each type of
+observational unit is a table [@wickham2014]. The invoice-line table satisfies this, but
+for customer-level analysis we will have to derive from it a new table with one row per
+customer.
+
+In practice, assessing data quality means working through a checklist. How many values
+are missing in each column? Are there duplicate rows? Do the values lie within a
+sensible range? Is the coding consistent? Are the fields compatible with one another?
+
+::: {.case-business}
+Let us carry out this assessment on the PannonShop invoice lines. We flag each type of
+problem with a simple logical condition and then summarise the results.
+:::
+
+```{python}
+p = shop.products.set_index("StockCode")
+list_price = tx.StockCode.map(p.ListPrice)
+problems = pd.Series({
+    "missing customer ID":              tx.CustomerID.isna().sum(),
+    "cancellation (C invoice) line":    tx.Invoice.str.startswith("C").sum(),
+    "postage (not a product)":          (tx.StockCode == "POST").sum(),
+    "fully duplicated row":             tx.duplicated().sum(),
+    "zero unit price":                  (tx.Price == 0).sum(),
+    "price above 20 × list price":      (tx.Price > 20 * list_price).sum(),
+    "inconsistent description":         (tx.Description != tx.Description.str.strip().str.capitalize()).sum(),
+}, name="rows")
+problems.to_frame().assign(share=lambda d: (d["rows"] / len(tx) * 100).round(2))
+```
+
+The list shows clearly that data quality problems differ in nature and therefore call for
+different treatments:
+
+- A **missing customer ID** stems from guest purchases. It cannot be imputed (we cannot
+  “know” who made the purchase), but it is not an error either: the row can be kept in
+  sales analyses but cannot be used in customer-level analyses.
+- **Cancellations** are real business events. In a sales report they have to be netted
+  off, whereas in a basket analysis the cancelled invoice must also be dropped, because
+  that basket ultimately never materialised.
+- **Postage** is not a product; it must be excluded from product-level analyses.
+- **Duplicate rows** are recording errors (a line was entered twice) and must be deleted.
+  With care, though: two identical rows may also be two genuine, identical purchases;
+  here it is the identical invoice number and timestamp that make the error unambiguous.
+- **Zero-price** lines are free gifts; they do not contribute to revenue but may appear
+  in a basket analysis.
+- A **price recorded as a multiple of the list price** is a typical typo (two extra
+  zeros). Since the correct value can be inferred, it can be corrected.
+- **Inconsistent spelling** (all capitals, trailing spaces) can be remedied by simple
+  text normalisation.
+
+```{python}
+#| echo: false
+distortion = (tx.Quantity * tx.Price)[tx.Price > 20 * list_price].sum() / (tx.Quantity * tx.Price).sum() * 100
+```
+
+The mistyped unit prices affect only a tiny fraction of the rows, yet they account for
+`{python} f"{distortion:.1f}"` per cent of total gross sales, so they noticeably
+distorted the reports of @sec-data-warehouses. This is one of the basic laws of data quality:
+a few errors of large value can substantially distort aggregates.
+
+## Missing Data {#sec-missing-data}
+
+### Mechanisms of Missingness
+
+The first question in handling missing data is not *what* to replace them with, but *why*
+they are missing. Following @rubin1976, we distinguish three mechanisms
+(@fig-missing-mechanisms). Let $Y$ denote the incomplete variable, $X$ the always observed
+variables, and $R$ the missingness indicator ($R=1$ if the value of $Y$ is missing).
+
+- **Missing completely at random** (MCAR): the probability of missingness depends on
+  neither the observed nor the missing values, $P(R=1\mid X, Y) = P(R=1)$. An example is
+  the random, short data transmission dropouts of a sensor.
+- **Missing at random** (MAR): missingness depends only on the *observed* variables,
+  $P(R=1\mid X, Y) = P(R=1\mid X)$. For example, if the laboratory technician takes
+  samples less often at weekends, missingness depends on the (observed) day, not on the
+  concentration.
+- **Missing not at random** (MNAR): missingness depends on the missing value itself. For
+  example, a sensor gives no reading above its measuring range, or people with high
+  incomes are more likely to refuse to disclose their income.
+
+![The mechanisms of missingness after @rubin1976. Under MCAR, missingness is independent of the data; under MAR, it depends on the observed variables; under MNAR, it depends on the missing value itself.](../figures/build/03-missing.svg){#fig-missing-mechanisms width=95%}
+
+The mechanism is crucial because it determines whether a simple treatment introduces
+bias. Under MCAR, dropping the incomplete rows only reduces the sample size and does not
+bias the result. Under MAR, dropping rows may introduce bias, but the bias can be
+corrected using the observed variables. Under MNAR, this is not possible from the data
+alone; it requires domain knowledge or separate modelling of the missingness
+[@little2019].
+
+The following experiment illustrates this. From the hourly coolant temperature of the
+Pannon Plant we artificially delete roughly 30–40% of the data according to the three
+mechanisms and examine how much the mean of the remaining data is biased.
+
+```{python}
+plant = dm.load_plant()
+h = plant.hourly.dropna(subset=["T_coolant", "T_ambient"]).reset_index(drop=True)
+y, x = h.T_coolant.to_numpy(), h.T_ambient.to_numpy()
+rng = np.random.default_rng(1)
+
+def logit_p(z, rate=0.3):
+    """Missingness probability for the score z, with a mean missing rate of 'rate'."""
+    z = (z - z.mean()) / z.std()
+    b = np.log(rate / (1 - rate))
+    return 1 / (1 + np.exp(-(b + 2.0 * z)))
+
+missing = {
+    "MCAR": rng.random(len(y)) < 0.3,
+    "MAR (function of ambient temp.)": rng.random(len(y)) < logit_p(x),
+    "MNAR (function of its own value)": rng.random(len(y)) < logit_p(y),
+}
+pd.DataFrame({k: {"missing rate": m.mean(), "remaining mean": y[~m].mean(),
+                  "bias [°C]": y[~m].mean() - y.mean()} for k, m in missing.items()}).T.round(3)
+```
+
+The true mean is `{python} f"{y.mean():.2f}"` °C. Under MCAR the mean of the remaining
+data is essentially unbiased, while in the other two cases it differs substantially.
+Under MAR, however, the bias can be corrected, because the ambient temperature that
+drives the missingness is known, and the coolant temperature can be estimated well from
+it (see the exercise below). Under MNAR this option does not exist.
+
+### Treatment Strategies
+
+The main options for handling missing data are:
+
+1. **Listwise deletion**: every incomplete row is deleted. It is simple and unbiased
+   under MCAR, but with many variables a large part of the rows may be lost.
+2. **Simple imputation**: missing values are replaced by the mean or median (numerical)
+   or the mode (categorical). It is fast, but it underestimates the variance of the
+   variable and weakens the relationships between variables.
+3. **Missingness indicator**: alongside the imputation we add a 0/1 indicator, so that the
+   model can “learn” if missingness itself carries information.
+4. **Model-based imputation**: the missing value is estimated from the other variables.
+   The $k$-nearest neighbour method uses the mean of the values of similar rows
+   [@troyanskaya2001]; iterative (chained equations) imputation fits a regression model
+   for each incomplete variable from the other variables and repeats this in turn
+   [@vanbuuren2011].
+5. **In time series**, from the values at neighbouring time points: by linear
+   interpolation or by carrying the last known value forward, but only for short gaps.
+
+Let us compare these methods on the 10-minute data of the Pannon Plant. To do so, we
+randomly delete values from originally complete data, so that the true value is known
+and the imputation error can be measured.
+
+```{python}
+from sklearn.experimental import enable_iterative_imputer  # noqa: F401
+from sklearn.impute import SimpleImputer, KNNImputer, IterativeImputer
+
+columns = ["T_ambient", "F_feed", "c_feed", "T_reactor", "F_coolant", "T_coolant", "E_power"]
+complete = dm.plant_clean().set_index("time")[columns].dropna().iloc[::6]   # thinned to hourly
+mask = rng.random(complete.shape) < 0.10
+mask[:, 0] = False                                                        # ambient temperature always known
+incomplete = complete.mask(mask)
+
+def rmse(imputed):
+    return np.sqrt(((imputed - complete)[mask].stack() ** 2).mean())
+
+results = {
+    "mean": SimpleImputer(strategy="mean").fit_transform(incomplete),
+    "median": SimpleImputer(strategy="median").fit_transform(incomplete),
+    "linear interpolation (time)": incomplete.interpolate(limit_direction="both").to_numpy(),
+    "k-NN (k=5)": KNNImputer(n_neighbors=5).fit_transform((incomplete - incomplete.mean()) / incomplete.std())
+                  * incomplete.std().to_numpy() + incomplete.mean().to_numpy(),
+    "iterative (chained regression)": IterativeImputer(random_state=0, max_iter=10).fit_transform(incomplete),
+}
+pd.Series({k: rmse(pd.DataFrame(v, index=complete.index, columns=columns))
+           for k, v in results.items()}, name="RMSE").round(3).to_frame()
+```
+
+::: {.case-engineering}
+The result reflects the nature of process data. Imputation with the mean or the median
+performs worst, because it ignores the fact that the variables are strongly related to
+one another and to their own past values. Model-based imputation, which exploits the
+relationships between variables, and interpolation, which uses temporal neighbours, are
+far more accurate. In practice the two can be combined: interpolation for short dropouts
+and model-based estimation for longer gaps, which already leads to the soft sensors of
+@sec-regression.
+:::
+
+::: {.callout-warning title="Pitfall: an imputed value is not a measured value"}
+In further analysis we work with imputed values as if they were measurements, although
+they are estimates. Therefore (a) always flag them (missingness indicator), (b) when
+evaluating the model, bear in mind that the uncertainty of the imputation does not
+appear in the result, and (c) estimate the parameters of the imputation model from the
+training data only (@sec-data-leakage).
+:::
+
+## Noise and Outliers {#sec-outliers}
+
+### Noise and Smoothing
+
+**Noise** is the random fluctuation of the measured value around the true value. Noise
+is not an error but a natural part of measurement; it can be reduced by smoothing. The
+centred **moving average** of length $m$ is computed as
+
+$$
+\tilde{x}_t = \frac{1}{m}\sum_{i=-(m-1)/2}^{(m-1)/2} x_{t+i}
+$$ {#eq-moving-average}
+
+(for odd $m$). The moving average reduces noise but smears sudden changes and is
+sensitive to outliers: a single erroneous value spoils $m$ neighbouring smoothed values.
+The **moving median** takes the median over the same window, so it ignores an isolated
+outlier completely and preserves step changes sharply.
+
+### Detecting Outliers
+
+An **outlier** is an observation that deviates so much from the others that it raises the
+suspicion that it was generated by a different mechanism: a measurement error, a
+recording error, or indeed an interesting, rare event. In the latter case the outlier is
+not to be removed but is the very target of the analysis (@sec-anomaly).
+
+The simplest method is the **standardised value** (z-score):
+
+$$
+z_k = \frac{x_k - \bar{x}}{s},
+$$ {#eq-z-score}
+
+where $\bar{x}$ is the sample mean and $s$ the sample standard deviation; values with
+$|z_k| > 3$ are regarded as outliers. The weakness of the method is that the mean and the
+standard deviation are themselves sensitive to outliers: a large error can inflate the
+standard deviation so much that it no longer looks like an outlier itself (the
+phenomenon of *masking*). The **robust z-score** is therefore recommended, which uses
+the median instead of the mean and the median absolute deviation from the median (MAD)
+instead of the standard deviation [@leys2013]:
+
+$$
+z_k^{\mathrm{rob}} = \frac{x_k - \operatorname{med}(x)}{1.4826\cdot \operatorname{MAD}},
+\qquad
+\operatorname{MAD} = \operatorname{med}_k\bigl|x_k - \operatorname{med}(x)\bigr|.
+$$ {#eq-robust-z-score}
+
+The factor 1.4826 ensures that, for a normal distribution, the denominator is an unbiased
+estimate of the standard deviation. A third rule, familiar from box plots [@tukey1977],
+uses the lower and upper quartiles ($Q_1$, $Q_3$) and the interquartile range
+($\mathrm{IQR} = Q_3 - Q_1$) to flag the points outside the interval
+$[Q_1 - 1.5\,\mathrm{IQR},\; Q_3 + 1.5\,\mathrm{IQR}]$.
+
+In time series, outliers have to be judged against their *local* surroundings, since the
+level of the process changes. The **Hampel filter** applies @eq-robust-z-score in a moving
+window: it flags the points that deviate from the moving median by more than $k$ times
+the MAD (@fig-hampel).
+
+![The Hampel filter applied to the reactor temperature of the Pannon Plant (9-point window, $k=3$). At hour 8 there is a spike caused by a data transmission error, lying outside the axis range (146.2 °C); in addition, the filter flags four points that only barely cross the band. Choosing the threshold is always a compromise between false alarms and missed errors.](../figures/build/03-hampel.svg){#fig-hampel width=100%}
+
+```{python}
+m = plant.measurements.set_index("time")
+x = m.P_reactor[m.F_feed > 1].dropna()
+true_spike = (x < 0.5) | (x > 3.4)      # the known spikes of the simulator: zero and 1.5-fold values
+z = (x - x.mean()) / x.std()
+zr = (x - x.median()) / (1.4826 * (x - x.median()).abs().median())
+q1, q3 = x.quantile([0.25, 0.75])
+flags = {
+    "z-score (|z|>3)": z.abs() > 3,
+    "robust z (|z|>3.5)": zr.abs() > 3.5,
+    "Tukey rule (1.5 IQR)": (x < q1 - 1.5 * (q3 - q1)) | (x > q3 + 1.5 * (q3 - q1)),
+    "Hampel filter, k=4": dm.prep.hampel(x, window=7, k=4),
+    "Hampel filter, k=5": dm.prep.hampel(x, window=7, k=5),
+}
+pd.DataFrame({k: {"flagged points": v.sum(), "of which true spikes": (v & true_spike).sum()}
+              for k, v in flags.items()}).T.assign(**{"number of true spikes": true_spike.sum()})
+```
+
+Among the reactor pressure measurements, the simulator has placed spikes of zero and of
+one and a half times the normal value at known positions, so the accuracy of the methods
+can be checked. These *gross* errors lie so far from the other values that all three
+global rules find them without error. The Hampel filter also flags all of them, but,
+for smaller $k$, it additionally flags many points where the pressure changes quickly
+because of a grade change or a slow fluctuation. The lesson is twofold. First, the
+method has to be chosen to match the type of error sought: for gross errors, the global
+robust rules are sufficient, whereas the local method is useful where the deviation is
+large relative to the *local* level of the process but small relative to the spread of
+the whole data set. Second, the threshold has to be calibrated against known errors;
+this is why the book's companion package uses the more conservative value $k=5$ for
+cleaning.
+
+## Transformations {#sec-transformations}
+
+### Scaling
+
+Many methods (distance-based clustering, the $k$-nearest neighbour method, regularised
+regression, neural networks) are sensitive to the units of the variables. If a
+customer's purchase value is measured in HUF and the number of purchases in units, the
+HUF value dominates a Euclidean distance purely because of its order of magnitude. The
+most common scalings are
+
+$$
+x'_{kj} = \frac{x_{kj} - \min_k x_{kj}}{\max_k x_{kj} - \min_k x_{kj}} \quad\text{(min–max)},
+\qquad
+x'_{kj} = \frac{x_{kj} - \bar{x}_j}{s_j} \quad\text{(standardisation)},
+$$ {#eq-scaling}
+
+and robust scaling, which uses the median and the interquartile range and is thus a
+variant of the second formula of @eq-scaling that is insensitive to outliers. Min–max
+scaling maps onto the interval $[0, 1]$, but a single outlier can squeeze all the other
+values into a narrow band.
+
+### Distribution Transformations
+
+The distribution of monetary and quantity variables (purchase value, number of orders) is
+often strongly **right-skewed**: most values are small, while a few customers have very
+large values. The **logarithm**, or for data that contain zeros the $\log(1+x)$
+transformation, brings such variables closer to symmetry. More general is the
+**Box–Cox transformation** for positive data [@boxcox1964],
+
+$$
+x^{(\lambda)} =
+\begin{cases}
+\dfrac{x^{\lambda} - 1}{\lambda}, & \lambda \neq 0,\\[2mm]
+\ln x, & \lambda = 0,
+\end{cases}
+$$ {#eq-box-cox}
+
+whose parameter $\lambda$ is chosen by maximum likelihood so that the transformed data are
+as close as possible to a normal distribution. The **Yeo–Johnson transformation**
+[@yeo2000] extends the same principle to zero and negative values.
+
+```{python}
+#| label: fig-power-transformation
+#| fig-cap: "Total purchase value (M) of PannonShop customers on the original scale, after a logarithm and after a Yeo–Johnson transformation. The original distribution is strongly right-skewed; after the transformations it is nearly symmetric."
+#| fig-width: 7
+#| fig-height: 2.6
+from sklearn.preprocessing import PowerTransformer
+customers = dm.customer_table()
+M = customers.M_value.to_numpy()
+yj = PowerTransformer(method="yeo-johnson").fit_transform(M.reshape(-1, 1)).ravel()
+fig, ax = plt.subplots(1, 3)
+ax[0].hist(M / 1e6, bins=40, color=dm.PALETTE[0]); ax[0].set_title("original [million HUF]")
+ax[1].hist(np.log10(M), bins=40, color=dm.PALETTE[1]); ax[1].set_title("$\\log_{10}$")
+ax[2].hist(yj, bins=40, color=dm.PALETTE[3]); ax[2].set_title("Yeo–Johnson")
+for a in ax: a.set_yticks([])
+fig.tight_layout()
+```
+
+### Encoding Categorical Variables {#sec-categorical-encoding}
+
+For most models, nominal variables are converted into numerical form by **one-hot
+encoding**: a variable taking $C$ values is replaced by $C$ indicator variables with
+values 0/1. In linear models one of the indicators has to be dropped; otherwise the sum
+of the indicators is constant and the parameters of the model are not uniquely
+identifiable (the *dummy variable trap*). Ordinal variables can be encoded as integers
+if the order is meaningful, but this assumes that the distances between levels are
+equal.
+
+```{python}
+from sklearn.preprocessing import OneHotEncoder
+enc = OneHotEncoder(sparse_output=False, drop="first")
+region = shop.customers[["Region"]].head(5)
+pd.DataFrame(enc.fit_transform(shop.customers[["Region"]])[:5],
+             columns=enc.get_feature_names_out(), index=region.Region).iloc[:, :5]
+```
+
+For variables that take many values (for example stock code or postcode), one-hot
+encoding produces too many columns. In such cases **target encoding** may be considered,
+which replaces each category by the mean of the target variable within that category;
+this, however, is a typical source of leakage unless it is computed from the training
+data only (@sec-data-leakage).
+
+### Discretisation
+
+**Discretisation** divides a continuous variable into intervals. *Equal-width* binning
+splits the range into segments of equal length, while *equal-frequency* (quantile-based)
+binning splits it so that roughly the same number of observations falls into each
+segment. For skewed distributions the two methods give very different results: with
+equal width, almost all observations fall into the first interval. Discretisation
+entails a loss of information, but it can make a model more interpretable, and some
+methods (for example the association rules of @sec-association-rules) require categorical
+input.
+
+```{python}
+from sklearn.preprocessing import KBinsDiscretizer
+r = customers[["R_days"]]
+eq_w = KBinsDiscretizer(n_bins=4, encode="ordinal", strategy="uniform").fit(r)
+eq_f = KBinsDiscretizer(n_bins=4, encode="ordinal", strategy="quantile").fit(r)
+pd.DataFrame({
+    "equal width – edges": [np.round(eq_w.bin_edges_[0], 0)],
+    "equal frequency – edges": [np.round(eq_f.bin_edges_[0], 0)],
+}).T.rename(columns={0: "bin edges (days)"})
+```
+
+### Constructing New Features
+
+Perhaps the part of data preparation that demands the most expertise is the construction
+of new features that are informative for the task at hand. From the invoice lines we
+build a customer-level table describing customer behaviour; its classical core is the
+**RFM model** [@hughes1994]: the time elapsed since the last purchase (*recency*), the
+number of purchases (*frequency*) and the total value of purchases (*monetary*). We
+supplement it with the average basket value, the basket size, the average time between
+purchases, the share of purchases made during promotion periods and the spending shares
+by category.
+
+```{python}
+customers = dm.customer_table(ref_date="2026-01-01")
+customers.head().round(2)
+```
+
+New features can be constructed from process data in a similar way: lagged values
+(*lags*), moving averages and moving standard deviations, calendar features (hour, day of
+the week), or derived quantities that follow from physical knowledge (for example the
+cooling duty as the product of the coolant flow and the temperature difference). Such
+features, built on domain knowledge, often improve a model more than switching to a
+different model family.
+
+## Feature Selection {#sec-feature-selection}
+
+More features are not necessarily better: irrelevant features bring noise into the model,
+increase the computational cost and the risk of overfitting, and make the model harder
+to interpret. Feature selection methods fall into three groups [@guyon2003; @kohavi1997]:
+
+- **Filter** methods rank the features independently of the model, by a statistical
+  measure: a variance threshold, the correlation with the target variable or mutual
+  information.
+- **Wrapper** methods search for a good feature subset on the basis of model
+  performance: for example by forward or backward selection, or by recursive feature
+  elimination. They are more accurate but computationally demanding, and they overfit
+  easily.
+- In **embedded** methods, selection is part of training: the lasso regression of
+  @sec-regression gives zero coefficients to irrelevant variables, and the decision trees
+  of @sec-classification use only the useful variables for splitting.
+
+**Pearson's correlation coefficient** measures the strength of the linear relationship
+between two numerical variables:
+
+$$
+r_{xy} = \frac{\sum_{k=1}^{N}(x_k-\bar{x})(y_k-\bar{y})}
+{\sqrt{\sum_{k=1}^{N}(x_k-\bar{x})^2}\,\sqrt{\sum_{k=1}^{N}(y_k-\bar{y})^2}}
+\in [-1, 1].
+$$ {#eq-pearson}
+
+Correlation measures only linear relationships; for detecting nonlinear dependence,
+**mutual information** is more suitable, as it is zero if and only if the two variables
+are independent.
+
+::: {.case-engineering}
+Which measured process variables carry information about the product concentration
+measured in the laboratory? Filter methods give a quick answer. (The target variable is
+known only every 4 hours, so we work only at the times of the laboratory samples.)
+:::
+
+```{python}
+from sklearn.feature_selection import mutual_info_regression
+d = dm.plant_clean().dropna(subset=["c_product_lab"])
+d = d[~d.shutdown]
+X = d[["T_ambient", "F_feed", "c_feed", "T_feed", "T_reactor", "F_coolant",
+       "T_coolant", "P_reactor", "P_mixer", "E_power"]].dropna()
+y = d.loc[X.index, "c_product_lab"]
+filter_scores = pd.DataFrame({
+    "|Pearson r|": X.corrwith(y).abs(),
+    "mutual information": mutual_info_regression(X, y, random_state=0),
+}).sort_values("mutual information", ascending=False)
+filter_scores.round(3)
+```
+
+According to mutual information, the feed concentration and the reactor temperature
+come first, which is to be expected from the conversion model of the simulator, since
+the product concentration is the product of the feed concentration and a
+temperature-dependent conversion. It is noteworthy that the Pearson correlation of the
+reactor temperature is close to zero: the relationship is not simply linear, because the
+temperature setpoint and the feed concentration change together from grade to grade. The
+strong correlation between the mixer power and the feed flow arises because both depend
+on the grade being produced: they are mediating variables, not causes. The result also
+warns of a limitation of filter methods: they rank the variables one at a time, so they
+notice neither redundancy (several variables carry the same information) nor
+interactions (two variables are informative only together).
+
+## Data Leakage and the Leakage-Free Pipeline {#sec-data-leakage}
+
+We speak of **data leakage** when information enters the model during training that
+would not be available at the time the model is applied [@kaufman2012]. The consequence
+of leakage is always the same: the model performs excellently at evaluation and
+disappoints in production. Its most common forms are:
+
+- **Future information** among the features: for example, in a churn prediction model, the
+  variable “unsubscribed from the newsletter”, which the customer sets precisely when
+  defecting.
+- **Preprocessing on the full data set**: if the parameters of scaling, imputation or
+  feature selection are estimated together with the test set, information from the test
+  set leaks into training.
+- **Duplicates and overlapping groups**: if records of the same customer end up in both
+  the training and the test set, the model “recognises” the customer.
+- **Temporal mixing**: with a random split of time series, the model learns from the
+  future to predict the past (@sec-time-series).
+
+The second type is particularly insidious, because it arises from well-intentioned,
+“standard” steps. The following experiment demonstrates this. We generate purely random
+data, in which the features have no relationship whatsoever with the target variable, so
+no model can do better than random guessing (50%). We then select the 20 “best” features
+*on the full data set* and only afterwards evaluate the model by cross-validation.
+
+```{python}
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+Xz = rng.normal(size=(100, 5000))           # 100 observations, 5000 noise variables
+yz = rng.integers(0, 2, size=100)            # random labels
+
+# WRONG: selection is done on the full data, validation only afterwards
+X_sel = SelectKBest(f_classif, k=20).fit_transform(Xz, yz)
+leaky = cross_val_score(LogisticRegression(max_iter=1000), X_sel, yz, cv=5).mean()
+
+# RIGHT: selection is part of the pipeline and runs only on the training part in each fold
+pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
+correct = cross_val_score(pipe, Xz, yz, cv=5).mean()
+print(f"with leakage:    {leaky:.2f}\nwithout leakage: {correct:.2f}")
+```
+
+The leaky version shows a result considerably better than chance, on completely noisy
+data. The explanation is that the 20 features selected on the full data set were selected
+precisely because, *in this sample*, they happen to move together with the labels, and
+this chance co-movement is also present in the validation folds. This error has also been
+documented in the biomedical literature [@ambroise2002].
+
+The solution is the **Pipeline** object of `scikit-learn` (@fig-leakage-free-pipeline): it chains the
+preprocessing steps and the model into a single unit whose `fit` call estimates the
+parameters of every step from the (training) data it receives only, while the `predict`
+call transforms new data with the same parameters. Different treatment of columns of
+different types is made possible by the `ColumnTransformer`.
+
+![The leakage-free data processing pipeline. The parameters of the imputer, the scaler and the model are estimated from the training data only; test and production data are transformed with the same, fixed parameters.](../figures/build/03-pipeline.svg){#fig-leakage-free-pipeline width=100%}
+
+```{python}
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
+
+numeric = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_interpurchase_days"]
+categorical = ["Region"]
+preprocessor = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median", add_indicator=True),
+                          PowerTransformer()), numeric),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
+])
+table = customers.join(shop.customers.set_index("CustomerID")[["Region"]])
+Xp = preprocessor.fit_transform(table)
+print(Xp.shape)
+print(preprocessor.get_feature_names_out()[:8])
+```
+
+## Practice: Cleaning the Running Cases {#sec-data-preparation-practice}
+
+The book's companion package wraps the steps developed in this chapter into functions,
+so that the later chapters can all start from the same cleaned data:
+
+- `dm.prep.clean_transactions(tx, products)`: text normalisation, removal of duplicates,
+  dropping postage and zero-price rows, correction of mistyped unit prices, removal of
+  cancelled invoices; the shortcut `dm.shop_clean()` calls it on the default data;
+- `dm.prep.customer_features(...)`: the customer-level RFM and purchase-structure table
+  (`dm.customer_table()`);
+- `dm.prep.clean_plant(m)`: removal of physically impossible values and of the spikes
+  flagged by the Hampel filter, interpolation of short gaps, flagging of shutdowns
+  (`dm.plant_clean()`).
+
+```{python}
+clean = dm.shop_clean()
+print(f"raw: {len(tx):,} rows  ->  cleaned: {len(clean):,} rows")
+print(f"net revenue (cleaned): {clean.Value.sum()/1e6:,.1f} million HUF")
+```
+
+{{< app data-cleaning title="Data cleaning: imputing missing values and filtering outliers" height=560 >}}
+
+{{< notebook 03-data-preparation label="Chapter 3 – data preparation" >}}
+
+## Summary {#sec-data-preparation-summary}
+
+- The measurement scale of a variable (nominal, ordinal, interval, ratio) determines the
+  operations that are meaningful on it and the appropriate encoding.
+- Data quality assessment is a systematic checklist; the problems it uncovers differ in
+  nature and call for different treatments.
+- The first question in handling missing data is the mechanism (MCAR, MAR, MNAR); simple
+  imputation underestimates the variance, while model-based imputation also exploits the
+  relationships between variables.
+- Robust methods (median, MAD, Hampel filter) are advisable for detecting outliers; an
+  outlier may be an error or a valuable rare event.
+- Scaling, distribution transformations, encoding and discretisation adapt the data to
+  the needs of the model; good new features carry domain knowledge.
+- The most important safeguard against data leakage is to fit every data-dependent
+  preprocessing step on the training data only (Pipeline).
+
+## Review questions {.unnumbered}
+
+1. Why is the mean of postcodes meaningless? On what scale is a star rating measured?
+2. What is the difference between the MCAR, MAR and MNAR mechanisms? Into which category
+   would you place the missing customer IDs of PannonShop?
+3. Why does mean imputation underestimate the variance of a variable?
+4. What is the phenomenon of masking, and why does the robust z-score guard against it?
+5. Why must the parameters of scaling be estimated from the training data only?
+6. What is the dummy variable trap, and how can it be avoided?
+
+## Exercises {.unnumbered}
+
+1. **Correcting MAR.** In the missing data experiment, impute the missing coolant
+   temperatures in the MAR case by a linear regression fitted on the ambient temperature.
+   How much does the bias of the mean decrease?
+2. **Outlying prices.** Compute the robust z-score of the unit prices for each product.
+   Which lines have a suspicious price, and which can be explained by promotional
+   pricing?
+3. **Discretisation.** Split the customers' total purchase value (M) into five
+   equal-width and five equal-frequency intervals. How many customers fall into each
+   interval? Which split is more suitable for segmentation, and why?
+4. **Leakage.** Repeat the noise-variable experiment with 50, 500 and 5000 noise
+   variables. How does the optimism of the leaky estimate depend on the number of
+   variables?
+5. **New features.** From the Pannon Plant data, construct a “cooling duty” feature
+   (coolant flow × [reactor temperature − coolant temperature]). Is its relationship with
+   the product concentration stronger than that of the original variables?
+
+## Further reading {.unnumbered}
+
+The standard work on the theory of missing data is @little2019; the practice of multiple
+imputation is described by @vanbuuren2011. @guyon2003 gives an overview of feature
+selection. The formalisation of data leakage and methods for detecting it are discussed
+by @kaufman2012. On the principle of tidy data see @wickham2014, and on the dimensions
+of data quality @wang1996.

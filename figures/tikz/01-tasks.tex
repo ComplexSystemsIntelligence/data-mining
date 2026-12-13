@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+  lvl1/.style={pe/stepfill, text width=38mm, font=\small\bfseries},
+  lvl2/.style={pe/step, text width=23mm, minimum height=8mm, font=\small},
+  ex/.style={pe/note, text width=25mm, align=center}]
+  \node[pe/hub, minimum size=20mm] (root) at (0,0) {Data mining\\tasks};
+  \node[lvl1] (sup) at (-7.0,-2.3) {Supervised learning\\{\normalfont\scriptsize known target variable}};
+  \node[lvl1] (uns) at (0,-2.3) {Unsupervised learning\\{\normalfont\scriptsize no target variable}};
+  \node[lvl1] (spec) at (7.0,-2.3) {Special data\\{\normalfont\scriptsize structure, order}};
+  \foreach \n in {sup,uns,spec}{\draw[pe/flow] (root) -- (\n);}
+  \foreach \n/\x/\t in {cls/-8.4/Classification, reg/-5.6/Regression, clu/-2.8/Clustering,
+                       ass/0/Association, ano/2.8/{Anomaly\\detection}, ts/5.6/Time series, txt/8.4/Text}{
+    \node[lvl2] (\n) at (\x,-4.4) {\t};}
+  \foreach \a/\b in {sup/cls, sup/reg, uns/clu, uns/ass, uns/ano, spec/ts, spec/txt}{\draw[pe/thin] (\a.south) -- (\b.north);}
+  \node[ex, below=1.5mm of cls] {Will the customer churn? Is the batch in spec?};
+  \node[ex, below=1.5mm of reg] {What will the product concentration be?};
+  \node[ex, below=1.5mm of clu] {What customer groups and operating states are there?};
+  \node[ex, below=1.5mm of ass] {What is bought together? Which alarms occur together?};
+  \node[ex, below=1.5mm of ano] {Suspected fraudulent order, process fault};
+  \node[ex, below=1.5mm of ts] {What will next week's sales be?};
+  \node[ex, below=1.5mm of txt] {What do customers write about the products?};
+\end{tikzpicture}
+\end{document}

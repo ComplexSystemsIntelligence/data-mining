@@ -1,0 +1,120 @@
+# 14. Customer Analytics
+
+@ sec-customer-lifecycle
+E: What is the common yardstick of the analytical decisions along the customer lifecycle?
++ customer value: the future profit expected from the customer over the relationship
+- the age of the customer
+- the number of purchases
+- the customer's place of residence
+= The stages of the lifecycle: acquisition, development, retention, win-back.
+
+@ sec-rfm-analysis
+P: Match each RFM measure with its meaning.
+~ recency :: how long ago the customer last purchased
+~ frequency :: how often the customer purchases
+~ monetary :: how much the customer spends
+= The classical procedure splits each measure into quintiles; 5 is the best score.
+
+E: What is the main limitation of RFM analysis?
++ it is a snapshot: it does not give the future value, and it ignores that a long gap is normal for an infrequent customer but a sign of leaving for a frequent one
+- it is too complicated
+- it does not use purchase data
+- it can only be applied to contractual relationships
+= The probabilistic BTYD models address this.
+
+@ sec-clv-modelling
+S: With a constant margin of m = 10,000 HUF per period, a retention rate of r = 0.8 and a discount rate of d = 0.1, what is the customer lifetime value over an infinite horizon in HUF? (to the nearest integer)
+> 26667 ± 2 HUF
+= CLV = m·r/(1 + d − r) = 8000/0.3 ≈ 26,667 HUF.
+
+E: Why is a probabilistic model needed for the customer lifetime value of online shop customers?
++ because the relationship is non-contractual: leaving cannot be observed directly, only that the customer has not purchased for some time
+- because purchases are not recorded
+- because there are too many customers
+- because the subscription formula is too accurate
+= In the contractual setting (subscriptions) churn is observable.
+
+T: Which are assumptions of the BG/NBD model?
++ while active, purchases follow a Poisson process
++ purchase intensity is gamma-distributed across customers
++ after each purchase the customer becomes inactive with probability p, and p is beta-distributed
++ intensity and p are independent
+- customers purchase equally every year
+= Instead of the full history of a customer, x, t_x and T suffice: essentially the RFM measures.
+
+E: What does the BG/NBD “still active” probability formalise?
++ the intuition of RFM: the inactive time since the last purchase is the stronger a sign of leaving, the more frequently the customer purchased before
+- that frequent customers never leave
+- that every customer is equally likely to be active
+- that purchase value determines activity
+= In the formula the exponent of the ratio (α + T)/(α + t_x) is r + x.
+
+E: What does the gamma–gamma model do with the average purchase value of a customer with few transactions?
++ it pulls it towards the population mean (shrinkage); with many transactions the customer's own mean dominates
+- it leaves it unchanged
+- it sets it to zero
+- it doubles it
+= It assumes that the value of purchases is independent of their frequency.
+
+E: Why did the BG/NBD model underestimate PannonShop's purchases in the second half-year?
++ because it assumes an intensity that is constant over time, whereas the second half-year contains the year-end seasonal peak, and sales grew in the meantime
+- because the model got wrong parameters
+- because the number of customers decreased
+- because the data are incomplete
+= The strength of the simple version lies in ranking customers.
+
+@ sec-recommender-systems
+P: Match each type of recommender system with how it works.
+~ user-based collaborative filtering :: recommends products bought by similar customers but not yet by the customer
+~ item-based collaborative filtering :: recommends products similar (sharing buyers) to the customer's earlier purchases
+~ matrix factorisation :: maps customers and products into a common, low-dimensional latent space
+~ popularity recommender :: recommends to everyone the most popular products not yet purchased
+= With a small product range the popularity recommender is surprisingly hard to beat.
+
+E: How is a recommender system evaluated?
++ by holding out future purchases: we train on an earlier period and measure how many of the products bought later appear among the first K places of the list
+- by the accuracy measured on the training data
+- with a customer satisfaction questionnaire
+- by the number of products
+= Measures: hit rate, precision@K, recall@K.
+
+@ sec-uplift-modelling
+P: Match each uplift quadrant with the behaviour of the customer.
+~ persuadable :: stays only because of the campaign
+~ sure thing :: would stay even without the campaign
+~ lost cause :: does not stay even with the campaign
+~ sleeping dog :: leaves precisely because of the campaign
+= Risk-based targeting also targets the lost causes and the sleeping dogs.
+
+E: Why is it not enough to target a retention campaign by churn risk?
++ because the question is for whom the campaign changes the outcome; the highest-risk customers include many lost causes, and money is wasted on the sure things
+- because risk cannot be estimated
+- because the campaign is always ineffective
+- it is enough
+= The benefit of the campaign may then be smaller than expected, or even negative.
+
+S: Randomised experiment: churn is 10% in the group that received the campaign and 15% in the control group, and both groups have 1,000 customers. By how many percentage points did the campaign reduce churn?
+> 5 ± 0.01 per cent
+= τ̂ = 0.15 − 0.10 = 0.05; the standard error is √(0.09/1000 + 0.1275/1000) ≈ 0.015.
+
+E: What is the fundamental problem of causal inference?
++ for a given customer we can never observe at the same time what happens with and without the campaign
+- there are too many customers
+- the cost of the campaign is unknown
+- churn cannot be measured
+= The randomised experiment resolves it through the identical distribution of the groups.
+
+E: How is an uplift model evaluated if the individual effect cannot be observed?
++ customers are ranked by estimated uplift, and for the top of the list the difference between the outcomes of the treated and the control group is computed (Qini curve)
+- prediction by prediction with the confusion matrix
+- with the training error
+- with the AUC for churn
+= The two-model approach (T-learner) is the simplest uplift model.
+
+@ sec-customer-analytics-ethics
+T: Which legal and ethical requirements apply to customer analytics?
++ classifying customers by score is profiling, about which they have to be informed
++ human intervention can be requested against decisions based solely on automated processing with significant effects
++ features correlated with protected attributes may lead to indirect discrimination
+- the GDPR does not apply to customer analytics
+= The impact of decisions has to be monitored by group.

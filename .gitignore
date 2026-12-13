@@ -1,0 +1,17 @@
+/.quarto/
+/_book/
+*_files/
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+figures/build/_tmp/
+.DS_Store
+
+**/*.quarto_ipynb
+.progress.md
+/site_libs/
+
+# teaching materials: the slides live on the teaching-materials branch
+teaching/slides/
+teaching/.cache/

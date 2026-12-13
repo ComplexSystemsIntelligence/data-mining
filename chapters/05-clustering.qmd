@@ -1,0 +1,806 @@
+# Clustering {#sec-clustering}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 14)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Clustering is the grouping of similar objects without class labels known in advance.
+This unsupervised learning task lies behind many practical problems, from customer
+segmentation to the identification of operating states of a plant. The chapter starts
+from the measurement of similarity and then presents the main families of methods:
+hierarchical, partitioning ($k$-means, $k$-medoids), fuzzy ($c$-means), model-based
+(Gaussian mixtures, the EM algorithm), density-based (DBSCAN) and neural network
+(self-organising map) methods. Finally, we discuss how the quality of a clustering can
+be judged and how the number of clusters can be chosen.
+
+**By the end of the chapter, the reader** will be able to choose a distance measure
+suited to the task and the data type; write down and implement the objective function
+and the steps of the main clustering algorithms; choose the number of clusters using
+internal validity indices; and interpret the result of a segmentation in business terms.
+:::
+
+## What is a cluster? {#sec-cluster-concept}
+
+Intuitively, a cluster is a set of objects that are more similar to one another than to
+objects belonging to other clusters. This definition is deliberately vague: the meaning
+of "similarity" and of "cluster" depends on the task. @fig-cluster-shapes shows four typical
+situations. Compact, spherical clusters are found by almost every method; elongated
+clusters call for methods that also take the shape of the clusters into account (for
+example, by using the Mahalanobis distance or a covariance matrix); non-convex,
+intertwined shapes are recognised by density-based methods or by single-linkage
+hierarchical clustering; and clusters of different density, together with noise, pose a
+challenge of their own.
+
+![Typical cluster shapes: (a) compact, (b) elongated, (c) non-convex, (d) clusters of different density with noise (red points). No single method works well in all four situations.](../figures/build/05-shapes.svg){#fig-cluster-shapes width=100%}
+
+The result of clustering can also take several forms. In **hard** (crisp) clustering,
+every object belongs to exactly one cluster; in **fuzzy** clustering, every object
+belongs to every cluster with a membership value between 0 and 1; **probabilistic**
+clustering yields cluster membership probabilities; and **hierarchical** clustering
+produces a tree of nested clusters.
+
+## Similarity and distance {#sec-distances}
+
+### Continuous variables
+
+Dissimilarity between objects is most often measured by a **distance function**
+$d(\mathbf{x}_i,\mathbf{x}_j)$, which is non-negative, symmetric, zero only for identical
+points, and satisfies the triangle inequality. The best known is the family of
+**Minkowski distances**:
+
+$$
+d_p(\mathbf{x}_i,\mathbf{x}_j) = \left(\sum_{l=1}^{n}\lvert x_{il}-x_{jl}\rvert^{p}\right)^{1/p},
+$$ {#eq-minkowski}
+
+whose special cases are the Euclidean distance for $p=2$, the city-block (Manhattan)
+distance for $p=1$ and the Chebyshev distance, $\max_l\lvert x_{il}-x_{jl}\rvert$, for
+$p\to\infty$. Minkowski distances are sensitive to the scale of the variables, so the
+variables usually have to be standardised before they are used (see @sec-transformations).
+
+The **Mahalanobis distance** [@mahalanobis1936] also takes into account the standard
+deviations of the variables and their correlations with one another:
+
+$$
+d_M(\mathbf{x}_i,\mathbf{x}_j) = \sqrt{(\mathbf{x}_i-\mathbf{x}_j)^\top\mathbf{C}^{-1}(\mathbf{x}_i-\mathbf{x}_j)},
+$$ {#eq-mahalanobis}
+
+where $\mathbf{C}$ is the covariance matrix. If $\mathbf{C}$ is the identity matrix, we
+obtain the Euclidean distance; if it is diagonal, the standardised Euclidean distance.
+The Mahalanobis distance turns elongated, correlated clusters into "spheres", and it also
+underlies the anomaly detection methods of @sec-anomaly.
+
+For texts, shopping baskets and other objects described by many variables that are
+mostly zero, the usual choice is the **cosine similarity**, the cosine of the angle
+between the two vectors, $\cos\theta = \mathbf{x}_i^\top\mathbf{x}_j /
+(\lVert\mathbf{x}_i\rVert\lVert\mathbf{x}_j\rVert)$; it does not depend on the length of
+the vectors and compares only their "direction".
+
+### Categorical and mixed variables
+
+For binary variables (for example, whether a customer bought a given product), the
+comparison of two objects can be described by a $2\times 2$ frequency table: $a$ is the
+number of variables equal to 1 in both objects, $d$ the number equal to 0 in both, and
+$b$ and $c$ the numbers of mismatches. The **simple matching coefficient**
+$(a+d)/(a+b+c+d)$ also counts shared zeros as matches. For shopping baskets this is
+misleading – two customers do not become similar because neither of them bought an
+Advent wreath – so the appropriate measure here is the **Jaccard coefficient**,
+$a/(a+b+c)$, which ignores joint absences.
+
+For variables of mixed types, **Gower's similarity** [@gower1971] computes a similarity
+in $[0,1]$ for each variable – $1 - \lvert x_{il}-x_{jl}\rvert / R_l$ for a numerical
+variable, where $R_l$ is the range of the variable, and 1 for a match and 0 for a
+mismatch for a categorical one – and averages these (with weights).
+
+### Distance between clusters
+
+Hierarchical methods also require a definition of the distance between two *clusters*
+(@fig-linkage). **Single linkage** uses the closest pair of points, **complete
+linkage** the most distant pair, **average linkage** the average distance over all pairs
+of points, and the **centroid** method the distance between the cluster centres.
+**Ward's method** [@ward1963] merges the two clusters whose merger increases the
+within-cluster sum of squared deviations the least.
+
+![Distances between clusters. Single linkage tends to form long, chain-like clusters, complete linkage favours compact clusters, and average linkage is a compromise between the two.](../figures/build/05-linkage.svg){#fig-linkage width=100%}
+
+## Hierarchical methods {#sec-hierarchical}
+
+### The agglomerative procedure
+
+**Agglomerative** hierarchical clustering starts with every object as a separate cluster
+and then, step by step, merges the two closest clusters until a single cluster remains.
+The order of the mergers and the distances at which they occur are shown by the
+**dendrogram** (tree diagram); "cutting" the dendrogram at a given height yields the
+desired number of clusters.
+
+After a merger, the distance of the new cluster from the others need not be recomputed
+from the original points: each of the linkage rules above can be written in the form of
+the **Lance–Williams formula** [@lance1967]. If clusters $i$ and $j$ are merged, the
+distance of the new cluster from a third cluster $k$ is
+
+$$
+d_{(ij)k} = \alpha_i\,d_{ik} + \alpha_j\,d_{jk} + \beta\,d_{ij} + \gamma\,\lvert d_{ik}-d_{jk}\rvert .
+$$ {#eq-lance-williams}
+
+| Method | $\alpha_i$ | $\beta$ | $\gamma$ |
+|:--|:--|:--|:--|
+| single linkage | $1/2$ | 0 | $-1/2$ |
+| complete linkage | $1/2$ | 0 | $+1/2$ |
+| average linkage | $n_i/(n_i+n_j)$ | 0 | 0 |
+| Ward (for squared Euclidean distances) | $(n_i+n_k)/(n_i+n_j+n_k)$ | $-n_k/(n_i+n_j+n_k)$ | 0 |
+
+: Coefficients of the Lance–Williams formula for some linkage rules ($n_i$ is the size of cluster $i$; $\alpha_j$ is obtained from the formula for $\alpha_i$ by swapping $i$ and $j$). {#tbl-lance-williams}
+
+For single linkage, for example,
+$d_{(ij)k} = \tfrac12 d_{ik} + \tfrac12 d_{jk} - \tfrac12\lvert d_{ik}-d_{jk}\rvert = \min(d_{ik}, d_{jk})$,
+as expected from the definition of single linkage.
+
+**Divisive** hierarchical methods proceed the other way round: they start from a single
+cluster and, step by step, split the most heterogeneous cluster in two [@kaufman1990].
+They are computationally more demanding and are therefore used less often.
+
+::: {.callout-important title="Algorithm summary: agglomerative hierarchical clustering"}
+1. Compute the matrix of pairwise distances between the objects; initially every object is a separate cluster.
+2. Find the two closest clusters and merge them; record the merging distance.
+3. Update the distances of the new cluster from the others using the Lance–Williams formula (@eq-lance-williams).
+4. Repeat steps 2–3 until one cluster remains; display the result as a dendrogram and cut it at the desired height.
+:::
+
+### A worked example
+
+Let us take the seven points in the plane from the companion package and follow the
+single-linkage procedure step by step. First we compute the distance matrix:
+
+```{python}
+from scipy.spatial.distance import pdist, squareform
+from scipy.cluster.hierarchy import linkage, dendrogram
+P = dm.points_mini()
+Dm = pd.DataFrame(squareform(pdist(P)), index=P.index, columns=P.index)
+Dm.round(2)
+```
+
+The smallest distance is between points $E$ and $G$ (0.50), so these are merged first.
+With single linkage, the distance of the cluster $\{E,G\}$ from a third point is the
+minimum of the two distances; so in the next step point $C$ joins (at a distance of 0.71
+from $G$), followed by point $F$ (at a distance of 1.00 from $E$). Next, points $A$ and
+$B$ merge (1.12), point $D$ joins the four-element cluster through $F$ (2.06), and
+finally the two remaining clusters merge at the distance of the pair $B$–$C$ (2.50). The
+complete order of the mergers is given by the `linkage` function: each row is a merger,
+the first two columns are the indices of the merged clusters (indices from 7 upwards
+denote clusters created earlier), the third is the merging distance and the fourth the
+size of the new cluster.
+
+```{python}
+Z_single = linkage(P, method="single")
+pd.DataFrame(Z_single, columns=["cluster_1", "cluster_2", "distance", "size"]).round(2)
+```
+
+```{python}
+#| label: fig-dendrogram
+#| fig-cap: "Dendrogram of the seven points with single linkage (left) and complete linkage (right). The dashed line marks a cut that yields two clusters."
+#| fig-width: 7
+#| fig-height: 2.8
+fig, ax = plt.subplots(1, 2)
+for a, m in zip(ax, ["single", "complete"]):
+    Z = linkage(P, method=m)
+    dendrogram(Z, labels=list(P.index), ax=a, color_threshold=0, above_threshold_color=dm.PE_BLUE)
+    a.axhline(Z[-1, 2] * 0.8 if m == "single" else Z[-2, 2] * 1.05, color=dm.PALETTE[1], ls="--", lw=1)
+    a.set_title("single linkage" if m == "single" else "complete linkage")
+ax[0].set_ylabel("merging distance")
+fig.tight_layout()
+```
+
+The two dendrograms show the same natural clusters ($\{A,B\}$ and the remaining points),
+but the merging distances and the position of point $D$ differ: complete linkage absorbs
+the distant point $D$ only at a large distance, which can help in recognising outliers.
+
+## Partitioning methods {#sec-partitioning}
+
+### The $k$-means algorithm
+
+The **$k$-means** method divides the data into a predefined number $c$ of clusters so
+that the within-cluster sum of squared deviations is minimal:
+
+$$
+J = \sum_{i=1}^{c}\sum_{\mathbf{x}_k\in G_i}\lVert\mathbf{x}_k - \mathbf{v}_i\rVert^2,
+$$ {#eq-kmeans-objective}
+
+where $G_i$ is the $i$th cluster and $\mathbf{v}_i$ its centre (centroid). Finding the
+global optimum of this problem is hard (NP-hard), so a simple iterative procedure, Lloyd's
+algorithm, is used [@lloyd1982; @macqueen1967], which alternates two steps
+(@fig-kmeans-iterations):
+
+1. **Assignment**: assign every object to the nearest centre.
+2. **Update**: set every centre to the mean of the objects assigned to it,
+   $\mathbf{v}_i = \frac{1}{\lvert G_i\rvert}\sum_{\mathbf{x}_k\in G_i}\mathbf{x}_k$.
+
+Both steps decrease $J$ (more precisely, they do not increase it): the assignment is
+optimal for fixed centres, and the update is optimal for a fixed assignment (the sum of
+squared deviations is minimised by the mean). Since the number of possible assignments is
+finite, the algorithm stops after a finite number of steps – but only at a **local**
+minimum, which depends on the initial centres. It is therefore advisable to run the
+algorithm from several starting points and to choose the starting points with the
+**$k$-means++** procedure, which, after the first centre, draws each further centre with
+probability proportional to the squared distance from the centres already chosen
+[@arthur2007].
+
+![The $k$-means algorithm started from deliberately poor initial centres (×). (a) The first assignment, (b) the state after the first update, (c) convergence; the lines show the paths of the centres. The objective $J$ decreases at every step.](../figures/build/05-kmeans.svg){#fig-kmeans-iterations width=100%}
+
+$k$-means is fast ($O(Nc\,n)$ per step), simple and scales well to large data sets. Its
+limitations stem from its objective function: it assumes spherical clusters of similar
+size, it is sensitive to outliers (because of the mean), and the number of clusters has to
+be specified in advance.
+
+```{python}
+def kmeans_own(X, c, max_iter=100, seed=0):
+    """NumPy implementation of Lloyd's algorithm (with k-means++ initialisation)."""
+    rng = np.random.default_rng(seed)
+    V = [X[rng.integers(len(X))]]
+    for _ in range(1, c):                              # k-means++ initial centres
+        d2 = np.min(((X[:, None, :] - np.array(V)[None]) ** 2).sum(-1), axis=1)
+        V.append(X[rng.choice(len(X), p=d2 / d2.sum())])
+    V = np.array(V)
+    for it in range(max_iter):
+        D2 = ((X[:, None, :] - V[None]) ** 2).sum(-1)  # N x c squared distances
+        lab = D2.argmin(1)                             # assignment
+        V_new = np.array([X[lab == i].mean(0) for i in range(c)])  # update
+        if np.allclose(V_new, V):
+            break
+        V = V_new
+    J = D2[np.arange(len(X)), lab].sum()
+    return lab, V, J, it + 1
+
+lab, V, J, it = kmeans_own(P.to_numpy(), c=2)
+print("labels:", dict(zip(P.index, lab.tolist())), f"  J = {J:.2f}, iterations: {it}")
+```
+
+### The $k$-medoids algorithm
+
+The **$k$-medoids** method [@kaufman1990] restricts the centres to actual objects of the
+cluster, the **medoids** – the object whose total distance from the other members of the
+cluster is minimal. This has two advantages: the method works with any distance or
+dissimilarity matrix (no mean has to be computed, so it can also be applied to
+categorical or mixed data), and it is less sensitive to outliers. The classical PAM
+(Partitioning Around Medoids) algorithm improves the medoids by swaps as long as the total
+distance decreases; the price is a higher computational cost.
+
+## Fuzzy clustering {#sec-fcm}
+
+In reality, the boundary between clusters is often not sharp: the behaviour of a
+customer may lie halfway between that of an occasional and a loyal customer, and an
+operating state may be a transition between two modes of operation. **Fuzzy clustering**
+expresses this with membership values (@fig-fcm-membership).
+
+### The fuzzy partition and the $c$-means objective function
+
+Let $\mathbf{U} = [\mu_{ik}] \in [0,1]^{c\times N}$ be the **fuzzy partition matrix**,
+where $\mu_{ik}$ is the membership value of the $k$th object in the $i$th cluster. The
+conditions of a fuzzy partition are that every membership value lies in the interval
+$[0,1]$, the membership values of every object sum to 1 ($\sum_{i=1}^{c}\mu_{ik} = 1$),
+and no cluster is empty or contains all objects with full membership
+($0 < \sum_{k=1}^{N}\mu_{ik} < N$). The **fuzzy $c$-means** (FCM) algorithm is based on
+the idea of @dunn1973, and its general form was developed by @bezdek1981. Its objective
+function is a version of the $k$-means objective (@eq-kmeans-objective) weighted by the
+membership values:
+
+$$
+J_m(\mathbf{U},\mathbf{V}) = \sum_{i=1}^{c}\sum_{k=1}^{N}\mu_{ik}^{m}\,D_{ik}^2,
+\qquad D_{ik}^2 = (\mathbf{x}_k-\mathbf{v}_i)^\top\mathbf{A}(\mathbf{x}_k-\mathbf{v}_i),
+$$ {#eq-fcm-objective}
+
+where $m>1$ is the **fuzzy exponent** and $\mathbf{A}$ is a symmetric, positive definite
+matrix that defines the distance ($\mathbf{A} = \mathbf{I}$ gives the Euclidean distance).
+The larger $m$, the "blurrier" the clusters; as $m\to 1$, we recover the hard partition of
+$k$-means. In practice $m=2$ is used most often.
+
+### Conditions for the optimum
+
+The objective function is minimised subject to the constraints $\sum_i\mu_{ik}=1$. For
+fixed $\mathbf{V}$, a separate Lagrangian is written for every object $k$:
+
+$$
+\mathcal{L}_k = \sum_{i=1}^{c}\mu_{ik}^{m}D_{ik}^2 - \lambda_k\Bigl(\sum_{i=1}^{c}\mu_{ik}-1\Bigr),
+\qquad
+\frac{\partial\mathcal{L}_k}{\partial\mu_{ik}} = m\,\mu_{ik}^{m-1}D_{ik}^2 - \lambda_k = 0 .
+$$
+
+Hence $\mu_{ik} = \left(\lambda_k/(m D_{ik}^2)\right)^{1/(m-1)}$; expressing $\lambda_k$
+from the sum constraint gives the update rule for the membership values. For the centres,
+the condition $\partial J_m/\partial\mathbf{v}_i = \mathbf{0}$ yields the weighted mean:
+
+$$
+\mu_{ik} = \frac{1}{\sum_{j=1}^{c}\left(D_{ik}/D_{jk}\right)^{2/(m-1)}},
+\qquad
+\mathbf{v}_i = \frac{\sum_{k=1}^{N}\mu_{ik}^{m}\,\mathbf{x}_k}{\sum_{k=1}^{N}\mu_{ik}^{m}} .
+$$ {#eq-fcm-update}
+
+![Fuzzy membership functions in one dimension for two cluster centres (×, $v_1=1$, $v_2=5$). With $m=2$ the membership changes gradually; with a smaller fuzzy exponent ($m=1.3$) it becomes sharper, and in the limit $m\to 1$ we obtain the hard assignment of $k$-means.](../figures/build/05-fcm.svg){#fig-fcm-membership width=100%}
+
+::: {.callout-important title="Algorithm summary: fuzzy $c$-means"}
+1. Choose the number of clusters ($c$), the fuzzy exponent ($m$, typically 2), the
+   distance norm ($\mathbf{A}$) and the stopping threshold ($\varepsilon$); initialise
+   $\mathbf{U}$ randomly so that it satisfies the partition conditions.
+2. Compute the centres (right-hand side of @eq-fcm-update).
+3. Compute the distances ($D_{ik}$) and the new membership values (left-hand side of @eq-fcm-update).
+4. Repeat steps 2–3 until $\max_{ik}\lvert\mu_{ik}^{(t)}-\mu_{ik}^{(t-1)}\rvert < \varepsilon$.
+:::
+
+With the Euclidean norm, FCM, like $k$-means, looks for spherical clusters. The
+**Gustafson–Kessel algorithm** [@gustafson1979] assigns to every cluster its own adaptive
+norm (a matrix $\mathbf{A}_i$ derived from a fuzzy covariance matrix), so it also
+recognises elongated, hyperplane-like clusters; this is particularly useful for
+identifying locally linear models of process data. Further variants of fuzzy clustering
+and their applications in system identification are discussed in detail by @abonyi2007.
+
+```{python}
+def fcm(X, c, m=2.0, max_iter=200, eps=1e-6, seed=0):
+    """Fuzzy c-means (Euclidean norm). Returns: U (c x N), V (c x n), J."""
+    rng = np.random.default_rng(seed)
+    U = rng.random((c, len(X)))
+    U /= U.sum(0)
+    for _ in range(max_iter):
+        W = U ** m
+        V = W @ X / W.sum(1, keepdims=True)                     # centres
+        D = np.sqrt(((X[None, :, :] - V[:, None, :]) ** 2).sum(-1)) + 1e-12
+        U_new = 1.0 / ((D[:, None, :] / D[None, :, :]) ** (2 / (m - 1))).sum(1)
+        if np.max(np.abs(U_new - U)) < eps:
+            U = U_new
+            break
+        U = U_new
+    J = ((U ** m) * D ** 2).sum()
+    return U, V, J
+
+U, V, J = fcm(P.to_numpy(), c=2)
+pd.DataFrame(U.T, index=P.index, columns=["μ₁", "μ₂"]).round(3)
+```
+
+The membership values are informative even in the worked example: points $A$ and $B$
+clearly belong to one cluster and $E$, $F$ and $G$ clearly to the other, whereas the
+membership of point $C$, which lies between the two clusters, is the least decisive, and
+the membership of the distant point $D$ also falls short of that of the core points of
+its cluster. Fuzzy clustering thus also flags uncertain assignments.
+
+The quality of fuzzy partitions can be measured by the **partition coefficient**,
+$\mathrm{PC} = \frac1N\sum_{i}\sum_{k}\mu_{ik}^2$ (its value lies between $1/c$ and 1, a
+larger value indicating a crisper partition), and by the **Xie–Beni index** [@xie1991],
+which measures the compactness and the separation of the clusters together.
+
+## Model-based clustering: Gaussian mixture models {#sec-gmm}
+
+**Model-based** clustering assumes that the data come from a mixture of probability
+distributions and that every cluster corresponds to a mixture component. The most common
+choice is the **Gaussian mixture model** (GMM):
+
+$$
+p(\mathbf{x}) = \sum_{i=1}^{c}\pi_i\,\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i),
+\qquad \pi_i\ge 0,\;\; \sum_{i=1}^{c}\pi_i = 1,
+$$ {#eq-gmm}
+
+where $\pi_i$ are the weights of the components, $\boldsymbol{\mu}_i$ their means and
+$\boldsymbol{\Sigma}_i$ their covariance matrices (the multivariate normal distribution
+is described in @sec-app-probability). The parameters are estimated by maximum likelihood;
+since cluster membership is unknown, this is done by the **EM algorithm**
+(Expectation–Maximisation) [@dempster1977], which alternates two steps:
+
+- **E-step**: using the current parameters, compute the probability that each object
+  comes from each component (these are the *responsibilities*):
+  $$
+  \gamma_{ik} = \frac{\pi_i\,\mathcal{N}(\mathbf{x}_k\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)}
+  {\sum_{j=1}^{c}\pi_j\,\mathcal{N}(\mathbf{x}_k\mid\boldsymbol{\mu}_j,\boldsymbol{\Sigma}_j)} .
+  $$ {#eq-em-e}
+- **M-step**: re-estimate the parameters, weighted by the responsibilities:
+  $$
+  N_i = \sum_{k}\gamma_{ik},\quad
+  \pi_i = \frac{N_i}{N},\quad
+  \boldsymbol{\mu}_i = \frac{1}{N_i}\sum_{k}\gamma_{ik}\mathbf{x}_k,\quad
+  \boldsymbol{\Sigma}_i = \frac{1}{N_i}\sum_{k}\gamma_{ik}(\mathbf{x}_k-\boldsymbol{\mu}_i)(\mathbf{x}_k-\boldsymbol{\mu}_i)^\top .
+  $$ {#eq-em-m}
+
+The EM algorithm increases (does not decrease) the log-likelihood in every iteration and
+converges to a local maximum. It is closely related to $k$-means and FCM: the
+responsibilities are "soft" membership values, and the centres are weighted means. If
+every covariance matrix is fixed at $\sigma^2\mathbf{I}$ and $\sigma\to 0$, we recover
+$k$-means.
+
+::: {.callout-note title="Correction to the first edition"}
+The first edition characterised the EM algorithm by the properties of its implementation
+in the WEKA software package (the assumption of independent attributes, automatic
+determination of the number of clusters). These are settings of a particular
+implementation, not of the EM algorithm: the general GMM allows arbitrary covariance
+matrices, and the number of clusters has to be chosen with a model selection criterion.
+:::
+
+An advantage of the model-based approach is that the number of clusters can be chosen on
+sound statistical grounds. The **Bayesian information criterion**,
+$\mathrm{BIC} = -2\ln\hat{L} + p\ln N$ (where $\hat L$ is the maximum likelihood and $p$
+the number of estimated parameters), penalises a better fit by the number of parameters;
+the model with the smallest BIC is chosen.
+
+## Density-based clustering: DBSCAN {#sec-dbscan}
+
+**DBSCAN** (Density-Based Spatial Clustering of Applications with Noise) [@ester1996]
+interprets clusters as connected parts of dense regions separated by sparse regions. Its
+two parameters are the radius of the neighbourhood ($\varepsilon$) and the minimum number
+of points required for a neighbourhood to count as "dense" (minPts). It classifies the
+points into three types (@fig-dbscan):
+
+- **core point**: there are at least minPts points (including itself) in its neighbourhood of radius $\varepsilon$;
+- **border point**: not a core point, but lies in the neighbourhood of a core point;
+- **noise point**: neither.
+
+Two core points end up in the same cluster if they can be reached from each other by a
+chain of neighbourhoods; border points join the cluster of a neighbouring core point, and
+noise points belong to no cluster. DBSCAN recognises clusters of arbitrary shape, the
+number of clusters need not be specified in advance, and noise is handled separately. Its
+weakness is that for clusters of different density there is no $\varepsilon$ that suits
+all of them; this problem is solved by the hierarchical variant, **HDBSCAN**
+[@campello2013], which examines the cluster structure at different density levels.
+
+![Point types of DBSCAN with minPts = 4: the neighbourhoods of core points (filled blue) contain enough points, border points (open blue) lie in the neighbourhood of a core point, and noise points (red) belong to no cluster.](../figures/build/05-dbscan.svg){#fig-dbscan width=85%}
+
+## Self-organising maps {#sec-som}
+
+The **self-organising map** (SOM) [@kohonen1982; @kohonen2001] is a neural network that
+maps high-dimensional data onto a two-dimensional (square or hexagonal) grid of neurons so
+that similar objects are mapped to neighbouring neurons (@fig-som). Every neuron $j$ has a
+**prototype vector** $\mathbf{w}_j\in\mathbb{R}^n$. During training, the objects are
+taken in random order; for each one we find the **best matching unit** (BMU),
+$c = \arg\min_j\lVert\mathbf{x}_k-\mathbf{w}_j\rVert$, and then move the BMU and its grid
+neighbours towards the object:
+
+$$
+\mathbf{w}_j \leftarrow \mathbf{w}_j + \alpha(t)\,h_{cj}(t)\,\bigl(\mathbf{x}_k - \mathbf{w}_j\bigr),
+\qquad
+h_{cj}(t) = \exp\!\left(-\frac{\lVert\mathbf{r}_c-\mathbf{r}_j\rVert^2}{2\sigma^2(t)}\right),
+$$ {#eq-som}
+
+where $\mathbf{r}_j$ is the position of neuron $j$ on the grid, $\alpha(t)$ the learning
+rate and $\sigma(t)$ the neighbourhood radius; both decrease during training. At the end
+of training, the grid is an "imprint" of the input space: the prototypes of neighbouring
+neurons are similar. Cluster boundaries are made visible by the **U-matrix**, which shows,
+for every neuron, the average distance from the neighbouring prototypes: large values
+(ridges) indicate the boundaries between clusters.
+
+![Training a self-organising map. The neuron closest to the current input vector (BMU) and its grid neighbours move towards the input; the size of the update decreases with distance from the BMU.](../figures/build/05-som.svg){#fig-som width=90%}
+
+## Evaluating a clustering {#sec-cluster-validation}
+
+Since there is no "correct answer", evaluating a clustering is a particular challenge. We
+distinguish three approaches.
+
+**Internal indices** use only the data and the clustering. The **silhouette
+coefficient** [@rousseeuw1987] compares, for every object, the average distance within
+its own cluster ($a_k$) with the average distance from the points of the nearest other
+cluster ($b_k$):
+
+$$
+s_k = \frac{b_k - a_k}{\max(a_k, b_k)} \in [-1, 1],
+\qquad
+\bar{s} = \frac1N\sum_{k=1}^{N}s_k .
+$$ {#eq-silhouette}
+
+A value close to 1 indicates a well-placed object, a value around 0 an object on the
+boundary of two clusters, and a negative value an object that is probably in the wrong
+cluster. The **Davies–Bouldin index** [@davies1979] measures the average "similarity" of
+pairs of clusters (smaller is better); the **Caliński–Harabasz index** [@calinski1974]
+measures the ratio of between-cluster to within-cluster dispersion (larger is better).
+
+**External indices** compare the clustering with a known classification – rarely
+available in practice, but useful for comparing methods and on our simulated data. The
+**adjusted Rand index** (ARI) [@hubert1985] measures the proportion of pairs of objects
+that the two partitions treat in the same way (both put them in the same cluster or both
+in different clusters), corrected for the expected value of chance agreement: its value
+is around 0 for a random partition and 1 for perfect agreement.
+
+**Stability** examines how much the clustering changes when the data are slightly altered
+(resampling, added noise) – a genuine structure is stable, a random artefact is not.
+
+::: {.callout-warning title="The number of clusters is not a “given”"}
+Internal indices help in choosing the number of clusters, but they often give no clear
+answer, and different indices may suggest different numbers. The final decision also
+depends on the purpose: for a marketing campaign, 4–6 clearly distinguishable segments
+may be ideal even if the indices suggest 3 or 8.
+:::
+
+## Practice: customer segmentation and operating states {#sec-clustering-practice}
+
+### Segmenting the PannonShop customers
+
+We start from the customer-level table produced in @sec-data-preparation. The skewed variables
+are log-transformed and then standardised – distance-based methods require this.
+
+```{python}
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score, adjusted_rand_score
+
+shop = dm.load_shop()
+customers = dm.customer_table()
+feats = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_basket_size", "avg_quantity",
+         "promo_share", "share_coffee", "share_appliance", "share_kitchen", "share_decor", "share_gift", "share_stationery"]
+Xv = customers[feats].copy()
+for c in ["F_invoices", "M_value", "avg_basket_value", "avg_quantity"]:
+    Xv[c] = np.log1p(Xv[c])
+Zv = StandardScaler().fit_transform(Xv)
+true_seg = (shop.truth["segment"].reindex(customers.index)    # for evaluation only!
+            .fillna("other").to_numpy())                      # (a few new, one-off customers)
+```
+
+First we choose the number of clusters on the basis of the internal indices:
+
+```{python}
+#| label: fig-choosing-k
+#| fig-cap: "Choosing the number of clusters for the PannonShop customers: the $k$-means objective (elbow plot), the silhouette coefficient and the Davies–Bouldin index as functions of the number of clusters."
+#| fig-width: 7
+#| fig-height: 2.5
+ks = range(2, 10)
+results = []
+for k in ks:
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(Zv)
+    results.append({"k": k, "J": km.inertia_, "silhouette": silhouette_score(Zv, km.labels_),
+                    "DB": davies_bouldin_score(Zv, km.labels_), "ARI": adjusted_rand_score(true_seg, km.labels_)})
+results = pd.DataFrame(results).set_index("k")
+fig, ax = plt.subplots(1, 3)
+for a, col, c in zip(ax, ["J", "silhouette", "DB"], dm.PALETTE):
+    a.plot(results.index, results[col], marker="o", color=c); a.set_title(col); a.set_xlabel("number of clusters")
+fig.tight_layout()
+```
+
+```{python}
+results.round(3)
+```
+
+```{python}
+#| echo: false
+k_best = int(results.silhouette.idxmax())
+```
+
+The curves show a picture typical in practice: the elbow plot has no sharp break, the
+silhouette coefficient increases slowly over the range examined (the largest value occurs
+at `{python} k_best` clusters, but the differences are small), and the Davies–Bouldin
+index decreases slowly. The internal indices therefore do not single out a clear number
+of clusters. The ARI column (which we would not know in practice) shows that agreement
+with the hidden segments is highest for 4–6 clusters. We continue with 5 clusters, which
+is also manageable from the point of view of interpretability and marketing use, and
+compare the methods:
+
+```{python}
+c = 5
+models = {
+    "k-means": KMeans(n_clusters=c, n_init=20, random_state=0).fit_predict(Zv),
+    "hierarchical (Ward)": AgglomerativeClustering(n_clusters=c, linkage="ward").fit_predict(Zv),
+    "hierarchical (average)": AgglomerativeClustering(n_clusters=c, linkage="average").fit_predict(Zv),
+    "Gaussian mixture": GaussianMixture(n_components=c, covariance_type="full", n_init=3, random_state=0).fit(Zv).predict(Zv),
+    "fuzzy c-means (m=1.3)": fcm(Zv, c=c, m=1.3, seed=1)[0].argmax(0),
+}
+pd.DataFrame({name: {"silhouette": silhouette_score(Zv, l), "Davies–Bouldin": davies_bouldin_score(Zv, l),
+                     "ARI (hidden segments)": adjusted_rand_score(true_seg, l),
+                     "smallest cluster": np.bincount(l).min()} for name, l in models.items()}).T.round(3)
+```
+
+::: {.case-business}
+$k$-means, Ward's method and the Gaussian mixture give partitions of similar quality,
+whereas average-linkage hierarchical clustering splits off one or two very small clusters
+(the outlying customers) and leaves the bulk of the customers together – a known property
+of this linkage rule. The value of a segmentation, however, lies not in the indices but
+in its interpretability. Let us look at the profiles of the $k$-means clusters.
+:::
+
+```{python}
+lab = models["k-means"]
+profile = customers.assign(cluster=lab).groupby("cluster").agg(
+    customers=("R_days", "size"), R_median=("R_days", "median"), F_median=("F_invoices", "median"),
+    M_median_kHUF=("M_value", lambda s: s.median() / 1e3), basket_median_kHUF=("avg_basket_value", lambda s: s.median() / 1e3),
+    quantity=("avg_quantity", "median"), promo=("promo_share", "mean"), appliance=("share_appliance", "mean"))
+profile.round(2)
+```
+
+```{python}
+pd.crosstab(pd.Series(lab, name="k-means cluster"), pd.Series(true_seg, name="hidden segment"))
+```
+
+The profiles are easy to interpret: a reseller group of few customers who buy in very
+large quantities stands apart; there is a regular group of frequent buyers with medium
+basket values; a group concentrating on promotional periods; a group that bought long
+ago and rarely returns; and an occasional, low-value group. According to the
+cross-tabulation, most hidden segments are concentrated in one cluster each, but loyal
+customers and those who later churn are partly mixed – as the projections in
+@sec-exploratory-analysis also showed. Naming the segments and assigning marketing actions to them is
+the subject of @sec-customer-analytics.
+
+Fuzzy clustering is particularly useful here: for some of the customers, none of the
+membership values is dominant; these are the "borderline" customers for whom a hard
+assignment would be misleading.
+
+```{python}
+U, V, J = fcm(Zv, c=5, m=1.3, seed=1)
+max_membership = U.max(0)
+print(f"partition coefficient: {(U ** 2).sum() / U.shape[1]:.3f}")
+print(f"customers whose largest membership value is below 0.5: {(max_membership < 0.5).mean():.1%}")
+```
+
+::: {.callout-warning title="The fuzzy exponent on high-dimensional data"}
+With the usual fuzzy exponent $m=2$, FCM gives almost uniform membership values on these
+13-dimensional data, and some of the centres merge (one of the clusters remains empty
+according to the largest membership). The reason is that in many dimensions the distances
+of the points from the centres become very similar to one another, so the membership
+values given by the rule (@eq-fcm-update) even out [@winkler2011]. The practical remedies
+are a smaller fuzzy exponent (here $m=1.3$), reducing the number of dimensions (for
+example, to principal components), or checking the partition coefficient: if its value
+is close to $1/c$, the partition is too blurred to be useful.
+:::
+
+### Operating states of the Pannon Plant
+
+In the engineering case, we want to know what characteristic operating states the plant
+has. We start from the principal component scores of @sec-exploratory-analysis and fit a Gaussian
+mixture model, choosing the number of components by BIC.
+
+```{python}
+#| label: fig-gmm-bic
+#| fig-cap: "BIC of the Gaussian mixture model as a function of the number of components, on the first three principal components of the hourly Pannon Plant data."
+#| fig-width: 5
+#| fig-height: 2.6
+from sklearn.decomposition import PCA
+plant = dm.load_plant()
+cols = ["T_ambient", "F_feed", "c_feed", "T_feed", "T_reactor", "F_coolant",
+        "T_coolant", "P_reactor", "P_mixer", "E_power"]
+Hh = plant.hourly[plant.hourly.F_feed > 1].dropna(subset=cols).reset_index(drop=True)
+Zh = StandardScaler().fit_transform(Hh[cols])
+Th = PCA(n_components=3).fit_transform(Zh)
+bic = {k: GaussianMixture(n_components=k, covariance_type="full", random_state=0).fit(Th).bic(Th) for k in range(1, 9)}
+fig, ax = plt.subplots()
+ax.plot(list(bic), list(bic.values()), marker="o", color=dm.PALETTE[0])
+ax.set_xlabel("number of components"); ax.set_ylabel("BIC")
+fig.tight_layout()
+```
+
+```{python}
+k_bic = min(bic, key=bic.get)
+gmm = GaussianMixture(n_components=k_bic, covariance_type="full", random_state=0).fit(Th)
+state = gmm.predict(Th)
+print(f"number of components by BIC: {k_bic};  ARI with the product grades: {adjusted_rand_score(Hh.grade, state):.2f}")
+pd.crosstab(Hh.grade, pd.Series(state, name="operating state"))
+```
+
+```{python}
+fault_hourly = plant.truth["fault"].resample("1h").agg(lambda x: x.mode().iat[0])
+(Hh.assign(state=state, fault=Hh.time.map(fault_hourly))
+   .groupby("state").agg(hours=("time", "size"), grade=("grade", lambda x: x.mode().iat[0]),
+                         T_ambient=("T_ambient", "mean"), F_coolant=("F_coolant", "mean"),
+                         E_power=("E_power", "mean"), month_median=("time", lambda x: x.dt.month.median()),
+                         faulty_hours=("fault", lambda x: (x != "normal").mean()))
+   .round(2))
+```
+
+::: {.case-engineering}
+BIC suggests more components than there are product grades, and the profiles of the
+states show why: the operating range of every grade splits into a cold-season and a
+warm-season state, which differ in coolant flow and power consumption. A separate small
+state describes the hours with the greatest cooling demand (the coolant flow is highest
+here), and in another small state spanning several grades a considerable share of the
+hours belongs to faulty operation – so the mixture model also puts unusual operation into
+a component of its own. Identifying the operating states is an important preparatory step
+in process monitoring: state-dependent monitoring (@sec-process-analytics) can learn a separate
+"normal" range for every state – when this pays off is examined there.
+:::
+
+### A self-organising map of the customers
+
+Finally, a short SOM implementation in NumPy is a direct translation of the update rule
+(@eq-som). The $10\times 10$ grid is trained on the standardised features of the
+customers.
+
+```{python}
+def som_train(X, rows=10, cols=10, epochs=20, alpha0=0.5, sigma0=3.0, seed=0):
+    rng = np.random.default_rng(seed)
+    grid = np.array([(i, j) for i in range(rows) for j in range(cols)], float)
+    W = X[rng.choice(len(X), rows * cols)]                   # initialise from random samples
+    T = epochs * len(X)
+    t = 0
+    for ep in range(epochs):
+        for k in rng.permutation(len(X)):
+            frac = t / T
+            alpha, sigma = alpha0 * (1 - frac), sigma0 * (1 - frac) + 0.5
+            c = np.argmin(((W - X[k]) ** 2).sum(1))           # best matching unit
+            h = np.exp(-((grid - grid[c]) ** 2).sum(1) / (2 * sigma ** 2))
+            W += alpha * h[:, None] * (X[k] - W)
+            t += 1
+    return W, grid
+
+W, grid = som_train(Zv, epochs=10)
+umat = np.zeros(len(W))
+for j in range(len(W)):
+    neigh = np.where(np.abs(grid - grid[j]).sum(1) == 1)[0]
+    umat[j] = np.mean(np.linalg.norm(W[neigh] - W[j], axis=1))
+bmu = np.array([np.argmin(((W - x) ** 2).sum(1)) for x in Zv])
+```
+
+```{python}
+#| label: fig-som-umatrix
+#| fig-cap: "Self-organising map of the customers. Left: the U-matrix (light: large distance between neighbouring prototypes – a cluster boundary); right: the most frequent hidden segment of the customers mapped to each neuron."
+#| fig-width: 7
+#| fig-height: 3.2
+from matplotlib.colors import ListedColormap
+segment_names = ["loyal", "occasional", "bargain hunter", "reseller", "churning"]
+code = {s: i for i, s in enumerate(segment_names)}
+dominant = np.full(len(W), np.nan)
+for j in range(len(W)):
+    s = true_seg[bmu == j]
+    if len(s):
+        dominant[j] = code.get(pd.Series(s).mode().iat[0], np.nan)
+fig, ax = plt.subplots(1, 2)
+im = ax[0].imshow(umat.reshape(10, 10), cmap="Greys_r"); ax[0].set_title("U-matrix")
+ax[1].imshow(dominant.reshape(10, 10), cmap=ListedColormap(dm.PALETTE[:5]), vmin=-0.5, vmax=4.5)
+ax[1].set_title("most frequent hidden segment")
+for a in ax: a.set_xticks([]); a.set_yticks([]); a.grid(False)
+from matplotlib.patches import Patch
+ax[1].legend(handles=[Patch(color=dm.PALETTE[i], label=s) for i, s in enumerate(segment_names)],
+             fontsize=7, loc="center left", bbox_to_anchor=(1.02, 0.5))
+fig.tight_layout()
+```
+
+{{< app kmeans title="The k-means and fuzzy c-means algorithms step by step" height=600 >}}
+
+{{< notebook 05-clustering label="Chapter 5 – clustering" >}}
+
+## Summary {#sec-clustering-summary}
+
+- The result of clustering depends on the distance measure and on the cluster shape
+  assumed by the method; no method works well in every situation.
+- Hierarchical methods yield nested clusters (a dendrogram); the linkage rules can be
+  handled uniformly by the Lance–Williams formula.
+- $k$-means minimises the within-cluster sum of squared deviations; it is fast, but it
+  converges to a local optimum and assumes spherical clusters.
+- Fuzzy $c$-means yields membership values, and its update rules can be derived from the
+  constrained extremum of the objective function; the Gaussian mixture model yields
+  probabilistic membership, and the number of clusters can be chosen by BIC.
+- DBSCAN finds clusters of arbitrary shape and handles noise separately; the
+  self-organising map maps similar objects to neighbouring grid points.
+- Clusterings are evaluated by internal (silhouette, Davies–Bouldin, Caliński–Harabasz),
+  external (ARI) and stability indices, but the ultimate criterion is interpretability.
+
+## Review questions {.unnumbered}
+
+1. Why must the variables be standardised before clustering? When should they not be?
+2. Why is the Jaccard coefficient better than the simple matching coefficient for comparing shopping baskets?
+3. Show from the Lance–Williams formula that for complete linkage $d_{(ij)k} = \max(d_{ik}, d_{jk})$.
+4. Why can the $k$-means objective not increase in either step? Why is the global optimum nevertheless not guaranteed?
+5. What happens to the FCM membership values as $m\to 1$ and as $m\to\infty$?
+6. On what kind of data does DBSCAN work well, and why does it not work well for clusters of different density?
+7. What does the silhouette coefficient measure, and what does a negative silhouette value of an object mean?
+
+## Exercises {.unnumbered}
+
+1. **Calculation by hand.** Carry out by hand the first three steps of complete-linkage
+   hierarchical clustering of the seven points, and compare the result with that of `scipy`.
+2. **FCM derivation.** Derive the centre update formula of @eq-fcm-update from the
+   condition $\partial J_m/\partial\mathbf{v}_i = \mathbf{0}$ for the Euclidean norm.
+3. **Effect of the initial centres.** Run your own $k$-means function on the customer data
+   with 20 different random seeds ($c=5$). How many different values of $J$ do you obtain?
+   What is the lesson?
+4. **Setting the parameters of DBSCAN.** The sorted plot of the distances to the $k$th
+   nearest neighbour ($k$ = minPts) helps in choosing $\varepsilon$. Draw this plot for the
+   data of panel (c) of @fig-cluster-shapes, and run DBSCAN with the chosen parameters.
+5. **Stability.** Draw 20 bootstrap samples of the customers, run $k$-means on each with
+   $c=3, 5, 8$ clusters, and measure the pairwise agreement of the partitions with the ARI.
+   Which number of clusters gives the most stable segmentation?
+6. **Gustafson–Kessel.** Extend the `fcm` function with the cluster-wise adaptive norm
+   [@gustafson1979], and try it on the elongated clusters of panel (b) of @fig-cluster-shapes.
+
+## Further reading {.unnumbered}
+
+The classic monograph on clustering is @kaufman1990. The theory of fuzzy clustering is
+treated by @bezdek1981, and its applications in data mining and system identification by
+@abonyi2007. A detailed description of Gaussian mixture models and the EM algorithm can be
+found in the book by @bishop2006. Density-based methods are covered by @ester1996 and
+@campello2013, and self-organising maps by @kohonen2001. The clustering chapter of
+@han2022 is a good starting point for comparing internal validity indices.

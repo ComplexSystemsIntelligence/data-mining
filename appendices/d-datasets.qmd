@@ -1,0 +1,129 @@
+# Description of the datasets {#sec-app-datasets}
+
+::: {.roadmap}
+The book's two running cases – the PannonShop online store and the Pannon Plant – are based on
+simulated data. This appendix describes the structure of the datasets, the principles behind
+their generation and the “ground truth” built into them for verification, and finally
+recommends public real-world datasets on which the methods can be practised further.
+:::
+
+## Why simulated data? {#sec-app-why-simulated}
+
+For the purposes of a textbook, simulated data have three advantages. First, the **ground
+truth is known**: we know which customer belongs to which type, which order is fraudulent and
+when and what kind of fault occurred in the plant, so the result of every method can be checked
+exactly – something that is rarely possible on real data. Second, the data are **freely usable
+and reproducible**: from a random seed the generators always produce the same data, and there
+are no data protection or licensing obstacles. Third, we **deliberately built into the data**
+the phenomena – data quality errors, hidden segments, association rules, seasonality, slow
+degradation, rare faults – through which the lessons of the methods can be demonstrated. The
+price is simplification: real data are more varied, noisier and more surprising. This is why the
+chapters formulate their lessons cautiously, and why real-world datasets are also recommended at
+the end of this appendix.
+
+The generators are in the `shop.py` and `plant.py` modules of the companion package; the data are
+also available in CSV format in the `data/` folder of the book's repository (they are produced
+by `scripts/gen_data.py`).
+
+## PannonShop: online retail {#sec-app-pannonshop}
+
+PannonShop is a Hungarian online store selling coffee, tea, kitchenware, home appliances,
+decoration items, gifts and stationery. The structure of the data follows the public
+*Online Retail II* dataset [@chen2012], so the methods can be transferred to it directly.
+
+| Table | Rows | Main columns |
+|---|---|---|
+| `transactions` (invoice lines) | 68,990 | `Invoice`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `Price`, `CustomerID`, `Region` |
+| `products` | 48 | `StockCode`, `Description`, `Category`, `Subcategory`, `ListPrice` |
+| `customers` | 3,000 | `CustomerID`, `Region`, `Registered` |
+| `reviews` | 3,000 | `CustomerID`, `StockCode`, `Date`, `Stars`, `Text`, `Sentiment` |
+
+: The data tables of PannonShop (1 January 2024 – 31 December 2025). {#tbl-app-pannonshop}
+
+The data are generated as follows. Customers belong to five hidden types (loyal, occasional,
+bargain hunter, reseller, churning), which differ in purchase frequency, basket size, category
+preferences, sensitivity to promotions and the timing of churn. Some of the customers are
+already active at the beginning of the period, while the others register gradually. Besides the
+category preferences, the contents of the baskets are shaped by planted association rules (for
+example, *coffee machine* ⇒ *coffee beans*, *teapot* ⇒ *green tea*). There is a seasonal peak at
+the end of the year, and promotional periods in weeks 2, 3, 47 and 48.
+
+For the practice in @sec-data-preparation, data quality errors were deliberately introduced into the
+data: cancelled invoices (invoice numbers with a C prefix, negative quantities), postage lines,
+duplicate lines, product descriptions spelt in different ways, lines with zero prices and with
+prices mistyped by a factor of one hundred, and guest purchases without a customer ID. The data
+also contain twenty-five suspected fraudulent orders (@sec-anomaly). The reviews consist of
+sentences assembled aspect by aspect (product quality, delivery, price, customer service), and
+the star rating follows from the sentiment of the aspects.
+
+The ground truth (`truth`) contains the true type of each customer, the time of churn, the
+planted rules, the lists of suspected fraudulent and cancelled invoices, and the promotional
+weeks. The book uses these exclusively for *evaluating* the methods.
+
+## Pannon Plant: a continuous chemical reactor {#sec-app-pannonplant}
+
+The Pannon Plant is a continuously operated stirred tank reactor (CSTR) in which three product
+grades (A, B, C) are produced in campaigns. The simulator is based on a simplified but physically
+consistent model [@fogler2016]. The rate constant of the first-order exothermic reaction follows
+the Arrhenius equation, and the steady-state conversion is
+
+$$
+k(T) = k_0\,e^{-E_a/(RT)},\qquad
+X = \frac{k\tau}{1 + k\tau},\qquad \tau = \frac{V}{F} ,
+$$ {#eq-app-cstr}
+
+where $V$ is the reactor volume and $F$ is the feed flow rate. The heat of reaction is removed by
+the cooling jacket, whose heat transfer coefficient gradually deteriorates between two cleanings
+because of fouling; the required coolant flow is determined by the heat balance, and if it
+exceeds the capacity of the valve, the cooling saturates and the reactor overheats. The ambient
+and coolant temperatures follow annual and daily cycles.
+
+| Variable | Meaning | Unit |
+|---|---|---|
+| `T_ambient` | ambient temperature | °C |
+| `F_feed`, `c_feed`, `T_feed` | feed flow rate, concentration, temperature | m³/h, mol/L, °C |
+| `T_reactor`, `T_setpoint` | measured reactor temperature and its setpoint | °C |
+| `F_coolant`, `T_coolant` | coolant flow rate and coolant temperature | m³/h, °C |
+| `P_reactor`, `P_mixer` | reactor pressure, mixer power | bar, kW |
+| `E_power` | electric power consumption | kW |
+| `c_product_lab` | laboratory value of the product concentration (only at sampling times) | mol/L |
+| `grade` | the product grade being produced (A, B, C) | – |
+
+: The measured variables of the Pannon Plant (10-minute sampling, 1 January – 31 December 2025). {#tbl-app-pannonplant}
+
+The dataset consists of 52,560 ten-minute measurements (`measurements`) and their hourly averages
+(`hourly`); 2,176 laboratory samples with the product concentration, the impurity and the quality
+rating (`lab`); the alarm log (`alarms`), generated by limit-based and rate-of-change-based rules;
+and the shift log (`load_shift_log()`), with the operators' free-text entries. The measurements
+also contain noise, missing values and outliers.
+
+The planted events are: seven cleaning shutdowns; three sensor drifts (the temperature
+measurement gradually drifts by up to 4 °C over five days, while the controller keeps the faulty
+measurement at the setpoint), two feed disturbances (the feed concentration drops by 15% for two
+days), two valve stictions (a three-day oscillation of the coolant flow) and eight five-hour
+coolant failures (the coolant temperature rises by 12 °C). The ground truth also contains the
+exact times of the faults, the extent of fouling, and the true reactor temperature and product
+quality.
+
+## Small datasets for hand calculations {#sec-app-mini}
+
+The `dm.mini` module contains the small datasets of the hand-calculation examples: the fourteen
+production batches for the decision tree and the naive Bayes classifier (@sec-classification), the
+eight baskets for frequent itemsets (@sec-association-rules), the seven points for hierarchical
+clustering (@sec-clustering), the six points for regression (@sec-regression), the two
+waveforms for DTW (@sec-time-series) and the five documents for TF-IDF (@sec-text-mining).
+
+## Public real-world datasets for further practice {#sec-app-real-datasets}
+
+| Dataset | Content | Related chapters | Source, licence |
+|---|---|---|---|
+| Online Retail II | two years of invoice lines from a UK online store | 2–6, 14 | UCI Machine Learning Repository [@chen2012], CC BY 4.0 |
+| Tennessee Eastman process | chemical benchmark process with 21 fault types | 11, 15 | @downs1993; numerous public simulated datasets |
+| Palmer penguins | body measurements of three penguin species | 4, 5, 9 | @horst2020, CC0 |
+| UCR time series archive | more than 120 time series classification tasks | 12 | @dau2019 |
+
+: Public datasets for practising the methods of the book. {#tbl-app-real-datasets}
+
+The Palmer penguins dataset is also available from the companion package (`dm.load_penguins()`).
+When using real-world datasets, always check the licence terms and – in the case of personal
+data – the legal basis for data processing (@sec-introduction).

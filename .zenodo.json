@@ -1,0 +1,47 @@
+{
+  "title": "Data Mining – A Tool for Efficiency: Theory and Practice in Python (2nd, completely revised edition, English edition)",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "version": "2.0.0",
+  "description": "<p>An open-access university textbook on the methods of data mining and machine learning, the English edition of the Hungarian textbook <em>Adatbányászat – a hatékonyság eszköze</em>. Its fifteen chapters lead from data warehouses and data preparation through exploratory analysis, clustering, association rules, model evaluation, regression and classification to neural networks, anomaly detection, the analysis of time series and texts, customer analytics and industrial process analytics; the methods are connected by two case studies carried through from chapter to chapter (an online shop and a chemical reactor). The book comes with fourteen interactive apps running in the browser and fifteen Google Colab notebooks; the appendices summarise the necessary foundations of Python, linear algebra and statistics.</p>",
+  "notes": "English edition of the second, completely revised edition. Hungarian original: János Abonyi: Adatbányászat – a hatékonyság eszköze. Elmélet és gyakorlat Pythonban. Pannon Egyetem, Veszprém, 2026, https://doi.org/10.5281/zenodo.24413676. First edition: János Abonyi (ed.): Adatbányászat – a hatékonyság eszköze. ComputerBooks, Budapest, 2006. The archive contains the complete Quarto source of the book, the compiled PDF and EPUB versions (release/), the interactive apps and the Colab notebooks. The program code is licensed under the MIT licence. Supported by the National Research, Development and Innovation Office of Hungary (NKFIH), grant ADVANCED_26 – 157695.",
+  "creators": [
+    {
+      "name": "Abonyi, János",
+      "affiliation": "University of Pannonia",
+      "orcid": "0000-0001-8593-1493"
+    }
+  ],
+  "language": "eng",
+  "license": "cc-by-nc-4.0",
+  "access_right": "open",
+  "keywords": [
+    "data mining",
+    "machine learning",
+    "Python",
+    "data warehousing",
+    "clustering",
+    "classification",
+    "anomaly detection",
+    "time series analysis",
+    "text mining",
+    "process analytics",
+    "textbook"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24413676",
+      "relation": "isVariantFormOf",
+      "scheme": "doi",
+      "resource_type": "publication-book"
+    },
+    {
+      "identifier": "https://complexsystemsintelligence.github.io/data-mining/",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "https://github.com/ComplexSystemsIntelligence/data-mining",
+      "relation": "isSupplementTo"
+    }
+  ]
+}

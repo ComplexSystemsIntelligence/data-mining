@@ -1,0 +1,128 @@
+# Preface {.unnumbered}
+
+Data mining – the discovery of previously unknown, useful and understandable relationships
+hidden in data – has become an everyday tool of business management, engineering practice
+and scientific research over the past two decades. The first edition of this book was
+published in Hungarian in 2006 [@abonyi2006], when the methods were available mainly in
+specialised software packages and the notions of “big data”, deep learning and Industry 4.0
+did not yet exist. Since then the field has changed fundamentally: the open-source Python
+ecosystem has become its common language, ensemble models and deep neural networks have
+appeared, and data protection and ethical considerations have become part of the
+methodology. This second edition is therefore not a simple update: I have completely
+rewritten the book, modernised and extended the earlier chapters and added new ones, while
+preserving the practical approach of the first edition and its two application threads,
+business and engineering data mining.
+
+## Who is this book for? {.unnumbered}
+
+The book is written primarily for undergraduate (BSc) students of engineering, business
+informatics and data science, but it will also serve master's students and practitioners
+who wish to learn the methods of data mining in a systematic form and to the depth required
+for practical application. I assume secondary-school mathematics and the basics of
+university calculus; the necessary linear algebra, probability and programming background
+is summarised in detail in the appendices.
+
+## How the book is organised {.unnumbered}
+
+The fifteen chapters are grouped into five parts (@fig-book-structure). **Part I** lays the
+foundations: the data mining process, data warehouses, data preparation and exploratory
+analysis. **Part II** covers the two major areas of unsupervised pattern discovery,
+clustering and association rules. **Part III** is devoted to predictive modelling, from
+model evaluation through regression, classification and neural networks to anomaly
+detection. **Part IV** deals with two special data types, time series and text, and
+**Part V** brings the earlier methods together in the unified frameworks of customer
+analytics and industrial process analytics.
+
+![The organisation of the book and the two running cases that run through the chapters.](figures/build/00-structure.svg){#fig-book-structure width=100%}
+
+The chapters build on each other. The data of the two **running cases** – the PannonShop
+online store and the Pannon Plant – recur in every chapter and build on the steps carried
+out in earlier chapters (data cleaning, for example), so the methods appear not as isolated
+examples but as parts of a coherent analytical story. The data of the running cases are
+simulated but realistic; their advantage is that the ground truth is known, so the result
+of every method can be checked exactly (@sec-app-datasets).
+
+## How the chapters are structured {.unnumbered}
+
+Every chapter opens with a short **roadmap** that summarises what is covered and why, and
+what the reader will be able to do by the end of the chapter. The theoretical sections are
+accompanied by **worked examples** in which the algorithms can be followed step by step on
+a small dataset, and the more important algorithms end with a **summary box**. In the
+**practical sections** the methods are applied to the running cases; the business and
+engineering case studies are marked by coloured boxes. Each chapter closes with a summary,
+review questions, exercises and suggestions for further reading.
+
+Every figure, table and numerical result in the book comes from code executed when the book
+is built, so the consistency between the text and the results is ensured automatically.
+Where a method does not perform well on a given task, this is not concealed: such
+“negative” results are at least as instructive as the successful ones.
+
+## Interactive materials {.unnumbered}
+
+In the web edition the chapters are accompanied by **browser-based applications** that let
+the reader explore the behaviour of the methods directly by changing their parameters (for
+example, the steps of the $k$-means algorithm, the rotation in PCA, the growing of a
+decision tree or the threshold of an ROC curve). The code of every chapter is also
+available as a **Google Colab notebook** that can be run and modified without any
+installation. The complete source of the book – text, code, figures and data generators –
+is available in a public GitHub repository, where I welcome bug reports and suggestions
+for corrections.
+
+Teaching is supported by an editable PowerPoint slide deck for a 90-minute class per
+chapter (also available as PDF) and by a self-assessment quiz. Each time it is started,
+the quiz draws 12 questions from the chapter's question bank and gives an explanation
+after every answer, with a link to the relevant section of the book. The teaching
+materials are available at
+<https://complexsystemsintelligence.github.io/data-mining/teaching/>.
+
+## Conventions {.unnumbered}
+
+The decimal point is used throughout, in the text as well as in the code and its output.
+@sec-app-glossary contains a glossary of the technical terms with their Hungarian
+equivalents, and the notation is summarised in @sec-app-notation.
+The code snippets build on classic, widely used Python packages – NumPy, pandas,
+Matplotlib, SciPy, statsmodels and `scikit-learn` – and the deep learning examples use the
+PyTorch framework.
+
+## The textbook series {.unnumbered}
+
+The book is part of the open-access textbook series of the University of Pannonia. The
+volumes of the series – among them *Systems Engineering* and *Safety-Critical Systems* –
+share a common structure, visual identity and technical solution: a searchable web book,
+PDF and EPUB are produced from Quarto-based source, and the releases are archived and
+assigned DOIs by Zenodo. This English edition is a translation of the Hungarian original,
+which is available at <https://complexsystemsintelligence.github.io/adatbanyaszat/>.
+
+## Licence and citation {.unnumbered}
+
+The text and figures of the book may be used freely for non-commercial purposes under the
+[Creative Commons Attribution-NonCommercial 4.0
+International](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0) licence;
+commercial use requires the prior permission of the author. The program code is released
+under the MIT licence. Please cite the book as:
+
+> János Abonyi (2026): *Data Mining – A Tool for Efficiency. Theory and Practice in
+> Python.* 2nd, completely revised edition. University of Pannonia, Veszprém.
+> <https://complexsystemsintelligence.github.io/data-mining/>
+
+The releases of the book are archived by Zenodo; the DOI of the English edition will be
+given here and in the `CITATION.cff` file of the repository after its first release. The
+Hungarian edition can be cited as DOI
+[10.5281/zenodo.24413676](https://doi.org/10.5281/zenodo.24413676).
+
+## Acknowledgements {.unnumbered}
+
+The first edition was prepared at the Department of Process Engineering of the University
+of Veszprém, with the support of project IKTA 00142/2002 and several OTKA grants. I am
+grateful to everyone who took part in writing and reviewing the first edition, in
+particular Péter Árva, Sándor Németh, István Vassányi, Balázs Feil, Balázs Balaskó,
+Ferenc Péter Pach and János Madár, as well as to the practitioners who contributed case
+studies and reviewed the manuscript: György Körmendi, Zoltán Cseh, István Halász,
+Zsolt Robotka, János Rovnyai and Zoltán Fekete. Their ideas and experience live on in this
+volume. The research background of the second edition was supported by the National
+Research, Development and Innovation Office of Hungary (NKFIH), project
+ADVANCED_26 – 157695.
+
+Veszprém, 2026
+
+*János Abonyi*

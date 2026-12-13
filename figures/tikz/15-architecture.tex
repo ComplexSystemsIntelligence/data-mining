@@ -1,0 +1,27 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[
+  lv/.style={pe/step, text width=53mm, minimum height=10mm, font=\scriptsize, align=left},
+  an/.style={pe/stepfill, text width=45mm, minimum height=10mm, font=\scriptsize, align=left},
+  lab/.style={font=\scriptsize\bfseries, text=peblue, anchor=east}]
+  \node[lv] (l4) at (0,4.4) {\textbf{enterprise resource planning (ERP)}: planning, procurement, sales};
+  \node[lv] (l3) at (0,3.0) {\textbf{manufacturing operations (MES, LIMS)}: production orders, laboratory, quality, maintenance};
+  \node[lv] (l2) at (0,1.6) {\textbf{process control (DCS, PLC, SCADA)}: control, alarms, operator interface};
+  \node[lv] (l1) at (0,0.2) {\textbf{sensors and actuators}: temperature, pressure, flow, valves};
+  \foreach \i/\n in {4/4,3/3,2/2,1/{0–1}}{\node[lab] at (-2.9,{0.2+1.4*(\i-1)}) {\n};}
+  \node[font=\scriptsize, text=muted, rotate=90] at (-3.6,2.3) {ISA-95 (IEC 62264) levels};
+  \draw[pe/thin] (l1) -- (l2); \draw[pe/thin] (l2) -- (l3); \draw[pe/thin] (l3) -- (l4);
+  \node[pe/data, font=\scriptsize, minimum width=20mm, minimum height=14mm] (hist) at (4.5,1.6) {process\\historian};
+  \node[pe/data, font=\scriptsize, minimum width=20mm, minimum height=14mm] (dw) at (4.5,3.7) {data warehouse,\\data lake};
+  \draw[pe/flow] (l2.east) -- (hist.west);
+  \draw[pe/flow] (l3.east) -- ++(0.5,0) |- (dw.west);
+  \draw[pe/flow] (hist) -- (dw);
+  \node[an, anchor=west] (a1) at (6.5,4.7) {\textbf{soft sensors}: continuous estimation of laboratory values};
+  \node[an, anchor=west] (a2) at (6.5,3.5) {\textbf{process monitoring}: $T^2$, $Q$, anomaly detection};
+  \node[an, anchor=west] (a3) at (6.5,2.3) {\textbf{fault diagnosis and alarm management}: causes, priorities};
+  \node[an, anchor=west] (a4) at (6.5,1.1) {\textbf{predictive maintenance}: health indicator, remaining time};
+  \foreach \a in {a1,a2,a3,a4}{\draw[pe/thin, draw=peblue] (dw.east) -- (\a.west);}
+  \node[pe/note, anchor=north west, align=left] at (6.5,0.4) {$\Rightarrow$ decision support for the operators (level 2)\\\phantom{$\Rightarrow$} and for maintenance (level 3)};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,600 @@
+# Analysing Time Series {#sec-time-series}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+::: {.roadmap}
+Time series – observations recorded in time order – play a central role in every running case:
+the sales of the online shop, the measurements of the plant and the alarm log are all time
+series. Temporal ordering brings new opportunities and new dangers: the observations are not
+independent, the future can be forecast from the past, but random cross-validation is
+misleading. The chapter begins with the decomposition of time series and with autocorrelation,
+and then covers the classic forecasting methods (exponential smoothing, ARIMA models, dynamic
+regression) and the correct way to evaluate them. Next we present the similarity of time series
+(dynamic time warping) and their compact representations (Fourier and wavelet transforms, PAA,
+SAX), and finally the classification and segmentation of time series.
+
+**By the end of the chapter, the reader** will be able to decompose a time series into trend,
+seasonality and remainder; interpret the autocorrelation function; fit exponential smoothing and
+(S)ARIMA models and compare them with simple benchmark methods using rolling-origin evaluation;
+compute the DTW distance by hand and in code; and apply the most important time-series
+representations.
+:::
+
+## The structure of time series {#sec-ts-structure}
+
+### Decomposition
+
+The variation of a time series $y_1, y_2, \dots, y_T$ is usually decomposed into three components
+(@fig-ts-components): the long-term **trend** ($T_t$), the **seasonality** that repeats with a fixed
+period ($S_t$, with period $m$: for hourly data $m = 24$ for the daily cycle, for weekly data
+$m \approx 52$ for the annual cycle), and the **remainder** ($R_t$). In an additive decomposition
+$y_t = T_t + S_t + R_t$; if the seasonal fluctuation is proportional to the level, a multiplicative
+decomposition ($y_t = T_t\cdot S_t\cdot R_t$) or the additive decomposition of the logged series is
+appropriate. Classical decomposition estimates the trend with a centred moving average of length
+$m$, and the seasonal component as the per-period average of the detrended values. **STL**
+(seasonal-trend decomposition using LOESS) [@cleveland1990] estimates the components iteratively
+with local regression; the seasonal pattern may change slowly, and its robust version is also
+insensitive to outliers [@hyndman2021].
+
+![Additive time-series decomposition: the observed series (top) is the sum of the trend, the periodic seasonal component and the remainder.](../figures/build/12-components.svg){#fig-ts-components width=90%}
+
+### Stationarity and autocorrelation
+
+A time series is (weakly) **stationary** if its expected value and standard deviation are constant
+over time, and the covariance between two time points depends only on the lag. Stationarity is a
+basic assumption of most forecasting models; trend and seasonality violate it, so they are removed
+by differencing ($\nabla y_t = y_t - y_{t-1}$, or seasonally $\nabla_m y_t = y_t - y_{t-m}$) or by
+decomposition. Stationarity can also be tested formally, for example with the augmented
+Dickey–Fuller test [@dickey1979].
+
+The internal dependence structure of a time series is described by the **autocorrelation
+function** (ACF):
+
+$$
+r_k = \frac{\sum_{t=k+1}^{T}(y_t - \bar y)(y_{t-k} - \bar y)}{\sum_{t=1}^{T}(y_t - \bar y)^2},\qquad k = 1, 2, \dots
+$$ {#eq-acf}
+
+The **partial autocorrelation function** (PACF) measures the correlation at lag $k$ after removing
+the effect of the intermediate lags. The patterns of the two functions help in choosing the order
+of ARIMA models, and the ACF of the model residuals shows whether the model is adequate: the
+residuals of a good model are white noise, which the Ljung–Box test [@ljung1978] checks for several
+lags at once. Autocorrelation also caused problems with the control charts of @sec-anomaly, and it
+is also the reason why random cross-validation gives an overly optimistic picture for time series
+(@sec-model-evaluation).
+
+## Forecasting {#sec-forecasting}
+
+### Benchmark methods
+
+Every forecasting model must be compared with simple benchmark methods [@hyndman2021]. The
+**naive** forecast repeats the last observation, $\hat y_{T+h} = y_T$; the **seasonal naive**
+forecast repeats the value one period earlier, $\hat y_{T+h} = y_{T+h-m}$; the **drift** variant
+shifts the naive forecast by the average change so far. One recurring lesson of the large
+international forecasting competitions is that these methods are surprisingly hard to beat, and
+that complex methods are better only when the structure of the data justifies them
+[@makridakis2018].
+
+### Exponential smoothing
+
+**Simple exponential smoothing** forms the forecast as an average of past values with exponentially
+decreasing weights: $\ell_t = \alpha y_t + (1 - \alpha)\ell_{t-1}$, and $\hat y_{T+h} = \ell_T$.
+Holt [@holt2004] extended it with a trend component, and Winters [@winters1960] with a seasonal
+component; the equations of the additive **Holt–Winters method** are
+
+$$
+\begin{aligned}
+\ell_t &= \alpha(y_t - s_{t-m}) + (1 - \alpha)(\ell_{t-1} + b_{t-1}), &
+b_t &= \beta(\ell_t - \ell_{t-1}) + (1 - \beta)b_{t-1},\\
+s_t &= \gamma(y_t - \ell_{t-1} - b_{t-1}) + (1 - \gamma)s_{t-m}, &
+\hat y_{T+h} &= \ell_T + h\,b_T + s_{T+h-m(k+1)},
+\end{aligned}
+$$ {#eq-holt-winters}
+
+where $\ell_t$ is the level, $b_t$ the trend, $s_t$ the seasonal component, and $k$ the integer
+part of $(h-1)/m$. The excessive slope of long-term forecasts is moderated by the **damped trend**,
+which multiplies the trend by a factor $\phi < 1$ at each step. The smoothing parameters are
+estimated by maximum likelihood or least squares; the method family can also be written as a
+state-space model (ETS: error–trend–seasonal), which makes prediction intervals and model selection
+based on information criteria possible [@hyndman2021].
+
+### ARIMA models
+
+The **autoregressive** AR($p$) model describes a time series as a linear function of its own lagged
+values, and the **moving-average** MA($q$) model as a linear combination of earlier random shocks.
+Their combination applied to the differenced series is the **ARIMA($p,d,q$)** model [@box2015]:
+
+$$
+\Bigl(1 - \sum_{i=1}^{p}\phi_iB^i\Bigr)(1 - B)^d y_t = c + \Bigl(1 + \sum_{j=1}^{q}\theta_jB^j\Bigr)\varepsilon_t ,
+$$ {#eq-arima}
+
+where $B$ is the backshift operator ($By_t = y_{t-1}$) and $\varepsilon_t$ is white noise. The
+seasonal **SARIMA($p,d,q$)($P,D,Q$)$_m$** model applies the same structure to the seasonal lags
+($B^m$) as well. The steps of the Box–Jenkins methodology are: making the series stationary
+(differencing, transformation), identifying the order from the ACF and the PACF (or with an
+information criterion such as AIC), estimating the parameters, and diagnosing the residuals. When
+there are known or forecastable external variables that influence future values (production plan,
+weather forecast, promotions), **dynamic regression** – linear regression with an ARIMA error term
+(ARIMAX, SARIMAX) – makes use of them as well.
+
+### Evaluating forecasts
+
+A forecast must always be evaluated on data that were not yet known when the model was fitted.
+Instead of a single training–test split, **rolling-origin evaluation** (time-series
+cross-validation) produces forecasts from several origins, always using only the data before the
+origin (@fig-rolling-origin) [@bergmeir2012; @hyndman2021].
+
+![Rolling-origin evaluation: at each origin the model is fitted only to earlier data, and the forecast for the next $h$ time points is evaluated.](../figures/build/12-rolling.svg){#fig-rolling-origin width=90%}
+
+Of the error measures, MAE and RMSE are interpretable in the original units but cannot be compared
+across series. MAPE (mean absolute percentage error) is unstable for values close to zero, and it
+penalises over- and underestimation asymmetrically. @hyndman2006 therefore proposed the **mean
+absolute scaled error** (MASE), which divides the MAE by the MAE of the naive (or seasonal naive)
+one-step forecast computed on the training data: a value below 1 means that the method is better
+than the naive benchmark.
+
+## Similarity and representation {#sec-ts-similarity}
+
+### Dynamic time warping
+
+The Euclidean distance of two time series compares values at the same time points, so even a small
+time shift or a different speed gives a large distance. **Dynamic time warping** (DTW)
+[@sakoe1978; @berndt1994] “warps” the time axis flexibly: it looks for the monotone alignment
+between the points of the two series along which the total deviation is smallest (@fig-dtw). The
+cumulative cost matrix of the series $\mathbf{a}$ and $\mathbf{b}$ is filled in by dynamic
+programming:
+
+$$
+D(i, j) = (a_i - b_j)^2 + \min\bigl\{D(i-1, j),\; D(i, j-1),\; D(i-1, j-1)\bigr\},
+\qquad D(0, 0) = 0 ,
+$$ {#eq-dtw}
+
+and $\operatorname{DTW}(\mathbf{a}, \mathbf{b}) = \sqrt{D(n, m)}$. The optimal alignment (the
+warping path) can be traced back from cell $D(n, m)$. The computation costs $O(nm)$; the
+**Sakoe–Chiba band** restricts the path to a neighbourhood of width $w$ around the main diagonal,
+which speeds up the computation and prevents physically meaningless, excessive warping. In large
+databases DTW is combined with cheap lower bounds (for example the LB_Keogh bound [@keogh2005]), so
+that most candidates can be excluded without the full computation [@rakthanmanon2012].
+
+![A worked example of dynamic time warping. (a) The Euclidean distance compares points with the same index, whereas DTW aligns the shapes with each other. (b) The cumulative cost matrix with the warping path (highlighted); the dashed line is the main diagonal corresponding to the Euclidean alignment.](../figures/build/12-dtw.svg){#fig-dtw width=100%}
+
+### A worked example
+
+The two short shapes in the companion package are the same “hill”, shifted by one step. The
+Euclidean distance can be computed from the pointwise deviations, without the recursion of
+@eq-dtw:
+
+```{python}
+a, b = dm.mini.timeseries_mini()
+print("a =", a, "\nb =", b)
+print(f"Euclidean distance: {np.sqrt(((a - b) ** 2).sum()):.3f}")
+
+def dtw(a, b, w=None):
+    """Cumulative cost matrix by the recursion of @eq-dtw, with an optional Sakoe–Chiba band."""
+    n, m = len(a), len(b)
+    D = np.full((n + 1, m + 1), np.inf)
+    D[0, 0] = 0.0
+    for i in range(1, n + 1):
+        jlo, jhi = (1, m) if w is None else (max(1, i - w), min(m, i + w))
+        for j in range(jlo, jhi + 1):
+            D[i, j] = (a[i - 1] - b[j - 1]) ** 2 + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])
+    return D
+
+D = dtw(a, b)
+print(f"DTW distance: {np.sqrt(D[-1, -1]):.3f}")
+pd.DataFrame(D[1:, 1:].astype(int), index=[f"a{i+1}={v:g}" for i, v in enumerate(a)],
+             columns=[f"b{j+1}={v:g}" for j, v in enumerate(b)])
+```
+
+The DTW distance is zero: the warping path assigns $a_1$ to both $b_1$ and $b_2$, aligns the hill
+perfectly despite the one-step shift, and finally assigns $a_8$ to $b_8$ as well. The Euclidean
+distance, by contrast, is 3.46, although the two shapes are visibly the same.
+
+### Compact representations
+
+Similarity search, clustering and indexing of long time series require a compact
+**representation** that describes the series with few coefficients and in which the distance
+approximates the original distance well (preferably as a lower bound) [@faloutsos1994]. The most
+important ones are:
+
+- The **discrete Fourier transform** (DFT) describes the series as a sum of sinusoids of different
+  frequencies, $X_k = \sum_{t=0}^{T-1}y_te^{-2\pi ikt/T}$; the first few coefficients preserve the
+  slow changes [@agrawal1993ts]. The **periodogram** ($|X_k|^2$ as a function of frequency) is a
+  tool for uncovering hidden periodicities.
+- The **discrete wavelet transform** (DWT) [@daubechies1992] uses basis functions localised in both
+  time and frequency; for the simplest, Haar wavelet the coefficients are the averages and
+  differences of adjacent segments [@chan1999]. It describes sudden changes and transients better
+  than the DFT.
+- **Piecewise aggregate approximation** (PAA) [@keogh2001] divides the series into $w$ segments of
+  equal length and replaces each with its mean.
+- **SAX** (symbolic aggregate approximation) [@lin2007] converts the PAA values of the
+  $z$-normalised series into letters according to bands defined by the quantiles of the standard
+  normal distribution (@fig-sax). The text-like representation obtained in this way is amenable to
+  the tools of text mining and sequential pattern mining (for example the methods of
+  @sec-association-rules).
+
+![The PAA and SAX representations of a three-day, $z$-normalised hourly series of the coolant flow. The means of the 12 segments (thick line) are converted into the symbols of a four-letter alphabet according to the quantiles of the normal distribution (dashed lines).](../figures/build/12-sax.svg){#fig-sax width=95%}
+
+## Classifying and segmenting time series {#sec-ts-classification}
+
+The task of time-series classification is to assign a whole time series (or a segment of one) to a
+class: whether a machine start-up ran well or badly, or which fault type characterises a signal
+window. According to extensive comparative studies, the 1-nearest-neighbour classifier with the DTW
+distance was a benchmark that was hard to beat for decades [@bagnall2017]; newer methods – ROCKET
+[@dempster2020], which extracts features of time series with random convolutional filters, and the
+convolutional networks of @sec-neural-networks [@ismail2019] – have brought progress in both accuracy and
+speed. The common basis for evaluating these methods is the public UCR time-series archive
+[@dau2019].
+
+**Segmentation** divides a time series into internally homogeneous segments: operating states,
+grade changes, fault episodes. The classic algorithms (sliding-window, top-down and bottom-up
+methods) approximate the segments with simple – for example linear – models and cut on the basis of
+the approximation error [@keogh2004seg]; **change-point detection** determines the number and
+boundaries of the segments as the optimum of a penalised cost function, for which the PELT algorithm
+gives an exact solution in linear time [@killick2012]. For multivariate process data the
+homogeneity of segments can also be measured through the relationships between the variables (for
+example local PCA models); one such approach is segmentation based on fuzzy clustering, which also
+handles the uncertainty of segment boundaries [@abonyi2005seg].
+
+## Practice: sales forecasting, cooling demand and signal shapes {#sec-ts-practice}
+
+### Forecasting the weekly number of orders
+
+::: {.case-business}
+PannonShop's logistics team would like to foresee the number of orders for the next four weeks in
+order to plan warehouse staffing. The weekly order count covers two years of data; it is
+characterised by strong annual seasonality (the year-end peak), two promotional periods and growth.
+:::
+
+```{python}
+#| label: fig-weekly-orders
+#| fig-cap: "Weekly number of PannonShop orders. The year-end peak and the promotional weeks (dots) determine the structure of the series; sales are higher in the second year."
+#| fig-width: 7.2
+#| fig-height: 2.6
+tx = dm.shop_clean()
+weekly = tx.set_index("InvoiceDate").groupby(pd.Grouper(freq="W-SUN")).Invoice.nunique()
+weekly = weekly[(weekly.index > "2024-01-01") & (weekly.index <= "2025-12-28")]
+week_no = weekly.index.isocalendar().week.to_numpy().astype(int)
+promo = np.isin(week_no, dm.load_shop().truth["promo_weeks"][2025]).astype(float)
+fig, ax = plt.subplots()
+ax.plot(weekly.index, weekly.values, color=dm.PALETTE[0], lw=1.3)
+ax.scatter(weekly.index[promo == 1], weekly.values[promo == 1], color=dm.PALETTE[1], s=18, zorder=3, label="promotional week")
+ax.set_ylabel("orders / week"); ax.legend()
+fig.tight_layout()
+print(weekly.groupby(weekly.index.year).sum().rename("number of orders"))
+```
+
+We compare four methods with rolling-origin evaluation (every four weeks from week 65, with a
+four-week horizon): the naive and the seasonal naive forecast, a growth-corrected version of the
+seasonal naive forecast (corrected by the difference between the log level of the last eight weeks
+and that of the same eight weeks a year earlier), and a dynamic harmonic regression that explains
+the logged order count with Fourier terms (the annual seasonality), a trend, and indicators of
+promotional and holiday weeks, with an AR(1) error term. Two years are too few for Holt–Winters and
+SARIMA models with an annual period: estimating the seasonal component would require at least two
+full periods even at the very first origin.
+
+```{python}
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+y = np.log(weekly.to_numpy())
+t = np.arange(len(y))
+holiday = np.isin(week_no, [49, 50, 51, 52]).astype(float)
+def fourier(t, K, P=52.18):
+    return np.column_stack([f(2 * np.pi * k * t / P) for k in range(1, K + 1) for f in (np.sin, np.cos)])
+Xdhr = np.column_stack([fourier(t, 3), t / 52, promo, holiday])
+H = 4
+origins = range(64, len(y) - H + 1, 4)
+
+def naive(o):                 return np.repeat(y[o - 1], H)
+def seasonal_naive(o):        return y[o - 52:o - 52 + H]
+def seasonal_naive_growth(o): return y[o - 52:o - 52 + H] + (y[o - 8:o].mean() - y[o - 60:o - 52].mean())
+def dhr(o):
+    fitted = SARIMAX(y[:o], exog=Xdhr[:o], order=(1, 0, 0), trend="c").fit(disp=False, maxiter=200)
+    return fitted.forecast(H, exog=Xdhr[o:o + H])
+
+scale = np.mean(np.abs(np.diff(weekly.to_numpy()[:64])))     # naive one-step MAE on the training data
+results = {}
+for name, f in [("naive", naive), ("seasonal naive", seasonal_naive),
+                ("seasonal naive + growth", seasonal_naive_growth), ("dynamic harmonic regression", dhr)]:
+    errors = np.concatenate([np.abs(np.exp(f(o)) - weekly.to_numpy()[o:o + H]) for o in origins])
+    results[name] = {"MAE [orders/week]": errors.mean(), "MASE": errors.mean() / scale}
+pd.DataFrame(results).T.round(2)
+```
+
+::: {.case-business}
+The best result comes from the simplest method, the one that uses domain knowledge (the annual
+repetition and the growth) directly: the MASE of the growth-corrected seasonal naive forecast is well
+below 1. The dynamic harmonic regression is better than the seasonal naive method, but with two
+years of data the coefficients of the Fourier terms and of the indicator variables are uncertain,
+and they describe the sudden year-end surge only in a blurred way. The lesson is general: for short,
+strongly seasonal series a well-chosen benchmark method is often the best choice, and the
+introduction of a more complex model must always be measured against it.
+:::
+
+### Forecasting the hourly cooling demand
+
+::: {.case-engineering}
+The operator of the cooling-water system would like to foresee the coolant demand 24 hours ahead.
+Hourly data are plentiful; the series has a daily periodicity (because of the daily cycle of the
+ambient temperature), and its level depends on the grade being produced and on the condition of the
+cooling jacket. Let us decompose the series with STL and examine its autocorrelation.
+:::
+
+```{python}
+#| label: fig-stl
+#| fig-cap: "STL decomposition of the hourly coolant-flow series (24-hour period, robust version) over four weeks. The trend drops substantially after the shutdown of 12 October – the cleaning of the cooling jacket – because the clean heat-transfer surface requires less coolant; the amplitude of the daily seasonality follows the daily fluctuation of the ambient temperature."
+#| fig-width: 7.2
+#| fig-height: 4.6
+from statsmodels.tsa.seasonal import STL
+hourly = dm.load_plant().hourly.set_index("time")
+s = hourly.F_coolant["2025-08-26":"2025-12-05"]
+stl = STL(s["2025-10-01":"2025-10-28"], period=24, robust=True).fit()
+fig, ax = plt.subplots(4, 1, sharex=True)
+for a, (series, name) in zip(ax, [(stl.observed, "observed"), (stl.trend, "trend"), (stl.seasonal, "daily seasonality"), (stl.resid, "remainder")]):
+    a.plot(series.index, series.values, color=dm.PALETTE[0], lw=0.8); a.set_ylabel(name, fontsize=8)
+fig.autofmt_xdate()
+fig.tight_layout()
+```
+
+```{python}
+#| label: fig-acf
+#| fig-cap: "Autocorrelation (left) and partial autocorrelation function (right) of the hourly coolant-flow series for the first two weeks. The peaks repeating every 24 hours indicate the daily seasonality."
+#| fig-width: 7.2
+#| fig-height: 2.6
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+fig, ax = plt.subplots(1, 2)
+plot_acf(s["2025-09-01":"2025-09-14"], lags=72, ax=ax[0], color=dm.PALETTE[0], vlines_kwargs={"colors": dm.PALETTE[0]})
+plot_pacf(s["2025-09-01":"2025-09-14"], lags=72, ax=ax[1], color=dm.PALETTE[0], vlines_kwargs={"colors": dm.PALETTE[0]}, method="ywm")
+for a, title in zip(ax, ["ACF", "PACF"]):
+    a.set_title(title, fontsize=9); a.set_xlabel("lag [h]")
+fig.tight_layout()
+```
+
+We compare five methods with fifteen origins (every three days from mid-October) and a 24-hour
+horizon, always fitting to the previous three weeks of data: the seasonal naive forecast (the same
+hour yesterday), the Holt–Winters method with damped trend, a SARIMA$(1,0,1)(0,1,1)_{24}$ model, and
+two dynamic regressions. The latter also use the setpoint, feed flow and feed concentration known
+from the production plan, as well as the ambient temperature; the future ambient temperature is
+replaced here by the measured value, which ignores the error of the weather forecast and is
+therefore somewhat optimistic compared with reality.
+
+```{python}
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+from statsmodels.stats.diagnostic import acorr_ljungbox
+
+exog = hourly.loc["2025-08-26":"2025-12-05", ["T_setpoint", "F_feed", "c_feed", "T_ambient"]]
+H = 24
+starts = pd.date_range("2025-10-15", "2025-11-28", freq="3D")
+methods = {
+    "seasonal naive": lambda tr, Xtr, Xte: tr.to_numpy()[-24:],
+    "Holt–Winters (damped)": lambda tr, Xtr, Xte: ExponentialSmoothing(
+        tr.to_numpy(), trend="add", damped_trend=True, seasonal="add", seasonal_periods=24).fit().forecast(H),
+    "SARIMA(1,0,1)(0,1,1)₂₄": lambda tr, Xtr, Xte: SARIMAX(
+        tr.to_numpy(), order=(1, 0, 1), seasonal_order=(0, 1, 1, 24)).fit(disp=False).forecast(H),
+    "regression + AR(1) error": lambda tr, Xtr, Xte: SARIMAX(
+        tr.to_numpy(), exog=Xtr, order=(1, 0, 0), trend="c").fit(disp=False).forecast(H, exog=Xte),
+    "SARIMAX": lambda tr, Xtr, Xte: SARIMAX(
+        tr.to_numpy(), exog=Xtr, order=(1, 0, 1), seasonal_order=(0, 1, 1, 24)).fit(disp=False).forecast(H, exog=Xte),
+}
+results = {}
+for name, f in methods.items():
+    mae, mase = [], []
+    for o in starts:
+        tr_idx = slice(o - pd.Timedelta(days=21), o - pd.Timedelta(hours=1))
+        te_idx = slice(o, o + pd.Timedelta(hours=H - 1))
+        forecast = f(s[tr_idx], exog[tr_idx].to_numpy(), exog[te_idx].to_numpy())
+        error = np.mean(np.abs(forecast - s[te_idx].to_numpy()))
+        scale = np.mean(np.abs(s[tr_idx].diff(24).dropna()))         # seasonal naive MAE on the training window
+        mae.append(error); mase.append(error / scale)
+    results[name] = {"MAE [m³/h]": np.mean(mae), "MASE (seasonal)": np.mean(mase),
+                     "share of origins better than seas. naive": None}
+    results[name]["_mae"] = mae
+base = np.array(results["seasonal naive"]["_mae"])
+for name in results:
+    results[name]["share of origins better than seas. naive"] = np.mean(np.array(results[name].pop("_mae")) < base)
+pd.DataFrame(results).T.astype(float).round(3)
+```
+
+```{python}
+last = SARIMAX(s["2025-11-05":"2025-11-25"].to_numpy(), order=(1, 0, 1), seasonal_order=(0, 1, 1, 24)).fit(disp=False)
+lb = acorr_ljungbox(last.resid[25:], lags=[24, 48])
+print("Ljung–Box test on the SARIMA residuals (p-value):", lb["lb_pvalue"].round(4).to_dict())
+```
+
+::: {.case-engineering}
+The purely time-series models (Holt–Winters, SARIMA) are at most slightly better than the seasonal
+naive forecast – depending on the choice of origins they may even be worse – and the really large
+improvement comes from the external variables: knowing the production plan and the ambient
+temperature, the changes in the level of the cooling demand – which the purely time-series models
+follow only after the fact – can be foreseen. SARIMAX, which also contains the seasonal term, is the
+best. According to the Ljung–Box test, significant short-term (up to 24 hours) autocorrelation remains
+in the residuals of the SARIMA model: the purely time-series model cannot describe the level jumps
+caused by grade changes – another argument for using the external variables. The last column of the
+table also warns that the mean error hides large variation from origin to origin: with few origins
+the ranking of the methods can be reversed by chance, so it is worth using many origins and also
+looking at the distribution of the errors. This is the same lesson as with the cooling-demand model
+of @sec-neural-networks: using inputs known from the physics of the process is worth more than the
+complexity of the model.
+:::
+
+### Classifying signal shapes with dynamic time warping
+
+The advantage of DTW shows where shapes belonging to the same class are shifted in time or unfold
+at different speeds. The classic example is the Cylinder–Bell–Funnel (CBF) problem [@saito1994],
+which is also one of the reference data sets of the UCR archive [@dau2019]: three shapes (a segment
+of constant level, a rising ramp and a falling ramp) with random onset, length and amplitude,
+corrupted by noise. DTW is computed for many pairs of series at once, vectorised across the pairs.
+
+```{python}
+def cbf(n_per_class, rng, L=128):
+    """Generator of the Cylinder–Bell–Funnel data set (Saito, 1994)."""
+    t = np.arange(L)
+    X, y = [], []
+    for c in range(3):
+        for _ in range(n_per_class):
+            a = rng.integers(16, 33); b = min(a + rng.integers(32, 97), L - 1)
+            chi = ((t >= a) & (t <= b)).astype(float)
+            shape = [chi, chi * (t - a) / (b - a), chi * (b - t) / (b - a)][c]
+            X.append((6 + rng.normal()) * shape + rng.normal(0, 1, L)); y.append(c)
+    return np.array(X), np.array(y)
+
+def dtw_pairs(A, B, w=None):
+    """DTW distance for the pairs of series A[k] and B[k], vectorised across the pairs."""
+    n, L = A.shape
+    prev = np.full((n, L + 1), np.inf); prev[:, 0] = 0.0
+    for i in range(1, L + 1):
+        cur = np.full((n, L + 1), np.inf)
+        jlo, jhi = (1, L) if w is None else (max(1, i - w), min(L, i + w))
+        for j in range(jlo, jhi + 1):
+            c = (A[:, i - 1] - B[:, j - 1]) ** 2
+            cur[:, j] = c + np.minimum(np.minimum(prev[:, j], cur[:, j - 1]), prev[:, j - 1])
+        prev = cur
+    return np.sqrt(prev[:, L])
+
+rng = np.random.default_rng(0)
+Xtr, ytr = cbf(10, rng); Xte, yte = cbf(100, rng)
+znorm = lambda X: (X - X.mean(axis=1, keepdims=True)) / X.std(axis=1, keepdims=True)
+Xtr, Xte = znorm(Xtr), znorm(Xte)
+ii, jj = np.meshgrid(np.arange(len(Xte)), np.arange(len(Xtr)), indexing="ij")
+dist = {"Euclidean": np.sqrt(((Xte[ii.ravel()] - Xtr[jj.ravel()]) ** 2).sum(axis=1))}
+for w in [4, 12, None]:
+    dist[f"DTW, w = {w if w else 'no limit'}"] = dtw_pairs(Xte[ii.ravel()], Xtr[jj.ravel()], w=w)
+pd.Series({name: (ytr[d.reshape(len(Xte), len(Xtr)).argmin(axis=1)] != yte).mean() for name, d in dist.items()},
+          name="1-NN error rate").round(3).to_frame()
+```
+
+```{python}
+#| label: fig-cbf
+#| fig-cap: "Three examples per class of the Cylinder–Bell–Funnel problem. The within-class variation is mainly temporal (onset, length); the Euclidean distance perceives it as a large difference, whereas DTW compensates for it."
+#| fig-width: 7.2
+#| fig-height: 2.4
+fig, ax = plt.subplots(1, 3, sharey=True)
+for c, name in enumerate(["cylinder", "bell", "funnel"]):
+    for k in range(3):
+        ax[c].plot(Xtr[ytr == c][k], color=dm.PALETTE[c], lw=0.9, alpha=0.9)
+    ax[c].set_title(name, fontsize=9); ax[c].set_xlabel("time")
+fig.tight_layout()
+```
+
+With only ten training examples per class, the Euclidean 1-NN classifier misclassifies about a sixth
+of the test examples; with DTW the error drops to a few per cent, and with unconstrained warping to
+almost zero – in line with the results reported in the UCR archive. The width of the Sakoe–Chiba band
+is a compromise here: a narrow band is faster but allows too little warping. In the running plant
+case DTW would not bring such an improvement: there the faults differ not in shifted shapes but in
+levels and fluctuations – the distance measure must always be chosen to suit the nature of the task.
+
+### Periodicity and compression
+
+Finally, let us see what the periodogram reveals about the ambient temperature, and how well the
+different representations preserve a one-week series of the coolant flow with the same number (24)
+of coefficients.
+
+```{python}
+#| label: fig-periodogram
+#| fig-cap: "Periodogram (on a logarithmic scale) of the hourly ambient-temperature series as a function of the period, after subtracting the weekly moving average. The strongest peak is the 24-hour daily cycle."
+#| fig-width: 7.2
+#| fig-height: 2.6
+series = hourly.T_ambient["2025-04-01":"2025-09-30"]
+x = (series - series.rolling(168, center=True, min_periods=1).mean()).to_numpy()   # subtract the weekly moving average (slow variation)
+X = np.fft.rfft(x)
+freq = np.fft.rfftfreq(len(x), d=1.0)                  # cycles / hour
+P = np.abs(X[1:]) ** 2 / len(x)
+fig, ax = plt.subplots()
+ax.semilogy(1 / freq[1:], P, color=dm.PALETTE[0], lw=0.8)
+ax.set_xscale("log"); ax.set_xlim(4, 1000)
+ax.set_xticks([6, 12, 24, 48, 168, 720], ["6", "12", "24", "48", "168", "720"])
+ax.set_xlabel("period [h]"); ax.set_ylabel("power")
+fig.tight_layout()
+print(f"strongest period: {1 / freq[1:][np.argmax(P)]:.1f} hours")
+```
+
+```{python}
+import pywt
+week = hourly.F_coolant["2025-10-20":"2025-10-26"].to_numpy()       # 168 hours
+k = 24
+z = (week - week.mean()) / week.std()
+paa = np.repeat(z.reshape(k, -1).mean(axis=1), len(z) // k)         # 24 segments of 7 hours each
+# DFT: the 12 lowest-frequency complex coefficients = 24 real numbers
+F = np.fft.rfft(z); F[12:] = 0; dft = np.fft.irfft(F, n=len(z))
+# Haar DWT: the 24 coefficients with the largest absolute value
+coeffs = pywt.wavedec(z, "haar")
+flat, struct = pywt.coeffs_to_array(coeffs)
+threshold = np.sort(np.abs(flat))[-k]
+dwt = pywt.waverec(pywt.array_to_coeffs(np.where(np.abs(flat) >= threshold, flat, 0), struct, output_format="wavedec"), "haar")[:len(z)]
+rmse = lambda r: float(np.sqrt(np.mean((z - r) ** 2)))
+pd.Series({"PAA (24 segments)": rmse(paa), "DFT (12 complex = 24 real coefficients)": rmse(dft),
+           "Haar DWT (24 largest coefficients)": rmse(dwt)}, name="RMSE (z-normalised)").round(3).to_frame()
+```
+
+On this weekly series the DFT is the most accurate, because the signal is dominated by the smooth
+daily cycle, which a few low-frequency sinusoids describe well. By keeping the largest coefficients,
+the Haar wavelet transform adapts to local changes, so it has the advantage for series containing
+sudden level jumps and transients; PAA, with its uniform resolution, is the least accurate. The
+advantages of PAA and SAX are their simplicity and the fact that their distance is a lower bound of
+the Euclidean distance of the original series, which enables fast indexing [@keogh2001; @lin2007].
+
+{{< app dtw title="Dynamic time warping: alignment, cost matrix and Sakoe–Chiba band" height=620 >}}
+
+{{< notebook 12-time-series label="Chapter 12 – time series" >}}
+
+## Summary {#sec-ts-summary}
+
+- Time series can be decomposed into trend, seasonality and remainder; STL gives a robust, flexible
+  decomposition.
+- Autocorrelation is a fundamental property of time series: forecasting builds on it, but it
+  misleads methods that assume independent sampling (random cross-validation, control charts).
+- Exponential smoothing and (S)ARIMA models are the classic forecasting tools; dynamic regression
+  (SARIMAX) makes use of external variables.
+- Forecasts must be evaluated with rolling-origin evaluation, with a scaled error measure (MASE),
+  and against simple benchmark methods.
+- Dynamic time warping is a distance measure that compensates for time shifts and differences in
+  speed; the Sakoe–Chiba band and lower bounds speed it up.
+- DFT, DWT, PAA and SAX are compact representations; SAX turns the time series into a symbolic
+  sequence.
+- 1-NN DTW is a strong benchmark for time-series classification; segmentation divides the series into
+  homogeneous segments.
+
+## Review questions {.unnumbered}
+
+1. When do we use a multiplicative decomposition, and how can it be reduced to an additive one?
+2. What does it indicate if the ACF shows peaks at lags of 24, 48 and 72 hours?
+3. Why is random cross-validation unsuitable for evaluating time-series forecasters?
+4. What does it mean if a method has a MASE greater than 1?
+5. What is the difference between the additive and the multiplicative version of the Holt–Winters
+   method?
+6. Why can the DTW distance between two series of different lengths be zero?
+7. How does the SAX representation depend on the alphabet size and the number of segments?
+
+## Exercises {.unnumbered}
+
+1. **DTW by hand.** Compute by hand the DTW distance and the warping path of the series
+   $\mathbf{a} = (1, 2, 3)$ and $\mathbf{b} = (1, 1, 2, 3)$. Check the result with the `dtw()`
+   function.
+2. **Weekly forecast.** Extend the forecasting of the weekly order count with a variant that corrects
+   the seasonal naive forecast separately for the promotional weeks. Does the MASE improve?
+3. **SARIMA order selection.** Choose the order of the SARIMA model of the cooling demand by AIC on a
+   small grid ($p, q \in \{0, 1, 2\}$, $Q \in \{0, 1\}$), and examine the ACF of the residuals.
+4. **Prediction interval.** Plot the 24-hour forecast of the SARIMAX model with a 95% prediction
+   interval (`get_forecast().conf_int()`) for a selected day. How many measured values fall outside
+   the interval over the forecast origins?
+5. **Segmentation.** Divide the joint hourly series of the reactor temperature setpoint and the
+   coolant flow into segments with a simple bottom-up algorithm (piecewise constant approximation).
+   How well do the segment boundaries coincide with the grade changes?
+
+## Further reading {.unnumbered}
+
+An excellent, freely available textbook on forecasting methods is @hyndman2021; the classic work on
+ARIMA models is @box2015. Time-series classification methods are reviewed by @bagnall2017, and deep
+learning approaches by @ismail2019. For the fast computation of DTW the articles by @keogh2005 and
+@rakthanmanon2012, and for time-series representations the article by @lin2007 are recommended; the
+methods of segmentation are summarised by @keogh2004seg.

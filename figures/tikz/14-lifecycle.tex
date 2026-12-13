@@ -1,0 +1,22 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[
+  ph/.style={pe/stepfill, text width=27mm, minimum height=11mm, font=\small\bfseries},
+  an/.style={pe/box, draw=cB, text width=40mm, font=\scriptsize, align=left, fill=cB!6}]
+  \node[ph] (m) at (0,2.4) {acquisition};
+  \node[ph] (f) at (4.6,0) {development};
+  \node[ph] (t) at (0,-2.4) {retention};
+  \node[ph, fill=white] (v) at (-4.6,0) {win-back};
+  \draw[pe/flow] (m) to[bend left=22] (f);
+  \draw[pe/flow] (f) to[bend left=22] (t);
+  \draw[pe/flow] (t) to[bend left=22] node[pe/note, below left=-2pt]{churn} (v);
+  \draw[pe/back] (v) to[bend left=22] (m);
+  \node[pe/hub, minimum size=21mm, font=\scriptsize\bfseries] (clv) at (0,0) {customer\\lifetime value\\(CLV)};
+  \foreach \n in {m,f,t}{\draw[muted, line width=0.5pt, dashed] (clv) -- (\n);}
+  \node[an, anchor=west] at (2.0,2.6) {target group selection, finding\\look-alike customers, predicting\\the first purchase};
+  \node[an, anchor=west] at (6.6,0) {RFM, segmentation, basket\\analysis, recommender system\\(cross- and up-selling)};
+  \node[an, anchor=west] at (2.0,-2.6) {churn prediction, uplift\\model, campaign effect\\(A/B test)};
+  \node[an, anchor=east] at (-6.6,0) {win-back campaign,\\analysis of reasons for leaving\\(text mining)};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,15 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1.1cm,
+  ev/.style={circle, inner sep=2.2pt, fill=#1}]
+  \draw[muted, -{Stealth[length=2mm]}] (0,0) -- (12.3,0) node[right, pe/label]{time};
+  \foreach \x/\c/\l in {0.6/cD/COOLANT\_HOT, 1.6/cB/COOLING\_SATURATED, 2.4/cE/T\_HIGH, 3.6/cC/QUALITY\_DEVIATION,
+                        6.5/cD/COOLANT\_HOT, 7.2/cB/COOLING\_SATURATED, 7.9/cE/T\_HIGH, 9.4/cA/COOLANT\_OSCILLATION, 10.3/cC/QUALITY\_DEVIATION}{
+    \node[ev=\c] at (\x,0) {};
+    \node[font=\tiny, rotate=40, anchor=south west, text=ink] at (\x-0.05,0.12) {\l};}
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, peblue] (0.4,-0.25) -- (3.0,-0.25) node[midway, below=6pt, pe/note]{time window $w$};
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, peblue] (6.3,-0.25) -- (8.9,-0.25) node[midway, below=6pt, pe/note]{time window $w$};
+  \node[pe/stepfill, text width=78mm, font=\scriptsize, align=center] at (6.2,-1.75) {frequent sequence: \textsf{COOLANT\_HOT} $\rightarrow$ \textsf{COOLING\_SATURATED} $\rightarrow$ \textsf{T\_HIGH}\\(occurs in the same order in both windows)};
+\end{tikzpicture}
+\end{document}

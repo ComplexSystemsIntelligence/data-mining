@@ -1,0 +1,504 @@
+# Foundations of Supervised Learning and Model Evaluation {#sec-model-evaluation}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Before surveying the families of regression and classification models, we clarify what it
+means for a model to be “good” and how this can be measured reliably. The chapter starts
+from the general framework of supervised learning: the concepts of generalisation error,
+overfitting and the bias–variance decomposition. It then turns to the practical tools of
+model evaluation: splitting the data into training, validation and test sets,
+cross-validation (including its time-series and grouped variants), regression and
+classification metrics, ROC and PR curves, cost-based choice of the decision threshold,
+calibration of probabilities and the handling of imbalanced classes.
+
+**By the end of the chapter, the reader** will be able to estimate the expected performance of
+a model without bias; choose a validation scheme that matches the structure of the data;
+select and interpret a metric suited to the task; and set the decision threshold on the
+basis of business costs.
+:::
+
+## The problem of generalisation {#sec-generalisation}
+
+In @sec-introduction we wrote supervised learning as the minimisation of the average loss
+computed on the training data (@eq-erm). The real goal, however, is not to reproduce the
+training data as accurately as possible but for the model to perform well on *new* data
+coming from the same process. If the data are drawn from a joint distribution
+$p(\mathbf{x}, y)$, the **generalisation error** (expected risk) of the model is
+
+$$
+R(f) = \mathbb{E}_{(\mathbf{x},y)\sim p}\bigl[L\bigl(y, f(\mathbf{x})\bigr)\bigr],
+$$ {#eq-expected-risk}
+
+which is unknown and can only be estimated. The training error is an *optimistic* estimate
+of it, since the parameters of the model were tuned precisely to these data. The more
+flexible the model family, the larger the gap can be.
+
+@fig-model-complexity illustrates this with a simple experiment. Polynomials of increasing
+degree are fitted to 25 noisy measurement points. The training error decreases
+monotonically with the degree (a polynomial of sufficiently high degree can pass through
+every point), whereas the error measured on an independent test set first decreases and
+then starts to grow. The low-degree model **underfits** (it cannot describe the true
+relationship), while the high-degree model **overfits** (it learns the noise as well).
+
+![The effect of model complexity. (a)–(c) Polynomials of degree one, four and twelve fitted to the same 25 noisy points (dashed line: the true function). (d) Training and test error as a function of the degree; the dashed horizontal line is the noise variance, below which the test error cannot fall.](../figures/build/07-complexity.svg){#fig-model-complexity width=100%}
+
+### The bias–variance decomposition
+
+For squared loss the phenomenon can be analysed exactly [@geman1992; @hastie2009].
+Suppose that $y = g(\mathbf{x}) + \varepsilon$, where $\varepsilon$ is noise with zero
+mean and variance $\sigma^2$, and the model $\hat f$ is estimated from a random training
+set. At a fixed point $\mathbf{x}_0$ the expected squared error, taken over the randomness
+of both the noise and the training set, splits into three parts:
+
+$$
+\mathbb{E}\bigl[(y_0 - \hat f(\mathbf{x}_0))^2\bigr]
+= \underbrace{\sigma^2}_{\text{irreducible noise}}
++ \underbrace{\bigl(\mathbb{E}[\hat f(\mathbf{x}_0)] - g(\mathbf{x}_0)\bigr)^2}_{\text{bias}^2}
++ \underbrace{\mathbb{E}\bigl[(\hat f(\mathbf{x}_0) - \mathbb{E}[\hat f(\mathbf{x}_0)])^2\bigr]}_{\text{variance}} .
+$$ {#eq-bias-variance}
+
+The **bias** measures how far the *average* prediction of the model (over many possible
+training sets) is from the true function; the **variance** measures how much the
+prediction fluctuates from one training set to another. Simple models have large bias and
+small variance; flexible models the reverse. A good model strikes a balance between the
+two. To derive the decomposition (@eq-bias-variance), square the sum
+$y_0 - \hat f = (y_0 - g) + (g - \mathbb{E}\hat f) + (\mathbb{E}\hat f - \hat f)$;
+the cross terms have zero expectation because the noise is independent of the training
+set and $\mathbb{E}[\mathbb{E}\hat f - \hat f] = 0$.
+
+In practice the decomposition points in two directions. Bias can be reduced with a more
+flexible model family or better features; variance with more data, a simpler model,
+**regularisation** (@sec-regression) or by averaging many models (ensemble models,
+@sec-classification).
+
+## Data splitting and validation {#sec-validation-schemes}
+
+### Training, validation and test sets
+
+Estimating the generalisation error requires data that the model did not see during
+training. The simplest approach is the **hold-out** method: the data are split at random
+into a training set and a test set (for example in an 80–20% ratio). If the model also has
+**hyperparameters** to tune (for example the degree of a polynomial or the depth of a
+tree), the test set cannot be used for tuning, otherwise it too becomes optimistic. In this
+case the data are split three ways: the parameters are fitted on the **training set**, the
+hyperparameters are chosen on the **validation set**, and the **test set** is used only
+once, to evaluate the final model.
+
+### Cross-validation
+
+On a small data set hold-out is wasteful, and the estimate depends strongly on the random
+split. **$K$-fold cross-validation** [@stone1974] divides the data into $K$ parts (folds) of
+roughly equal size and trains $K$ times, each time using one part as the validation set
+and the rest as the training set (@fig-cross-validation). The estimate of the generalisation error is
+the average of the $K$ validation errors:
+
+$$
+\hat{E}_{\mathrm{CV}} = \frac{1}{K}\sum_{j=1}^{K}\frac{1}{|\mathcal{V}_j|}
+\sum_{k\in\mathcal{V}_j}L\bigl(y_k, \hat f^{(-j)}(\mathbf{x}_k)\bigr),
+$$ {#eq-cross-validation}
+
+where $\mathcal{V}_j$ is the $j$-th validation part and $\hat f^{(-j)}$ is the model trained
+without it. In practice $K = 5$ or $K = 10$ is a good compromise between the bias and the
+variance of the estimate [@kohavi1995]. In classification, **stratified** cross-validation
+preserves the class proportions in every fold, which is particularly important for
+imbalanced classes.
+
+![(a) Five-fold cross-validation: each round holds out a different part for validation, and the estimate is the average over the rounds. (b) Time-series validation: we always train on the past and validate on the period immediately following it.](../figures/build/07-cv.svg){#fig-cross-validation width=100%}
+
+::: {.callout-warning title="Random splitting assumes independence"}
+Cross-validation assumes that the observations are independent. If they are not, random
+splitting gives an optimistic estimate:
+
+- **In time series** neighbouring time points are highly similar; with a random split the
+  model “interpolates” between nearby points of the training set, whereas in production it
+  has to forecast *ahead*. Here expanding-window validation must be used, in which the
+  model always learns from the past only (@fig-cross-validation (b)) [@bergmeir2012].
+- **In grouped data** (several records of one customer, several measurements of one
+  machine) records of the same group must not end up in both the training and the
+  validation set; grouped cross-validation ensures this.
+:::
+
+### Hyperparameter tuning and nested cross-validation
+
+Hyperparameters are usually chosen by grid search (trying every combination) or by random
+search; the latter is often more efficient when there are many hyperparameters, because it
+tries more distinct values of the important ones [@bergstra2012]. The cross-validation
+error of the selected model is, however, already optimistic, since we picked the best of
+many. An unbiased estimate requires **nested** cross-validation: an outer loop estimates
+the performance, and in every outer round an inner cross-validation tunes the
+hyperparameters, using only the training part of that outer round.
+
+## Regression metrics {#sec-regression-metrics}
+
+If $y_k$ is the true and $\hat y_k$ the predicted value, the most common metrics are
+
+$$
+\mathrm{MAE} = \frac1N\sum_{k}\lvert y_k - \hat y_k\rvert,\qquad
+\mathrm{RMSE} = \sqrt{\frac1N\sum_{k}(y_k - \hat y_k)^2},\qquad
+R^2 = 1 - \frac{\sum_k (y_k - \hat y_k)^2}{\sum_k (y_k - \bar y)^2} .
+$$ {#eq-regression-metrics}
+
+MAE and RMSE express the error in the units of the target variable; RMSE penalises large
+errors more heavily. $R^2$ (the coefficient of determination) measures the fraction of the
+variance of the target that the model explains; predicting the mean gives $R^2 = 0$, and on
+new data $R^2$ can even be negative. Percentage errors (MAPE) are easy to interpret but
+useless when the true values are close to zero.
+
+## Classification metrics {#sec-classification-metrics}
+
+### The confusion matrix and the metrics derived from it
+
+In a two-class problem one class, usually the rarer one that we are “looking for”
+(a churning customer, a defective product), is called **positive** and the other negative.
+The **confusion matrix** sorts the cases into four cells according to the true and the
+predicted class (@fig-confusion-matrix): true positive (TP), false negative (FN), false positive
+(FP) and true negative (TN).
+
+![The confusion matrix and the main metrics computed from it. A false positive is a “false alarm”, a false negative a “missed case”.](../figures/build/07-confusion.svg){#fig-confusion-matrix width=95%}
+
+**Accuracy** is the fraction of correctly classified cases. With imbalanced classes it is
+misleading: if 9% of the products are defective, the trivial classifier “every product is
+good” achieves 91% accuracy while finding not a single defect. We therefore need to look
+at class-specific metrics:
+
+- **recall** (sensitivity, true positive rate): the fraction of positives that the model
+  finds;
+- **specificity** (true negative rate): the fraction of negatives classified correctly;
+- **precision**: the fraction of cases flagged as positive that are truly positive;
+- the **F1 score** is the harmonic mean of precision and recall,
+  $F_1 = 2PR/(P+R)$;
+- **balanced accuracy** is the average of recall and specificity.
+
+The Hungarian translation of *precision* is not standardised in the literature
+(pontosság, megbízhatóság, precizitás); the Hungarian edition of this book uses
+*pontosság* for precision and *helyes arány* for accuracy. In multi-class problems the
+metrics are computed per class and then averaged: the *macro average* weights every class
+equally, the *weighted average* weights them by class frequency.
+
+### The ROC curve and the AUC
+
+Most classifiers return not only a class label but also a **score** (for example the
+estimated probability of the positive class), and the label is determined by a threshold.
+Lowering the threshold flags more cases as positive: recall increases, but so does the
+false positive rate. The **ROC curve** (receiver operating characteristic) plots the true
+positive rate against the false positive rate ($1 -$ specificity) for every possible
+threshold [@fawcett2006]. Random guessing gives the diagonal, and a perfect classifier
+passes through the top left corner.
+
+The area under the curve (**AUC**) summarises the ranking ability of the classifier in a
+single number. It has an important interpretation: the AUC is the probability that the
+score of a randomly chosen positive case is higher than that of a randomly chosen
+negative case:
+
+$$
+\mathrm{AUC} = P\bigl(\hat s(\mathbf{x}^{+}) > \hat s(\mathbf{x}^{-})\bigr).
+$$ {#eq-auc}
+
+The AUC is independent of the threshold and of the class ratio. In strongly imbalanced
+problems, however, it can give an overly favourable picture, because the many negative
+cases keep the false positive rate small even when the number of false positives is large.
+Here the **precision–recall (PR) curve** and the area under it (average precision) are
+more informative [@saito2015]. On the PR curve the level of a random classifier is the
+proportion of the positive class.
+
+### Choosing the decision threshold
+
+The default threshold of 0.5 is rarely optimal. Choosing the threshold is a business
+decision: the costs of the two types of error usually differ greatly. If losing a churning
+customer costs $C_{FN}$ and an unnecessary retention offer costs $C_{FP}$, and the model's
+probabilities are well calibrated, then the expected cost is minimised by the decision that
+flags as positive every case for which
+
+$$
+\hat p(\mathbf{x})\,C_{FN} > \bigl(1-\hat p(\mathbf{x})\bigr)\,C_{FP}
+\quad\Longleftrightarrow\quad
+\hat p(\mathbf{x}) > \frac{C_{FP}}{C_{FP}+C_{FN}} .
+$$ {#eq-cost-threshold}
+
+If a missed case is ten times as expensive as a false alarm, the optimal threshold is
+$1/11 \approx 0.09$, far below 0.5. Formula (@eq-cost-threshold) holds only for well-calibrated
+probabilities; otherwise the threshold has to be determined on a validation set by
+minimising the expected cost directly.
+
+### Calibration
+
+A classifier is **calibrated** if its estimated probabilities reflect the true relative
+frequencies: of the cases for which it estimates 0.3, roughly 30% should be positive.
+Calibration is checked with a **reliability diagram** (the actual positive rate plotted
+within intervals of the estimated probability), and the overall quality of the
+probabilities with the **Brier score**, $\frac1N\sum_k(\hat p_k - y_k)^2$ [@brier1950].
+Many popular models (for example decision trees, support vector machines and naive Bayes)
+produce poorly calibrated probabilities; these can be calibrated afterwards (Platt
+scaling, isotonic regression) [@niculescu2005].
+
+### Imbalanced classes
+
+If the positive class is rare, the learning algorithm “prefers” the majority class. The
+main remedies are [@he2009]: (1) building the costs into training (class weighting, the
+`class_weight` parameter in `scikit-learn`); (2) resampling: oversampling the rare class or
+undersampling the frequent one, or generating synthetic positive cases (SMOTE)
+[@chawla2002]; (3) shifting the decision threshold. Resampling may be applied only to the
+training set; the original distribution of the validation and test sets must be preserved.
+In practice a well-chosen threshold and class weighting are often worth as much as
+resampling.
+
+## Comparing models {#sec-model-comparison}
+
+The difference between the cross-validation results of two models may be due to chance.
+Results of models evaluated on the same folds can be compared pairwise, but the fold
+results are not independent (the training sets overlap), so the usual $t$-test detects a
+“significant” difference too often. For comparisons across several data sets,
+non-parametric tests are recommended [@demsar2006]. The most important practical rule is
+simpler, however: **always compare with a simple baseline model** (majority class, mean,
+previous value), because only then does it become clear how much the complex model is
+worth.
+
+## Practice: churn and product quality {#sec-evaluation-practice}
+
+### The PannonShop churn problem
+
+::: {.case-business}
+The first and most important step in churn prediction is a precise definition of the
+target variable. We choose 1 July 2025 as the cutoff date: the features are computed only
+from purchases made before it, and a customer is considered to have churned if they bought
+in the preceding year but not in the half year following the cutoff. In this way the
+model receives during training exactly the information that would be available for a real
+decision taken on 1 July.
+:::
+
+```{python}
+churn = dm.churn_table(cutoff="2025-07-01", horizon_days=183)
+features = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_basket_size", "avg_quantity",
+            "first_purchase_days", "promo_share", "share_coffee", "share_appliance", "share_kitchen",
+            "share_decor", "share_gift", "share_stationery"]
+X, y = churn[features], churn.churned
+print(f"active customers: {len(y)}, churn rate: {y.mean():.1%}")
+```
+
+A logistic regression model (@sec-classification) is compared with a baseline model that
+predicts the majority class, using stratified 5-fold cross-validation. Preprocessing is
+part of the pipeline, so there is no leakage (@sec-data-leakage).
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import StratifiedKFold, cross_validate, cross_val_predict
+
+prep = make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.log1p), StandardScaler())
+models = {
+    "majority class": DummyClassifier(strategy="most_frequent"),
+    "logistic regression": make_pipeline(prep, LogisticRegression(max_iter=2000)),
+}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+metrics = ["accuracy", "balanced_accuracy", "precision", "recall", "f1", "roc_auc", "average_precision"]
+pd.DataFrame({name: {m: cross_validate(mod, X, y, cv=cv, scoring=metrics)[f"test_{m}"].mean()
+                     for m in metrics} for name, mod in models.items()}).round(3)
+```
+
+The accuracy of the majority-class model is substantial, because most customers do not
+churn; its recall and precision, however, are zero. Logistic regression is better on every
+metric, and its AUC indicates good ranking ability.
+
+```{python}
+#| label: fig-roc-pr
+#| fig-cap: "ROC curve (left) and precision–recall curve (right) of the logistic regression churn model, from cross-validated predictions. The dashed line is the level of a random classifier."
+#| fig-width: 7
+#| fig-height: 3.1
+from sklearn.metrics import roc_curve, precision_recall_curve, roc_auc_score, average_precision_score
+p_cv = cross_val_predict(models["logistic regression"], X, y, cv=cv, method="predict_proba")[:, 1]
+fpr, tpr, _ = roc_curve(y, p_cv)
+prec, rec, _ = precision_recall_curve(y, p_cv)
+fig, ax = plt.subplots(1, 2)
+ax[0].plot(fpr, tpr, color=dm.PALETTE[0], label=f"AUC = {roc_auc_score(y, p_cv):.3f}")
+ax[0].plot([0, 1], [0, 1], ls="--", color="0.6")
+ax[0].set_xlabel("false positive rate (1 − specificity)"); ax[0].set_ylabel("recall"); ax[0].legend(loc="lower right")
+ax[1].plot(rec, prec, color=dm.PALETTE[1], label=f"average precision = {average_precision_score(y, p_cv):.3f}")
+ax[1].axhline(y.mean(), ls="--", color="0.6")
+ax[1].set_xlabel("recall"); ax[1].set_ylabel("precision"); ax[1].legend(loc="lower left")
+fig.tight_layout()
+```
+
+Suppose that a retention offer (a coupon) costs 2,000 HUF, that losing a churning customer
+means on average 20,000 HUF of lost margin, and that the offer retains half of the churners
+contacted. A false positive then costs 2,000 HUF, a false negative 20,000 HUF, and a true
+positive $2\,000 + 0.5\cdot 20\,000 = 12\,000$ HUF. The expected cost as a function of the
+threshold is computed from the cross-validated probabilities:
+
+```{python}
+#| label: fig-threshold-cost
+#| fig-cap: "Expected cost of churn management per customer as a function of the decision threshold. The minimum lies far below the default of 0.5, because a missed churner is much more expensive than an unnecessary offer."
+#| fig-width: 5.5
+#| fig-height: 2.8
+C_FP, C_FN, C_TP = 2_000, 20_000, 2_000 + 0.5 * 20_000
+thresholds = np.linspace(0.01, 0.99, 99)
+cost = []
+for t in thresholds:
+    flagged = p_cv >= t
+    tp, fp = np.sum(flagged & (y == 1)), np.sum(flagged & (y == 0))
+    fn = np.sum(~flagged & (y == 1))
+    cost.append((tp * C_TP + fp * C_FP + fn * C_FN) / len(y))
+cost = np.array(cost)
+t_opt = thresholds[cost.argmin()]
+fig, ax = plt.subplots()
+ax.plot(thresholds, cost / 1000, color=dm.PALETTE[0])
+ax.axvline(t_opt, color=dm.PALETTE[1], ls="--"); ax.axvline(0.5, color="0.6", ls=":")
+ax.set_xlabel("decision threshold"); ax.set_ylabel("expected cost [thousand HUF/customer]")
+fig.tight_layout()
+print(f"optimal threshold: {t_opt:.2f};  cost: {cost.min():,.0f} HUF/customer "
+      f"(at the 0.5 threshold: {cost[49]:,.0f} HUF/customer)")
+```
+
+The cost-optimal threshold is much lower than 0.5, and the saving per customer is
+noticeable. The same model can thus give very different business results depending on the
+threshold, so a model must always be evaluated together with the decision it will support.
+
+```{python}
+#| label: fig-calibration
+#| fig-cap: "Reliability diagram of the churn probabilities: the actual churn rate within deciles of the estimated probability. The logistic regression is well calibrated; the points lie close to the diagonal."
+#| fig-width: 4.2
+#| fig-height: 3.4
+from sklearn.calibration import calibration_curve
+from sklearn.metrics import brier_score_loss
+frac, mean_p = calibration_curve(y, p_cv, n_bins=10, strategy="quantile")
+fig, ax = plt.subplots()
+ax.plot([0, 1], [0, 1], ls="--", color="0.6")
+ax.plot(mean_p, frac, marker="o", color=dm.PALETTE[0], label=f"Brier = {brier_score_loss(y, p_cv):.3f}")
+ax.set_xlabel("estimated probability"); ax.set_ylabel("actual rate"); ax.legend(loc="upper left")
+fig.tight_layout()
+```
+
+### The Pannon Plant product quality problem
+
+::: {.case-engineering}
+About 9% of the laboratory samples are out of specification. We would like to predict the
+off-spec batches from the process variables before the laboratory result arrives. This is
+an imbalanced classification problem in which, moreover, the temporal order of the data
+also matters.
+:::
+
+```{python}
+q = dm.quality_table()
+variables = ["T_ambient", "F_feed", "c_feed", "T_reactor", "F_coolant", "T_coolant",
+             "P_reactor", "P_mixer", "E_power", "dT"]
+Xq, yq = q[variables], (~q.in_spec).astype(int)          # positive class: off-spec
+print(f"samples: {len(yq)}, off-spec rate: {yq.mean():.1%}")
+classifier = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+weighted = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced"))
+```
+
+First we examine how much the validation scheme matters, comparing random cross-validation
+with time-series (expanding-window) validation:
+
+```{python}
+from sklearn.model_selection import KFold, TimeSeriesSplit
+from sklearn.ensemble import RandomForestClassifier
+forest = RandomForestClassifier(n_estimators=300, min_samples_leaf=3, random_state=0, n_jobs=-1)
+schemes = {"random 5-fold": KFold(5, shuffle=True, random_state=0), "time-series 5-fold": TimeSeriesSplit(5)}
+rows = {}
+for name_m, mod in {"logistic regression": classifier, "random forest": forest}.items():
+    for name_s, s in schemes.items():
+        r = cross_validate(mod, Xq, yq, cv=s, scoring=["roc_auc", "average_precision"])
+        rows[(name_m, name_s)] = {"AUC": r["test_roc_auc"].mean(), "average precision": r["test_average_precision"].mean()}
+pd.DataFrame(rows).T.round(3)
+```
+
+The table yields two lessons. First, the random forest (@sec-classification) looks
+considerably better with random splitting than with time-series validation. The reason is
+temporal dependence: with a random split, samples taken next to a validation sample, under
+almost identical conditions, are in the training set, and the flexible model “memorises”
+these conditions. Time-series validation reflects the real application: the model has to
+predict for future, possibly previously unseen situations. Second, logistic regression is
+weak here: the quality deviation from the target can occur in both directions (conversion
+too low or too high, or overheating), which a single linear decision boundary cannot
+describe; the nonlinear models of @sec-classification offer a solution.
+
+Finally, we examine the handling of the imbalance with the random forest. The data of the
+last quarter form the test set, and the model is trained on the preceding period:
+
+```{python}
+from sklearn.metrics import confusion_matrix
+split = q.time >= "2025-10-01"
+Xtr, Xte, ytr, yte = Xq[~split], Xq[split], yq[~split], yq[split]
+forest_w = RandomForestClassifier(n_estimators=300, min_samples_leaf=3, random_state=0, n_jobs=-1,
+                                  class_weight="balanced_subsample")
+p_forest = forest.fit(Xtr, ytr).predict_proba(Xte)[:, 1]
+p_weighted = forest_w.fit(Xtr, ytr).predict_proba(Xte)[:, 1]
+for name, p, t in [("threshold 0.5", p_forest, 0.5), ("threshold 0.3", p_forest, 0.3),
+                   ("threshold 0.15", p_forest, 0.15), ("class weighting, threshold 0.5", p_weighted, 0.5)]:
+    tn, fp, fn, tp = confusion_matrix(yte, p >= t).ravel()
+    print(f"{name:31s} TP={tp:3d} FN={fn:3d} FP={fp:3d} TN={tn:4d}  "
+          f"recall={tp / (tp + fn):.2f}  precision={tp / max(tp + fp, 1):.2f}")
+```
+
+With the default threshold of 0.5 the model finds only a small fraction of the off-spec
+batches, albeit with high precision. Lowering the threshold, and to a lesser extent class
+weighting, increases recall at the expense of precision. Which operating point is better
+again depends on the cost of the errors: shipping a missed off-spec batch is usually far
+more expensive than an unnecessary extra laboratory test.
+
+{{< app roc-threshold title="Decision threshold, confusion matrix, ROC and PR curves" height=600 >}}
+
+{{< notebook 07-model-evaluation label="Chapter 7 – model evaluation" >}}
+
+## Summary {#sec-evaluation-summary}
+
+- The goal is generalisation: the training error is an optimistic estimate of the
+  generalisation error; an overly flexible model overfits, an overly rigid one underfits.
+- For squared loss the expected error is the sum of the noise, the squared bias and the
+  variance (@eq-bias-variance).
+- Hyperparameters should be tuned on a validation set or by cross-validation, and the final
+  evaluation should use an untouched test set or nested cross-validation.
+- In time series and grouped data random splitting is optimistic; time-series or grouped
+  validation is needed instead.
+- With imbalanced classes accuracy is misleading; recall, precision, F1, the PR curve and
+  cost-based evaluation are more informative.
+- The decision threshold is a business decision; with calibrated probabilities it can be
+  computed directly from the costs of the errors (@eq-cost-threshold).
+
+## Review questions {.unnumbered}
+
+1. Why is the training error an optimistic estimate? When is the optimism larger?
+2. What do bias and variance mean? How do they change as the flexibility of the model increases?
+3. Why must hyperparameters not be tuned on the test set?
+4. Why does random cross-validation give an optimistic estimate on time series?
+5. A classifier has a sensitivity of 0.9 and a specificity of 0.9, and the positive class makes up 1% of the cases. What is its precision?
+6. What is the probabilistic meaning of the AUC? When is the PR curve more informative?
+7. If a missed fault is five times as expensive as a false alarm, what is the optimal threshold according to (@eq-cost-threshold)?
+
+## Exercises {.unnumbered}
+
+1. **Bias and variance experimentally.** Repeat the polynomial fit on 200 different random
+   training sets, and at a fixed point $x_0$ estimate the bias and the variance as a
+   function of the degree. Check the decomposition (@eq-bias-variance).
+2. **Spread of the cross-validation estimate.** Run the 5-fold cross-validation of the
+   churn model with 20 different random splits. What is the standard deviation of the AUC
+   estimate? How does it change with 10-fold cross-validation?
+3. **Grouped validation.** Build a churn table in which the same customer appears for
+   several cutoff dates (1 January, 1 April and 1 July 2025). Compare the results of random
+   cross-validation and of cross-validation grouped by customer (`GroupKFold`).
+4. **Calibration.** Examine the calibration of the random forest's probabilities on the
+   quality problem, and calibrate them with isotonic regression (`CalibratedClassifierCV`).
+5. **Cost sensitivity.** How do the optimal threshold and the expected cost change if the
+   coupon retains only 20% of the churners contacted?
+
+## Further reading {.unnumbered}
+
+The theory of the bias–variance decomposition and of model selection is covered by
+@hastie2009 and @james2023. @kohavi1995 surveys cross-validation and @bergmeir2012
+time-series validation. @fawcett2006 is an introduction to ROC analysis, and @saito2015
+discusses the advantages of PR curves. Calibration is treated by @niculescu2005 and
+imbalanced learning by @he2009. The methodology of statistical comparison of classifiers is
+summarised by @demsar2006.

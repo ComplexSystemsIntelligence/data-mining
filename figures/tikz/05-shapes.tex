@@ -1,0 +1,17 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=6mm}, pe axis, width=4.6cm, height=4.4cm,
+   xtick=\empty, ytick=\empty, grid=none, axis lines=box, axis line style={muted!50}]
+\nextgroupplot[title={(a) compact}]
+  \addplot[pe clusters] table[x=x,y=y,meta=c] {../data/05-shape-a.dat};
+\nextgroupplot[title={(b) elongated}]
+  \addplot[pe clusters] table[x=x,y=y,meta=c] {../data/05-shape-b.dat};
+\nextgroupplot[title={(c) non-convex}]
+  \addplot[pe clusters] table[x=x,y=y,meta=c] {../data/05-shape-c.dat};
+\nextgroupplot[title={(d) different density, noise}]
+  \addplot[pe clusters] table[x=x,y=y,meta=c] {../data/05-shape-d.dat};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

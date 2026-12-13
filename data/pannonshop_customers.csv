@@ -1,0 +1,3001 @@
+CustomerID,Region,Registered
+12001,Central Hungary,2025-02-07
+12002,Western Transdanubia,2024-07-13
+12003,Central Hungary,2024-01-01
+12004,Central Hungary,2024-01-01
+12005,Southern Transdanubia,2024-04-24
+12006,Central Hungary,2024-09-21
+12007,Southern Great Plain,2025-01-29
+12008,Central Hungary,2024-01-01
+12009,Central Hungary,2024-07-16
+12010,Central Hungary,2024-09-30
+12011,Central Transdanubia,2024-11-05
+12012,Central Transdanubia,2024-10-31
+12013,Central Hungary,2024-11-16
+12014,Central Hungary,2024-01-01
+12015,Western Transdanubia,2024-01-01
+12016,Central Hungary,2024-01-13
+12017,Central Transdanubia,2024-01-01
+12018,Northern Hungary,2024-09-21
+12019,Northern Great Plain,2024-01-01
+12020,Western Transdanubia,2024-01-01
+12021,Central Transdanubia,2024-01-01
+12022,Central Transdanubia,2025-01-20
+12023,Central Hungary,2025-01-03
+12024,Germany,2024-10-23
+12025,Central Hungary,2024-05-25
+12026,Northern Great Plain,2024-08-24
+12027,Central Hungary,2024-07-17
+12028,Southern Great Plain,2024-01-01
+12029,Austria,2025-02-20
+12030,Southern Transdanubia,2024-08-13
+12031,Southern Great Plain,2024-01-01
+12032,Southern Great Plain,2024-01-01
+12033,Central Hungary,2024-01-29
+12034,Central Hungary,2024-01-01
+12035,Slovakia,2024-01-01
+12036,Northern Great Plain,2024-01-01
+12037,Southern Great Plain,2024-08-06
+12038,Central Hungary,2024-01-01
+12039,Northern Great Plain,2024-03-12
+12040,Northern Great Plain,2024-11-29
+12041,Northern Great Plain,2024-01-22
+12042,Germany,2024-08-20
+12043,Southern Great Plain,2025-01-24
+12044,Southern Great Plain,2024-01-01
+12045,Central Transdanubia,2024-01-01
+12046,Central Hungary,2024-05-27
+12047,Central Transdanubia,2024-01-05
+12048,Central Hungary,2024-02-04
+12049,Southern Transdanubia,2024-10-05
+12050,Central Hungary,2024-02-23
+12051,Central Hungary,2025-01-01
+12052,Austria,2025-01-24
+12053,Central Transdanubia,2024-01-01
+12054,Southern Great Plain,2024-12-06
+12055,Southern Transdanubia,2024-01-01
+12056,Central Transdanubia,2024-01-01
+12057,Central Hungary,2025-02-26
+12058,Northern Hungary,2024-01-01
+12059,Central Hungary,2024-03-27
+12060,Austria,2024-01-26
+12061,Southern Great Plain,2024-01-01
+12062,Western Transdanubia,2024-03-26
+12063,Northern Great Plain,2024-06-13
+12064,Central Hungary,2024-12-27
+12065,Western Transdanubia,2024-01-01
+12066,Northern Great Plain,2024-02-23
+12067,Central Hungary,2024-01-01
+12068,Central Transdanubia,2024-03-15
+12069,Austria,2024-03-20
+12070,Central Transdanubia,2024-11-14
+12071,Central Hungary,2024-10-19
+12072,Central Transdanubia,2025-01-02
+12073,Central Hungary,2024-01-01
+12074,Central Hungary,2025-01-09
+12075,Slovakia,2024-03-07
+12076,Central Transdanubia,2024-01-01
+12077,Western Transdanubia,2024-06-21
+12078,Central Hungary,2024-10-03
+12079,Central Transdanubia,2024-02-04
+12080,Central Hungary,2024-11-10
+12081,Central Hungary,2024-12-24
+12082,Southern Transdanubia,2025-02-08
+12083,Southern Great Plain,2024-06-17
+12084,Central Hungary,2025-02-15
+12085,Western Transdanubia,2024-04-13
+12086,Central Transdanubia,2024-01-03
+12087,Northern Hungary,2024-11-07
+12088,Southern Great Plain,2024-11-19
+12089,Central Hungary,2024-12-03
+12090,Southern Transdanubia,2024-10-17
+12091,Southern Great Plain,2024-03-31
+12092,Southern Transdanubia,2025-01-08
+12093,Central Hungary,2024-01-01
+12094,Central Hungary,2024-04-05
+12095,Western Transdanubia,2024-06-17
+12096,Western Transdanubia,2024-11-21
+12097,Central Transdanubia,2024-01-01
+12098,Central Transdanubia,2024-01-01
+12099,Central Hungary,2024-07-11
+12100,Central Transdanubia,2024-01-01
+12101,Southern Transdanubia,2025-02-23
+12102,Austria,2024-01-01
+12103,Southern Great Plain,2024-01-01
+12104,Central Hungary,2024-07-26
+12105,Southern Great Plain,2024-09-15
+12106,Central Transdanubia,2024-01-01
+12107,Central Hungary,2024-07-13
+12108,Western Transdanubia,2024-01-01
+12109,Central Transdanubia,2024-01-01
+12110,Central Hungary,2024-01-01
+12111,Northern Great Plain,2024-10-17
+12112,Southern Transdanubia,2025-02-22
+12113,Slovakia,2024-01-01
+12114,Northern Hungary,2025-01-17
+12115,Slovakia,2024-12-07
+12116,Western Transdanubia,2024-05-14
+12117,Southern Transdanubia,2024-10-29
+12118,Germany,2025-02-11
+12119,Southern Great Plain,2024-01-01
+12120,Central Hungary,2024-01-01
+12121,Central Transdanubia,2024-03-11
+12122,Northern Great Plain,2024-05-03
+12123,Western Transdanubia,2024-01-01
+12124,Central Hungary,2024-01-01
+12125,Germany,2024-10-23
+12126,Western Transdanubia,2024-02-24
+12127,Central Hungary,2024-02-18
+12128,Northern Hungary,2024-07-18
+12129,Northern Great Plain,2024-11-29
+12130,Central Transdanubia,2024-01-01
+12131,Northern Hungary,2024-01-01
+12132,Central Hungary,2024-02-20
+12133,Northern Great Plain,2025-01-20
+12134,Western Transdanubia,2024-11-10
+12135,Central Hungary,2024-01-01
+12136,Central Hungary,2025-01-21
+12137,Central Transdanubia,2024-04-05
+12138,Central Hungary,2024-01-01
+12139,Central Transdanubia,2024-11-17
+12140,Southern Transdanubia,2024-12-08
+12141,Northern Hungary,2024-07-25
+12142,Central Transdanubia,2024-10-24
+12143,Southern Transdanubia,2024-07-25
+12144,Western Transdanubia,2024-01-01
+12145,Northern Great Plain,2024-11-24
+12146,Southern Transdanubia,2024-01-01
+12147,Central Transdanubia,2024-12-04
+12148,Northern Hungary,2024-09-02
+12149,Central Hungary,2024-01-05
+12150,Southern Great Plain,2025-02-23
+12151,Southern Great Plain,2024-10-19
+12152,Central Hungary,2025-02-23
+12153,Northern Hungary,2024-07-10
+12154,Central Hungary,2024-01-01
+12155,Northern Hungary,2024-10-11
+12156,Germany,2024-01-01
+12157,Northern Hungary,2024-07-08
+12158,Western Transdanubia,2024-01-01
+12159,Central Transdanubia,2024-01-01
+12160,Germany,2024-01-01
+12161,Central Transdanubia,2025-02-01
+12162,Central Transdanubia,2024-05-06
+12163,Western Transdanubia,2025-02-03
+12164,Northern Great Plain,2024-01-01
+12165,Central Hungary,2024-05-22
+12166,Central Hungary,2024-07-23
+12167,Southern Transdanubia,2024-01-01
+12168,Central Hungary,2024-04-04
+12169,Western Transdanubia,2024-03-09
+12170,Northern Hungary,2024-01-01
+12171,Central Hungary,2024-07-14
+12172,Central Hungary,2024-02-08
+12173,Northern Hungary,2024-01-01
+12174,Central Transdanubia,2024-07-14
+12175,Central Transdanubia,2024-01-01
+12176,Southern Great Plain,2024-09-17
+12177,Southern Transdanubia,2024-12-09
+12178,Central Hungary,2024-08-15
+12179,Central Hungary,2024-02-10
+12180,Southern Transdanubia,2024-03-04
+12181,Southern Transdanubia,2024-01-01
+12182,Central Hungary,2024-12-31
+12183,Central Hungary,2025-01-24
+12184,Central Hungary,2024-01-01
+12185,Southern Great Plain,2025-03-06
+12186,Northern Great Plain,2024-09-29
+12187,Southern Great Plain,2024-06-11
+12188,Northern Hungary,2024-03-28
+12189,Northern Great Plain,2025-01-23
+12190,Slovakia,2024-01-01
+12191,Northern Great Plain,2024-08-16
+12192,Central Hungary,2024-01-01
+12193,Central Hungary,2024-01-01
+12194,Northern Great Plain,2024-01-01
+12195,Austria,2024-10-31
+12196,Central Hungary,2024-01-01
+12197,Northern Hungary,2024-01-01
+12198,Central Hungary,2024-04-19
+12199,Northern Hungary,2024-08-28
+12200,Central Hungary,2024-09-06
+12201,Central Hungary,2024-09-17
+12202,Northern Great Plain,2024-06-29
+12203,Southern Transdanubia,2024-11-16
+12204,Northern Hungary,2024-01-01
+12205,Central Transdanubia,2024-09-28
+12206,Southern Great Plain,2024-08-01
+12207,Central Hungary,2024-09-25
+12208,Central Hungary,2024-01-01
+12209,Central Hungary,2024-01-05
+12210,Central Hungary,2024-04-14
+12211,Northern Hungary,2024-02-24
+12212,Germany,2024-07-12
+12213,Western Transdanubia,2024-07-05
+12214,Central Hungary,2024-11-19
+12215,Central Hungary,2024-01-01
+12216,Northern Great Plain,2024-09-25
+12217,Central Hungary,2024-01-01
+12218,Northern Hungary,2024-01-01
+12219,Central Hungary,2024-01-01
+12220,Northern Great Plain,2024-07-13
+12221,Southern Transdanubia,2024-08-28
+12222,Central Transdanubia,2024-01-01
+12223,Central Hungary,2024-01-01
+12224,Southern Transdanubia,2024-01-01
+12225,Northern Hungary,2024-01-31
+12226,Central Hungary,2024-01-01
+12227,Central Hungary,2024-01-01
+12228,Northern Great Plain,2024-07-05
+12229,Central Hungary,2024-01-01
+12230,Northern Great Plain,2024-01-01
+12231,Central Transdanubia,2024-11-15
+12232,Northern Hungary,2024-01-01
+12233,Southern Great Plain,2024-01-01
+12234,Central Hungary,2024-01-01
+12235,Southern Great Plain,2024-01-04
+12236,Southern Great Plain,2024-01-01
+12237,Western Transdanubia,2025-03-07
+12238,Central Hungary,2025-01-12
+12239,Northern Great Plain,2024-02-07
+12240,Southern Transdanubia,2024-01-01
+12241,Central Hungary,2025-03-13
+12242,Central Hungary,2025-02-27
+12243,Central Transdanubia,2024-11-03
+12244,Central Hungary,2024-01-01
+12245,Central Transdanubia,2024-10-24
+12246,Central Hungary,2024-01-07
+12247,Northern Hungary,2024-12-24
+12248,Southern Transdanubia,2024-04-14
+12249,Central Hungary,2024-07-22
+12250,Southern Transdanubia,2024-01-01
+12251,Central Hungary,2024-01-07
+12252,Central Hungary,2024-06-08
+12253,Central Transdanubia,2024-01-01
+12254,Central Hungary,2024-12-19
+12255,Western Transdanubia,2025-01-10
+12256,Southern Transdanubia,2024-06-04
+12257,Western Transdanubia,2024-02-16
+12258,Western Transdanubia,2024-04-08
+12259,Southern Great Plain,2024-01-01
+12260,Germany,2024-06-06
+12261,Central Hungary,2024-01-01
+12262,Southern Transdanubia,2024-03-22
+12263,Central Hungary,2024-01-01
+12264,Western Transdanubia,2024-03-05
+12265,Central Transdanubia,2024-09-20
+12266,Central Hungary,2024-07-16
+12267,Austria,2025-01-10
+12268,Central Transdanubia,2024-01-01
+12269,Western Transdanubia,2024-03-25
+12270,Northern Great Plain,2025-02-13
+12271,Southern Transdanubia,2024-08-28
+12272,Southern Great Plain,2024-11-29
+12273,Central Hungary,2024-01-31
+12274,Central Hungary,2024-11-24
+12275,Central Hungary,2024-11-12
+12276,Southern Transdanubia,2024-10-09
+12277,Southern Transdanubia,2024-01-01
+12278,Central Hungary,2024-01-01
+12279,Central Hungary,2024-08-02
+12280,Western Transdanubia,2024-06-01
+12281,Southern Great Plain,2024-01-01
+12282,Central Hungary,2025-01-18
+12283,Central Transdanubia,2024-01-01
+12284,Southern Great Plain,2024-12-09
+12285,Northern Great Plain,2025-01-11
+12286,Southern Transdanubia,2024-12-09
+12287,Northern Great Plain,2024-01-01
+12288,Central Transdanubia,2024-07-10
+12289,Northern Great Plain,2024-01-01
+12290,Central Hungary,2024-06-27
+12291,Central Hungary,2024-05-12
+12292,Southern Transdanubia,2025-01-16
+12293,Northern Great Plain,2024-01-01
+12294,Southern Great Plain,2025-02-12
+12295,Western Transdanubia,2024-01-01
+12296,Western Transdanubia,2024-01-01
+12297,Germany,2024-01-01
+12298,Southern Great Plain,2024-01-01
+12299,Western Transdanubia,2024-01-01
+12300,Central Hungary,2024-03-08
+12301,Central Hungary,2024-11-25
+12302,Central Transdanubia,2024-09-12
+12303,Central Hungary,2024-11-13
+12304,Central Hungary,2024-04-10
+12305,Western Transdanubia,2024-12-31
+12306,Central Transdanubia,2025-01-18
+12307,Central Hungary,2024-01-01
+12308,Western Transdanubia,2025-02-16
+12309,Central Hungary,2024-01-01
+12310,Slovakia,2024-01-01
+12311,Central Hungary,2024-09-15
+12312,Central Hungary,2024-10-14
+12313,Southern Great Plain,2024-01-25
+12314,Central Transdanubia,2024-01-01
+12315,Central Hungary,2024-08-20
+12316,Northern Great Plain,2024-04-14
+12317,Southern Great Plain,2024-01-23
+12318,Central Hungary,2025-01-26
+12319,Austria,2024-01-01
+12320,Central Transdanubia,2024-01-01
+12321,Northern Great Plain,2024-05-24
+12322,Southern Great Plain,2024-01-01
+12323,Central Hungary,2025-02-13
+12324,Western Transdanubia,2024-01-30
+12325,Central Transdanubia,2024-10-19
+12326,Western Transdanubia,2024-03-15
+12327,Central Hungary,2025-01-01
+12328,Central Hungary,2024-01-01
+12329,Central Hungary,2024-10-21
+12330,Central Hungary,2024-11-02
+12331,Northern Great Plain,2024-07-03
+12332,Central Transdanubia,2024-06-16
+12333,Central Hungary,2024-01-03
+12334,Central Hungary,2024-05-20
+12335,Western Transdanubia,2024-10-14
+12336,Northern Hungary,2024-01-01
+12337,Central Hungary,2024-01-01
+12338,Central Transdanubia,2024-02-12
+12339,Southern Transdanubia,2024-01-01
+12340,Northern Hungary,2024-01-01
+12341,Central Hungary,2024-01-01
+12342,Western Transdanubia,2024-08-12
+12343,Western Transdanubia,2024-09-27
+12344,Central Transdanubia,2024-04-13
+12345,Northern Great Plain,2024-06-16
+12346,Southern Transdanubia,2024-01-22
+12347,Western Transdanubia,2024-11-15
+12348,Southern Transdanubia,2024-01-01
+12349,Southern Great Plain,2025-03-13
+12350,Central Hungary,2024-04-06
+12351,Northern Great Plain,2024-01-01
+12352,Western Transdanubia,2024-07-03
+12353,Central Hungary,2024-03-22
+12354,Northern Great Plain,2024-03-07
+12355,Southern Great Plain,2025-01-12
+12356,Southern Transdanubia,2024-01-01
+12357,Southern Great Plain,2024-12-24
+12358,Central Hungary,2024-04-27
+12359,Central Hungary,2024-01-01
+12360,Southern Transdanubia,2024-01-01
+12361,Western Transdanubia,2024-01-01
+12362,Central Hungary,2024-01-01
+12363,Southern Great Plain,2024-01-01
+12364,Southern Great Plain,2024-01-01
+12365,Western Transdanubia,2024-01-01
+12366,Central Hungary,2024-01-01
+12367,Central Hungary,2024-01-01
+12368,Southern Great Plain,2024-07-20
+12369,Austria,2024-09-11
+12370,Northern Hungary,2024-09-30
+12371,Central Transdanubia,2024-01-01
+12372,Central Hungary,2025-01-15
+12373,Central Transdanubia,2024-01-17
+12374,Central Hungary,2024-07-09
+12375,Austria,2024-08-27
+12376,Central Hungary,2024-09-13
+12377,Central Hungary,2024-03-14
+12378,Central Hungary,2024-01-25
+12379,Southern Transdanubia,2024-04-10
+12380,Western Transdanubia,2025-03-07
+12381,Central Transdanubia,2024-01-01
+12382,Central Hungary,2024-01-01
+12383,Central Hungary,2024-05-30
+12384,Western Transdanubia,2025-02-13
+12385,Central Hungary,2024-05-17
+12386,Southern Great Plain,2024-01-01
+12387,Southern Great Plain,2024-10-05
+12388,Central Transdanubia,2024-12-11
+12389,Northern Great Plain,2024-01-01
+12390,Central Hungary,2024-10-20
+12391,Central Hungary,2024-12-08
+12392,Central Hungary,2024-01-01
+12393,Western Transdanubia,2024-06-21
+12394,Central Hungary,2024-11-18
+12395,Southern Great Plain,2025-01-19
+12396,Northern Great Plain,2024-04-08
+12397,Austria,2024-10-28
+12398,Austria,2024-09-19
+12399,Central Transdanubia,2024-08-19
+12400,Northern Great Plain,2024-04-09
+12401,Northern Hungary,2024-12-29
+12402,Central Hungary,2024-01-21
+12403,Western Transdanubia,2025-01-03
+12404,Central Hungary,2024-01-01
+12405,Central Hungary,2024-01-01
+12406,Northern Great Plain,2024-01-01
+12407,Northern Hungary,2024-11-27
+12408,Central Transdanubia,2025-03-03
+12409,Southern Transdanubia,2024-01-01
+12410,Central Hungary,2024-04-04
+12411,Western Transdanubia,2024-01-01
+12412,Central Transdanubia,2024-01-14
+12413,Central Hungary,2024-01-01
+12414,Southern Great Plain,2024-01-01
+12415,Austria,2024-01-01
+12416,Central Transdanubia,2024-01-01
+12417,Central Hungary,2025-02-22
+12418,Central Hungary,2024-02-09
+12419,Western Transdanubia,2024-08-17
+12420,Northern Great Plain,2024-04-06
+12421,Central Hungary,2024-10-05
+12422,Slovakia,2025-03-02
+12423,Southern Transdanubia,2024-03-05
+12424,Southern Great Plain,2024-03-21
+12425,Southern Great Plain,2024-06-20
+12426,Northern Hungary,2024-06-17
+12427,Central Hungary,2024-12-23
+12428,Northern Hungary,2025-01-28
+12429,Central Hungary,2024-01-01
+12430,Western Transdanubia,2025-02-28
+12431,Central Transdanubia,2024-01-01
+12432,Central Hungary,2025-03-04
+12433,Central Transdanubia,2024-02-06
+12434,Central Hungary,2024-02-02
+12435,Southern Great Plain,2024-01-01
+12436,Central Hungary,2024-01-15
+12437,Central Hungary,2025-02-05
+12438,Central Transdanubia,2025-01-14
+12439,Northern Great Plain,2024-05-03
+12440,Austria,2024-12-22
+12441,Central Transdanubia,2025-01-17
+12442,Central Transdanubia,2024-01-01
+12443,Central Hungary,2024-05-26
+12444,Germany,2024-04-07
+12445,Central Hungary,2024-07-16
+12446,Central Hungary,2024-01-13
+12447,Central Hungary,2024-01-01
+12448,Northern Hungary,2024-10-01
+12449,Central Hungary,2024-01-01
+12450,Southern Great Plain,2024-01-01
+12451,Northern Great Plain,2024-01-01
+12452,Northern Great Plain,2024-01-01
+12453,Central Hungary,2024-04-23
+12454,Northern Hungary,2024-01-01
+12455,Slovakia,2024-05-17
+12456,Southern Great Plain,2024-01-01
+12457,Central Hungary,2024-11-08
+12458,Central Hungary,2024-08-06
+12459,Western Transdanubia,2025-03-08
+12460,Central Hungary,2024-01-01
+12461,Central Hungary,2024-01-01
+12462,Central Hungary,2024-06-24
+12463,Central Transdanubia,2024-01-01
+12464,Northern Hungary,2024-08-10
+12465,Central Hungary,2024-01-01
+12466,Central Hungary,2025-02-22
+12467,Central Hungary,2024-01-01
+12468,Northern Great Plain,2025-03-07
+12469,Central Hungary,2024-06-10
+12470,Central Hungary,2024-01-01
+12471,Southern Great Plain,2024-02-12
+12472,Northern Hungary,2024-01-01
+12473,Central Hungary,2024-10-22
+12474,Central Hungary,2024-01-01
+12475,Austria,2024-04-30
+12476,Central Hungary,2024-01-01
+12477,Northern Great Plain,2024-01-01
+12478,Western Transdanubia,2024-09-05
+12479,Northern Great Plain,2025-02-10
+12480,Central Hungary,2025-01-26
+12481,Central Transdanubia,2024-02-13
+12482,Central Hungary,2024-01-01
+12483,Northern Hungary,2024-01-01
+12484,Slovakia,2024-09-28
+12485,Central Transdanubia,2024-01-01
+12486,Central Transdanubia,2024-09-05
+12487,Northern Great Plain,2024-01-01
+12488,Northern Hungary,2024-06-09
+12489,Northern Great Plain,2024-01-01
+12490,Central Hungary,2024-01-01
+12491,Southern Great Plain,2024-01-01
+12492,Southern Great Plain,2024-10-11
+12493,Northern Hungary,2024-10-30
+12494,Central Hungary,2024-08-25
+12495,Southern Transdanubia,2024-01-01
+12496,Western Transdanubia,2024-01-01
+12497,Austria,2024-01-01
+12498,Southern Transdanubia,2024-01-01
+12499,Western Transdanubia,2024-01-01
+12500,Western Transdanubia,2024-12-29
+12501,Central Hungary,2025-02-12
+12502,Slovakia,2024-01-01
+12503,Northern Hungary,2024-01-01
+12504,Northern Hungary,2024-02-09
+12505,Southern Transdanubia,2024-12-01
+12506,Central Hungary,2024-09-14
+12507,Northern Hungary,2024-01-01
+12508,Central Hungary,2024-10-03
+12509,Central Hungary,2024-01-06
+12510,Central Transdanubia,2024-07-27
+12511,Western Transdanubia,2024-01-01
+12512,Western Transdanubia,2024-02-28
+12513,Austria,2024-01-01
+12514,Central Transdanubia,2024-07-10
+12515,Northern Great Plain,2024-12-04
+12516,Central Hungary,2025-01-07
+12517,Northern Great Plain,2024-07-05
+12518,Northern Hungary,2024-01-18
+12519,Central Transdanubia,2024-05-12
+12520,Central Transdanubia,2024-04-13
+12521,Western Transdanubia,2024-01-01
+12522,Southern Transdanubia,2024-01-01
+12523,Northern Great Plain,2024-05-20
+12524,Central Hungary,2024-01-01
+12525,Central Hungary,2024-01-01
+12526,Northern Great Plain,2024-10-28
+12527,Central Transdanubia,2024-02-19
+12528,Northern Hungary,2024-01-01
+12529,Germany,2024-08-26
+12530,Western Transdanubia,2024-08-27
+12531,Southern Great Plain,2024-03-13
+12532,Central Hungary,2024-01-01
+12533,Northern Hungary,2024-01-01
+12534,Northern Hungary,2024-08-31
+12535,Western Transdanubia,2024-02-18
+12536,Central Hungary,2024-01-01
+12537,Central Hungary,2024-08-01
+12538,Southern Transdanubia,2024-01-23
+12539,Central Hungary,2024-02-21
+12540,Western Transdanubia,2024-01-01
+12541,Southern Transdanubia,2024-09-21
+12542,Germany,2025-01-15
+12543,Slovakia,2024-01-01
+12544,Southern Transdanubia,2024-03-24
+12545,Southern Great Plain,2024-01-01
+12546,Southern Transdanubia,2024-04-03
+12547,Southern Transdanubia,2025-03-05
+12548,Central Transdanubia,2024-02-03
+12549,Northern Great Plain,2025-01-12
+12550,Central Hungary,2024-02-25
+12551,Central Hungary,2024-01-01
+12552,Northern Hungary,2024-04-07
+12553,Northern Great Plain,2024-01-01
+12554,Central Hungary,2024-06-02
+12555,Germany,2024-05-27
+12556,Northern Great Plain,2024-06-06
+12557,Central Hungary,2024-04-30
+12558,Northern Great Plain,2024-02-08
+12559,Central Hungary,2024-04-21
+12560,Northern Great Plain,2024-12-12
+12561,Central Hungary,2024-01-01
+12562,Central Hungary,2024-07-02
+12563,Central Transdanubia,2024-12-27
+12564,Southern Transdanubia,2024-09-21
+12565,Southern Transdanubia,2024-06-13
+12566,Central Transdanubia,2024-01-01
+12567,Northern Great Plain,2024-06-21
+12568,Western Transdanubia,2024-07-01
+12569,Central Transdanubia,2024-01-01
+12570,Northern Hungary,2024-03-01
+12571,Northern Hungary,2024-04-25
+12572,Slovakia,2024-07-15
+12573,Central Hungary,2024-10-28
+12574,Slovakia,2024-07-18
+12575,Central Hungary,2024-05-15
+12576,Central Hungary,2024-05-14
+12577,Northern Hungary,2024-04-21
+12578,Central Hungary,2024-01-01
+12579,Northern Hungary,2025-03-04
+12580,Central Transdanubia,2024-01-29
+12581,Slovakia,2024-01-08
+12582,Northern Great Plain,2024-01-01
+12583,Western Transdanubia,2024-01-01
+12584,Northern Hungary,2024-01-01
+12585,Central Hungary,2024-01-01
+12586,Western Transdanubia,2024-01-01
+12587,Northern Great Plain,2024-09-09
+12588,Western Transdanubia,2024-05-07
+12589,Central Transdanubia,2024-12-20
+12590,Central Hungary,2024-07-24
+12591,Western Transdanubia,2024-06-20
+12592,Northern Great Plain,2024-01-01
+12593,Northern Hungary,2024-03-24
+12594,Central Hungary,2024-01-01
+12595,Central Hungary,2024-03-14
+12596,Central Transdanubia,2024-02-21
+12597,Central Transdanubia,2024-01-09
+12598,Slovakia,2024-01-01
+12599,Northern Great Plain,2024-05-25
+12600,Central Hungary,2024-06-16
+12601,Northern Hungary,2024-06-04
+12602,Central Hungary,2024-03-11
+12603,Central Transdanubia,2024-06-23
+12604,Southern Transdanubia,2024-01-05
+12605,Central Transdanubia,2024-07-17
+12606,Western Transdanubia,2024-06-13
+12607,Western Transdanubia,2024-01-01
+12608,Central Hungary,2024-11-10
+12609,Central Hungary,2024-01-01
+12610,Southern Transdanubia,2024-07-22
+12611,Southern Transdanubia,2024-01-01
+12612,Austria,2024-05-21
+12613,Central Hungary,2024-01-01
+12614,Southern Great Plain,2024-11-30
+12615,Central Hungary,2024-02-20
+12616,Northern Great Plain,2024-03-16
+12617,Central Transdanubia,2024-01-01
+12618,Germany,2025-01-30
+12619,Central Hungary,2024-01-01
+12620,Central Hungary,2024-02-08
+12621,Southern Transdanubia,2024-01-01
+12622,Northern Great Plain,2024-11-06
+12623,Northern Great Plain,2024-01-01
+12624,Southern Great Plain,2024-01-01
+12625,Northern Hungary,2024-01-01
+12626,Germany,2024-01-01
+12627,Central Hungary,2024-01-01
+12628,Central Transdanubia,2024-01-01
+12629,Central Hungary,2024-09-15
+12630,Northern Hungary,2024-01-01
+12631,Western Transdanubia,2024-01-01
+12632,Western Transdanubia,2024-12-21
+12633,Central Hungary,2024-10-05
+12634,Southern Great Plain,2024-07-18
+12635,Western Transdanubia,2024-10-18
+12636,Central Hungary,2024-08-25
+12637,Central Hungary,2024-01-01
+12638,Southern Transdanubia,2024-10-02
+12639,Northern Hungary,2024-01-01
+12640,Northern Great Plain,2024-01-01
+12641,Central Hungary,2024-05-25
+12642,Central Hungary,2024-01-01
+12643,Central Transdanubia,2024-01-01
+12644,Central Hungary,2024-01-01
+12645,Northern Hungary,2024-01-01
+12646,Southern Great Plain,2024-01-01
+12647,Central Transdanubia,2024-04-04
+12648,Central Hungary,2025-01-03
+12649,Austria,2024-11-21
+12650,Austria,2024-01-01
+12651,Central Transdanubia,2024-01-01
+12652,Northern Great Plain,2024-11-10
+12653,Central Hungary,2024-06-20
+12654,Northern Great Plain,2024-01-01
+12655,Central Hungary,2024-01-09
+12656,Northern Hungary,2024-01-01
+12657,Central Hungary,2025-01-26
+12658,Western Transdanubia,2024-12-08
+12659,Northern Hungary,2024-03-16
+12660,Southern Great Plain,2024-10-07
+12661,Western Transdanubia,2024-08-27
+12662,Western Transdanubia,2024-12-26
+12663,Central Hungary,2024-10-09
+12664,Central Transdanubia,2024-01-27
+12665,Western Transdanubia,2024-02-04
+12666,Central Transdanubia,2024-07-07
+12667,Southern Transdanubia,2024-01-01
+12668,Germany,2025-01-19
+12669,Central Hungary,2024-03-27
+12670,Western Transdanubia,2024-05-14
+12671,Central Hungary,2025-02-22
+12672,Central Hungary,2025-01-10
+12673,Central Hungary,2024-08-18
+12674,Austria,2024-04-19
+12675,Southern Great Plain,2024-05-04
+12676,Central Hungary,2024-01-01
+12677,Northern Great Plain,2024-07-06
+12678,Central Hungary,2024-09-07
+12679,Western Transdanubia,2024-01-01
+12680,Central Transdanubia,2024-01-01
+12681,Northern Great Plain,2024-02-18
+12682,Western Transdanubia,2024-10-05
+12683,Northern Great Plain,2024-01-20
+12684,Northern Great Plain,2024-01-14
+12685,Southern Great Plain,2024-02-10
+12686,Northern Hungary,2024-03-26
+12687,Northern Hungary,2024-03-27
+12688,Central Transdanubia,2024-01-01
+12689,Western Transdanubia,2024-09-11
+12690,Central Hungary,2024-01-01
+12691,Northern Great Plain,2024-08-04
+12692,Central Hungary,2024-01-01
+12693,Central Hungary,2024-09-02
+12694,Central Transdanubia,2024-09-25
+12695,Central Transdanubia,2024-11-11
+12696,Slovakia,2024-01-01
+12697,Northern Hungary,2025-01-15
+12698,Central Transdanubia,2024-01-01
+12699,Austria,2025-02-18
+12700,Slovakia,2024-07-09
+12701,Southern Transdanubia,2024-01-04
+12702,Central Hungary,2025-02-10
+12703,Central Transdanubia,2024-01-11
+12704,Southern Great Plain,2024-01-01
+12705,Northern Hungary,2024-01-01
+12706,Central Hungary,2024-01-01
+12707,Western Transdanubia,2024-01-01
+12708,Northern Hungary,2024-04-23
+12709,Central Transdanubia,2024-12-04
+12710,Southern Transdanubia,2024-07-19
+12711,Germany,2024-06-05
+12712,Central Hungary,2024-09-04
+12713,Northern Hungary,2024-11-12
+12714,Southern Great Plain,2024-12-06
+12715,Western Transdanubia,2024-01-01
+12716,Western Transdanubia,2024-11-02
+12717,Central Hungary,2024-05-08
+12718,Western Transdanubia,2024-02-25
+12719,Northern Great Plain,2024-01-01
+12720,Northern Great Plain,2024-02-13
+12721,Northern Hungary,2024-01-01
+12722,Southern Transdanubia,2024-01-01
+12723,Northern Great Plain,2025-02-10
+12724,Central Hungary,2024-01-07
+12725,Southern Transdanubia,2024-01-30
+12726,Germany,2024-01-01
+12727,Central Hungary,2024-08-12
+12728,Northern Great Plain,2024-05-27
+12729,Central Transdanubia,2024-07-25
+12730,Central Hungary,2024-01-01
+12731,Central Transdanubia,2024-01-12
+12732,Northern Great Plain,2024-05-01
+12733,Southern Transdanubia,2024-10-05
+12734,Northern Great Plain,2024-01-01
+12735,Central Transdanubia,2024-01-01
+12736,Central Hungary,2024-10-01
+12737,Central Hungary,2024-01-01
+12738,Slovakia,2024-01-01
+12739,Central Transdanubia,2024-01-01
+12740,Northern Great Plain,2025-01-02
+12741,Central Transdanubia,2025-02-03
+12742,Western Transdanubia,2024-01-01
+12743,Southern Great Plain,2024-08-14
+12744,Central Hungary,2024-01-01
+12745,Western Transdanubia,2024-01-01
+12746,Central Hungary,2024-01-01
+12747,Germany,2025-02-12
+12748,Southern Great Plain,2024-01-01
+12749,Western Transdanubia,2025-01-08
+12750,Central Hungary,2024-08-28
+12751,Southern Transdanubia,2025-02-07
+12752,Southern Great Plain,2024-01-01
+12753,Northern Hungary,2024-04-17
+12754,Southern Great Plain,2024-08-06
+12755,Southern Great Plain,2024-01-01
+12756,Central Hungary,2025-02-25
+12757,Western Transdanubia,2024-02-11
+12758,Central Hungary,2024-01-01
+12759,Central Hungary,2024-04-09
+12760,Central Hungary,2024-02-01
+12761,Slovakia,2024-01-01
+12762,Southern Great Plain,2024-11-14
+12763,Southern Great Plain,2024-04-09
+12764,Central Hungary,2024-07-30
+12765,Central Hungary,2024-05-03
+12766,Central Hungary,2024-08-26
+12767,Central Transdanubia,2024-01-01
+12768,Southern Great Plain,2024-11-12
+12769,Southern Transdanubia,2024-08-01
+12770,Southern Transdanubia,2024-03-16
+12771,Southern Great Plain,2024-01-01
+12772,Central Transdanubia,2024-03-13
+12773,Southern Great Plain,2024-03-16
+12774,Germany,2024-10-25
+12775,Western Transdanubia,2024-11-03
+12776,Northern Hungary,2024-01-01
+12777,Northern Great Plain,2024-02-01
+12778,Central Hungary,2024-01-01
+12779,Central Transdanubia,2025-01-09
+12780,Central Hungary,2025-02-04
+12781,Austria,2024-08-01
+12782,Western Transdanubia,2024-01-01
+12783,Western Transdanubia,2025-02-04
+12784,Central Hungary,2024-12-07
+12785,Southern Great Plain,2024-11-08
+12786,Central Transdanubia,2024-01-01
+12787,Central Hungary,2024-01-01
+12788,Central Transdanubia,2024-01-01
+12789,Central Transdanubia,2024-11-04
+12790,Southern Transdanubia,2024-01-01
+12791,Western Transdanubia,2024-04-27
+12792,Central Hungary,2024-04-04
+12793,Central Hungary,2024-04-05
+12794,Central Hungary,2024-01-01
+12795,Southern Transdanubia,2024-01-01
+12796,Northern Great Plain,2025-02-19
+12797,Central Hungary,2024-01-01
+12798,Southern Transdanubia,2024-01-30
+12799,Northern Great Plain,2024-09-19
+12800,Central Hungary,2024-01-01
+12801,Northern Great Plain,2024-01-01
+12802,Central Hungary,2024-01-01
+12803,Northern Great Plain,2024-02-10
+12804,Southern Transdanubia,2024-05-19
+12805,Northern Hungary,2024-11-24
+12806,Central Hungary,2024-01-01
+12807,Southern Great Plain,2024-11-14
+12808,Central Transdanubia,2024-10-10
+12809,Central Transdanubia,2025-01-04
+12810,Southern Great Plain,2024-01-01
+12811,Central Hungary,2024-01-01
+12812,Southern Great Plain,2024-06-23
+12813,Central Hungary,2024-02-24
+12814,Southern Great Plain,2024-01-01
+12815,Central Hungary,2024-12-28
+12816,Southern Great Plain,2024-04-02
+12817,Central Hungary,2024-05-04
+12818,Western Transdanubia,2024-07-22
+12819,Northern Great Plain,2024-04-26
+12820,Central Hungary,2024-03-31
+12821,Central Hungary,2024-05-30
+12822,Central Transdanubia,2024-04-23
+12823,Western Transdanubia,2024-06-11
+12824,Central Hungary,2024-08-31
+12825,Central Hungary,2024-01-01
+12826,Southern Transdanubia,2024-09-17
+12827,Southern Transdanubia,2024-05-17
+12828,Northern Hungary,2024-01-01
+12829,Central Hungary,2024-08-20
+12830,Western Transdanubia,2024-09-07
+12831,Northern Hungary,2024-01-14
+12832,Northern Hungary,2024-10-16
+12833,Northern Great Plain,2024-06-22
+12834,Central Hungary,2024-01-01
+12835,Northern Hungary,2024-01-10
+12836,Central Hungary,2024-01-01
+12837,Central Transdanubia,2024-11-24
+12838,Western Transdanubia,2024-01-01
+12839,Central Hungary,2024-01-01
+12840,Central Hungary,2024-01-01
+12841,Central Hungary,2024-06-07
+12842,Central Hungary,2024-01-21
+12843,Northern Hungary,2024-08-20
+12844,Central Hungary,2024-01-23
+12845,Western Transdanubia,2024-01-01
+12846,Southern Great Plain,2024-03-14
+12847,Central Hungary,2024-01-01
+12848,Central Hungary,2024-11-12
+12849,Southern Transdanubia,2024-12-25
+12850,Central Hungary,2024-01-01
+12851,Northern Hungary,2024-12-14
+12852,Central Hungary,2024-01-01
+12853,Austria,2024-01-16
+12854,Austria,2024-08-30
+12855,Central Transdanubia,2024-02-19
+12856,Central Transdanubia,2024-01-01
+12857,Northern Hungary,2025-01-19
+12858,Southern Transdanubia,2024-01-01
+12859,Austria,2024-01-01
+12860,Southern Great Plain,2024-01-01
+12861,Southern Great Plain,2025-03-10
+12862,Western Transdanubia,2024-01-01
+12863,Western Transdanubia,2025-02-19
+12864,Central Hungary,2024-01-01
+12865,Southern Great Plain,2024-09-23
+12866,Central Transdanubia,2024-06-19
+12867,Northern Hungary,2025-01-03
+12868,Central Hungary,2024-06-12
+12869,Southern Great Plain,2024-01-01
+12870,Western Transdanubia,2024-12-14
+12871,Western Transdanubia,2024-06-14
+12872,Western Transdanubia,2024-02-19
+12873,Central Hungary,2024-06-29
+12874,Northern Hungary,2024-09-06
+12875,Central Transdanubia,2024-04-09
+12876,Southern Transdanubia,2024-01-11
+12877,Northern Great Plain,2025-02-22
+12878,Central Transdanubia,2025-01-28
+12879,Central Hungary,2024-01-01
+12880,Southern Transdanubia,2024-04-01
+12881,Central Transdanubia,2024-01-01
+12882,Central Hungary,2024-12-08
+12883,Northern Hungary,2024-01-01
+12884,Southern Great Plain,2024-01-01
+12885,Northern Great Plain,2024-10-06
+12886,Northern Great Plain,2025-01-20
+12887,Western Transdanubia,2024-03-30
+12888,Southern Great Plain,2024-06-13
+12889,Austria,2024-04-09
+12890,Western Transdanubia,2024-07-07
+12891,Northern Hungary,2025-01-29
+12892,Central Hungary,2024-12-31
+12893,Northern Hungary,2024-01-01
+12894,Northern Great Plain,2024-05-25
+12895,Northern Great Plain,2024-08-11
+12896,Germany,2024-03-05
+12897,Southern Great Plain,2024-03-03
+12898,Central Hungary,2024-09-27
+12899,Western Transdanubia,2024-01-01
+12900,Southern Transdanubia,2024-01-01
+12901,Central Hungary,2024-01-01
+12902,Southern Great Plain,2024-01-01
+12903,Germany,2024-01-01
+12904,Central Hungary,2024-08-14
+12905,Central Hungary,2024-05-02
+12906,Austria,2024-01-01
+12907,Central Transdanubia,2024-12-27
+12908,Central Hungary,2024-11-16
+12909,Central Hungary,2025-02-25
+12910,Southern Great Plain,2025-02-14
+12911,Central Hungary,2025-03-03
+12912,Northern Hungary,2025-01-01
+12913,Central Hungary,2024-09-01
+12914,Central Hungary,2024-01-01
+12915,Northern Great Plain,2024-05-01
+12916,Northern Great Plain,2024-11-05
+12917,Central Hungary,2025-02-05
+12918,Central Hungary,2024-04-20
+12919,Central Hungary,2024-08-04
+12920,Western Transdanubia,2024-01-01
+12921,Southern Transdanubia,2024-01-01
+12922,Northern Great Plain,2024-03-18
+12923,Central Hungary,2024-01-29
+12924,Southern Transdanubia,2025-01-29
+12925,Central Hungary,2024-08-29
+12926,Central Hungary,2024-05-07
+12927,Central Hungary,2024-01-01
+12928,Central Hungary,2024-01-01
+12929,Central Transdanubia,2024-01-01
+12930,Central Transdanubia,2025-01-28
+12931,Central Hungary,2024-08-16
+12932,Germany,2024-09-05
+12933,Southern Great Plain,2024-06-11
+12934,Northern Hungary,2024-11-27
+12935,Central Hungary,2024-05-14
+12936,Central Transdanubia,2025-01-13
+12937,Southern Transdanubia,2025-01-16
+12938,Central Hungary,2024-01-28
+12939,Central Hungary,2024-01-01
+12940,Central Hungary,2024-09-09
+12941,Central Hungary,2024-12-23
+12942,Central Transdanubia,2025-02-11
+12943,Southern Great Plain,2024-04-10
+12944,Central Transdanubia,2024-01-04
+12945,Northern Great Plain,2024-01-01
+12946,Northern Hungary,2024-01-01
+12947,Southern Transdanubia,2024-01-17
+12948,Central Transdanubia,2024-03-29
+12949,Central Hungary,2025-01-27
+12950,Northern Great Plain,2024-01-01
+12951,Central Hungary,2024-12-14
+12952,Central Hungary,2024-05-29
+12953,Southern Transdanubia,2024-08-17
+12954,Germany,2024-04-07
+12955,Northern Great Plain,2024-10-21
+12956,Central Transdanubia,2024-01-01
+12957,Southern Great Plain,2024-03-01
+12958,Southern Great Plain,2024-08-13
+12959,Western Transdanubia,2024-02-14
+12960,Central Transdanubia,2024-01-01
+12961,Central Hungary,2024-01-15
+12962,Northern Great Plain,2024-01-01
+12963,Central Hungary,2024-05-09
+12964,Central Hungary,2024-02-24
+12965,Southern Transdanubia,2024-01-01
+12966,Southern Transdanubia,2024-01-01
+12967,Germany,2024-01-01
+12968,Central Hungary,2024-11-02
+12969,Northern Hungary,2024-04-28
+12970,Northern Hungary,2024-01-01
+12971,Western Transdanubia,2024-01-26
+12972,Southern Transdanubia,2024-10-27
+12973,Northern Hungary,2024-01-15
+12974,Austria,2024-12-29
+12975,Central Transdanubia,2024-01-01
+12976,Central Hungary,2024-03-13
+12977,Central Hungary,2024-01-01
+12978,Central Hungary,2024-10-27
+12979,Northern Great Plain,2024-11-19
+12980,Central Hungary,2024-01-01
+12981,Western Transdanubia,2025-02-08
+12982,Northern Hungary,2025-02-20
+12983,Central Hungary,2024-01-01
+12984,Southern Transdanubia,2024-01-05
+12985,Western Transdanubia,2024-09-08
+12986,Central Hungary,2024-01-01
+12987,Central Hungary,2024-05-26
+12988,Southern Great Plain,2024-06-05
+12989,Western Transdanubia,2025-01-11
+12990,Central Transdanubia,2024-02-01
+12991,Central Hungary,2024-01-01
+12992,Central Hungary,2024-01-01
+12993,Central Transdanubia,2024-09-24
+12994,Northern Hungary,2024-01-28
+12995,Central Hungary,2025-01-10
+12996,Northern Hungary,2024-07-27
+12997,Central Hungary,2024-04-02
+12998,Southern Transdanubia,2024-01-01
+12999,Central Transdanubia,2024-04-26
+13000,Central Hungary,2025-02-21
+13001,Southern Great Plain,2024-01-01
+13002,Central Hungary,2024-08-25
+13003,Austria,2024-01-01
+13004,Central Hungary,2024-01-01
+13005,Northern Great Plain,2024-01-01
+13006,Germany,2024-09-01
+13007,Western Transdanubia,2024-06-21
+13008,Southern Transdanubia,2024-01-01
+13009,Southern Transdanubia,2024-10-30
+13010,Central Hungary,2024-02-07
+13011,Northern Great Plain,2024-01-01
+13012,Northern Great Plain,2024-01-01
+13013,Southern Great Plain,2025-01-14
+13014,Northern Hungary,2024-01-01
+13015,Central Hungary,2024-01-01
+13016,Central Hungary,2024-01-01
+13017,Central Transdanubia,2024-01-01
+13018,Northern Hungary,2025-02-16
+13019,Central Hungary,2024-01-01
+13020,Northern Hungary,2024-01-14
+13021,Western Transdanubia,2024-10-02
+13022,Southern Transdanubia,2024-01-01
+13023,Southern Transdanubia,2024-10-02
+13024,Southern Great Plain,2024-04-11
+13025,Germany,2025-01-29
+13026,Central Hungary,2024-09-16
+13027,Southern Great Plain,2024-01-01
+13028,Slovakia,2024-04-16
+13029,Central Hungary,2025-02-13
+13030,Central Hungary,2024-08-02
+13031,Central Hungary,2024-01-01
+13032,Central Transdanubia,2024-01-01
+13033,Southern Transdanubia,2024-09-11
+13034,Western Transdanubia,2024-01-01
+13035,Central Hungary,2024-01-01
+13036,Central Hungary,2024-01-01
+13037,Central Hungary,2024-06-26
+13038,Northern Hungary,2024-11-09
+13039,Western Transdanubia,2024-07-26
+13040,Central Hungary,2024-10-01
+13041,Western Transdanubia,2024-08-15
+13042,Central Hungary,2024-10-25
+13043,Northern Hungary,2024-11-30
+13044,Central Transdanubia,2024-01-01
+13045,Western Transdanubia,2024-11-26
+13046,Central Hungary,2024-11-19
+13047,Northern Great Plain,2025-01-08
+13048,Southern Great Plain,2024-08-18
+13049,Central Transdanubia,2024-03-08
+13050,Northern Great Plain,2024-01-23
+13051,Central Hungary,2024-06-09
+13052,Central Hungary,2024-07-28
+13053,Central Hungary,2025-02-07
+13054,Northern Hungary,2025-02-21
+13055,Southern Great Plain,2024-01-01
+13056,Central Hungary,2024-01-01
+13057,Central Transdanubia,2024-12-20
+13058,Western Transdanubia,2024-07-06
+13059,Central Hungary,2024-12-08
+13060,Southern Great Plain,2024-09-26
+13061,Southern Transdanubia,2024-01-01
+13062,Northern Great Plain,2024-12-20
+13063,Southern Transdanubia,2024-01-01
+13064,Southern Transdanubia,2024-12-22
+13065,Northern Hungary,2024-01-01
+13066,Slovakia,2024-03-26
+13067,Northern Great Plain,2024-10-05
+13068,Northern Hungary,2024-03-12
+13069,Northern Great Plain,2024-01-01
+13070,Western Transdanubia,2024-10-02
+13071,Southern Great Plain,2025-03-03
+13072,Central Hungary,2025-02-15
+13073,Southern Transdanubia,2024-01-01
+13074,Southern Great Plain,2024-01-01
+13075,Central Hungary,2024-09-06
+13076,Central Hungary,2024-08-25
+13077,Central Transdanubia,2024-01-01
+13078,Southern Great Plain,2025-02-18
+13079,Central Transdanubia,2024-02-13
+13080,Central Transdanubia,2024-07-31
+13081,Central Hungary,2025-02-28
+13082,Slovakia,2024-03-11
+13083,Northern Great Plain,2024-02-17
+13084,Southern Transdanubia,2024-07-03
+13085,Northern Hungary,2024-01-01
+13086,Northern Hungary,2024-02-05
+13087,Northern Great Plain,2024-10-17
+13088,Central Transdanubia,2024-12-31
+13089,Southern Great Plain,2024-04-26
+13090,Central Hungary,2024-07-19
+13091,Central Hungary,2024-09-20
+13092,Southern Great Plain,2024-01-01
+13093,Central Transdanubia,2025-01-08
+13094,Central Hungary,2024-04-14
+13095,Central Hungary,2024-05-16
+13096,Northern Great Plain,2024-11-21
+13097,Southern Great Plain,2024-11-19
+13098,Northern Hungary,2024-01-01
+13099,Northern Great Plain,2024-01-01
+13100,Southern Great Plain,2024-01-01
+13101,Central Hungary,2024-01-01
+13102,Southern Transdanubia,2024-01-01
+13103,Northern Great Plain,2025-03-02
+13104,Southern Great Plain,2024-01-01
+13105,Northern Hungary,2024-01-01
+13106,Central Transdanubia,2024-01-01
+13107,Northern Great Plain,2024-03-21
+13108,Northern Hungary,2024-02-09
+13109,Central Hungary,2025-02-19
+13110,Central Hungary,2024-01-01
+13111,Western Transdanubia,2024-01-01
+13112,Southern Great Plain,2024-05-08
+13113,Central Transdanubia,2024-08-03
+13114,Western Transdanubia,2024-01-01
+13115,Northern Hungary,2024-01-01
+13116,Northern Hungary,2024-09-08
+13117,Central Hungary,2024-01-01
+13118,Central Hungary,2024-07-11
+13119,Southern Great Plain,2024-04-18
+13120,Central Hungary,2024-06-17
+13121,Austria,2024-01-01
+13122,Central Hungary,2024-01-01
+13123,Central Hungary,2024-04-12
+13124,Central Transdanubia,2024-12-23
+13125,Central Hungary,2024-01-01
+13126,Northern Great Plain,2024-03-05
+13127,Northern Hungary,2024-01-01
+13128,Central Hungary,2024-01-01
+13129,Central Hungary,2024-02-06
+13130,Northern Hungary,2024-01-01
+13131,Austria,2024-10-28
+13132,Central Hungary,2024-02-06
+13133,Northern Great Plain,2024-11-05
+13134,Western Transdanubia,2024-10-25
+13135,Central Hungary,2024-01-01
+13136,Central Hungary,2024-01-01
+13137,Northern Great Plain,2024-05-17
+13138,Southern Great Plain,2024-05-04
+13139,Western Transdanubia,2024-01-22
+13140,Southern Transdanubia,2024-03-04
+13141,Western Transdanubia,2024-12-24
+13142,Central Hungary,2025-01-23
+13143,Northern Hungary,2024-01-01
+13144,Central Transdanubia,2024-01-01
+13145,Central Hungary,2024-05-25
+13146,Central Transdanubia,2024-02-26
+13147,Southern Transdanubia,2024-01-01
+13148,Central Hungary,2025-02-06
+13149,Slovakia,2024-01-01
+13150,Central Transdanubia,2024-01-01
+13151,Western Transdanubia,2025-02-10
+13152,Western Transdanubia,2024-01-01
+13153,Central Hungary,2024-04-26
+13154,Western Transdanubia,2024-01-01
+13155,Central Transdanubia,2024-06-16
+13156,Central Hungary,2024-01-01
+13157,Southern Transdanubia,2024-01-01
+13158,Northern Hungary,2024-01-01
+13159,Western Transdanubia,2024-01-01
+13160,Southern Great Plain,2024-07-13
+13161,Western Transdanubia,2024-01-01
+13162,Northern Great Plain,2024-11-08
+13163,Western Transdanubia,2024-01-01
+13164,Western Transdanubia,2024-01-20
+13165,Northern Great Plain,2024-01-01
+13166,Western Transdanubia,2024-04-23
+13167,Austria,2025-03-03
+13168,Northern Great Plain,2024-01-01
+13169,Southern Great Plain,2024-01-03
+13170,Northern Hungary,2024-03-03
+13171,Northern Hungary,2024-01-01
+13172,Central Transdanubia,2024-12-23
+13173,Northern Great Plain,2024-01-01
+13174,Southern Great Plain,2024-01-01
+13175,Central Hungary,2024-01-01
+13176,Central Hungary,2024-01-01
+13177,Central Hungary,2024-01-01
+13178,Central Hungary,2025-01-14
+13179,Central Transdanubia,2024-01-01
+13180,Central Hungary,2024-03-06
+13181,Central Hungary,2024-01-01
+13182,Southern Transdanubia,2024-01-01
+13183,Central Hungary,2024-06-30
+13184,Western Transdanubia,2024-09-06
+13185,Southern Great Plain,2024-01-01
+13186,Central Hungary,2024-07-31
+13187,Central Hungary,2024-08-19
+13188,Northern Hungary,2024-08-02
+13189,Central Hungary,2025-01-06
+13190,Northern Hungary,2024-01-01
+13191,Northern Hungary,2024-01-01
+13192,Central Hungary,2024-01-01
+13193,Northern Hungary,2024-01-01
+13194,Northern Great Plain,2024-09-12
+13195,Western Transdanubia,2025-01-05
+13196,Germany,2024-01-01
+13197,Central Hungary,2025-01-14
+13198,Northern Great Plain,2024-01-01
+13199,Northern Hungary,2024-01-15
+13200,Central Hungary,2024-12-30
+13201,Northern Great Plain,2025-01-29
+13202,Southern Transdanubia,2024-09-10
+13203,Central Hungary,2024-08-16
+13204,Austria,2024-01-01
+13205,Northern Hungary,2024-02-02
+13206,Central Transdanubia,2024-04-18
+13207,Northern Great Plain,2024-09-09
+13208,Southern Transdanubia,2024-06-08
+13209,Northern Hungary,2024-03-09
+13210,Southern Great Plain,2024-01-01
+13211,Austria,2024-01-01
+13212,Central Hungary,2024-01-01
+13213,Southern Transdanubia,2024-01-01
+13214,Central Transdanubia,2024-01-01
+13215,Western Transdanubia,2024-01-01
+13216,Central Hungary,2024-07-01
+13217,Central Hungary,2024-01-01
+13218,Northern Great Plain,2024-03-24
+13219,Northern Great Plain,2024-01-31
+13220,Central Hungary,2024-07-22
+13221,Northern Hungary,2024-02-05
+13222,Western Transdanubia,2024-05-13
+13223,Southern Great Plain,2024-12-04
+13224,Central Transdanubia,2024-01-01
+13225,Central Hungary,2024-05-24
+13226,Central Hungary,2024-03-17
+13227,Central Hungary,2024-01-11
+13228,Central Hungary,2024-01-01
+13229,Western Transdanubia,2024-01-01
+13230,Central Hungary,2024-07-11
+13231,Central Transdanubia,2024-07-10
+13232,Central Hungary,2024-02-07
+13233,Western Transdanubia,2024-11-12
+13234,Northern Hungary,2024-07-01
+13235,Central Transdanubia,2024-08-26
+13236,Central Hungary,2024-02-29
+13237,Northern Hungary,2024-05-16
+13238,Northern Great Plain,2024-09-18
+13239,Central Transdanubia,2024-02-18
+13240,Northern Hungary,2024-01-01
+13241,Austria,2024-05-21
+13242,Northern Hungary,2025-01-25
+13243,Northern Great Plain,2024-05-31
+13244,Germany,2024-01-14
+13245,Western Transdanubia,2024-01-01
+13246,Slovakia,2024-08-27
+13247,Central Hungary,2025-02-10
+13248,Southern Transdanubia,2024-01-01
+13249,Western Transdanubia,2024-11-11
+13250,Western Transdanubia,2024-05-01
+13251,Central Hungary,2024-01-01
+13252,Germany,2024-01-01
+13253,Central Hungary,2024-01-01
+13254,Central Hungary,2024-03-08
+13255,Northern Great Plain,2024-11-22
+13256,Southern Great Plain,2025-01-24
+13257,Central Transdanubia,2024-01-01
+13258,Southern Transdanubia,2024-01-01
+13259,Northern Great Plain,2025-02-05
+13260,Austria,2024-11-11
+13261,Central Hungary,2024-08-25
+13262,Northern Hungary,2024-03-30
+13263,Western Transdanubia,2024-04-05
+13264,Southern Great Plain,2024-01-01
+13265,Western Transdanubia,2024-01-01
+13266,Central Hungary,2024-09-24
+13267,Slovakia,2024-01-01
+13268,Austria,2024-01-01
+13269,Central Hungary,2024-11-04
+13270,Central Hungary,2025-02-23
+13271,Central Hungary,2024-01-01
+13272,Western Transdanubia,2024-11-20
+13273,Central Hungary,2024-12-23
+13274,Southern Great Plain,2024-01-01
+13275,Central Transdanubia,2024-04-14
+13276,Northern Hungary,2024-01-22
+13277,Southern Transdanubia,2024-02-17
+13278,Austria,2024-10-13
+13279,Southern Great Plain,2024-01-01
+13280,Northern Great Plain,2024-09-09
+13281,Central Hungary,2024-10-19
+13282,Central Transdanubia,2024-06-09
+13283,Northern Hungary,2024-09-12
+13284,Central Transdanubia,2024-03-03
+13285,Central Hungary,2024-04-09
+13286,Central Hungary,2024-04-16
+13287,Northern Hungary,2024-01-01
+13288,Central Hungary,2024-01-01
+13289,Western Transdanubia,2024-01-15
+13290,Central Transdanubia,2024-01-01
+13291,Central Hungary,2024-01-01
+13292,Northern Great Plain,2024-01-26
+13293,Northern Hungary,2024-06-23
+13294,Southern Great Plain,2024-02-16
+13295,Northern Hungary,2024-01-01
+13296,Southern Great Plain,2024-06-18
+13297,Northern Great Plain,2024-02-09
+13298,Central Hungary,2024-01-01
+13299,Southern Transdanubia,2024-10-20
+13300,Northern Great Plain,2024-01-16
+13301,Northern Hungary,2025-01-12
+13302,Central Hungary,2024-01-01
+13303,Northern Great Plain,2025-02-12
+13304,Germany,2024-08-28
+13305,Western Transdanubia,2024-01-01
+13306,Northern Hungary,2025-01-20
+13307,Central Hungary,2024-06-07
+13308,Central Hungary,2025-02-20
+13309,Northern Great Plain,2024-01-01
+13310,Central Hungary,2024-01-01
+13311,Western Transdanubia,2024-02-14
+13312,Central Hungary,2024-08-23
+13313,Southern Transdanubia,2024-01-01
+13314,Western Transdanubia,2024-11-18
+13315,Southern Transdanubia,2024-01-01
+13316,Central Hungary,2024-01-01
+13317,Western Transdanubia,2024-01-01
+13318,Central Hungary,2025-01-17
+13319,Southern Great Plain,2024-01-01
+13320,Central Transdanubia,2025-02-15
+13321,Central Hungary,2024-01-01
+13322,Southern Transdanubia,2024-01-01
+13323,Northern Great Plain,2024-04-12
+13324,Western Transdanubia,2025-02-24
+13325,Northern Great Plain,2024-02-16
+13326,Central Hungary,2024-08-23
+13327,Austria,2024-01-01
+13328,Central Hungary,2024-05-22
+13329,Western Transdanubia,2024-08-12
+13330,Northern Hungary,2024-03-07
+13331,Southern Transdanubia,2024-05-12
+13332,Central Transdanubia,2024-11-18
+13333,Southern Great Plain,2024-01-01
+13334,Central Hungary,2024-07-11
+13335,Northern Great Plain,2024-03-27
+13336,Central Hungary,2024-01-01
+13337,Central Hungary,2024-01-01
+13338,Central Hungary,2024-11-15
+13339,Northern Hungary,2024-01-01
+13340,Central Hungary,2024-09-29
+13341,Southern Transdanubia,2024-12-27
+13342,Northern Hungary,2024-12-21
+13343,Southern Transdanubia,2024-12-27
+13344,Central Hungary,2024-01-01
+13345,Central Hungary,2024-05-19
+13346,Central Transdanubia,2024-05-12
+13347,Germany,2024-11-18
+13348,Central Hungary,2024-02-26
+13349,Southern Transdanubia,2024-11-22
+13350,Central Hungary,2024-01-01
+13351,Central Hungary,2024-08-06
+13352,Western Transdanubia,2024-11-15
+13353,Southern Transdanubia,2024-08-11
+13354,Central Hungary,2024-02-12
+13355,Southern Great Plain,2025-01-21
+13356,Southern Great Plain,2024-01-22
+13357,Central Hungary,2024-06-02
+13358,Northern Great Plain,2024-05-31
+13359,Central Hungary,2024-01-01
+13360,Central Transdanubia,2024-03-29
+13361,Northern Great Plain,2024-08-05
+13362,Central Transdanubia,2024-06-10
+13363,Northern Great Plain,2024-04-25
+13364,Southern Transdanubia,2024-01-01
+13365,Southern Great Plain,2024-04-16
+13366,Central Hungary,2024-01-01
+13367,Southern Great Plain,2024-09-11
+13368,Northern Great Plain,2024-05-19
+13369,Northern Hungary,2025-01-17
+13370,Northern Great Plain,2024-01-01
+13371,Northern Hungary,2024-01-05
+13372,Central Hungary,2024-12-01
+13373,Central Hungary,2024-01-01
+13374,Western Transdanubia,2024-10-15
+13375,Central Hungary,2024-01-01
+13376,Central Hungary,2024-11-22
+13377,Central Hungary,2024-11-05
+13378,Western Transdanubia,2025-02-28
+13379,Central Transdanubia,2024-01-01
+13380,Northern Hungary,2024-01-01
+13381,Central Hungary,2024-04-08
+13382,Central Hungary,2024-01-01
+13383,Central Hungary,2024-02-13
+13384,Southern Great Plain,2025-02-22
+13385,Northern Hungary,2024-01-01
+13386,Southern Great Plain,2024-10-16
+13387,Central Hungary,2024-11-16
+13388,Central Hungary,2024-01-01
+13389,Northern Great Plain,2024-01-01
+13390,Central Hungary,2025-01-23
+13391,Central Hungary,2024-07-09
+13392,Central Transdanubia,2025-02-07
+13393,Western Transdanubia,2024-01-21
+13394,Central Hungary,2024-01-01
+13395,Austria,2024-06-13
+13396,Southern Transdanubia,2024-01-01
+13397,Southern Great Plain,2024-09-20
+13398,Southern Transdanubia,2024-10-12
+13399,Central Hungary,2024-09-28
+13400,Germany,2024-12-15
+13401,Northern Great Plain,2024-01-17
+13402,Southern Great Plain,2024-04-07
+13403,Northern Hungary,2024-12-24
+13404,Central Hungary,2024-01-01
+13405,Austria,2024-01-01
+13406,Central Hungary,2024-02-02
+13407,Central Hungary,2024-04-11
+13408,Central Transdanubia,2024-01-01
+13409,Central Transdanubia,2024-01-02
+13410,Western Transdanubia,2025-03-12
+13411,Southern Transdanubia,2024-09-06
+13412,Northern Great Plain,2024-01-01
+13413,Germany,2024-02-18
+13414,Northern Great Plain,2024-01-01
+13415,Southern Great Plain,2024-11-19
+13416,Austria,2024-01-01
+13417,Northern Hungary,2024-01-01
+13418,Central Hungary,2024-06-25
+13419,Central Hungary,2024-05-07
+13420,Central Hungary,2024-12-20
+13421,Northern Hungary,2024-01-01
+13422,Southern Great Plain,2025-03-09
+13423,Northern Hungary,2024-01-01
+13424,Southern Transdanubia,2024-01-01
+13425,Southern Great Plain,2024-04-01
+13426,Northern Hungary,2024-01-01
+13427,Western Transdanubia,2024-01-01
+13428,Northern Great Plain,2024-05-12
+13429,Northern Great Plain,2024-04-15
+13430,Southern Great Plain,2025-03-11
+13431,Northern Great Plain,2024-09-11
+13432,Central Hungary,2024-11-05
+13433,Austria,2025-02-05
+13434,Western Transdanubia,2025-02-20
+13435,Central Hungary,2024-02-04
+13436,Northern Hungary,2024-03-09
+13437,Central Transdanubia,2024-07-23
+13438,Western Transdanubia,2024-11-03
+13439,Northern Great Plain,2024-08-18
+13440,Southern Transdanubia,2024-01-01
+13441,Central Transdanubia,2024-01-01
+13442,Central Hungary,2024-01-01
+13443,Northern Hungary,2024-01-15
+13444,Southern Transdanubia,2024-01-01
+13445,Central Hungary,2025-01-19
+13446,Central Hungary,2024-01-01
+13447,Northern Great Plain,2024-01-01
+13448,Southern Great Plain,2024-01-01
+13449,Northern Hungary,2024-07-11
+13450,Northern Great Plain,2024-01-01
+13451,Western Transdanubia,2024-08-15
+13452,Central Hungary,2024-10-01
+13453,Central Transdanubia,2024-01-01
+13454,Central Transdanubia,2024-08-21
+13455,Northern Hungary,2024-01-09
+13456,Western Transdanubia,2024-01-01
+13457,Northern Hungary,2024-03-09
+13458,Northern Great Plain,2024-06-28
+13459,Central Transdanubia,2024-03-11
+13460,Central Hungary,2024-09-09
+13461,Southern Great Plain,2024-01-01
+13462,Southern Great Plain,2024-04-27
+13463,Central Hungary,2024-06-09
+13464,Central Transdanubia,2024-07-18
+13465,Southern Transdanubia,2024-01-01
+13466,Central Hungary,2025-01-30
+13467,Central Hungary,2024-03-31
+13468,Southern Great Plain,2024-07-06
+13469,Central Transdanubia,2024-11-25
+13470,Northern Great Plain,2025-03-12
+13471,Central Hungary,2024-03-17
+13472,Germany,2024-12-03
+13473,Southern Great Plain,2024-01-01
+13474,Southern Transdanubia,2025-02-02
+13475,Southern Great Plain,2024-01-01
+13476,Southern Great Plain,2024-10-08
+13477,Northern Hungary,2024-10-27
+13478,Northern Great Plain,2025-01-12
+13479,Southern Great Plain,2024-06-29
+13480,Northern Great Plain,2024-08-09
+13481,Northern Great Plain,2025-02-23
+13482,Western Transdanubia,2024-07-15
+13483,Southern Transdanubia,2024-07-20
+13484,Western Transdanubia,2024-05-17
+13485,Central Transdanubia,2024-01-01
+13486,Western Transdanubia,2024-01-01
+13487,Central Hungary,2024-01-01
+13488,Central Hungary,2024-04-21
+13489,Western Transdanubia,2024-01-01
+13490,Southern Transdanubia,2025-01-25
+13491,Northern Great Plain,2024-08-06
+13492,Northern Great Plain,2025-01-01
+13493,Central Transdanubia,2024-11-20
+13494,Southern Transdanubia,2024-01-01
+13495,Central Hungary,2024-01-01
+13496,Central Hungary,2024-04-07
+13497,Western Transdanubia,2024-01-01
+13498,Southern Great Plain,2024-01-01
+13499,Western Transdanubia,2024-01-01
+13500,Central Hungary,2024-09-14
+13501,Southern Great Plain,2025-01-19
+13502,Central Transdanubia,2024-08-23
+13503,Central Hungary,2024-12-18
+13504,Northern Great Plain,2024-12-13
+13505,Northern Great Plain,2024-04-30
+13506,Central Hungary,2024-01-01
+13507,Southern Transdanubia,2024-08-25
+13508,Northern Hungary,2024-08-01
+13509,Southern Great Plain,2024-01-01
+13510,Southern Transdanubia,2024-01-01
+13511,Central Hungary,2025-01-21
+13512,Central Transdanubia,2024-03-04
+13513,Central Hungary,2024-01-01
+13514,Central Hungary,2024-12-27
+13515,Central Hungary,2024-05-20
+13516,Central Hungary,2024-06-29
+13517,Northern Great Plain,2024-08-13
+13518,Southern Great Plain,2024-01-15
+13519,Southern Great Plain,2024-04-03
+13520,Central Hungary,2024-01-01
+13521,Central Transdanubia,2024-04-05
+13522,Central Hungary,2024-01-01
+13523,Germany,2024-01-01
+13524,Northern Hungary,2024-01-01
+13525,Southern Great Plain,2024-01-01
+13526,Southern Great Plain,2024-08-10
+13527,Western Transdanubia,2024-08-26
+13528,Western Transdanubia,2024-02-22
+13529,Central Transdanubia,2024-07-22
+13530,Austria,2024-01-01
+13531,Northern Hungary,2024-01-01
+13532,Central Hungary,2024-12-24
+13533,Southern Transdanubia,2024-10-14
+13534,Central Hungary,2024-01-01
+13535,Central Hungary,2024-01-01
+13536,Southern Great Plain,2024-01-01
+13537,Northern Hungary,2024-07-27
+13538,Southern Great Plain,2024-01-01
+13539,Central Hungary,2024-09-09
+13540,Austria,2024-11-11
+13541,Central Transdanubia,2024-07-18
+13542,Central Hungary,2024-03-22
+13543,Germany,2024-02-21
+13544,Central Hungary,2024-09-05
+13545,Central Hungary,2024-01-01
+13546,Central Hungary,2024-11-02
+13547,Northern Great Plain,2024-08-13
+13548,Northern Hungary,2024-07-10
+13549,Southern Great Plain,2024-03-23
+13550,Northern Hungary,2024-01-01
+13551,Slovakia,2024-08-10
+13552,Southern Great Plain,2024-01-01
+13553,Western Transdanubia,2024-01-01
+13554,Northern Great Plain,2024-09-04
+13555,Northern Great Plain,2024-08-27
+13556,Central Hungary,2024-01-01
+13557,Northern Hungary,2024-01-01
+13558,Western Transdanubia,2024-10-19
+13559,Central Hungary,2024-01-01
+13560,Central Transdanubia,2024-01-01
+13561,Central Hungary,2024-01-01
+13562,Western Transdanubia,2024-01-01
+13563,Central Hungary,2024-03-21
+13564,Northern Great Plain,2024-08-02
+13565,Central Hungary,2025-02-07
+13566,Central Hungary,2024-12-17
+13567,Southern Great Plain,2024-12-09
+13568,Central Transdanubia,2024-01-01
+13569,Central Hungary,2025-01-02
+13570,Central Hungary,2024-09-22
+13571,Southern Transdanubia,2025-01-20
+13572,Northern Great Plain,2024-01-01
+13573,Central Hungary,2024-01-01
+13574,Southern Great Plain,2025-01-09
+13575,Central Hungary,2025-03-06
+13576,Western Transdanubia,2024-04-23
+13577,Central Hungary,2024-04-06
+13578,Northern Great Plain,2024-04-07
+13579,Southern Great Plain,2024-01-01
+13580,Central Hungary,2024-11-19
+13581,Northern Hungary,2024-07-01
+13582,Northern Hungary,2024-11-22
+13583,Austria,2025-02-06
+13584,Southern Transdanubia,2024-03-17
+13585,Western Transdanubia,2024-01-01
+13586,Central Hungary,2024-01-01
+13587,Central Hungary,2024-10-19
+13588,Central Hungary,2024-11-10
+13589,Central Hungary,2024-08-13
+13590,Southern Transdanubia,2024-01-01
+13591,Southern Great Plain,2024-08-22
+13592,Southern Great Plain,2024-01-01
+13593,Central Hungary,2024-01-01
+13594,Western Transdanubia,2024-03-25
+13595,Southern Great Plain,2024-02-08
+13596,Central Hungary,2024-07-16
+13597,Western Transdanubia,2024-01-01
+13598,Central Transdanubia,2024-06-09
+13599,Austria,2024-11-27
+13600,Northern Hungary,2024-01-01
+13601,Northern Great Plain,2024-12-20
+13602,Southern Great Plain,2024-08-12
+13603,Central Hungary,2024-07-29
+13604,Central Hungary,2024-05-14
+13605,Southern Great Plain,2024-01-01
+13606,Southern Transdanubia,2024-12-13
+13607,Northern Hungary,2024-05-14
+13608,Central Transdanubia,2024-12-31
+13609,Southern Great Plain,2024-03-08
+13610,Southern Great Plain,2024-12-11
+13611,Northern Hungary,2024-10-04
+13612,Central Transdanubia,2024-01-14
+13613,Central Hungary,2024-02-04
+13614,Southern Great Plain,2024-02-14
+13615,Central Hungary,2024-09-25
+13616,Western Transdanubia,2024-07-31
+13617,Western Transdanubia,2024-07-23
+13618,Central Hungary,2024-01-01
+13619,Central Hungary,2024-08-27
+13620,Northern Hungary,2024-01-01
+13621,Northern Great Plain,2024-08-18
+13622,Southern Transdanubia,2024-09-06
+13623,Northern Great Plain,2024-09-22
+13624,Central Hungary,2024-09-05
+13625,Central Hungary,2024-01-01
+13626,Central Hungary,2024-01-01
+13627,Central Hungary,2024-01-01
+13628,Central Transdanubia,2024-03-23
+13629,Central Hungary,2024-08-13
+13630,Slovakia,2024-01-01
+13631,Central Hungary,2024-10-08
+13632,Central Hungary,2024-02-21
+13633,Southern Great Plain,2024-06-29
+13634,Central Hungary,2024-01-01
+13635,Central Hungary,2024-04-29
+13636,Central Hungary,2024-01-01
+13637,Northern Great Plain,2024-01-01
+13638,Central Hungary,2024-07-02
+13639,Central Hungary,2024-03-17
+13640,Northern Hungary,2024-06-08
+13641,Northern Hungary,2024-04-02
+13642,Central Transdanubia,2024-01-01
+13643,Central Hungary,2024-03-06
+13644,Central Hungary,2024-05-23
+13645,Northern Hungary,2024-11-27
+13646,Northern Hungary,2024-11-06
+13647,Northern Hungary,2024-06-12
+13648,Central Hungary,2024-07-19
+13649,Central Transdanubia,2024-11-21
+13650,Northern Hungary,2024-01-01
+13651,Northern Great Plain,2024-01-01
+13652,Southern Great Plain,2024-01-01
+13653,Western Transdanubia,2024-01-01
+13654,Southern Great Plain,2024-07-17
+13655,Southern Great Plain,2024-10-12
+13656,Slovakia,2024-01-07
+13657,Central Hungary,2024-02-08
+13658,Central Hungary,2024-08-08
+13659,Northern Hungary,2024-06-25
+13660,Northern Hungary,2025-02-11
+13661,Western Transdanubia,2024-01-01
+13662,Central Hungary,2024-01-01
+13663,Southern Great Plain,2024-03-06
+13664,Central Transdanubia,2024-01-01
+13665,Central Hungary,2024-07-20
+13666,Central Hungary,2024-11-22
+13667,Southern Transdanubia,2024-01-01
+13668,Central Hungary,2024-09-16
+13669,Northern Great Plain,2024-09-14
+13670,Central Hungary,2024-01-01
+13671,Central Hungary,2024-01-01
+13672,Central Transdanubia,2024-09-29
+13673,Central Transdanubia,2024-02-13
+13674,Central Transdanubia,2024-01-01
+13675,Western Transdanubia,2024-09-30
+13676,Northern Hungary,2024-12-28
+13677,Central Hungary,2024-01-01
+13678,Central Hungary,2024-07-04
+13679,Germany,2024-05-25
+13680,Northern Hungary,2024-01-01
+13681,Central Hungary,2025-03-04
+13682,Western Transdanubia,2024-08-02
+13683,Central Hungary,2024-04-25
+13684,Northern Great Plain,2024-11-13
+13685,Central Hungary,2024-01-01
+13686,Southern Great Plain,2025-01-07
+13687,Central Hungary,2024-01-01
+13688,Central Hungary,2024-01-01
+13689,Central Transdanubia,2024-01-01
+13690,Northern Great Plain,2024-12-03
+13691,Western Transdanubia,2025-02-03
+13692,Central Transdanubia,2024-01-01
+13693,Northern Great Plain,2024-01-28
+13694,Northern Hungary,2024-03-20
+13695,Western Transdanubia,2024-03-23
+13696,Northern Great Plain,2024-05-08
+13697,Northern Great Plain,2024-02-11
+13698,Northern Hungary,2024-01-01
+13699,Central Hungary,2024-10-23
+13700,Austria,2024-11-20
+13701,Northern Hungary,2024-01-01
+13702,Central Hungary,2024-06-11
+13703,Northern Hungary,2024-01-09
+13704,Northern Hungary,2024-12-05
+13705,Northern Great Plain,2025-02-07
+13706,Central Hungary,2024-01-01
+13707,Central Hungary,2024-03-03
+13708,Northern Hungary,2024-01-01
+13709,Central Transdanubia,2024-01-01
+13710,Western Transdanubia,2024-03-22
+13711,Germany,2024-01-10
+13712,Central Transdanubia,2024-08-01
+13713,Central Hungary,2024-07-18
+13714,Central Hungary,2025-03-03
+13715,Germany,2024-01-01
+13716,Central Hungary,2024-01-01
+13717,Southern Great Plain,2024-10-20
+13718,Central Hungary,2024-01-01
+13719,Northern Great Plain,2024-11-13
+13720,Western Transdanubia,2025-03-10
+13721,Western Transdanubia,2024-01-30
+13722,Central Hungary,2024-11-08
+13723,Southern Transdanubia,2024-11-17
+13724,Northern Hungary,2024-01-01
+13725,Central Hungary,2024-01-01
+13726,Central Hungary,2024-01-01
+13727,Northern Hungary,2024-01-01
+13728,Central Hungary,2025-01-28
+13729,Northern Hungary,2024-07-16
+13730,Western Transdanubia,2024-01-17
+13731,Western Transdanubia,2024-05-26
+13732,Central Hungary,2024-03-13
+13733,Central Transdanubia,2024-07-03
+13734,Central Hungary,2024-01-01
+13735,Central Hungary,2024-11-14
+13736,Western Transdanubia,2025-02-11
+13737,Central Hungary,2024-04-18
+13738,Central Hungary,2024-05-03
+13739,Central Hungary,2025-03-06
+13740,Northern Hungary,2024-01-01
+13741,Central Hungary,2025-02-19
+13742,Northern Great Plain,2024-01-09
+13743,Central Transdanubia,2025-03-02
+13744,Western Transdanubia,2024-11-16
+13745,Northern Great Plain,2024-12-19
+13746,Central Hungary,2024-01-01
+13747,Central Transdanubia,2024-05-23
+13748,Central Hungary,2024-02-13
+13749,Western Transdanubia,2024-01-01
+13750,Southern Great Plain,2024-01-01
+13751,Northern Great Plain,2024-12-28
+13752,Central Hungary,2024-01-01
+13753,Western Transdanubia,2024-01-01
+13754,Northern Great Plain,2024-01-01
+13755,Western Transdanubia,2024-04-22
+13756,Northern Hungary,2024-12-28
+13757,Central Hungary,2024-01-01
+13758,Southern Transdanubia,2024-08-30
+13759,Central Hungary,2025-03-08
+13760,Central Transdanubia,2024-11-05
+13761,Central Hungary,2024-01-01
+13762,Central Hungary,2025-02-10
+13763,Southern Transdanubia,2024-01-01
+13764,Austria,2024-08-26
+13765,Southern Great Plain,2024-08-08
+13766,Central Transdanubia,2024-01-01
+13767,Central Hungary,2024-12-24
+13768,Southern Transdanubia,2024-04-09
+13769,Northern Great Plain,2025-01-25
+13770,Northern Hungary,2024-02-18
+13771,Central Transdanubia,2024-04-23
+13772,Southern Transdanubia,2024-01-27
+13773,Germany,2024-01-17
+13774,Central Hungary,2024-08-28
+13775,Northern Great Plain,2024-02-27
+13776,Central Hungary,2024-01-01
+13777,Southern Transdanubia,2024-04-19
+13778,Southern Great Plain,2024-08-13
+13779,Southern Great Plain,2024-01-01
+13780,Central Hungary,2024-01-01
+13781,Southern Great Plain,2024-01-01
+13782,Western Transdanubia,2024-12-27
+13783,Central Hungary,2024-01-01
+13784,Central Hungary,2024-01-01
+13785,Western Transdanubia,2024-01-01
+13786,Central Hungary,2025-02-12
+13787,Central Hungary,2024-01-01
+13788,Southern Great Plain,2024-08-31
+13789,Central Hungary,2024-01-01
+13790,Southern Great Plain,2024-08-16
+13791,Western Transdanubia,2024-06-06
+13792,Central Hungary,2024-01-01
+13793,Southern Great Plain,2024-01-01
+13794,Central Hungary,2024-11-09
+13795,Central Hungary,2024-02-11
+13796,Slovakia,2024-01-01
+13797,Central Transdanubia,2024-05-10
+13798,Northern Great Plain,2024-01-01
+13799,Northern Hungary,2024-01-01
+13800,Northern Great Plain,2024-01-01
+13801,Central Transdanubia,2024-01-01
+13802,Central Hungary,2024-01-01
+13803,Western Transdanubia,2024-08-27
+13804,Southern Transdanubia,2024-01-01
+13805,Northern Great Plain,2024-12-08
+13806,Northern Hungary,2024-01-01
+13807,Western Transdanubia,2024-05-11
+13808,Austria,2024-01-01
+13809,Central Transdanubia,2024-08-06
+13810,Central Hungary,2024-01-23
+13811,Germany,2024-01-01
+13812,Northern Hungary,2024-01-01
+13813,Northern Hungary,2025-01-28
+13814,Central Hungary,2024-04-05
+13815,Northern Great Plain,2024-03-18
+13816,Southern Transdanubia,2024-01-01
+13817,Western Transdanubia,2025-01-05
+13818,Southern Transdanubia,2024-01-01
+13819,Central Hungary,2024-06-04
+13820,Central Hungary,2024-01-01
+13821,Southern Transdanubia,2024-07-06
+13822,Central Hungary,2024-12-30
+13823,Southern Great Plain,2024-01-01
+13824,Northern Great Plain,2024-08-25
+13825,Central Hungary,2024-12-06
+13826,Central Hungary,2024-12-23
+13827,Austria,2024-12-10
+13828,Central Hungary,2024-11-27
+13829,Northern Great Plain,2024-01-01
+13830,Southern Transdanubia,2024-01-01
+13831,Southern Great Plain,2024-01-01
+13832,Western Transdanubia,2024-09-01
+13833,Central Hungary,2024-01-01
+13834,Western Transdanubia,2024-05-19
+13835,Northern Great Plain,2025-02-07
+13836,Central Hungary,2024-03-19
+13837,Central Hungary,2024-10-13
+13838,Central Hungary,2024-04-13
+13839,Southern Great Plain,2024-09-27
+13840,Central Hungary,2024-12-02
+13841,Central Hungary,2025-02-15
+13842,Southern Great Plain,2025-02-10
+13843,Slovakia,2024-01-01
+13844,Northern Great Plain,2024-01-01
+13845,Central Hungary,2024-01-01
+13846,Southern Transdanubia,2024-12-04
+13847,Southern Great Plain,2024-12-11
+13848,Northern Great Plain,2024-01-01
+13849,Southern Great Plain,2024-01-01
+13850,Central Transdanubia,2024-01-15
+13851,Germany,2024-01-01
+13852,Central Hungary,2024-08-13
+13853,Western Transdanubia,2024-06-10
+13854,Southern Great Plain,2024-07-06
+13855,Northern Great Plain,2024-01-01
+13856,Western Transdanubia,2024-11-09
+13857,Western Transdanubia,2024-12-14
+13858,Southern Transdanubia,2024-01-01
+13859,Southern Transdanubia,2024-02-03
+13860,Central Hungary,2024-03-04
+13861,Southern Transdanubia,2024-11-28
+13862,Northern Hungary,2024-09-15
+13863,Northern Great Plain,2024-01-01
+13864,Central Hungary,2024-02-02
+13865,Central Transdanubia,2024-01-01
+13866,Western Transdanubia,2024-01-01
+13867,Northern Hungary,2024-05-08
+13868,Central Transdanubia,2024-01-01
+13869,Southern Great Plain,2024-04-12
+13870,Western Transdanubia,2025-02-13
+13871,Western Transdanubia,2024-05-07
+13872,Central Hungary,2024-01-01
+13873,Northern Great Plain,2024-03-09
+13874,Central Transdanubia,2025-03-07
+13875,Central Hungary,2024-08-05
+13876,Central Hungary,2024-01-01
+13877,Northern Hungary,2024-05-07
+13878,Southern Transdanubia,2025-02-12
+13879,Southern Great Plain,2024-01-01
+13880,Central Hungary,2024-01-01
+13881,Southern Great Plain,2025-02-25
+13882,Central Hungary,2024-07-29
+13883,Northern Great Plain,2025-01-30
+13884,Central Hungary,2024-01-01
+13885,Northern Hungary,2025-02-11
+13886,Western Transdanubia,2025-03-13
+13887,Central Hungary,2024-10-09
+13888,Southern Great Plain,2024-12-02
+13889,Central Transdanubia,2024-01-01
+13890,Austria,2024-01-14
+13891,Central Hungary,2024-01-01
+13892,Central Hungary,2024-07-11
+13893,Northern Great Plain,2024-11-04
+13894,Central Hungary,2025-02-07
+13895,Western Transdanubia,2024-01-29
+13896,Central Hungary,2024-01-01
+13897,Northern Great Plain,2024-01-01
+13898,Western Transdanubia,2024-01-01
+13899,Western Transdanubia,2024-02-27
+13900,Northern Great Plain,2024-09-08
+13901,Slovakia,2024-01-01
+13902,Central Hungary,2024-01-01
+13903,Central Hungary,2024-08-10
+13904,Southern Great Plain,2024-07-21
+13905,Southern Transdanubia,2025-01-17
+13906,Northern Hungary,2024-01-01
+13907,Western Transdanubia,2025-02-16
+13908,Central Hungary,2024-09-13
+13909,Northern Great Plain,2024-10-26
+13910,Northern Hungary,2024-05-14
+13911,Northern Hungary,2024-01-01
+13912,Central Transdanubia,2024-08-28
+13913,Central Hungary,2024-01-01
+13914,Northern Hungary,2024-11-19
+13915,Northern Hungary,2024-12-07
+13916,Southern Great Plain,2024-01-01
+13917,Central Hungary,2024-01-07
+13918,Northern Great Plain,2024-01-01
+13919,Central Hungary,2024-06-06
+13920,Central Transdanubia,2024-02-08
+13921,Central Hungary,2024-12-21
+13922,Austria,2025-03-01
+13923,Central Hungary,2024-01-01
+13924,Central Hungary,2024-02-26
+13925,Central Transdanubia,2024-04-11
+13926,Central Hungary,2025-02-16
+13927,Northern Hungary,2024-01-01
+13928,Southern Great Plain,2024-01-01
+13929,Northern Great Plain,2024-01-01
+13930,Southern Great Plain,2024-08-02
+13931,Central Hungary,2024-01-30
+13932,Central Transdanubia,2024-11-01
+13933,Central Hungary,2024-01-01
+13934,Northern Great Plain,2024-02-07
+13935,Central Hungary,2025-01-19
+13936,Central Hungary,2024-03-16
+13937,Western Transdanubia,2024-01-01
+13938,Northern Great Plain,2024-01-01
+13939,Central Hungary,2024-09-02
+13940,Central Hungary,2024-01-01
+13941,Central Transdanubia,2024-01-01
+13942,Central Hungary,2024-01-01
+13943,Central Hungary,2024-01-01
+13944,Central Transdanubia,2024-10-29
+13945,Austria,2025-01-14
+13946,Northern Great Plain,2024-01-10
+13947,Southern Transdanubia,2025-01-05
+13948,Southern Great Plain,2024-06-24
+13949,Western Transdanubia,2024-09-23
+13950,Western Transdanubia,2024-03-13
+13951,Southern Great Plain,2024-01-01
+13952,Southern Great Plain,2024-07-21
+13953,Southern Transdanubia,2024-10-20
+13954,Central Hungary,2025-01-22
+13955,Southern Transdanubia,2024-01-01
+13956,Central Hungary,2024-05-10
+13957,Germany,2024-10-01
+13958,Central Transdanubia,2024-06-23
+13959,Northern Hungary,2024-01-01
+13960,Central Hungary,2024-01-01
+13961,Western Transdanubia,2024-10-28
+13962,Austria,2024-07-01
+13963,Southern Great Plain,2024-10-22
+13964,Southern Transdanubia,2024-07-07
+13965,Slovakia,2024-08-22
+13966,Western Transdanubia,2024-01-01
+13967,Northern Hungary,2024-05-22
+13968,Southern Transdanubia,2024-01-01
+13969,Southern Transdanubia,2024-01-01
+13970,Central Hungary,2025-01-19
+13971,Central Hungary,2024-07-02
+13972,Central Hungary,2024-11-01
+13973,Central Transdanubia,2024-10-21
+13974,Central Hungary,2024-04-12
+13975,Northern Great Plain,2024-01-26
+13976,Southern Great Plain,2025-01-14
+13977,Central Transdanubia,2024-01-01
+13978,Northern Great Plain,2024-05-27
+13979,Southern Great Plain,2024-01-02
+13980,Southern Transdanubia,2025-02-07
+13981,Southern Great Plain,2024-10-11
+13982,Southern Great Plain,2024-03-29
+13983,Central Hungary,2024-12-30
+13984,Southern Transdanubia,2025-02-07
+13985,Austria,2024-01-01
+13986,Northern Great Plain,2024-03-29
+13987,Central Hungary,2024-01-01
+13988,Northern Hungary,2024-12-19
+13989,Central Transdanubia,2024-09-06
+13990,Central Hungary,2025-02-05
+13991,Northern Great Plain,2024-01-01
+13992,Central Hungary,2024-01-01
+13993,Northern Hungary,2024-12-31
+13994,Central Transdanubia,2024-10-25
+13995,Western Transdanubia,2024-11-02
+13996,Central Hungary,2024-01-17
+13997,Central Transdanubia,2024-01-01
+13998,Germany,2024-01-01
+13999,Northern Hungary,2024-01-02
+14000,Southern Great Plain,2024-01-01
+14001,Southern Great Plain,2024-01-29
+14002,Northern Hungary,2025-03-05
+14003,Central Hungary,2024-03-31
+14004,Northern Great Plain,2024-01-01
+14005,Western Transdanubia,2024-07-13
+14006,Northern Great Plain,2024-02-29
+14007,Western Transdanubia,2024-01-07
+14008,Central Hungary,2024-08-30
+14009,Western Transdanubia,2024-03-14
+14010,Central Hungary,2024-01-01
+14011,Northern Great Plain,2024-05-01
+14012,Western Transdanubia,2025-01-28
+14013,Southern Great Plain,2025-01-30
+14014,Central Hungary,2024-06-23
+14015,Central Transdanubia,2024-01-01
+14016,Central Hungary,2024-12-17
+14017,Central Hungary,2024-01-01
+14018,Central Hungary,2024-09-02
+14019,Central Hungary,2024-02-27
+14020,Central Hungary,2024-01-01
+14021,Southern Transdanubia,2024-06-26
+14022,Central Transdanubia,2024-01-01
+14023,Central Hungary,2024-09-05
+14024,Central Hungary,2024-05-12
+14025,Central Hungary,2024-06-01
+14026,Northern Hungary,2024-03-16
+14027,Central Hungary,2024-07-30
+14028,Southern Great Plain,2024-03-25
+14029,Central Transdanubia,2024-03-03
+14030,Northern Hungary,2024-12-30
+14031,Northern Hungary,2024-03-20
+14032,Northern Great Plain,2024-03-27
+14033,Southern Transdanubia,2024-12-08
+14034,Central Transdanubia,2024-01-20
+14035,Central Hungary,2024-01-01
+14036,Central Hungary,2024-02-09
+14037,Western Transdanubia,2024-02-12
+14038,Southern Great Plain,2025-01-31
+14039,Central Hungary,2024-11-17
+14040,Southern Great Plain,2024-06-10
+14041,Central Transdanubia,2024-07-06
+14042,Slovakia,2024-02-25
+14043,Southern Great Plain,2025-01-20
+14044,Central Hungary,2024-01-01
+14045,Northern Hungary,2024-12-08
+14046,Southern Great Plain,2024-12-18
+14047,Central Hungary,2024-01-10
+14048,Western Transdanubia,2024-10-04
+14049,Northern Great Plain,2024-12-22
+14050,Southern Transdanubia,2024-01-01
+14051,Northern Great Plain,2024-01-01
+14052,Central Hungary,2024-03-29
+14053,Southern Great Plain,2024-01-01
+14054,Central Hungary,2024-03-23
+14055,Central Hungary,2024-01-01
+14056,Northern Hungary,2024-06-01
+14057,Central Transdanubia,2024-09-18
+14058,Southern Great Plain,2025-02-26
+14059,Central Hungary,2024-01-25
+14060,Central Hungary,2024-03-21
+14061,Northern Great Plain,2024-10-31
+14062,Northern Hungary,2024-05-11
+14063,Central Hungary,2024-04-29
+14064,Central Hungary,2024-08-24
+14065,Central Transdanubia,2024-01-01
+14066,Central Transdanubia,2024-09-01
+14067,Southern Great Plain,2024-01-01
+14068,Southern Great Plain,2024-05-20
+14069,Western Transdanubia,2024-05-11
+14070,Slovakia,2024-01-01
+14071,Central Hungary,2024-09-21
+14072,Southern Transdanubia,2024-12-12
+14073,Central Hungary,2024-01-01
+14074,Central Hungary,2024-01-01
+14075,Central Hungary,2024-10-27
+14076,Central Hungary,2024-10-27
+14077,Central Hungary,2024-01-01
+14078,Germany,2024-01-01
+14079,Central Hungary,2024-11-19
+14080,Southern Great Plain,2024-01-15
+14081,Southern Great Plain,2024-01-01
+14082,Western Transdanubia,2024-03-14
+14083,Western Transdanubia,2024-05-19
+14084,Northern Hungary,2024-02-21
+14085,Central Hungary,2024-01-01
+14086,Central Hungary,2024-04-04
+14087,Central Hungary,2024-01-01
+14088,Central Hungary,2024-11-21
+14089,Southern Transdanubia,2024-08-09
+14090,Central Hungary,2024-01-01
+14091,Southern Great Plain,2025-01-19
+14092,Northern Great Plain,2024-06-17
+14093,Central Transdanubia,2024-01-01
+14094,Northern Hungary,2025-02-07
+14095,Northern Great Plain,2024-01-01
+14096,Northern Great Plain,2024-12-04
+14097,Austria,2024-01-01
+14098,Central Hungary,2024-01-12
+14099,Southern Transdanubia,2024-05-21
+14100,Western Transdanubia,2024-02-22
+14101,Central Hungary,2025-03-08
+14102,Northern Hungary,2024-03-01
+14103,Central Hungary,2024-01-01
+14104,Central Hungary,2024-01-01
+14105,Northern Great Plain,2024-01-01
+14106,Austria,2024-04-28
+14107,Northern Great Plain,2024-01-01
+14108,Southern Great Plain,2024-07-03
+14109,Western Transdanubia,2024-01-04
+14110,Western Transdanubia,2024-01-01
+14111,Central Hungary,2024-01-01
+14112,Central Hungary,2024-06-23
+14113,Central Hungary,2024-02-19
+14114,Central Hungary,2024-01-01
+14115,Southern Great Plain,2024-03-07
+14116,Central Hungary,2024-03-06
+14117,Central Transdanubia,2025-03-03
+14118,Slovakia,2024-08-06
+14119,Southern Great Plain,2024-09-08
+14120,Central Hungary,2024-01-01
+14121,Northern Great Plain,2024-07-10
+14122,Southern Great Plain,2024-01-01
+14123,Central Hungary,2024-01-08
+14124,Central Hungary,2024-01-01
+14125,Northern Hungary,2024-05-09
+14126,Northern Great Plain,2024-05-20
+14127,Southern Great Plain,2024-01-01
+14128,Central Transdanubia,2024-01-01
+14129,Central Hungary,2025-02-18
+14130,Slovakia,2024-01-01
+14131,Central Hungary,2024-01-11
+14132,Northern Great Plain,2024-01-01
+14133,Southern Great Plain,2024-01-01
+14134,Western Transdanubia,2024-05-19
+14135,Western Transdanubia,2024-03-19
+14136,Central Hungary,2024-08-15
+14137,Central Hungary,2024-01-01
+14138,Central Hungary,2024-02-14
+14139,Northern Great Plain,2024-01-09
+14140,Central Hungary,2025-03-11
+14141,Western Transdanubia,2024-04-15
+14142,Western Transdanubia,2024-01-01
+14143,Southern Great Plain,2025-01-13
+14144,Western Transdanubia,2024-09-16
+14145,Southern Transdanubia,2024-01-01
+14146,Northern Great Plain,2024-01-01
+14147,Central Hungary,2025-01-14
+14148,Northern Hungary,2024-01-01
+14149,Central Hungary,2024-01-01
+14150,Central Hungary,2024-01-01
+14151,Slovakia,2024-01-01
+14152,Central Hungary,2024-10-11
+14153,Western Transdanubia,2024-07-20
+14154,Central Hungary,2024-01-01
+14155,Central Hungary,2024-12-14
+14156,Southern Great Plain,2024-06-05
+14157,Austria,2024-02-20
+14158,Southern Transdanubia,2024-01-01
+14159,Central Hungary,2025-02-07
+14160,Austria,2024-11-25
+14161,Northern Great Plain,2024-04-03
+14162,Central Hungary,2024-11-11
+14163,Northern Hungary,2025-02-24
+14164,Central Transdanubia,2025-01-22
+14165,Central Hungary,2024-10-10
+14166,Central Hungary,2024-02-19
+14167,Western Transdanubia,2024-12-14
+14168,Southern Transdanubia,2024-01-01
+14169,Slovakia,2024-11-26
+14170,Western Transdanubia,2024-02-13
+14171,Central Transdanubia,2024-01-01
+14172,Southern Great Plain,2024-08-23
+14173,Western Transdanubia,2024-08-14
+14174,Western Transdanubia,2024-02-10
+14175,Central Hungary,2025-03-02
+14176,Northern Great Plain,2024-06-06
+14177,Northern Great Plain,2024-06-10
+14178,Southern Transdanubia,2024-09-19
+14179,Central Transdanubia,2024-07-26
+14180,Southern Transdanubia,2024-01-01
+14181,Northern Great Plain,2024-01-01
+14182,Northern Hungary,2024-01-26
+14183,Southern Great Plain,2024-01-02
+14184,Central Transdanubia,2024-07-13
+14185,Northern Hungary,2024-06-13
+14186,Southern Transdanubia,2024-12-07
+14187,Northern Hungary,2024-12-05
+14188,Western Transdanubia,2024-01-01
+14189,Southern Transdanubia,2024-01-01
+14190,Central Transdanubia,2024-01-01
+14191,Western Transdanubia,2024-09-10
+14192,Central Hungary,2024-06-03
+14193,Southern Great Plain,2024-12-23
+14194,Central Hungary,2024-02-01
+14195,Southern Great Plain,2024-01-01
+14196,Northern Great Plain,2024-01-01
+14197,Northern Hungary,2024-05-05
+14198,Southern Transdanubia,2024-02-05
+14199,Northern Great Plain,2024-01-01
+14200,Northern Great Plain,2024-12-10
+14201,Western Transdanubia,2024-10-29
+14202,Central Hungary,2024-04-08
+14203,Western Transdanubia,2024-09-12
+14204,Central Hungary,2024-08-11
+14205,Slovakia,2024-01-01
+14206,Central Transdanubia,2024-04-26
+14207,Northern Hungary,2024-06-23
+14208,Central Hungary,2024-10-28
+14209,Slovakia,2024-03-14
+14210,Slovakia,2024-02-28
+14211,Southern Transdanubia,2024-01-01
+14212,Germany,2025-02-18
+14213,Central Transdanubia,2025-01-14
+14214,Central Hungary,2024-03-07
+14215,Southern Great Plain,2024-01-01
+14216,Central Hungary,2024-01-01
+14217,Southern Transdanubia,2024-04-20
+14218,Southern Great Plain,2024-05-31
+14219,Central Hungary,2024-01-01
+14220,Western Transdanubia,2024-01-01
+14221,Western Transdanubia,2024-01-01
+14222,Western Transdanubia,2025-01-01
+14223,Southern Transdanubia,2024-08-15
+14224,Central Transdanubia,2024-03-12
+14225,Western Transdanubia,2024-05-31
+14226,Northern Hungary,2024-01-01
+14227,Austria,2024-01-01
+14228,Southern Great Plain,2024-01-01
+14229,Central Transdanubia,2024-11-03
+14230,Central Hungary,2024-01-03
+14231,Western Transdanubia,2024-01-01
+14232,Northern Great Plain,2024-11-07
+14233,Northern Great Plain,2024-12-16
+14234,Central Hungary,2024-01-01
+14235,Austria,2024-09-11
+14236,Central Transdanubia,2024-01-01
+14237,Central Hungary,2024-08-09
+14238,Southern Transdanubia,2024-02-29
+14239,Central Transdanubia,2025-02-13
+14240,Northern Great Plain,2024-12-30
+14241,Northern Great Plain,2024-01-01
+14242,Southern Great Plain,2024-01-01
+14243,Northern Great Plain,2024-01-01
+14244,Germany,2024-07-04
+14245,Central Hungary,2024-01-01
+14246,Southern Transdanubia,2024-03-11
+14247,Central Transdanubia,2025-02-21
+14248,Northern Great Plain,2024-01-01
+14249,Northern Hungary,2024-10-06
+14250,Western Transdanubia,2024-01-01
+14251,Northern Hungary,2024-01-01
+14252,Western Transdanubia,2024-03-24
+14253,Austria,2024-01-01
+14254,Western Transdanubia,2025-02-06
+14255,Central Transdanubia,2024-06-30
+14256,Western Transdanubia,2024-10-27
+14257,Central Transdanubia,2024-02-27
+14258,Western Transdanubia,2024-01-01
+14259,Northern Great Plain,2024-12-01
+14260,Central Transdanubia,2024-06-06
+14261,Western Transdanubia,2024-07-30
+14262,Central Hungary,2024-01-01
+14263,Northern Great Plain,2024-01-01
+14264,Slovakia,2024-11-05
+14265,Northern Hungary,2024-09-20
+14266,Southern Great Plain,2024-07-09
+14267,Central Hungary,2024-01-01
+14268,Southern Great Plain,2024-07-02
+14269,Central Hungary,2024-01-01
+14270,Germany,2024-05-17
+14271,Southern Great Plain,2024-08-14
+14272,Germany,2024-11-22
+14273,Central Transdanubia,2024-03-01
+14274,Central Hungary,2024-01-01
+14275,Northern Great Plain,2024-09-18
+14276,Central Hungary,2024-05-13
+14277,Northern Great Plain,2024-01-01
+14278,Central Transdanubia,2024-06-07
+14279,Central Hungary,2024-01-01
+14280,Central Hungary,2024-02-14
+14281,Central Hungary,2024-01-01
+14282,Western Transdanubia,2024-01-01
+14283,Central Hungary,2024-07-31
+14284,Central Hungary,2024-01-01
+14285,Central Hungary,2024-12-31
+14286,Northern Great Plain,2024-12-27
+14287,Northern Great Plain,2024-01-01
+14288,Southern Transdanubia,2024-02-15
+14289,Southern Transdanubia,2024-07-23
+14290,Northern Great Plain,2024-01-01
+14291,Slovakia,2024-06-08
+14292,Southern Great Plain,2024-01-07
+14293,Southern Transdanubia,2024-05-31
+14294,Austria,2024-01-01
+14295,Northern Hungary,2025-01-27
+14296,Central Transdanubia,2024-01-01
+14297,Northern Hungary,2024-08-10
+14298,Northern Hungary,2024-07-23
+14299,Slovakia,2024-07-13
+14300,Western Transdanubia,2024-01-01
+14301,Western Transdanubia,2025-01-29
+14302,Central Hungary,2024-10-20
+14303,Western Transdanubia,2024-01-01
+14304,Central Hungary,2024-01-01
+14305,Northern Great Plain,2024-01-01
+14306,Southern Great Plain,2024-09-03
+14307,Southern Great Plain,2024-01-01
+14308,Central Hungary,2024-01-01
+14309,Southern Transdanubia,2024-12-07
+14310,Northern Hungary,2024-01-01
+14311,Central Hungary,2024-08-13
+14312,Western Transdanubia,2024-05-23
+14313,Southern Transdanubia,2024-11-23
+14314,Central Hungary,2025-01-22
+14315,Central Transdanubia,2024-01-01
+14316,Southern Great Plain,2024-05-25
+14317,Central Hungary,2024-01-01
+14318,Germany,2024-01-01
+14319,Northern Hungary,2024-12-27
+14320,Germany,2024-04-14
+14321,Southern Transdanubia,2024-05-07
+14322,Northern Great Plain,2024-01-01
+14323,Southern Great Plain,2024-08-23
+14324,Central Hungary,2024-01-01
+14325,Southern Great Plain,2025-03-10
+14326,Central Hungary,2024-02-13
+14327,Northern Great Plain,2024-01-15
+14328,Western Transdanubia,2024-01-01
+14329,Austria,2024-01-01
+14330,Western Transdanubia,2024-01-01
+14331,Northern Great Plain,2024-07-31
+14332,Central Transdanubia,2024-01-01
+14333,Central Transdanubia,2025-03-09
+14334,Northern Hungary,2024-01-01
+14335,Central Hungary,2024-05-22
+14336,Central Hungary,2025-02-13
+14337,Western Transdanubia,2025-01-12
+14338,Northern Great Plain,2024-01-01
+14339,Northern Hungary,2024-01-01
+14340,Central Hungary,2024-05-10
+14341,Southern Great Plain,2024-06-11
+14342,Central Transdanubia,2024-10-30
+14343,Central Hungary,2024-01-01
+14344,Northern Great Plain,2025-02-04
+14345,Northern Great Plain,2024-01-01
+14346,Central Hungary,2024-01-01
+14347,Northern Great Plain,2024-03-19
+14348,Central Transdanubia,2024-11-11
+14349,Central Hungary,2024-01-01
+14350,Northern Hungary,2024-01-01
+14351,Western Transdanubia,2024-04-03
+14352,Northern Hungary,2024-07-25
+14353,Slovakia,2025-01-11
+14354,Central Hungary,2024-01-01
+14355,Central Hungary,2024-10-28
+14356,Northern Great Plain,2024-04-11
+14357,Northern Great Plain,2024-11-30
+14358,Central Hungary,2025-02-21
+14359,Central Hungary,2024-02-23
+14360,Southern Transdanubia,2024-06-19
+14361,Southern Great Plain,2024-03-17
+14362,Northern Great Plain,2025-01-02
+14363,Slovakia,2024-01-01
+14364,Western Transdanubia,2025-01-03
+14365,Northern Great Plain,2024-09-22
+14366,Southern Great Plain,2024-09-24
+14367,Central Transdanubia,2024-02-25
+14368,Southern Great Plain,2024-01-27
+14369,Central Transdanubia,2024-04-02
+14370,Central Transdanubia,2025-01-19
+14371,Central Hungary,2024-08-26
+14372,Central Hungary,2024-09-15
+14373,Southern Transdanubia,2024-01-12
+14374,Northern Great Plain,2024-01-08
+14375,Southern Great Plain,2024-06-09
+14376,Southern Great Plain,2024-02-23
+14377,Central Hungary,2024-06-02
+14378,Southern Great Plain,2025-02-03
+14379,Northern Great Plain,2024-03-23
+14380,Southern Great Plain,2024-01-01
+14381,Central Hungary,2024-09-22
+14382,Central Transdanubia,2024-01-01
+14383,Central Hungary,2024-01-01
+14384,Central Hungary,2025-01-01
+14385,Northern Hungary,2024-11-01
+14386,Northern Hungary,2024-04-03
+14387,Southern Great Plain,2024-06-11
+14388,Slovakia,2024-01-01
+14389,Central Hungary,2024-01-01
+14390,Central Hungary,2024-05-17
+14391,Western Transdanubia,2024-08-20
+14392,Slovakia,2024-12-20
+14393,Austria,2024-07-28
+14394,Central Hungary,2024-03-22
+14395,Central Hungary,2024-01-01
+14396,Western Transdanubia,2024-01-01
+14397,Southern Great Plain,2024-11-12
+14398,Northern Great Plain,2024-01-01
+14399,Central Hungary,2024-02-17
+14400,Central Transdanubia,2024-05-07
+14401,Central Hungary,2024-01-01
+14402,Germany,2024-09-15
+14403,Central Hungary,2024-01-01
+14404,Central Transdanubia,2025-03-09
+14405,Austria,2024-01-11
+14406,Northern Hungary,2024-06-11
+14407,Central Hungary,2025-02-07
+14408,Central Hungary,2024-01-01
+14409,Southern Great Plain,2024-01-01
+14410,Northern Hungary,2024-01-01
+14411,Austria,2024-08-08
+14412,Southern Great Plain,2024-01-07
+14413,Central Hungary,2024-07-20
+14414,Central Transdanubia,2024-09-11
+14415,Southern Transdanubia,2024-01-01
+14416,Central Hungary,2024-01-01
+14417,Central Transdanubia,2024-04-12
+14418,Austria,2024-01-01
+14419,Northern Hungary,2024-06-08
+14420,Southern Great Plain,2025-01-16
+14421,Central Hungary,2024-04-26
+14422,Southern Great Plain,2024-06-10
+14423,Central Hungary,2025-01-11
+14424,Northern Hungary,2024-11-04
+14425,Northern Hungary,2024-01-01
+14426,Central Hungary,2025-02-13
+14427,Western Transdanubia,2024-02-24
+14428,Austria,2024-04-06
+14429,Northern Great Plain,2024-07-30
+14430,Central Hungary,2024-02-27
+14431,Central Hungary,2024-01-26
+14432,Central Hungary,2024-09-05
+14433,Southern Great Plain,2024-01-18
+14434,Central Hungary,2025-01-06
+14435,Central Hungary,2024-11-13
+14436,Central Hungary,2024-04-03
+14437,Central Hungary,2024-10-31
+14438,Central Hungary,2024-01-01
+14439,Central Hungary,2024-09-10
+14440,Central Transdanubia,2024-01-01
+14441,Northern Great Plain,2024-01-01
+14442,Northern Great Plain,2024-01-01
+14443,Southern Transdanubia,2024-10-21
+14444,Central Hungary,2024-01-01
+14445,Austria,2024-01-01
+14446,Southern Transdanubia,2024-01-01
+14447,Central Hungary,2024-01-01
+14448,Northern Hungary,2024-01-01
+14449,Germany,2024-09-10
+14450,Southern Great Plain,2025-01-20
+14451,Central Hungary,2024-07-06
+14452,Central Hungary,2024-09-21
+14453,Southern Great Plain,2024-05-18
+14454,Western Transdanubia,2024-01-01
+14455,Southern Great Plain,2024-08-21
+14456,Northern Great Plain,2024-02-02
+14457,Northern Hungary,2025-01-02
+14458,Southern Great Plain,2025-01-04
+14459,Southern Great Plain,2024-01-01
+14460,Germany,2024-04-15
+14461,Central Hungary,2024-02-08
+14462,Northern Great Plain,2024-03-12
+14463,Central Hungary,2024-06-19
+14464,Southern Great Plain,2024-01-01
+14465,Northern Hungary,2024-10-16
+14466,Southern Transdanubia,2024-01-01
+14467,Central Hungary,2024-04-11
+14468,Central Transdanubia,2024-09-04
+14469,Central Hungary,2024-01-01
+14470,Southern Great Plain,2024-12-12
+14471,Northern Hungary,2024-11-07
+14472,Central Hungary,2024-01-01
+14473,Central Transdanubia,2024-01-01
+14474,Central Hungary,2024-01-01
+14475,Northern Hungary,2024-01-01
+14476,Northern Hungary,2024-06-09
+14477,Central Hungary,2024-01-01
+14478,Central Transdanubia,2024-08-31
+14479,Central Hungary,2024-01-01
+14480,Northern Hungary,2024-10-27
+14481,Central Transdanubia,2024-11-09
+14482,Central Hungary,2024-01-01
+14483,Central Hungary,2024-08-24
+14484,Northern Great Plain,2024-06-17
+14485,Germany,2024-05-25
+14486,Central Hungary,2024-01-01
+14487,Southern Great Plain,2024-10-14
+14488,Western Transdanubia,2024-12-21
+14489,Northern Hungary,2024-09-11
+14490,Northern Great Plain,2024-01-01
+14491,Central Hungary,2024-08-29
+14492,Central Hungary,2024-12-21
+14493,Central Hungary,2025-02-15
+14494,Northern Great Plain,2024-01-01
+14495,Central Hungary,2024-01-01
+14496,Northern Great Plain,2024-01-01
+14497,Southern Transdanubia,2025-03-05
+14498,Southern Transdanubia,2024-05-18
+14499,Central Hungary,2024-10-20
+14500,Northern Hungary,2024-01-01
+14501,Southern Transdanubia,2024-08-05
+14502,Northern Great Plain,2024-07-18
+14503,Central Transdanubia,2024-06-09
+14504,Northern Hungary,2024-08-04
+14505,Central Hungary,2024-01-01
+14506,Western Transdanubia,2024-03-08
+14507,Central Hungary,2024-10-04
+14508,Austria,2024-01-01
+14509,Northern Great Plain,2024-06-26
+14510,Germany,2024-09-27
+14511,Central Transdanubia,2024-06-01
+14512,Central Hungary,2024-09-13
+14513,Southern Transdanubia,2024-03-21
+14514,Northern Hungary,2024-07-15
+14515,Central Hungary,2025-03-01
+14516,Southern Transdanubia,2024-12-02
+14517,Central Hungary,2024-03-25
+14518,Austria,2025-03-12
+14519,Central Hungary,2024-05-31
+14520,Austria,2024-01-01
+14521,Western Transdanubia,2024-01-01
+14522,Northern Hungary,2024-01-01
+14523,Southern Transdanubia,2025-02-10
+14524,Central Hungary,2024-01-01
+14525,Northern Hungary,2024-10-17
+14526,Southern Transdanubia,2024-01-01
+14527,Central Hungary,2024-11-13
+14528,Northern Great Plain,2024-01-01
+14529,Slovakia,2024-01-01
+14530,Central Transdanubia,2024-01-01
+14531,Northern Great Plain,2024-01-01
+14532,Central Hungary,2024-01-01
+14533,Central Transdanubia,2024-06-18
+14534,Southern Great Plain,2024-08-11
+14535,Central Hungary,2025-01-03
+14536,Southern Transdanubia,2024-08-19
+14537,Central Hungary,2024-01-01
+14538,Southern Great Plain,2024-11-17
+14539,Southern Transdanubia,2024-05-03
+14540,Central Hungary,2024-04-03
+14541,Southern Transdanubia,2024-01-13
+14542,Slovakia,2024-09-26
+14543,Central Hungary,2024-10-19
+14544,Central Hungary,2024-01-01
+14545,Central Hungary,2024-05-31
+14546,Central Hungary,2024-01-01
+14547,Northern Great Plain,2025-01-02
+14548,Northern Great Plain,2024-10-08
+14549,Central Hungary,2024-01-01
+14550,Austria,2024-01-01
+14551,Western Transdanubia,2024-07-17
+14552,Austria,2024-04-29
+14553,Austria,2024-12-27
+14554,Central Transdanubia,2024-01-21
+14555,Southern Transdanubia,2024-11-05
+14556,Central Hungary,2024-01-01
+14557,Austria,2024-01-01
+14558,Southern Great Plain,2024-01-01
+14559,Central Hungary,2024-02-21
+14560,Southern Great Plain,2024-04-23
+14561,Central Hungary,2024-01-23
+14562,Northern Great Plain,2024-01-01
+14563,Northern Hungary,2024-01-01
+14564,Central Hungary,2024-03-06
+14565,Southern Transdanubia,2024-01-01
+14566,Northern Great Plain,2024-01-01
+14567,Austria,2024-01-01
+14568,Northern Great Plain,2024-03-16
+14569,Austria,2024-01-01
+14570,Central Hungary,2024-01-01
+14571,Central Transdanubia,2024-09-03
+14572,Northern Great Plain,2024-01-31
+14573,Southern Great Plain,2024-01-01
+14574,Central Transdanubia,2025-01-02
+14575,Central Transdanubia,2024-01-01
+14576,Central Hungary,2024-11-17
+14577,Northern Hungary,2024-02-22
+14578,Central Hungary,2024-01-01
+14579,Southern Transdanubia,2024-01-01
+14580,Northern Hungary,2024-10-12
+14581,Western Transdanubia,2024-01-01
+14582,Central Transdanubia,2025-02-20
+14583,Central Hungary,2024-01-29
+14584,Northern Great Plain,2024-01-08
+14585,Northern Great Plain,2024-12-23
+14586,Central Transdanubia,2024-01-01
+14587,Western Transdanubia,2024-07-26
+14588,Northern Hungary,2024-03-20
+14589,Central Hungary,2024-01-01
+14590,Central Hungary,2024-01-01
+14591,Central Hungary,2024-07-10
+14592,Southern Great Plain,2024-10-21
+14593,Southern Great Plain,2024-01-01
+14594,Western Transdanubia,2024-03-27
+14595,Central Hungary,2024-01-01
+14596,Northern Great Plain,2024-01-01
+14597,Northern Hungary,2024-01-01
+14598,Northern Hungary,2025-01-09
+14599,Northern Great Plain,2024-01-01
+14600,Northern Hungary,2024-01-01
+14601,Central Hungary,2024-10-29
+14602,Central Transdanubia,2024-01-01
+14603,Central Transdanubia,2024-04-24
+14604,Southern Great Plain,2025-02-18
+14605,Central Hungary,2024-11-21
+14606,Northern Hungary,2024-12-25
+14607,Central Hungary,2024-09-04
+14608,Central Hungary,2024-04-14
+14609,Central Transdanubia,2024-01-01
+14610,Western Transdanubia,2024-09-21
+14611,Germany,2024-06-17
+14612,Central Hungary,2024-09-17
+14613,Northern Hungary,2025-02-20
+14614,Southern Great Plain,2025-02-04
+14615,Northern Great Plain,2024-01-20
+14616,Central Transdanubia,2024-12-13
+14617,Northern Great Plain,2024-01-12
+14618,Northern Hungary,2024-07-25
+14619,Central Transdanubia,2024-06-09
+14620,Central Hungary,2024-01-01
+14621,Northern Hungary,2024-06-28
+14622,Northern Great Plain,2024-01-01
+14623,Central Transdanubia,2024-05-24
+14624,Southern Great Plain,2024-05-25
+14625,Southern Transdanubia,2024-01-01
+14626,Central Transdanubia,2024-01-01
+14627,Northern Hungary,2024-06-11
+14628,Western Transdanubia,2024-01-01
+14629,Central Hungary,2024-12-15
+14630,Southern Great Plain,2024-01-01
+14631,Central Hungary,2024-01-01
+14632,Northern Hungary,2024-10-17
+14633,Austria,2025-03-11
+14634,Central Hungary,2024-01-01
+14635,Central Hungary,2024-01-01
+14636,Austria,2024-01-01
+14637,Central Hungary,2024-01-01
+14638,Western Transdanubia,2024-01-08
+14639,Slovakia,2024-12-03
+14640,Central Hungary,2024-01-01
+14641,Central Hungary,2024-01-01
+14642,Central Hungary,2024-01-01
+14643,Central Hungary,2024-01-01
+14644,Central Hungary,2025-03-12
+14645,Western Transdanubia,2024-01-01
+14646,Western Transdanubia,2024-11-26
+14647,Germany,2024-01-01
+14648,Southern Great Plain,2024-01-01
+14649,Central Hungary,2024-02-19
+14650,Central Transdanubia,2024-01-01
+14651,Central Hungary,2024-01-01
+14652,Central Transdanubia,2024-09-12
+14653,Central Transdanubia,2024-09-11
+14654,Western Transdanubia,2024-01-01
+14655,Central Hungary,2024-01-01
+14656,Austria,2024-03-21
+14657,Western Transdanubia,2025-01-29
+14658,Central Hungary,2024-01-01
+14659,Central Transdanubia,2024-11-24
+14660,Southern Great Plain,2024-01-01
+14661,Central Transdanubia,2024-01-01
+14662,Western Transdanubia,2024-06-12
+14663,Southern Great Plain,2024-01-17
+14664,Central Hungary,2024-01-01
+14665,Austria,2024-01-01
+14666,Slovakia,2024-01-01
+14667,Central Hungary,2024-06-20
+14668,Central Hungary,2024-01-01
+14669,Southern Transdanubia,2024-02-24
+14670,Southern Great Plain,2024-08-19
+14671,Central Hungary,2024-01-09
+14672,Central Transdanubia,2024-01-01
+14673,Slovakia,2024-07-07
+14674,Slovakia,2024-01-01
+14675,Northern Hungary,2025-02-18
+14676,Central Transdanubia,2024-09-10
+14677,Central Hungary,2024-01-01
+14678,Austria,2024-01-01
+14679,Western Transdanubia,2024-01-01
+14680,Southern Great Plain,2025-01-19
+14681,Northern Great Plain,2024-01-01
+14682,Central Transdanubia,2024-01-01
+14683,Central Hungary,2024-01-01
+14684,Central Transdanubia,2024-05-12
+14685,Northern Great Plain,2024-01-01
+14686,Germany,2024-01-01
+14687,Western Transdanubia,2024-05-10
+14688,Southern Great Plain,2024-06-01
+14689,Central Hungary,2024-01-10
+14690,Southern Great Plain,2024-07-22
+14691,Central Hungary,2024-12-25
+14692,Central Transdanubia,2024-03-25
+14693,Northern Great Plain,2024-07-10
+14694,Southern Great Plain,2024-01-01
+14695,Central Hungary,2024-02-07
+14696,Western Transdanubia,2024-02-02
+14697,Western Transdanubia,2024-02-01
+14698,Southern Great Plain,2024-01-01
+14699,Southern Transdanubia,2024-01-01
+14700,Central Hungary,2024-05-20
+14701,Central Hungary,2024-11-19
+14702,Western Transdanubia,2024-01-01
+14703,Central Hungary,2024-01-30
+14704,Southern Great Plain,2024-08-18
+14705,Western Transdanubia,2024-01-01
+14706,Western Transdanubia,2024-01-01
+14707,Central Hungary,2024-08-17
+14708,Southern Great Plain,2024-07-29
+14709,Northern Great Plain,2024-01-01
+14710,Central Hungary,2024-01-01
+14711,Austria,2025-01-08
+14712,Central Transdanubia,2024-01-01
+14713,Central Hungary,2024-01-01
+14714,Central Hungary,2024-01-01
+14715,Northern Hungary,2025-02-17
+14716,Central Hungary,2024-02-08
+14717,Northern Hungary,2024-01-01
+14718,Northern Great Plain,2024-03-21
+14719,Central Hungary,2024-01-01
+14720,Southern Great Plain,2024-01-01
+14721,Northern Great Plain,2024-01-01
+14722,Central Transdanubia,2024-05-06
+14723,Northern Great Plain,2024-01-01
+14724,Western Transdanubia,2024-06-25
+14725,Southern Transdanubia,2024-04-08
+14726,Central Hungary,2024-11-05
+14727,Western Transdanubia,2024-01-22
+14728,Central Hungary,2024-01-01
+14729,Northern Great Plain,2024-09-24
+14730,Central Hungary,2024-07-23
+14731,Western Transdanubia,2024-11-04
+14732,Northern Great Plain,2024-07-26
+14733,Southern Great Plain,2024-06-10
+14734,Southern Transdanubia,2024-03-15
+14735,Central Transdanubia,2024-04-17
+14736,Western Transdanubia,2025-02-16
+14737,Southern Great Plain,2024-09-03
+14738,Southern Great Plain,2024-06-06
+14739,Western Transdanubia,2024-02-03
+14740,Southern Great Plain,2024-01-01
+14741,Central Hungary,2024-01-01
+14742,Central Hungary,2024-03-05
+14743,Slovakia,2024-01-01
+14744,Southern Great Plain,2024-01-01
+14745,Southern Transdanubia,2024-01-01
+14746,Central Hungary,2024-01-01
+14747,Northern Hungary,2024-03-09
+14748,Northern Hungary,2024-04-20
+14749,Central Hungary,2024-07-02
+14750,Central Hungary,2024-01-01
+14751,Central Hungary,2024-09-07
+14752,Southern Great Plain,2024-01-01
+14753,Central Hungary,2024-12-23
+14754,Central Hungary,2025-01-19
+14755,Central Hungary,2024-08-18
+14756,Western Transdanubia,2024-02-26
+14757,Central Transdanubia,2024-07-05
+14758,Central Transdanubia,2024-07-18
+14759,Northern Hungary,2024-04-03
+14760,Central Transdanubia,2024-12-24
+14761,Southern Transdanubia,2025-02-12
+14762,Western Transdanubia,2024-01-01
+14763,Central Transdanubia,2024-01-01
+14764,Central Hungary,2024-01-01
+14765,Central Hungary,2024-01-01
+14766,Central Hungary,2025-01-06
+14767,Southern Great Plain,2024-01-01
+14768,Germany,2024-05-30
+14769,Central Hungary,2024-01-01
+14770,Southern Great Plain,2024-01-01
+14771,Central Hungary,2024-01-01
+14772,Central Hungary,2024-04-12
+14773,Central Hungary,2024-02-10
+14774,Central Hungary,2024-05-01
+14775,Central Hungary,2024-02-15
+14776,Central Hungary,2024-07-22
+14777,Slovakia,2024-11-11
+14778,Southern Great Plain,2024-07-12
+14779,Northern Great Plain,2024-12-01
+14780,Northern Great Plain,2024-03-08
+14781,Western Transdanubia,2024-01-01
+14782,Central Hungary,2024-12-30
+14783,Central Transdanubia,2024-09-23
+14784,Southern Transdanubia,2024-01-01
+14785,Western Transdanubia,2024-08-17
+14786,Western Transdanubia,2024-04-12
+14787,Central Hungary,2024-01-01
+14788,Central Hungary,2024-01-01
+14789,Southern Transdanubia,2024-01-04
+14790,Northern Hungary,2024-02-08
+14791,Germany,2024-01-01
+14792,Southern Great Plain,2024-02-11
+14793,Northern Hungary,2024-04-10
+14794,Western Transdanubia,2024-01-01
+14795,Central Hungary,2024-11-23
+14796,Southern Transdanubia,2024-11-21
+14797,Central Hungary,2024-01-01
+14798,Central Transdanubia,2024-01-01
+14799,Central Hungary,2024-01-22
+14800,Germany,2024-09-07
+14801,Northern Great Plain,2024-04-14
+14802,Central Hungary,2024-01-01
+14803,Northern Great Plain,2024-01-01
+14804,Central Transdanubia,2024-01-01
+14805,Central Hungary,2024-01-01
+14806,Northern Hungary,2025-03-06
+14807,Central Hungary,2025-03-12
+14808,Central Hungary,2024-01-15
+14809,Western Transdanubia,2024-04-05
+14810,Southern Great Plain,2024-11-22
+14811,Central Hungary,2024-08-27
+14812,Western Transdanubia,2024-07-02
+14813,Central Hungary,2025-02-07
+14814,Germany,2024-01-01
+14815,Central Hungary,2025-02-23
+14816,Northern Great Plain,2024-11-04
+14817,Central Transdanubia,2024-01-01
+14818,Central Hungary,2024-01-01
+14819,Southern Great Plain,2024-01-01
+14820,Central Hungary,2024-04-25
+14821,Central Hungary,2024-06-07
+14822,Central Transdanubia,2024-01-01
+14823,Central Hungary,2024-01-01
+14824,Northern Hungary,2024-01-01
+14825,Southern Great Plain,2025-01-04
+14826,Central Hungary,2024-04-18
+14827,Northern Great Plain,2024-01-01
+14828,Western Transdanubia,2024-06-06
+14829,Central Hungary,2024-03-24
+14830,Central Transdanubia,2024-04-20
+14831,Southern Transdanubia,2024-07-22
+14832,Central Hungary,2024-01-15
+14833,Central Hungary,2024-12-22
+14834,Southern Transdanubia,2024-02-16
+14835,Southern Great Plain,2024-06-27
+14836,Central Transdanubia,2024-02-03
+14837,Central Hungary,2024-02-15
+14838,Southern Transdanubia,2024-01-06
+14839,Austria,2024-08-20
+14840,Slovakia,2024-01-01
+14841,Southern Great Plain,2024-01-01
+14842,Central Hungary,2024-10-19
+14843,Western Transdanubia,2025-03-08
+14844,Western Transdanubia,2024-01-01
+14845,Central Hungary,2024-07-27
+14846,Central Hungary,2024-01-14
+14847,Northern Hungary,2025-01-10
+14848,Central Hungary,2024-01-01
+14849,Southern Great Plain,2024-01-01
+14850,Western Transdanubia,2025-02-24
+14851,Central Hungary,2024-07-23
+14852,Central Transdanubia,2024-01-01
+14853,Northern Hungary,2024-01-01
+14854,Central Hungary,2024-04-29
+14855,Central Hungary,2024-11-16
+14856,Central Transdanubia,2024-05-04
+14857,Central Hungary,2024-03-18
+14858,Central Hungary,2024-09-29
+14859,Germany,2024-12-29
+14860,Northern Hungary,2024-01-01
+14861,Southern Great Plain,2024-01-14
+14862,Northern Hungary,2024-10-07
+14863,Central Hungary,2024-01-01
+14864,Northern Hungary,2024-05-29
+14865,Western Transdanubia,2024-01-01
+14866,Central Hungary,2025-02-07
+14867,Central Transdanubia,2024-05-04
+14868,Central Transdanubia,2024-11-17
+14869,Germany,2024-01-01
+14870,Southern Great Plain,2024-11-07
+14871,Central Hungary,2024-06-29
+14872,Central Hungary,2024-07-11
+14873,Southern Transdanubia,2024-01-01
+14874,Central Hungary,2024-04-11
+14875,Southern Great Plain,2024-01-01
+14876,Germany,2024-11-02
+14877,Western Transdanubia,2024-01-01
+14878,Central Hungary,2024-01-28
+14879,Northern Hungary,2025-02-04
+14880,Southern Great Plain,2024-04-24
+14881,Southern Transdanubia,2024-11-30
+14882,Northern Great Plain,2024-01-01
+14883,Northern Great Plain,2024-08-18
+14884,Central Hungary,2024-02-15
+14885,Southern Transdanubia,2024-01-28
+14886,Central Hungary,2025-01-16
+14887,Austria,2024-01-01
+14888,Northern Great Plain,2025-01-07
+14889,Central Hungary,2024-11-27
+14890,Central Hungary,2024-01-01
+14891,Central Transdanubia,2024-04-25
+14892,Slovakia,2024-04-17
+14893,Northern Great Plain,2024-08-30
+14894,Southern Great Plain,2024-01-01
+14895,Central Hungary,2025-01-26
+14896,Southern Transdanubia,2024-01-14
+14897,Northern Great Plain,2024-01-01
+14898,Central Hungary,2024-05-04
+14899,Austria,2025-02-02
+14900,Central Hungary,2024-01-12
+14901,Southern Great Plain,2024-05-07
+14902,Northern Great Plain,2024-05-06
+14903,Austria,2024-01-01
+14904,Northern Great Plain,2024-04-02
+14905,Northern Hungary,2024-01-01
+14906,Southern Transdanubia,2024-01-01
+14907,Central Hungary,2024-02-28
+14908,Central Hungary,2024-01-01
+14909,Central Transdanubia,2024-11-07
+14910,Central Transdanubia,2024-05-10
+14911,Central Hungary,2024-01-01
+14912,Central Transdanubia,2024-08-18
+14913,Central Transdanubia,2024-12-10
+14914,Central Hungary,2024-09-12
+14915,Northern Hungary,2024-01-01
+14916,Central Hungary,2024-08-11
+14917,Western Transdanubia,2024-01-01
+14918,Northern Great Plain,2024-06-30
+14919,Central Hungary,2024-01-01
+14920,Southern Great Plain,2024-04-23
+14921,Austria,2024-01-01
+14922,Southern Transdanubia,2024-03-27
+14923,Western Transdanubia,2024-01-01
+14924,Central Hungary,2024-09-20
+14925,Central Hungary,2024-08-23
+14926,Northern Hungary,2024-11-24
+14927,Central Hungary,2024-01-21
+14928,Slovakia,2024-04-18
+14929,Central Hungary,2024-01-01
+14930,Northern Great Plain,2025-02-24
+14931,Central Hungary,2025-01-21
+14932,Southern Great Plain,2025-03-10
+14933,Central Hungary,2024-06-24
+14934,Central Transdanubia,2024-01-01
+14935,Central Hungary,2024-01-01
+14936,Western Transdanubia,2024-01-01
+14937,Northern Great Plain,2025-02-22
+14938,Central Hungary,2024-01-01
+14939,Central Hungary,2025-01-26
+14940,Western Transdanubia,2024-07-02
+14941,Northern Great Plain,2024-07-03
+14942,Northern Hungary,2024-01-01
+14943,Northern Great Plain,2024-12-03
+14944,Northern Great Plain,2024-04-05
+14945,Southern Great Plain,2024-08-05
+14946,Western Transdanubia,2024-05-03
+14947,Southern Transdanubia,2024-01-01
+14948,Northern Hungary,2024-01-01
+14949,Southern Transdanubia,2024-05-19
+14950,Central Hungary,2024-01-01
+14951,Central Hungary,2025-01-14
+14952,Central Hungary,2024-06-20
+14953,Austria,2024-06-02
+14954,Western Transdanubia,2024-04-09
+14955,Central Hungary,2024-05-05
+14956,Southern Great Plain,2024-01-07
+14957,Northern Hungary,2024-04-15
+14958,Slovakia,2024-01-01
+14959,Central Hungary,2025-01-08
+14960,Central Transdanubia,2024-01-01
+14961,Central Hungary,2024-01-01
+14962,Central Transdanubia,2024-01-01
+14963,Central Hungary,2024-06-01
+14964,Central Hungary,2025-02-09
+14965,Southern Transdanubia,2024-06-03
+14966,Central Hungary,2024-01-01
+14967,Central Transdanubia,2024-09-08
+14968,Central Transdanubia,2024-11-26
+14969,Slovakia,2024-01-01
+14970,Southern Transdanubia,2024-06-30
+14971,Central Hungary,2024-07-12
+14972,Central Hungary,2025-02-09
+14973,Northern Great Plain,2024-09-30
+14974,Northern Great Plain,2024-12-21
+14975,Southern Transdanubia,2025-02-03
+14976,Northern Hungary,2024-02-16
+14977,Western Transdanubia,2024-01-01
+14978,Germany,2024-01-01
+14979,Germany,2024-01-01
+14980,Southern Great Plain,2024-05-09
+14981,Southern Transdanubia,2024-01-01
+14982,Central Hungary,2024-01-13
+14983,Southern Transdanubia,2024-06-30
+14984,Northern Hungary,2024-01-01
+14985,Central Transdanubia,2024-03-17
+14986,Northern Hungary,2024-07-15
+14987,Central Hungary,2024-02-25
+14988,Central Transdanubia,2024-01-01
+14989,Central Hungary,2024-08-04
+14990,Western Transdanubia,2024-01-01
+14991,Central Hungary,2024-02-03
+14992,Central Hungary,2024-08-05
+14993,Northern Great Plain,2024-01-01
+14994,Northern Great Plain,2024-03-20
+14995,Northern Great Plain,2024-09-29
+14996,Southern Transdanubia,2025-01-30
+14997,Central Hungary,2024-01-01
+14998,Central Hungary,2024-06-26
+14999,Central Hungary,2024-11-03
+15000,Austria,2024-05-03

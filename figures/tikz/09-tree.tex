@@ -1,0 +1,24 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[
+  dn/.style={pe/box, rounded corners=3pt, fill=pelight, font=\small, inner sep=4pt, align=center},
+  lj/.style={pe/leaf, font=\small},
+  ls/.style={pe/leaf, draw=cE, fill=cE!10, font=\small},
+  el/.style={font=\scriptsize, text=ink, fill=white, inner sep=1pt, midway},
+  level distance=20mm, level 1/.style={sibling distance=50mm}, level 2/.style={sibling distance=26mm},
+  edge from parent/.style={draw=peblue, line width=0.8pt}]
+  \node[dn] {Temperature?\\{\scriptsize 9 good / 5 scrap, $H = 0.940$}}
+    child {node[dn] {Maintained?\\{\scriptsize 3 good / 2 scrap}}
+       child {node[ls] {scrap\\{\scriptsize 0 / 2}} edge from parent node[el] {yes}}
+       child {node[lj] {good\\{\scriptsize 3 / 0}} edge from parent node[el] {no}}
+       edge from parent node[el] {low}}
+    child {node[lj] {good\\{\scriptsize 4 / 0}} edge from parent node[el] {normal}}
+    child {node[dn] {Shift?\\{\scriptsize 2 good / 3 scrap}}
+       child {node[ls] {scrap\\{\scriptsize 0 / 3}} edge from parent node[el] {day}}
+       child {node[lj] {good\\{\scriptsize 2 / 0}} edge from parent node[el] {night}}
+       edge from parent node[el] {high}};
+  \node[pe/note, align=left, anchor=west] at (5.2,0.0) {information gain at the root:\\
+     $IG(\text{Temperature}) = 0.247$\\ $IG(\text{Shift}) = 0.090$\\ $IG(\text{Maintained}) = 0.048$\\ $IG(\text{Material}) = 0.016$};
+\end{tikzpicture}
+\end{document}

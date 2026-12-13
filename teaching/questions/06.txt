@@ -1,0 +1,104 @@
+# 6. Association rules
+
+@ sec-association-basics
+S: Of eight baskets, 5 contain coffee, 5 milk and 4 both. What is the confidence of the rule “coffee ⇒ milk”?
+> 0.8 ± 0.001
+= c = s(coffee ∪ milk)/s(coffee) = (4/8)/(5/8) = 0.8.
+
+S: For the same data, what is the lift of the rule “coffee ⇒ milk”?
+> 1.28 ± 0.01
+= lift = s(X ∪ Y)/(s(X)·s(Y)) = 0.5/(0.625·0.625) = 1.28: a positive association.
+
+S: How many possible association rules can be formed from d = 3 items?
+> 12 ± 0
+= 3^d − 2^(d+1) + 1 = 27 − 16 + 1 = 12; every item can go into the antecedent, into the consequent or into neither.
+
+E: Why is exhaustive search hopeless for the 60 products of PannonShop?
++ because there are 2⁶⁰ ≈ 10¹⁸ possible itemsets
+- because the number of products is too small
+- because the data are incomplete
+- because the rules cannot be interpreted
+= The task is split into two steps: finding frequent itemsets, then generating rules.
+
+@ sec-apriori
+E: What does the Apriori principle state?
++ if an itemset is frequent, all of its subsets are also frequent; that is, if it is infrequent, all of its supersets are infrequent too
+- if an itemset is frequent, all of its supersets are also frequent
+- confidence is always anti-monotone
+- the number of frequent itemsets is always small
+= Support is anti-monotone: X ⊆ Y ⇒ s(X) ≥ s(Y).
+
+P: Match each candidate generation step of Apriori with its content.
+~ join :: merging two frequent (k−1)-itemsets that agree in their first k − 2 items
+~ prune :: discarding candidates that have an infrequent (k−1)-item subset
+~ count :: support of the remaining candidates in a single pass over the database
+= The algorithm proceeds level by level until F_k is empty.
+
+E: In the worked example, pruning discards the candidate {coffee, milk, sugar}. Why?
++ because its subset {milk, sugar} is infrequent
+- because coffee is infrequent
+- because it has too many items
+- because sugar is not in F₁
+= By the Apriori principle, a candidate with an infrequent subset cannot be frequent.
+
+@ sec-fp-growth
+P: Match each algorithm with its working principle.
+~ Apriori :: level-wise candidate generation and repeated passes over the database
+~ Eclat :: intersection of vertical tid-lists with depth-first traversal
+~ FP-growth :: compact prefix tree and recursive mining on conditional pattern bases, without candidate generation
+= FP-growth builds the FP-tree in two passes.
+
+S: Eclat: the tid-list of coffee is {1, 2, 4, 6, 7} and that of milk {1, 2, 4, 7, 8}. What is the support count of {coffee, milk}?
+> 4 ± 0
+= The intersection is {1, 2, 4, 7}, of length 4.
+
+@ sec-closed-maximal
+P: Match each compact representation with its property.
+~ maximal frequent itemset :: none of its proper supersets is frequent; the supports cannot be recovered from it
+~ closed itemset :: none of its proper supersets has the same support; the supports can be recovered
+~ frequent itemset :: its support reaches the threshold
+= maximal ⊆ closed ⊆ frequent.
+
+@ sec-rule-generation
+E: Among the rules formed from a frequent itemset Z, why need the “relatives” with larger consequents not be examined if a rule is not confident?
++ because for fixed Z, enlarging the consequent (shrinking the antecedent) cannot increase the confidence
+- because a consequent with more items is always infrequent
+- because the lift is always 1
+- they must always be examined
+= c = s(Z)/s(X), and the smaller X has the larger support.
+
+E: 80% of shoppers buy coffee, and 75% of tea buyers also buy coffee. What does the rule “tea ⇒ coffee” indicate?
++ a negative association (lift ≈ 0.94), even though the confidence is 75%
+- a strong positive association
+- independence
+- a causal relationship
+= Confidence must always be compared with the base frequency of the consequent.
+
+S: What is the conviction of the rule “coffee ⇒ milk” if s(milk) = 0.625 and c = 0.8? (to three decimal places)
+> 1.875 ± 0.005
+= conviction = (1 − s(Y))/(1 − c) = 0.375/0.2 = 1.875.
+
+P: Match each interestingness measure with its meaning.
+~ lift :: confidence relative to the base frequency of the consequent; 1 means independence
+~ leverage :: s(X ∪ Y) − s(X)s(Y), the difference from the independent case
+~ conviction :: how many times more often the rule would be violated if X and Y were independent
+= Tan et al. (2004) give criteria for choosing among the measures.
+
+I-: A strong association rule proves a causal relationship between the antecedent and the consequent.
+= It describes co-occurrence; it may be due to a common third factor (for example, a promotion), and among many rules tested, chance also produces strong rules.
+
+@ sec-association-extensions
+P: Match each extension with its characteristic.
+~ multilevel rules :: search at several levels of a product hierarchy and filter out redundant lower-level rules
+~ quantitative rules :: treat intervals of numerical attributes as items
+~ GSP :: frequent sequences by carrying over the Apriori principle
+~ PrefixSpan :: frequent sequences on projected databases
+= In industrial alarm logs, frequent alarm sequences help to reduce alarm floods.
+
+@ sec-association-practice
+E: Why do the confidences of the rules found not exactly match the probabilities planted in the simulator?
++ because the consequent can also end up in the basket independently of the rule, because of the customer's own preferences, and several antecedents reinforce one another
+- because the algorithm is faulty
+- because the cancellations were not filtered out
+- because FP-growth is an approximate algorithm
+= Apriori and FP-growth give the same frequent itemsets.

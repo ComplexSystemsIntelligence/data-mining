@@ -1,0 +1,124 @@
+# 12. Analysing Time Series
+
+@ sec-ts-structure
+E: When is a multiplicative decomposition (or the additive decomposition of the logged series) appropriate?
++ when the seasonal fluctuation is proportional to the level of the series
+- when there is no trend
+- when the series is stationary
+- when the period of the seasonality is unknown
+= In an additive decomposition yₜ = Tₜ + Sₜ + Rₜ.
+
+E: What is the advantage of STL over classical decomposition?
++ it estimates the components iteratively with local regression; the seasonal pattern may change slowly, and its robust version is insensitive to outliers
+- it does not require the period to be specified
+- it estimates only the trend
+- it works with linear regression
+= It was developed by Cleveland et al. (1990).
+
+E: What does it mean that a time series is (weakly) stationary?
++ its expected value and standard deviation are constant over time, and the covariance between two time points depends only on the lag
+- it contains no outliers
+- its values are always positive
+- it is periodic
+= Trend and seasonality violate it; they can be removed by differencing or decomposition.
+
+E: What does the autocorrelation function of the residuals of a good time-series model show?
++ white noise: no significant autocorrelation; the Ljung–Box test checks this for several lags at once
+- strong periodicity
+- a monotonically decreasing trend
+- values around 1 at every lag
+= The patterns of the ACF and the PACF also help in choosing the ARIMA order.
+
+@ sec-forecasting
+P: Match the benchmark method with its forecast.
+~ naive :: repeats the last observation
+~ seasonal naive :: gives the value one period earlier
+~ drift :: shifts the naive forecast by the average change so far
+= The lesson of the large forecasting competitions: these are surprisingly hard to beat.
+
+S: Simple exponential smoothing: α = 0.5, previous level ℓₜ₋₁ = 10, new observation yₜ = 14. What is the new level?
+> 12 ± 0.001
+= ℓₜ = αyₜ + (1 − α)ℓₜ₋₁ = 7 + 5 = 12; the forecast for every horizon is ℓₜ.
+
+P: Match the component of the Holt–Winters method with its smoothing parameter.
+~ level (ℓ) :: α
+~ trend (b) :: β
+~ seasonal component (s) :: γ
+~ damped trend :: φ < 1
+= The method family can also be written as a state-space model (ETS).
+
+E: What does the ARIMA(p, d, q) model describe?
++ the series differenced d times, with an autoregressive term of order p and a moving-average term of order q
+- p trends, d seasons and q outliers
+- a polynomial of degree p
+- a neural network
+= SARIMA applies the same structure to the seasonal lags as well.
+
+E: What is dynamic regression (ARIMAX, SARIMAX)?
++ linear regression with an ARIMA error term, which also uses known or forecastable external variables (production plan, weather)
+- a model that uses only its own past
+- a neural network
+- a clustering method
+= In forecasting the cooling demand, the external variables brought the largest improvement.
+
+S: The MAE of a method is 3, and that of the naive one-step forecast computed on the training data is 6. What is the MASE?
+> 0.5 ± 0.001
+= MASE = 3/6 = 0.5; a value below 1 is better than the naive benchmark.
+
+E: Why is MAPE problematic?
++ it is unstable for values close to zero, and it penalises over- and underestimation asymmetrically
+- because it depends on the unit of measurement
+- because it cannot be computed
+- because it is always 1
+= Hyndman and Koehler (2006) therefore proposed MASE.
+
+E: How should forecasting methods be evaluated?
++ with rolling-origin evaluation: from several origins, always using only the data before the origin
+- with random cross-validation
+- on the training data
+- with a single random split
+= With few origins the ranking of the methods can be reversed by chance.
+
+@ sec-ts-similarity
+E: Why do two otherwise identical shapes shifted by one step have a large Euclidean distance, and what is the remedy?
++ because the Euclidean distance compares values at the same time points; dynamic time warping (DTW) aligns the time axis flexibly and gives zero distance here
+- because the signals are noisy; the remedy is smoothing
+- because the signals have different lengths; the remedy is truncation
+- the distance is not large
+= In the worked example the Euclidean distance is 3.46 and the DTW distance is 0.
+
+P: Match the DTW concept with its role.
+~ cumulative cost matrix :: D(i, j) by dynamic programming, at a cost of O(nm)
+~ Sakoe–Chiba band :: restricts the path to a neighbourhood of the main diagonal: speeds up the computation and prevents excessive warping
+~ LB_Keogh bound :: a cheap lower bound with which most candidates can be excluded without the full computation
+= The optimal warping path can be traced back from cell D(n, m).
+
+P: Match the time-series representation with its characteristic.
+~ DFT :: decomposes into frequencies; the first coefficients preserve the slow changes
+~ DWT (Haar) :: localised in time and frequency: segment averages and differences
+~ PAA :: means of segments of equal length
+~ SAX :: letter code of the PAA values according to normal quantiles
+= The periodogram is a tool for uncovering hidden periodicities.
+
+@ sec-ts-classification
+E: What was the benchmark of time-series classification that was hard to beat for decades?
++ the 1-nearest-neighbour classifier with the DTW distance
+- linear regression
+- naive Bayes
+- association rules
+= The newer ROCKET and convolutional networks have brought progress in both accuracy and speed.
+
+E: What does the PELT algorithm do?
++ it determines the number and location of change points exactly, in linear time, as the optimum of a penalised cost function
+- it decomposes the time series into Fourier coefficients
+- it imputes missing values
+- it converts the time series into letters
+= Segmentation divides a time series into internally homogeneous segments.
+
+@ sec-ts-practice
+E: Which method gave the best result in forecasting PannonShop's weekly number of orders?
++ the growth-corrected seasonal naive forecast, which uses domain knowledge directly
+- the SARIMA model
+- the Holt–Winters method
+- the naive forecast
+= Two years of data are too few for Holt–Winters and SARIMA models with an annual period.

@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use the book or its code, please cite it as below."
+title: "Data Mining – A Tool for Efficiency: Theory and Practice in Python"
+version: "2.0.0"
+date-released: "2026-12-13"
+authors:
+  - family-names: "Abonyi"
+    given-names: "János"
+    email: "janos@abonyilab.com"
+    orcid: "https://orcid.org/0000-0001-8593-1493"
+    affiliation: "University of Pannonia"
+license: CC-BY-NC-4.0
+repository-code: "https://github.com/ComplexSystemsIntelligence/data-mining"
+url: "https://complexsystemsintelligence.github.io/data-mining/"
+abstract: >-
+  English edition of an open-access university textbook on data mining and machine learning,
+  with runnable Python code, interactive browser apps and Google Colab notebooks.
+keywords:
+  - data mining
+  - machine learning
+  - Python
+  - textbook
+identifiers:
+  - type: url
+    value: "https://complexsystemsintelligence.github.io/data-mining/"
+    description: "Web book"
+preferred-citation:
+  type: book
+  title: "Data Mining – A Tool for Efficiency: Theory and Practice in Python"
+  authors:
+    - family-names: "Abonyi"
+      given-names: "János"
+      orcid: "https://orcid.org/0000-0001-8593-1493"
+      affiliation: "University of Pannonia"
+  edition: "2nd, completely revised edition (English edition)"
+  year: 2026
+  publisher:
+    name: "University of Pannonia"
+    city: "Veszprém"
+  url: "https://complexsystemsintelligence.github.io/data-mining/"
+  languages:
+    - eng
+  license: CC-BY-NC-4.0
+references:
+  - type: book
+    title: "Adatbányászat – a hatékonyság eszköze. Elmélet és gyakorlat Pythonban"
+    notes: "Hungarian original of this book (2nd, completely revised edition)."
+    authors:
+      - family-names: "Abonyi"
+        given-names: "János"
+        orcid: "https://orcid.org/0000-0001-8593-1493"
+    year: 2026
+    publisher:
+      name: "Pannon Egyetem"
+      city: "Veszprém"
+    doi: 10.5281/zenodo.24413676
+    url: "https://complexsystemsintelligence.github.io/adatbanyaszat/"
+    languages:
+      - hun

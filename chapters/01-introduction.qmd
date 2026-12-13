@@ -1,0 +1,525 @@
+# From Data to Knowledge: The Data Mining Process {#sec-introduction}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 10)
+pd.set_option("display.width", 100)
+```
+
+::: {.roadmap}
+This chapter sets out the framework of the book. We clarify what we mean by data mining,
+what kinds of questions it answers, and what steps a data mining project consists of, from
+formulating the objectives to maintaining the deployed model. We review the legal and
+ethical framework for the use of data, and finally introduce the two running case studies –
+the PannonShop online store and the Pannon Plant – on which the examples of the following
+chapters are built.
+
+**By the end of the chapter, the reader** will be able to distinguish supervised from
+unsupervised learning tasks; assign a practical problem to a data mining task type; plan
+an analytics project along the phases of CRISP-DM and CRISP-ML(Q); and recognise the
+situations in which the handling of data raises data protection or AI regulation issues.
+:::
+
+## Why do we need data mining? {#sec-why-data-mining}
+
+Companies, plants and institutions record data continuously in the course of their
+operation: every sale produces an invoice, every sensor sends several measurements per
+minute, and every customer interaction leaves a trace in some information system.
+Collecting data is now cheap and automatic; the bottleneck is whether we can extract from
+the accumulated data the *knowledge* needed for decisions. The manager of an online store
+is not interested in millions of invoice lines but in which customers are likely to
+defect and whom it is worth approaching with an offer. A process engineer in a plant does
+not want to browse temperature time series but wants to be warned in time when the process
+begins to behave differently from usual.
+
+Data mining is the collective name for the methods and procedures that take this step –
+from data to knowledge that supports decisions – in a systematic and verifiable way. The
+field developed at the boundary of statistics, machine learning, database management and
+visualisation, and has inherited something from each of them: from statistics the handling
+of uncertainty and the rigour of inference, from machine learning automatic model
+building, from database management efficient access to large volumes of data, and from
+visualisation the recognition that, in the end, the results must be understood and
+accepted by people.
+
+Since the first edition of this book [@abonyi2006], the toolkit of the field has grown
+considerably. Ensemble models and deep neural networks have become commonplace, the vast
+majority of analyses are carried out with open-source Python libraries, and models are
+increasingly put into production, where they require continuous monitoring. The basic
+questions, however, have not changed: *from what data, with what method and with what
+reliability* can we obtain usable knowledge? This book seeks to answer these questions.
+
+## Basic concepts {#sec-basic-concepts}
+
+### Data, information, knowledge
+
+In everyday language *data*, *information* and *knowledge* are often used
+interchangeably, but in data mining it is worth distinguishing between them.
+
+- **Data** are recorded facts: “invoice 240679 contains 2 units of coffee beans at a unit
+  price of 7,990 HUF”. On their own they carry little meaning.
+- **Information** is the processed form of data, placed in context: “in December the sales
+  of coffee beans are several times the annual average”.
+- **Knowledge** is a generalisable relationship that enables action: “customers who buy a
+  coffee machine are very likely to buy coffee beans and descaler as well – so it is worth
+  recommending these alongside the machine”.
+
+Within this chain, data mining supports the transition between the middle and the top
+level: it uncovers relationships hidden in the data that were not known in advance but are
+valid and useful.
+
+### What is data mining?
+
+The most frequently cited definition of the process of knowledge discovery in databases
+(KDD) to this day was given by @fayyad1996. According to it, knowledge discovery is the
+non-trivial process of identifying **valid**, **novel**, **potentially useful** and
+**ultimately understandable** patterns in data. All four attributes of the definition
+matter:
+
+- *valid*: the pattern also holds – with a certain reliability – for new data and is not
+  merely the work of chance;
+- *novel*: it is not a relationship that the experts already know (that Christmas
+  decorations sell in December is no discovery);
+- *useful*: it supports some decision or action;
+- *understandable*: it is presented in a form that the decision-maker can interpret and
+  check.
+
+The literature uses the term *data mining* in two senses. In the broader sense it is a
+synonym for the whole knowledge discovery process; in the narrower sense it is a single
+step of that process, the application of pattern-finding algorithms (see @fig-kdd). The
+title of this book uses the broader sense, while the chapters use the narrower one where the
+difference matters.
+
+![The steps of knowledge discovery (KDD), after @fayyad1996. In the narrower sense data mining is a single step of the process, but the quality of the final result depends on every step, and the process often returns to an earlier stage.](../figures/build/01-kdd.svg){#fig-kdd width=100%}
+
+### Learning from data
+
+Almost every data mining method is based on *inductive* learning: it infers a general
+relationship from specific examples. To formalise this, we introduce the basic notation of
+the book (the full list of symbols is given in @sec-app-notation).
+
+The subjects of the analysis are **objects** (records, observations, cases), for example
+customers, invoices or 10-minute measurement instants. Each object is described by $n$
+**features** (attributes, variables). The data of the $N$ objects form the **data
+matrix**:
+
+$$
+\mathbf{X} =
+\begin{bmatrix}
+x_{11} & x_{12} & \cdots & x_{1n}\\
+x_{21} & x_{22} & \cdots & x_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+x_{N1} & x_{N2} & \cdots & x_{Nn}
+\end{bmatrix}
+\in \mathbb{R}^{N\times n},
+\qquad
+\mathbf{x}_k = [x_{k1},\,x_{k2},\,\dots,\,x_{kn}]^\top .
+$$ {#eq-data-matrix}
+
+The $k$-th **row** of the data matrix is the $k$-th object, and its $j$-th **column**
+contains all measured values of the $j$-th feature. This convention matches that of
+`pandas` data frames and the `scikit-learn` library, so formulas and code correspond
+directly. (Part of the literature – including the first edition of this book – sometimes
+uses the transposed, $n\times N$ arrangement; in that case the order of the
+multiplications in the formulas is reversed.)
+
+We speak of **supervised learning** when the value of a **target variable** (output,
+label) $y_k$ is also known for each object, and we seek a function $f$ that predicts it
+from the features:
+
+$$
+\hat{y} = f(\mathbf{x};\boldsymbol{\theta}),
+$$ {#eq-model}
+
+where $\boldsymbol{\theta}$ is the vector of model **parameters**. If the target variable
+is categorical (for example “churns / stays”), we speak of **classification**; if it is
+continuous (for example product concentration in mol/L), of **regression**. The
+parameters are chosen so that the model makes the smallest possible error on the available
+training data. If the error is measured by a **loss function** $L(y,\hat y)$, learning is
+the minimisation of the *empirical risk*:
+
+$$
+\hat{\boldsymbol{\theta}} = \arg\min_{\boldsymbol{\theta}}\;
+\frac{1}{N}\sum_{k=1}^{N} L\bigl(y_k,\, f(\mathbf{x}_k;\boldsymbol{\theta})\bigr).
+$$ {#eq-erm}
+
+@eq-erm is one of the most important equations in the book: regression models, logistic
+regression, support vector machines and neural networks are all special cases of it,
+differing only in the model family $f$ and the loss function $L$. We shall also see that a
+small error on the training data does not guarantee good performance: the real goal is
+**generalisation**, that is, the model should also perform well on *new* data not seen
+during training (@sec-model-evaluation).
+
+In **unsupervised learning** there is no target variable; we look for the internal
+structure of the data. Such tasks include grouping similar objects (clustering),
+uncovering items that frequently occur together (association rules), compressing the data
+into fewer dimensions (dimensionality reduction) and detecting objects that differ from
+the majority (anomaly detection). Unsupervised results are harder to evaluate, since there
+is no “correct answer” to compare them with; domain interpretation is therefore
+particularly important here.
+
+## Data mining task types {#sec-task-types}
+
+Practical questions are diverse, but they can be traced back to a few well-defined task
+types (@fig-task-types). Recognising the task type is the first and perhaps most important
+step of an analysis, because it determines which methods are candidates and how the
+result should be evaluated.
+
+![The system of data mining task types with typical questions from the book's two running cases. In supervised tasks the target variable is known, in unsupervised tasks we look for the internal structure of the data, and special data types (time series, text) require their own representation.](../figures/build/01-tasks.svg){#fig-task-types width=100%}
+
+| Task type | Typical question | Output | Chapter |
+|:--|:--|:--|:--:|
+| Classification | Which class does the object belong to? | category, probability | 9 |
+| Regression | What will the value of a quantity be? | number | 8 |
+| Clustering | What natural groups are there? | cluster labels | 5 |
+| Association rules | What goes together with what? | “if A, then B” rules | 6 |
+| Anomaly detection | What deviates from the usual? | anomaly score | 11 |
+| Dimensionality reduction | How can the data be compressed? | fewer new features | 4 |
+| Time series forecasting | How will it evolve in the future? | future values | 12 |
+| Text analysis | What is the text about, and in what sentiment? | topics, labels | 13 |
+
+: Overview of data mining task types. {#tbl-task-types}
+
+In practice the task types of @tbl-task-types rarely appear in pure form. A churn
+prediction system, for example, may start with clustering (what types of customers are
+there?), continue with classification (who will defect?) and end with association rules
+(what should we offer to retain them?). The last two chapters of the book
+(@sec-customer-analytics and @sec-process-analytics) present exactly such complex case studies that combine
+several methods.
+
+## The process of a data mining project {#sec-process-models}
+
+Data mining is not the execution of a single algorithm but an iterative process consisting
+of several steps. Experience shows that the success of a project depends far more on the
+precise formulation of the objective, on understanding and preparing the data and on the
+business interpretation of the results than on the choice of the modelling algorithm.
+
+### The CRISP-DM process model
+
+The industry-independent CRISP-DM (Cross-Industry Standard Process for Data Mining)
+process model was developed by an industrial consortium [@chapman2000; @wirth2000].
+According to a comparative review of data mining process models, CRISP-DM has become the
+*de facto* standard of the field [@mariscal2010]. The model distinguishes six phases
+(@fig-crisp):
+
+1. **Business understanding.** What is the decision-maker's real problem? What counts as
+   success, and how do we measure it? What resources, constraints and risks are there?
+   The end product of this phase is the formulation of the business objective as a *data
+   mining* objective (for example: “identify the customers who will churn in the next
+   quarter with at least 70% reliability”).
+2. **Data understanding.** What data are available, where do they come from, and how
+   complete and reliable are they? The first exploratory analyses (@sec-exploratory-analysis) often
+   modify the objectives already at this stage.
+3. **Data preparation.** Producing the data table required for the analysis: selection,
+   cleaning, joining, transformation and the construction of new features
+   (@sec-data-preparation). This phase usually consumes a substantial part of the project
+   time.
+4. **Modelling.** Selecting methods appropriate to the task type, building the models and
+   tuning their parameters (Chapters [-@sec-clustering]–[-@sec-text-mining]).
+5. **Evaluation.** Does the model meet the *business* objectives? Statistical accuracy is
+   a necessary but not a sufficient condition; we must also examine whether using the
+   model pays off and whether it has undesirable side effects (@sec-model-evaluation).
+6. **Deployment.** Integrating the results into day-to-day operations: in the form of a
+   report, a decision support interface or an automatically running model that serves
+   other systems.
+
+![The six phases of the CRISP-DM process model [@chapman2000] with the corresponding chapters of the book, extended with the monitoring and maintenance phase of CRISP-ML(Q) [@studer2021]. Dashed arrows indicate frequent returns to earlier phases.](../figures/build/01-crisp.svg){#fig-crisp width=100%}
+
+The order of the phases is not rigid: the arrows indicate the most frequent returns to
+earlier phases. During data understanding it may turn out that the objective cannot be
+achieved with the available data; modelling may reveal shortcomings in data preparation;
+and evaluation often starts a new iteration.
+
+### Extension: the life cycle of machine learning models
+
+CRISP-DM was originally designed for one-off analytics projects. Today, however, models
+often run for months or years while their environment changes: new products appear,
+customer habits shift, a sensor is replaced in a plant. The **CRISP-ML(Q)** process model
+proposed by @studer2021 therefore extends CRISP-DM in two important respects. First, it
+assigns quality assurance steps to every phase (what risks arise and how they can be
+mitigated); second, it treats the **monitoring and maintenance** of the deployed model as
+a separate phase.
+
+The reason is that the performance of a model running in production can deteriorate over
+time. A change in the distribution of the input data is called **data drift**, and a
+change in the relationship between the inputs and the target variable is called **concept
+drift** [@gama2014]. The only defence against both is continuous measurement and, when
+necessary, retraining of the model. In production machine learning systems the model code
+is usually only a small part of the whole system: maintaining the surrounding
+infrastructure for data collection, validation and serving is at least as large a task as
+the modelling itself [@sculley2015].
+
+::: {.callout-important title="Key idea"}
+The result of a data mining project is not an algorithm but a *process* that extends from
+the decision-maker's question to a deployed and monitored solution. Knowledge of the
+methods is necessary, but success most often depends on the precise formulation of the
+objective, the quality of the data and the interpretation of the results.
+:::
+
+## Responsible data mining: data protection, regulation, ethics {#sec-responsible}
+
+The results of data mining can affect people's lives: a credit scoring model decides who
+receives a loan, and a recruitment model pre-screens applicants. Therefore, in addition to
+methodological questions, the legal framework of data handling and the ethical risks of
+the application must be clarified at the very start of a project.
+
+### Personal data and the GDPR
+
+In the European Union the processing of personal data is governed by the General Data
+Protection Regulation (GDPR) [@gdpr2016]. Personal data means any information relating to
+an identified or identifiable natural person – a customer identifier is personal data too
+if, combined with other data, it can be traced back to a specific person. Article 5 of the
+Regulation lays down the principles of data processing, of which the following are
+particularly important in data mining:
+
+- **purpose limitation**: data may be collected only for specified, explicit and
+  legitimate purposes and must not be further processed in a manner incompatible with
+  those purposes;
+- **data minimisation**: only the data necessary to achieve the purpose may be processed;
+- **accuracy** and **storage limitation**;
+- **accountability**: the controller must be able to demonstrate compliance.
+
+Article 22 of the Regulation separately regulates decisions based solely on automated
+processing – including profiling – that produce legal effects concerning the data subject
+or similarly significantly affect them.
+
+In data mining practice two technical concepts must be sharply distinguished. In
+**pseudonymisation** the direct identifiers (name, e-mail address) are replaced by a code,
+but the link can be restored with a separately stored key; under the GDPR such data
+remain personal data. After **anonymisation** the person can no longer be identified by
+any means reasonably likely to be used. This is harder than it first appears: a
+combination of indirect identifiers (for example postcode, date of birth, sex) can also
+make a record unique. The requirement of *$k$-anonymity* states that every record must
+coincide with at least $k-1$ other records in these quasi-identifiers [@sweeney2002].
+
+### The EU Artificial Intelligence Act
+
+In 2024 the European Union adopted the regulation on artificial intelligence (AI Act)
+[@aiact2024]. The Regulation follows a risk-based approach: it prohibits practices with
+unacceptable risk, imposes strict requirements on *high-risk* systems (such as certain
+applications in employment, education and the assessment of the creditworthiness of
+natural persons), sets transparency obligations for some systems, and essentially leaves
+all other applications unregulated. The Regulation entered into force on 1 August 2024,
+and its provisions become applicable gradually; the specific deadlines and any amendments
+must always be checked in the legislation in force.
+
+The methods of this book are not “high-risk” in themselves – the classification depends
+on the *field of application*. The same classification algorithm can be harmless when it
+recommends products and high-risk when it is used to select employees. It is therefore
+advisable to record the legal classification of the intended application already in the
+first phase of CRISP-DM.
+
+### Fairness and transparency
+
+Beyond legal compliance, it is the responsibility of the data miner to ensure that the
+model does not disadvantage groups without justification. The source of bias is often the
+data itself: if past decisions were unfair, a model learned from them reproduces this.
+A separate body of literature deals with methods for measuring and ensuring fairness
+[@barocas2023]; this book presents tools for model interpretability (@sec-classification) and
+the breakdown of evaluation by group (@sec-model-evaluation), which are the first steps towards
+recognising such problems.
+
+::: {.callout-note title="A note on the data in this book"}
+Both running cases of the book are *synthetic*: the data are produced by a simulator and
+therefore contain no real personal data. The simulators were designed to reproduce the
+typical difficulties of real data (missing values, recording errors, seasonality, noise),
+while the underlying “truth” is known, so the results of the methods can be checked
+exactly.
+:::
+
+## Tools: the Python data analysis ecosystem {#sec-tools}
+
+The examples of the first edition were based on Excel, the WEKA software package and
+MATLAB programs. Today the Python language and the open-source libraries built around it
+dominate data mining practice, in research and industry alike. The book consistently
+relies on “classic”, widely used, well-documented packages:
+
+| Package | Role in the book | Reference |
+|:--|:--|:--|
+| NumPy | array and matrix operations, own implementations of algorithms | @harris2020 |
+| SciPy | optimisation, statistics, interpolation, distances | @virtanen2020 |
+| pandas | data frames, grouping, time series | @mckinney2010 |
+| Matplotlib, seaborn | figures | @hunter2007; @waskom2021 |
+| scikit-learn | machine learning models, preprocessing, evaluation | @pedregosa2011 |
+| statsmodels | statistical models, time series models | @seabold2010 |
+| mlxtend | frequent itemsets, association rules | @raschka2018 |
+| PyWavelets | wavelet transform | @lee2019 |
+| PyTorch | deep neural networks | @paszke2019 |
+
+: The main Python packages used in the book. {#tbl-packages}
+
+The basics of Python and the use of the packages above are summarised in
+@sec-app-python, and the linear algebra and probability concepts behind the methods in
+@sec-app-linalg and @sec-app-probability.
+
+The book also comes with a small companion package (`datamining`) that generates the data
+of the running cases and sets a uniform style for the figures. The code of every chapter
+begins like this:
+
+```{python}
+#| eval: false
+import datamining as dm
+dm.set_style()           # the book's figure style
+shop = dm.load_shop()    # PannonShop – business running case
+plant = dm.load_plant()  # Pannon Plant – engineering running case
+```
+
+The code can also be run in the browser without installation, in the Colab notebooks
+available from the book's website (see the Preface).
+
+## The two running case studies {#sec-running-cases}
+
+The book presents the methods on two case studies that work with the same data throughout
+(@fig-running-cases). This way the reader also sees how the chapters build on each other:
+what we clean in @sec-data-preparation, we cluster in @sec-clustering and use for
+prediction in @sec-classification.
+
+![The data tables of the two running case studies and the questions that run through the chapters. The transaction data of the business case follow the schema of the Online Retail II dataset, and the engineering case simulates the measurements of a continuously operated reactor.](../figures/build/01-running-cases.svg){#fig-running-cases width=100%}
+
+### PannonShop: two years of an online store
+
+::: {.case-business}
+PannonShop is a fictitious Hungarian online store that sells coffee, tea, kitchenware,
+home appliances, decorations and gifts, and stationery. The data contain invoice lines
+from 1 January 2024 to 31 December 2025. The structure of the table follows that of the
+Online Retail II dataset, widely used in international practice [@chen2012]: each row is
+one line of an invoice, with the invoice number (`Invoice`), stock code (`StockCode`),
+description (`Description`), quantity (`Quantity`), timestamp (`InvoiceDate`), unit price
+(`Price`), customer identifier (`CustomerID`) and region (`Region`).
+:::
+
+```{python}
+shop = dm.load_shop()
+tx = shop.transactions
+print(tx.shape)
+tx.head()
+```
+
+```{python}
+#| echo: false
+n_inv = tx.Invoice.nunique()
+n_cust = tx.CustomerID.nunique()
+n_prod = shop.products.shape[0]
+```
+
+The dataset contains `{python} f"{len(tx):,}"` invoice lines from
+`{python} f"{n_inv:,}"` invoices, `{python} f"{n_cust:,}"` identified customers and
+`{python} n_prod` products. Even the first rows show some of what is typical of real data:
+postage (“POST”) is not a product but appears as an invoice line; the descriptions include
+variants in all capitals or ending in a space; the customer identifier is missing for guest
+purchases; and invoices beginning with the letter “C” are cancellations with negative
+quantities. These issues are dealt with in @sec-data-preparation.
+
+In the background the simulator works with five customer segments (loyal customers,
+occasional buyers, bargain hunters, resellers and churning customers), which buy with
+different frequencies, from different product ranges and in different quantities, and
+defect at different rates. The segments are hidden from the models – in
+@sec-clustering we examine how well they can be recovered from purchasing behaviour.
+The simulator has also “planted” a few realistic purchasing rules in the baskets (for
+example, coffee beans often accompany a coffee machine), which the algorithms of
+@sec-association-rules have to find.
+
+### Pannon Plant: one year of a reactor
+
+::: {.case-engineering}
+The Pannon Plant is a continuously operated stirred tank reactor in which three product
+grades (A, B, C) are produced in campaigns of a few days by an exothermic reaction. The
+reactor temperature is held at its setpoint by a cooling jacket; however, fouling builds
+up on the heat exchanger surface, so the cooling capacity gradually deteriorates between
+two cleanings. The 10-minute measurements cover the whole of 2025; the product
+concentration and the impurity content are measured from a laboratory sample every 4 hours.
+:::
+
+```{python}
+plant = dm.load_plant()
+m = plant.measurements
+print(m.shape)
+m.iloc[:, :8].head()
+```
+
+The simulator is based on a simplified but physically consistent model: the conversion
+depends on the temperature and the residence time (Arrhenius kinetics), the required
+coolant flow follows from the heat balance, and in summer, because of the warmer coolant,
+the fouled heat exchanger may reach the limit of its capacity. During the year various
+faults occur at known times: drift of a temperature sensor (sensor drift), a drop in the
+concentration of the feed, stiction of the coolant valve and a temporary warming of the
+coolant. Detecting these is the task of @sec-anomaly and @sec-process-analytics.
+
+```{python}
+#| label: fig-plant-overview
+#| fig-cap: "Overview of one year of the Pannon Plant with daily averages: because of fouling, the coolant flow gradually increases between two cleanings, and in summer the warmer coolant drives the valve to its limit (grey line: the valve maximum)."
+#| fig-width: 7
+#| fig-height: 3.6
+daily = m.set_index("time")[["F_coolant", "T_coolant"]].resample("D").mean()
+fig, ax = plt.subplots(2, 1, sharex=True)
+ax[0].plot(daily.index, daily.F_coolant, color=dm.PALETTE[0])
+ax[0].axhline(9.0, color="0.6", lw=1, ls="--")
+ax[0].set_ylabel("coolant\n[m³/h]")
+for d in plant.truth["cleanings"]:
+    ax[0].axvline(d, color=dm.PALETTE[3], lw=0.8, alpha=0.6)
+ax[1].plot(daily.index, daily.T_coolant, color=dm.PALETTE[1])
+ax[1].set_ylabel("coolant temp.\n[°C]")
+fig.tight_layout()
+```
+
+In @fig-plant-overview the vertical green lines mark the cleanings. Even this simple
+figure illustrates one of the basic lessons of data mining: behind the measured signals
+lie several superimposed phenomena (seasonal variation, fouling, maintenance, faults),
+which the analysis has to separate.
+
+## Summary {#sec-introduction-summary}
+
+- Data mining is the process leading from data to knowledge that supports decisions; the
+  patterns uncovered must be valid, novel, useful and understandable.
+- Supervised learning relies on predicting a known target variable (classification,
+  regression), while unsupervised learning looks for the internal structure of the data
+  (clustering, association, anomalies, dimensionality reduction).
+- Supervised learning can be formalised as the minimisation of the average loss
+  (@eq-erm), but the goal is generalisation to new data.
+- The six phases of CRISP-DM (business understanding, data understanding, data
+  preparation, modelling, evaluation, deployment) still guide data mining projects today;
+  CRISP-ML(Q) extends them with quality assurance and the monitoring of deployed models.
+- The processing of personal data may fall under the GDPR, and AI applications under the
+  EU AI Act; the classification depends on the field of application.
+
+## Review questions {.unnumbered}
+
+1. How do data, information and knowledge differ? Give an example of each from the world
+   of the Pannon Plant.
+2. Which task type would you assign the following questions to? (a) Which of our
+   customers is likely to open the newsletter? (b) How much electricity will the plant
+   consume next week? (c) Are there products that are usually bought together? (d) Is the
+   current behaviour of the reactor unusual?
+3. Why is it not sufficient for a model to achieve a small error on the training data?
+4. In which CRISP-DM phase is it decided whether a project can be considered successful?
+   Why might a model that has already been deployed need to be retrained?
+5. What is the difference between pseudonymisation and anonymisation? In which case do
+   the data remain personal data?
+
+## Exercises {.unnumbered}
+
+1. **Formulating the problem.** Choose an organisation close to you (a university,
+   workplace or sports club). Formulate a business question and then turn it into a data
+   mining objective in line with the first phase of CRISP-DM: specify the target
+   variable, the success criterion and the data required.
+2. **A first look at the data.** Load the PannonShop data and determine (a) how many
+   distinct invoices and customers there are; (b) the proportion of cancelled invoices;
+   (c) the month with the largest number of orders.
+3. **A week in the plant.** Plot the reactor temperature and coolant flow of the Pannon
+   Plant for a week of your choice. What do you observe at product changeovers?
+4. **Risk analysis.** The management of PannonShop is planning to set credit limits for
+   its resellers automatically on the basis of their purchase history. What data
+   protection and fairness issues must be clarified before the project is launched?
+
+## Further reading {.unnumbered}
+
+The conceptual framework of knowledge discovery is summarised in the classic paper by
+@fayyad1996. The most comprehensive textbooks of the field are @han2022 and @tan2019; the
+theoretical foundations of statistical learning are covered by @hastie2009 and, at an
+introductory level with Python examples, by @james2023. CRISP-DM is described by
+@chapman2000, and its extension to the life cycle of machine learning models can be found
+in the work of @studer2021.

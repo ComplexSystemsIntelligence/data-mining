@@ -1,0 +1,43 @@
+% Back cover of the book (B5, 176 × 250 mm) in the University of Pannonia visual identity.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{pe-tikz}
+\usepackage{graphicx}
+\usepackage{fontspec}
+\newfontfamily\cvbold{Raleway}[Path=../../assets/fonts/, Extension=.otf, UprightFont=*-Bold]
+\newfontfamily\cvserif{IBMPlexSerif}[Path=../../assets/fonts/, Extension=.otf,
+  UprightFont=*-Regular, ItalicFont=*-Italic]
+\newfontfamily\cvsans{IBMPlexSans}[Path=../../assets/fonts/, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-SemiBold]
+\definecolor{cvblue}{HTML}{285780}
+\definecolor{cvdark}{HTML}{1C3F5E}
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[cvblue] (0,0) rectangle (176,250);
+  \fill[cvdark] (0,0) -- (176,0) -- (176,46) -- (0,28) -- cycle;
+  \node[anchor=north west, inner sep=0, text=white] at (20,226)
+    {\cvbold\fontsize{20}{24}\selectfont Data Mining – A Tool for Efficiency};
+  \fill[white] (20.5,214) -- (56,214) -- (54.6,211.6) -- (19.1,211.6) -- cycle;
+  \node[anchor=north west, inner sep=0, text=white, text width=136mm, align=left]
+    at (20,202) {\hyphenpenalty=10000\exhyphenpenalty=10000\cvserif\fontsize{11}{16}\selectfont
+    Data mining – the discovery of previously unknown, useful and understandable
+    relationships hidden in data – is today an everyday tool of business management,
+    engineering practice and scientific research. This book presents the methods of the
+    field with a detailed account of their mathematical background and with runnable Python
+    code: from data warehouses and data preparation through clustering, association rules,
+    regression and classification to neural networks, anomaly detection, and the analysis
+    of time series and text.\par\medskip
+    The methods are linked by two case studies carried forward from chapter to chapter: the
+    business data of an online store and the measurements of a chemical reactor. The theory
+    is complemented by browser-based practice applications and Google Colab notebooks, so
+    every result can be tried out and developed further.\par\medskip
+    \cvsans\fontsize{9.5}{13}\selectfont The book is written primarily for BSc students of
+    engineering, computer science and business; the necessary background in Python, linear
+    algebra and statistics is summarised in the appendices.};
+  \node[anchor=south, inner sep=0] at (88,58)
+    {\includegraphics[width=46mm]{../../assets/logo/pe-cimer-nevjel-allo-feher.pdf}};
+  \node[anchor=base west, inner sep=0, text=white] at (20,13)
+    {\cvsans\bfseries\fontsize{10}{12}\selectfont complexsystemsintelligence.github.io/data-mining};
+  \node[anchor=base west, inner sep=0, text=white] at (20,6.5)
+    {\cvsans\fontsize{8.5}{10}\selectfont Text and figures are licensed under CC BY-NC 4.0, the program code under the MIT licence.};
+\end{tikzpicture}
+\end{document}

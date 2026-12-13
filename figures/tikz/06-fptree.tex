@@ -1,0 +1,27 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[
+  fp/.style={rectangle, rounded corners=2pt, draw=peblue, line width=0.8pt, fill=white, font=\scriptsize, minimum width=14mm, minimum height=6mm},
+  level distance=12mm, level 1/.style={sibling distance=27mm}, level 2/.style={sibling distance=26mm}, level 3/.style={sibling distance=17mm}, edge from parent/.style={draw=peblue, line width=0.7pt}]
+  \node[fp, fill=pelight] (r) {root}
+    child {node[fp] (k5) {coffee:5}
+      child {node[fp] (t4) {milk:4}
+        child {node[fp] (c2) {sugar:2} child {node[fp] (s1a) {biscuits:1}}}
+        child {node[fp] (s1b) {biscuits:1}}}
+      child {node[fp] (c1a) {sugar:1} child {node[fp] (s1c) {biscuits:1}}}}
+    child[missing]
+    child {node[fp] (c1b) {sugar:1} child {node[fp] (e1a) {tea:1}}}
+    child {node[fp] (e1b) {tea:1}}
+    child {node[fp] (t1) {milk:1} child {node[fp] (s1d) {biscuits:1} child {node[fp] (e1c) {tea:1}}}};
+  % header table
+  \matrix[matrix of nodes, nodes={font=\scriptsize, draw=peblue, minimum width=16mm, minimum height=5.5mm, anchor=center},
+     column sep=-0.4pt, row sep=-0.4pt] (hd) at (-11.2,-2.4) {
+     |[fill=pelight, font=\scriptsize\bfseries]| item : $\sigma$\\ coffee : 5\\ milk : 5\\ sugar : 4\\ biscuits : 4\\ tea : 3\\};
+  \node[pe/note, above=1mm of hd] {header table};
+  \draw[cB, dashed, -{Stealth[length=1.8mm]}] (hd-4-1.east) to[bend left=12] (c2.west);
+  \draw[cB, dashed, -{Stealth[length=1.8mm]}] (c2.south east) to[bend left=20] (c1a.south west);
+  \draw[cB, dashed, -{Stealth[length=1.8mm]}] (c1a.east) to[bend right=15] (c1b.west);
+  \node[pe/note, text=cB, align=left] at (-3.2,-5.3) {chain of the “sugar” nodes\\(for collecting the conditional pattern base)};
+\end{tikzpicture}
+\end{document}

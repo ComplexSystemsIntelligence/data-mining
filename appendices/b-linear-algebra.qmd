@@ -1,0 +1,278 @@
+# Linear algebra for data mining {#sec-app-linalg}
+
+```{python}
+#| include: false
+import numpy as np
+np.set_printoptions(precision=3, suppress=True)
+```
+
+::: {.roadmap}
+Most data mining methods rest on linear algebraic operations: a data set is a matrix,
+regression is a projection, principal component analysis is an eigenvalue problem, and a
+neural network is a sequence of matrix multiplications and nonlinear functions. This
+appendix summarises the concepts used in the book, from the basics up to the singular value
+decomposition and matrix calculus, showing for each concept where we use it and how it can be
+computed with NumPy. A more detailed treatment can be found in the books by @strang2016,
+@strang2019 and – specifically from the perspective of machine learning – @deisenroth2020.
+:::
+
+## Vectors {#sec-app-vectors}
+
+An $n$-dimensional **vector** is an ordered list of $n$ real numbers, written as a column
+vector: $\mathbf{x} = (x_1, \dots, x_n)^\top \in\mathbb{R}^n$. In data mining, the vector of
+the features of an object (a customer, a measurement time point) is a point in the
+**feature space**. Vectors are added and multiplied by a scalar element-wise; geometrically,
+addition is the parallelogram rule, and multiplication by a scalar is stretching or shrinking.
+
+The **dot product** (scalar product) of two vectors is
+
+$$
+\mathbf{x}^\top\mathbf{y} = \sum_{i=1}^{n}x_iy_i = \lVert\mathbf{x}\rVert\,\lVert\mathbf{y}\rVert\cos\theta ,
+$$ {#eq-app-dot-product}
+
+where $\theta$ is the angle between the two vectors. If the dot product is zero, the vectors
+are **perpendicular** (orthogonal). @eq-app-dot-product yields the cosine similarity
+(@sec-text-mining), and the dot product is the basic operation of linear models
+($\mathbf{w}^\top\mathbf{x} + b$).
+
+The length of a vector is measured by a **norm**. The most common ones are the $\ell_p$ norms:
+
+$$
+\lVert\mathbf{x}\rVert_1 = \sum_i|x_i|,\qquad
+\lVert\mathbf{x}\rVert_2 = \sqrt{\sum_ix_i^2} = \sqrt{\mathbf{x}^\top\mathbf{x}},\qquad
+\lVert\mathbf{x}\rVert_\infty = \max_i|x_i| .
+$$ {#eq-app-norms}
+
+The distance between two points is the norm of their difference vector: $\ell_2$ gives the
+Euclidean, $\ell_1$ the Manhattan and $\ell_\infty$ the Chebyshev distance (@sec-clustering).
+In regularisation, the squared $\ell_2$ norm is the ridge penalty and the $\ell_1$ norm is the
+lasso penalty (@sec-regression).
+
+```{python}
+x, y = np.array([3.0, 4.0]), np.array([4.0, 3.0])
+print(x @ y, np.linalg.norm(x), np.linalg.norm(x, 1), np.linalg.norm(x, np.inf))
+print("cosine:", x @ y / (np.linalg.norm(x) * np.linalg.norm(y)))
+```
+
+The **projection** of the vector $\mathbf{x}$ onto the direction $\mathbf{u}$ (a unit vector)
+is $(\mathbf{u}^\top\mathbf{x})\,\mathbf{u}$: this is the point of the line of $\mathbf{u}$
+closest to $\mathbf{x}$, and the remainder, $\mathbf{x} - (\mathbf{u}^\top\mathbf{x})\mathbf{u}$,
+is perpendicular to $\mathbf{u}$. Principal component analysis works with such projections.
+
+## Matrices and their operations {#sec-app-matrices}
+
+An $m\times n$ **matrix** consists of numbers arranged in $m$ rows and $n$ columns. The rows of
+the data matrix $\mathbf{X}\in\mathbb{R}^{N\times n}$ are the objects and its columns are the
+features. The **transpose** $\mathbf{X}^\top$ swaps the rows and the columns.
+
+The **matrix–vector product** has two interpretations: the $i$th element of $\mathbf{A}\mathbf{x}$
+is the dot product of the $i$th row of $\mathbf{A}$ with $\mathbf{x}$, while at the same time
+$\mathbf{A}\mathbf{x}$ is also the linear combination of the columns of $\mathbf{A}$ weighted by
+the elements of $\mathbf{x}$:
+
+$$
+\mathbf{A}\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \dots + x_n\mathbf{a}_n .
+$$ {#eq-app-linear-combination}
+
+The second interpretation is the key to regression: the prediction $\mathbf{X}\mathbf{w}$
+always lies in the subspace spanned by the columns of $\mathbf{X}$. The elements of the
+**matrix product** $\mathbf{C} = \mathbf{A}\mathbf{B}$ are $c_{ij} = \sum_k a_{ik}b_{kj}$;
+multiplication is associative but in general not commutative
+($\mathbf{A}\mathbf{B}\neq\mathbf{B}\mathbf{A}$), and
+$(\mathbf{A}\mathbf{B})^\top = \mathbf{B}^\top\mathbf{A}^\top$. A matrix can also be viewed as a
+linear mapping: the mapping $\mathbf{x}\mapsto\mathbf{A}\mathbf{x}$ rotates, stretches and
+projects the space, and applying two mappings one after the other corresponds to the product of
+their matrices. The layers of a neural network are such mappings, alternating with nonlinear
+functions (@sec-neural-networks).
+
+The **covariance matrix** can be computed from the centred data matrix:
+$\mathbf{S} = \frac{1}{N-1}\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}$, where the columns of
+$\tilde{\mathbf{X}}$ have zero mean. It is symmetric, and its diagonal contains the variances.
+
+```{python}
+rng = np.random.default_rng(0)
+X = rng.normal(size=(200, 3)) @ np.array([[1.0, 0.8, 0.0], [0.0, 0.6, 0.0], [0.0, 0.0, 0.5]])
+Xc = X - X.mean(axis=0)
+S = Xc.T @ Xc / (len(X) - 1)
+print(S); print(np.allclose(S, np.cov(X, rowvar=False)))
+```
+
+## Linear independence, rank, inverse {#sec-app-rank-inverse}
+
+The vectors $\mathbf{v}_1, \dots, \mathbf{v}_k$ are **linearly independent** if none of them can
+be expressed as a linear combination of the others. The **rank** of a matrix is the maximum
+number of its linearly independent columns (equivalently, rows). If the columns of a data
+matrix are linearly dependent – for example, one feature is the sum of two others, or the
+category shares sum to 1 – the matrix is not of full rank, and in regression this leads to
+multicollinearity (@sec-regression).
+
+An $n\times n$ square matrix is **invertible** if there exists an $\mathbf{A}^{-1}$ such that
+$\mathbf{A}\mathbf{A}^{-1} = \mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$; this holds exactly when
+the matrix has full rank, that is, when its **determinant** is non-zero. The absolute value of
+the determinant shows by what factor the mapping changes volume; a zero determinant means that
+the mapping “flattens” the space into a lower-dimensional subspace and therefore cannot be
+reversed. Numerically, we avoid computing the inverse: the system of equations
+$\mathbf{A}\mathbf{x} = \mathbf{b}$ is solved directly (`np.linalg.solve`), because this is
+faster and more accurate. The sensitivity of nearly singular matrices is measured by the
+**condition number** (the ratio of the largest to the smallest singular value).
+
+## Least squares and projection {#sec-app-least-squares}
+
+If the system of equations $\mathbf{X}\mathbf{w} = \mathbf{y}$ has no exact solution (more
+equations than unknowns), we look for the **least squares** solution, which minimises the
+discrepancy $\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2$. Geometrically, this is the
+orthogonal projection of $\mathbf{y}$ onto the subspace spanned by the columns of $\mathbf{X}$:
+the residual is perpendicular to every column,
+$\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) = \mathbf{0}$, which gives the
+**normal equations**:
+
+$$
+\mathbf{X}^\top\mathbf{X}\,\hat{\mathbf{w}} = \mathbf{X}^\top\mathbf{y},\qquad
+\hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y},\qquad
+\hat{\mathbf{y}} = \underbrace{\mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top}_{\mathbf{H}}\mathbf{y} .
+$$ {#eq-app-normal-equations}
+
+The **projection matrix** $\mathbf{H}$ is symmetric and idempotent ($\mathbf{H}^2 = \mathbf{H}$).
+In practice, the solution is computed with a QR or SVD decomposition (`np.linalg.lstsq`),
+because the condition number of $\mathbf{X}^\top\mathbf{X}$ is the square of that of
+$\mathbf{X}$.
+
+```{python}
+Xd = np.column_stack([np.ones(6), [1, 2, 3, 4, 5, 6]])
+yd = np.array([2.1, 3.9, 6.2, 7.8, 10.1, 12.2])
+w_normal = np.linalg.solve(Xd.T @ Xd, Xd.T @ yd)
+w_lstsq, *_ = np.linalg.lstsq(Xd, yd, rcond=None)
+H = Xd @ np.linalg.solve(Xd.T @ Xd, Xd.T)
+print(w_normal, w_lstsq, np.allclose(H @ H, H), np.round(Xd.T @ (yd - H @ yd), 10))
+```
+
+## Eigenvalues and eigenvectors {#sec-app-eigen}
+
+An **eigenvector** of a square matrix $\mathbf{A}$ is a non-zero vector $\mathbf{v}$ whose
+direction is not changed by the mapping, only its length:
+
+$$
+\mathbf{A}\mathbf{v} = \lambda\mathbf{v} ,
+$$ {#eq-app-eigen}
+
+where $\lambda$ is the corresponding **eigenvalue**. The eigenvalues are the roots of the
+characteristic equation $\det(\mathbf{A} - \lambda\mathbf{I}) = 0$.
+
+**Symmetric** matrices – such as the covariance matrix – are particularly important. By the
+**spectral theorem**, their eigenvalues are real, their eigenvectors are pairwise orthogonal,
+and the matrix can be decomposed in the form
+
+$$
+\mathbf{A} = \mathbf{V}\boldsymbol\Lambda\mathbf{V}^\top = \sum_{i=1}^{n}\lambda_i\mathbf{v}_i\mathbf{v}_i^\top ,
+$$ {#eq-app-spectral}
+
+where the columns of $\mathbf{V}$ are the orthonormal eigenvectors and $\boldsymbol\Lambda$ is
+the diagonal matrix of the eigenvalues. The eigenvectors of the covariance matrix are the
+**principal components**, and its eigenvalues are the variances along the principal components
+(@sec-exploratory-analysis). A symmetric matrix is **positive semidefinite** if
+$\mathbf{x}^\top\mathbf{A}\mathbf{x}\ge 0$ for every $\mathbf{x}$ – this holds exactly when all
+its eigenvalues are non-negative; every covariance matrix is of this kind. If all eigenvalues
+are positive, the matrix is **positive definite** and invertible.
+
+For a positive definite $\mathbf{A}$, the contour lines of the **quadratic form**
+$\mathbf{x}^\top\mathbf{A}\mathbf{x}$ are ellipses (ellipsoids) whose axes point in the
+directions of the eigenvectors and whose lengths are proportional to $1/\sqrt{\lambda_i}$. The
+Mahalanobis distance (@sec-anomaly) is the quadratic form with the matrix
+$\boldsymbol\Sigma^{-1}$: a distance scaled along each eigenvector of $\boldsymbol\Sigma$ by the
+standard deviation in that direction.
+
+```{python}
+lam, V = np.linalg.eigh(S)                     # for a symmetric matrix: eigh (ascending order)
+print("eigenvalues:", lam)
+print("reconstruction:", np.allclose(V @ np.diag(lam) @ V.T, S), "| orthonormal:", np.allclose(V.T @ V, np.eye(3)))
+```
+
+## Singular value decomposition {#sec-app-svd}
+
+Any $m\times n$ matrix – not only square and symmetric ones – can be decomposed in the form
+
+$$
+\mathbf{A} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top = \sum_{i=1}^{r}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top
+$$ {#eq-app-svd}
+
+(**singular value decomposition**, SVD), where $\mathbf{U}$ ($m\times m$) and $\mathbf{V}$
+($n\times n$) are orthogonal matrices and $\boldsymbol\Sigma$ is diagonal, containing the
+non-negative **singular values** in decreasing order, $\sigma_1\ge\sigma_2\ge\dots\ge 0$; $r$ is
+the rank of the matrix. Geometrically, every linear mapping is a rotation ($\mathbf{V}^\top$),
+followed by stretching along the axes ($\boldsymbol\Sigma$) and another rotation ($\mathbf{U}$):
+it maps the unit circle onto an ellipse whose semi-axes are the singular values
+(@fig-app-svd). The squares of the singular values are the eigenvalues of
+$\mathbf{A}^\top\mathbf{A}$, and the columns of $\mathbf{V}$ are its eigenvectors.
+
+![The geometry of the singular value decomposition. The matrix maps the unit circle onto an ellipse; the images of the right singular vectors $\mathbf{v}_i$ are the semi-axes $\sigma_i\mathbf{u}_i$.](../figures/build/b-svd.svg){#fig-app-svd width=85%}
+
+The most important property of the SVD is the **optimal low-rank approximation**: by the
+Eckart–Young theorem [@eckart1936], the sum of the first $k$ terms,
+$\mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top$, is the best rank-$k$
+approximation in both the Frobenius and the spectral norm, and the error of the approximation is
+$\lVert\mathbf{A} - \mathbf{A}_k\rVert_F^2 = \sum_{i>k}\sigma_i^2$. This is the basis of
+principal component analysis (the SVD of the centred data matrix: the right singular vectors are
+the principal components and $\sigma_i^2/(N-1)$ are their variances), latent semantic analysis
+(@sec-text-mining), matrix factorisation recommender systems (@sec-customer-analytics) and the numerically stable
+least squares solution. The **pseudoinverse**
+$\mathbf{A}^{+} = \mathbf{V}\boldsymbol\Sigma^{+}\mathbf{U}^\top$ (where $\boldsymbol\Sigma^{+}$
+contains the reciprocals of the non-zero singular values) gives the minimum-norm least squares
+solution even for matrices that are not of full rank.
+
+```{python}
+U, s, Vt = np.linalg.svd(Xc, full_matrices=False)
+print("singular values:", s)
+print("σ²/(N−1) = covariance eigenvalues:", s ** 2 / (len(Xc) - 1))
+X1 = s[0] * np.outer(U[:, 0], Vt[0])             # the best rank-1 approximation
+print("relative error (rank 1):", np.linalg.norm(Xc - X1) / np.linalg.norm(Xc),
+      "| theoretical:", np.sqrt((s[1:] ** 2).sum() / (s ** 2).sum()))
+```
+
+## Matrix calculus {#sec-app-matrix-calculus}
+
+The parameters of machine learning models are determined by minimising an objective function,
+which requires the **gradient** of the objective function with respect to the parameters: the
+gradient of a function $f:\mathbb{R}^n\to\mathbb{R}$ is the vector of partial derivatives,
+$\nabla f(\mathbf{x}) = (\partial f/\partial x_1, \dots, \partial f/\partial x_n)^\top$, which
+points in the direction of the steepest increase of the function. The identities used in the
+book ($\mathbf{a}$ and $\mathbf{A}$ are constants):
+
+$$
+\nabla_{\mathbf{x}}(\mathbf{a}^\top\mathbf{x}) = \mathbf{a},\qquad
+\nabla_{\mathbf{x}}(\mathbf{x}^\top\mathbf{A}\mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x},\qquad
+\nabla_{\mathbf{w}}\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2 = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w}) .
+$$ {#eq-app-gradients}
+
+Setting the last expression to zero yields the normal equations @eq-app-normal-equations. The
+derivative of a vector-valued function is the **Jacobian matrix** ($J_{ij} = \partial f_i/\partial x_j$);
+for composite functions the **chain rule** is the product of the Jacobian matrices,
+$\partial(\mathbf{f}\circ\mathbf{g})/\partial\mathbf{x} =
+\mathbf{J}_{\mathbf{f}}\,\mathbf{J}_{\mathbf{g}}$. Backpropagation in neural networks
+(@sec-neural-networks) is an efficient application of this rule, proceeding from the output towards the
+input. The matrix of second-order derivatives, the **Hessian matrix**, characterises convexity:
+if it is positive semidefinite at every point, the function is convex and every local minimum is
+global (the objective functions of linear and logistic regression are of this kind).
+
+The correctness of an analytically derived gradient can be **checked numerically**:
+
+```{python}
+def f(w):
+    return np.sum((yd - Xd @ w) ** 2)
+w0, h = np.array([0.5, 1.5]), 1e-6
+analytical = -2 * Xd.T @ (yd - Xd @ w0)
+numerical = np.array([(f(w0 + h * e) - f(w0 - h * e)) / (2 * h) for e in np.eye(2)])
+print(analytical, numerical)
+```
+
+## Summary table {#sec-app-linalg-summary}
+
+| Concept | NumPy | Where we use it |
+|---|---|---|
+| dot product, norm | `x @ y`, `np.linalg.norm` | distances, cosine similarity, regularisation |
+| matrix product | `A @ B` | linear models, neural networks |
+| system of equations, least squares | `np.linalg.solve`, `np.linalg.lstsq` | linear regression |
+| symmetric eigendecomposition | `np.linalg.eigh` | principal component analysis, Mahalanobis distance |
+| singular value decomposition | `np.linalg.svd` | PCA, LSA, recommender systems, pseudoinverse |
+| determinant, rank, condition number | `np.linalg.det`, `matrix_rank`, `cond` | multicollinearity, numerical stability |
+
+: Linear algebra tools used in the book. {#tbl-app-linalg}

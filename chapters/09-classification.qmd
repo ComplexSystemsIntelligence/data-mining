@@ -1,0 +1,710 @@
+# Classification {#sec-classification}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Classification is the prediction of a categorical target variable: will a customer churn,
+does a product meet its specification, what kind of fault has occurred in the process. The
+chapter covers the most important model families – logistic regression, decision trees,
+Bayesian classifiers, the nearest neighbour method, support vector machines and ensemble
+models: bagging, random forests and gradient boosting. For each we present the working
+principle, the training objective and the characteristic strengths and weaknesses. Finally,
+we turn to tools for interpreting models and compare the methods on the running cases.
+
+**By the end of the chapter, the reader** will be able to build a decision tree by hand
+using information gain; apply a naive Bayes classifier by hand; interpret logistic
+regression coefficients as odds ratios; compare the main model families on a task; and
+interpret a model's decisions with permutation importance and partial dependence.
+:::
+
+## The classification task {#sec-classification-task}
+
+A classifier is a mapping $f: \mathbb{R}^n \to \{1,\dots,C\}$ that assigns a class to
+every point of the feature space. The surfaces separating the classes are called
+**decision boundaries**. Models differ in the shape of the decision boundaries they can
+represent (linear, piecewise axis-parallel, arbitrary smooth) and in how they find these
+boundaries from data.
+
+Probabilistic classifiers estimate the conditional probabilities $P(y = c\mid\mathbf{x})$
+and – with equal misclassification costs – choose the most probable class. Two approaches
+are usually distinguished. **Discriminative** models (logistic regression, decision trees,
+neural networks) model $P(y\mid\mathbf{x})$ directly. **Generative** models (naive Bayes,
+Gaussian discriminant analysis) model the class-conditional distribution
+$p(\mathbf{x}\mid y)$ and the prior probabilities $P(y)$ of the classes, and compute
+$P(y\mid\mathbf{x})$ with Bayes' theorem.
+
+## Logistic regression {#sec-logistic-regression}
+
+**Logistic regression** [@cox1958] models the probability of the positive class as the
+sigmoid transform of a linear expression:
+
+$$
+P(y = 1\mid\mathbf{x}) = \sigma(\mathbf{w}^\top\mathbf{x} + b),
+\qquad
+\sigma(z) = \frac{1}{1 + e^{-z}} .
+$$ {#eq-logistic-regression}
+
+The sigmoid function maps the real numbers into the interval $(0, 1)$. Rearranged, the
+model is linear in the logarithm of the **odds**:
+
+$$
+\ln\frac{P(y=1\mid\mathbf{x})}{1 - P(y=1\mid\mathbf{x})} = \mathbf{w}^\top\mathbf{x} + b .
+$$ {#eq-logit}
+
+This gives the interpretation of the coefficients: if the $j$-th variable increases by one
+unit (with the others held fixed), the odds are multiplied by $e^{w_j}$; this is the
+**odds ratio**. The decision boundary, where $P = 0.5$, is the hyperplane
+$\mathbf{w}^\top\mathbf{x} + b = 0$ – logistic regression is therefore a linear classifier.
+
+The parameters are estimated by maximum likelihood. The probability of one observation is
+$p_k^{y_k}(1-p_k)^{1-y_k}$, where $p_k = \sigma(\mathbf{w}^\top\mathbf{x}_k + b)$; the
+negative log-likelihood is the **cross-entropy** (log loss):
+
+$$
+J(\mathbf{w}, b) = -\sum_{k=1}^{N}\bigl[y_k\ln p_k + (1-y_k)\ln(1-p_k)\bigr] + \lambda\lVert\mathbf{w}\rVert_2^2 ,
+$$ {#eq-cross-entropy}
+
+to which a regularisation term is added. $J$ is convex and therefore has a single minimum,
+but no closed-form solution; its gradient is surprisingly simple,
+$\nabla_{\mathbf{w}}J = \sum_k (p_k - y_k)\mathbf{x}_k + 2\lambda\mathbf{w}$, and it can be
+minimised quickly with Newton-type or quasi-Newton methods. With more than two classes the
+sigmoid is replaced by the **softmax** function,
+$P(y = c\mid\mathbf{x}) = e^{z_c}/\sum_{j}e^{z_j}$, where $z_c = \mathbf{w}_c^\top\mathbf{x} + b_c$.
+
+## Decision trees {#sec-decision-trees}
+
+### Structure
+
+A **decision tree** partitions the feature space into boxes by axis-parallel splits and
+assigns a class to each box. Every internal node contains a test on one variable (for
+example "Temperature = high?" or "$x_j \le 3.5$?"), and the leaves contain the class
+labels. To classify a new object, we follow the outcomes of the tests from the root to a
+leaf. The greatest advantage of trees is their **interpretability**: every path to a leaf
+is an "if … and … then …" rule.
+
+The tree is built top-down by greedy recursive partitioning [@quinlan1986; @breiman1984]:
+at each node we choose the test that makes the child nodes as pure as possible, and then
+repeat the same in the children until a stopping criterion is met (pure node, too few
+objects, maximum depth).
+
+### Impurity measures
+
+The **impurity** of a node is measured from the relative frequencies $p_1,\dots,p_C$ of the
+classes (@fig-impurity). The three most common measures are
+
+$$
+H = -\sum_{c=1}^{C}p_c\log_2 p_c \;\text{(entropy)},\qquad
+G = 1 - \sum_{c=1}^{C}p_c^2 \;\text{(Gini index)},\qquad
+E = 1 - \max_c p_c \;\text{(misclassification rate)} .
+$$ {#eq-impurity}
+
+All three are zero when the node is pure and maximal when the classes occur in equal
+proportions. Entropy comes from information theory [@shannon1948]: it measures how many
+bits are needed on average to encode the class of a randomly chosen object.
+
+![Impurity measures in the two-class case as a function of the proportion of the positive class. Entropy and the Gini index are strictly concave, so a split can reduce them even when the misclassification rate does not change – which is why they are used for growing trees.](../figures/build/09-entropy.svg){#fig-impurity width=75%}
+
+The quality of a test $A$ is measured by the **information gain** – the decrease in
+impurity relative to the average impurity of the child nodes, weighted by their size:
+
+$$
+IG(S, A) = H(S) - \sum_{v\in\mathrm{values}(A)}\frac{|S_v|}{|S|}\,H(S_v),
+$$ {#eq-information-gain}
+
+where $S_v$ is the subset of $S$ in which $A = v$. Information gain favours variables
+with many values (an identifier-like variable gives a perfectly "pure" but meaningless
+split); the C4.5 algorithm [@quinlan1993] corrects this with the **gain ratio**, which
+divides the information gain by the split's own entropy
+($-\sum_v \frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}$). The CART algorithm [@breiman1984]
+makes only binary splits and uses the Gini index; for numerical variables it tries every
+possible threshold (the midpoints between consecutive sorted values).
+
+### Hand-worked example
+
+The grading of the companion package's 14 production batches is described by four
+categorical variables (@tbl-quality-mini). Let us build the decision tree using information
+gain.
+
+```{python}
+#| label: tbl-quality-mini
+#| tbl-cap: "Quality grading of fourteen production batches."
+d = dm.quality_mini()
+d
+```
+
+The root contains 9 good and 5 scrap batches, so the entropy is
+
+$$
+H(S) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} \approx 0.940 .
+$$
+
+Splitting on Temperature gives three subsets: low (3 good, 2 scrap, $H \approx 0.971$),
+normal (4 good, $H = 0$) and high (2 good, 3 scrap, $H \approx 0.971$). The information
+gain is therefore
+
+$$
+IG(S, \text{Temperature}) = 0.940 - \tfrac{5}{14}\cdot 0.971 - \tfrac{4}{14}\cdot 0 - \tfrac{5}{14}\cdot 0.971 \approx 0.247 .
+$$
+
+Computing the other variables in the same way:
+
+```{python}
+def H(y):
+    p = y.value_counts(normalize=True)
+    return float(-(p * np.log2(p)).sum())
+
+def info_gain(df, attr, target="Quality"):
+    weighted = sum(len(s) / len(df) * H(s[target]) for _, s in df.groupby(attr))
+    return H(df[target]) - weighted
+
+pd.Series({a: info_gain(d, a) for a in ["Temperature", "Material", "Shift", "Maintained"]},
+          name="information gain").round(3).to_frame()
+```
+
+Temperature goes into the root. The normal branch is pure (leaf: good). In the low branch
+Maintained, and in the high branch Shift gives the largest (perfect) gain, so the tree
+reaches pure leaves after two further levels (@fig-decision-tree-example). The rules of the tree are easy to
+read: at high temperature the batches produced on the day shift are scrap, and at low
+temperature the batches produced after maintenance are scrap. Of course, no general
+conclusion can be drawn from fourteen observations – the example illustrates the steps of
+the algorithm, and the tree's perfect fit to the training data is precisely a warning of the
+danger of overfitting discussed in the next subsection.
+
+![The decision tree of the hand-worked example. The nodes show the numbers of good and scrap batches, the edges the outcome of the test.](../figures/build/09-tree.svg){#fig-decision-tree-example width=100%}
+
+### Avoiding overfitting: pruning
+
+If the tree is grown until every leaf is pure, we achieve zero error on the training data –
+and almost certainly overfit. The size of a tree can be limited in two ways.
+**Pre-pruning** stops growth early (maximum depth, a minimum number of objects per leaf,
+minimum gain). **Post-pruning** first grows a full tree and then cuts it back. CART's
+**cost-complexity pruning** [@breiman1984] minimises
+
+$$
+R_\alpha(T) = R(T) + \alpha\,|T| ,
+$$ {#eq-cost-complexity}
+
+where $R(T)$ is the error (or impurity) of the tree, $|T|$ is the number of leaves and
+$\alpha \ge 0$ is the price of complexity; $\alpha$ is chosen by cross-validation. The
+drawback of decision trees is their high variance: a small change in the data can produce a
+very different tree. Ensemble models exploit and eliminate this drawback
+(@sec-ensembles).
+
+## Bayesian classifiers {#sec-bayes-classifiers}
+
+### Bayes' theorem and the naive Bayes classifier
+
+By Bayes' theorem,
+
+$$
+P(y = c\mid\mathbf{x}) = \frac{p(\mathbf{x}\mid y = c)\,P(y = c)}{p(\mathbf{x})} ,
+$$ {#eq-bayes-theorem}
+
+where the denominator does not depend on the class, so it suffices to maximise the
+numerator for the decision. Estimating the high-dimensional distribution
+$p(\mathbf{x}\mid y)$ would require an enormous amount of data. The **naive Bayes
+classifier** makes the strong simplifying assumption that the features are conditionally
+independent within each class:
+
+$$
+\hat y = \arg\max_{c}\; P(y = c)\prod_{j=1}^{n}P(x_j\mid y = c) .
+$$ {#eq-naive-bayes}
+
+For categorical features the probabilities $P(x_j = v\mid y = c)$ are estimated by
+relative frequencies. If a value did not occur in a class, the estimate is zero, which makes
+the whole product zero; **Laplace smoothing** avoids this:
+$P(x_j = v\mid y = c) = (N_{c,v} + 1)/(N_c + V_j)$, where $V_j$ is the number of possible
+values of the variable. For continuous features a normal distribution is usually assumed
+within each class (Gaussian naive Bayes). The independence assumption almost never holds in
+practice, yet the classification accuracy of naive Bayes is often surprisingly good; the
+reason was analysed by @domingos1997: a correct decision does not require accurate
+probabilities, only that the most probable class is the right one. The estimated
+probabilities, however, are usually poorly calibrated.
+
+### Hand-worked example
+
+Let us classify with the naive Bayes classifier a new batch produced at high temperature,
+from material B, on the night shift, after maintenance. The frequencies can be computed
+from @tbl-quality-mini (with Laplace smoothing):
+
+```{python}
+new = {"Temperature": "high", "Material": "B", "Shift": "night", "Maintained": "yes"}
+score = {}
+for c, dc in d.groupby("Quality"):
+    p = len(dc) / len(d)                                   # prior probability
+    factors = [f"P({c})={p:.3f}"]
+    for attr, v in new.items():
+        V = d[attr].nunique()
+        pv = ((dc[attr] == v).sum() + 1) / (len(dc) + V)   # Laplace smoothing
+        p *= pv
+        factors.append(f"P({v}|{c})={pv:.3f}")
+    score[c] = p
+    print(" · ".join(factors), f" = {p:.5f}")
+total = sum(score.values())
+print({c: round(v / total, 3) for c, v in score.items()})
+```
+
+According to naive Bayes the batch is more likely good than scrap – in agreement with the
+decision tree, which classifies high-temperature batches from the night shift as good.
+
+### Bayesian networks
+
+Instead of complete independence, **Bayesian networks** [@pearl1988] describe the
+conditional independences between variables with a directed acyclic graph: each variable
+depends only on its parents in the graph, and the joint distribution factorises as
+$p(x_1,\dots,x_n) = \prod_j p(x_j\mid\mathrm{parents}(x_j))$. Naive Bayes is a special
+Bayesian network in which the class variable is the sole parent of every feature. Bayesian
+networks can also be built from expert knowledge, which makes them popular in diagnostic
+and risk analysis applications (medical diagnosis, fault tree analysis).
+
+## The $k$-nearest neighbour method {#sec-knn}
+
+The **$k$-nearest neighbour** ($k$-NN) method [@cover1967] builds no explicit model: it
+assigns a new object to the majority class of the $k$ training examples closest to it (in
+regression it averages their values). Training such "lazy" methods consists merely of
+storing the data, but prediction requires scanning the entire training set for every new
+object (which suitable data structures can speed up). With small $k$ the decision boundary
+is very irregular (high variance); with large $k$ it is smoothed out (high bias); $k$ is
+chosen by cross-validation. A classical result states that with infinitely many training
+examples the error of 1-NN is at most twice the smallest possible (Bayes) error.
+
+The method stands or falls with the distance measure: the variables must be standardised,
+and in many dimensions – especially with many irrelevant variables – distances increasingly
+fail to distinguish near points from distant ones (the **curse of dimensionality**). The
+same phenomenon caused the blurring of FCM in @sec-clustering.
+
+## Support vector machines {#sec-svm}
+
+### The maximum margin
+
+If two classes are linearly separable, infinitely many separating hyperplanes exist. The
+**support vector machine** (SVM) [@cortes1995] chooses the one that passes as far as
+possible from both classes, that is, the one whose **margin** – the distance between the
+hyperplane and the nearest points – is maximal (@fig-svm-margin). Encoding the labels as
+$y_k\in\{-1, +1\}$ and normalising the hyperplane so that
+$|\mathbf{w}^\top\mathbf{x}_k + b| = 1$ for the nearest points, the width of the margin is
+$2/\lVert\mathbf{w}\rVert$. The maximum-margin hyperplane is therefore the solution of the
+quadratic programming problem
+
+$$
+\min_{\mathbf{w}, b}\;\frac12\lVert\mathbf{w}\rVert^2
+\quad\text{subject to}\quad
+y_k(\mathbf{w}^\top\mathbf{x}_k + b) \ge 1,\quad k = 1,\dots,N .
+$$ {#eq-svm-primal}
+
+Only the points lying on the margin – the **support vectors** – play a role in the
+solution; the other points can be removed without changing the decision boundary.
+
+![The maximum-margin separating hyperplane. The dashed lines are the boundaries of the margin; the circled points are the support vectors.](../figures/build/09-svm.svg){#fig-svm-margin width=80%}
+
+### Soft margin and kernels
+
+Real data can rarely be separated perfectly. The **soft-margin** SVM allows each
+observation a violation $\xi_k\ge 0$ and penalises their sum with weight $C$:
+$\min \frac12\lVert\mathbf{w}\rVert^2 + C\sum_k\xi_k$ subject to
+$y_k(\mathbf{w}^\top\mathbf{x}_k + b)\ge 1 - \xi_k$. This is equivalent to the regularised
+loss minimisation
+
+$$
+\min_{\mathbf{w}, b}\;\sum_{k=1}^{N}\max\bigl(0,\, 1 - y_k(\mathbf{w}^\top\mathbf{x}_k + b)\bigr) + \frac{1}{2C}\lVert\mathbf{w}\rVert^2 ,
+$$ {#eq-hinge}
+
+which contains the **hinge loss** – so the SVM also fits into the framework of @eq-erm. A
+large $C$ allows few errors (narrow margin, high variance); a small $C$ gives a wide margin
+and higher bias.
+
+In the dual form of the problem the data appear only through inner products
+$\mathbf{x}_i^\top\mathbf{x}_j$. If these are replaced by a **kernel function**
+$K(\mathbf{x}_i,\mathbf{x}_j)$, the SVM searches for a linear separation in a (possibly
+infinite-dimensional) feature space, which corresponds to a nonlinear decision boundary in
+the original space – without the feature space ever having to be computed explicitly (the
+**kernel trick**). The most common choice is the radial (Gaussian) kernel,
+$K(\mathbf{x}_i,\mathbf{x}_j) = \exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)$, whose
+parameter $\gamma$ controls the "flexibility" of the decision boundary. SVMs are
+particularly strong on medium-sized problems with many features (for example in text
+classification, @sec-text-mining); with very many observations, training a kernel SVM is slow.
+
+## Ensemble models {#sec-ensembles}
+
+**Ensemble** models combine the predictions of many base models (@fig-ensemble-strategies). Their two
+main strategies aim to reduce the variance and the bias, respectively.
+
+![The two main strategies of ensemble models. (a) Bagging and random forests average the predictions of models trained independently, in parallel; (b) boosting trains the models one after another, each trying to correct the errors of its predecessors.](../figures/build/09-ensemble.svg){#fig-ensemble-strategies width=100%}
+
+### Bagging and random forests
+
+**Bagging** (bootstrap aggregating) [@breiman1996] draws $B$ samples from the training set
+by sampling with replacement (bootstrap), trains a model on each (typically a deep,
+high-variance tree), and averages the predictions or combines them by voting. If the
+individual models have variance $\sigma^2$ and pairwise correlation $\rho$, the variance of
+the average is
+
+$$
+\operatorname{Var}\Bigl(\frac{1}{B}\sum_{b=1}^{B}\hat f_b(\mathbf{x})\Bigr) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 .
+$$ {#eq-bagging-variance}
+
+Increasing the number of models drives the second term to zero but not the first: averaging
+correlated models reduces the variance only to a limited extent. The **random forest**
+[@breiman2001] therefore also reduces the correlation between the trees: at each split it
+may choose only from a random subset of the variables (typically $\sqrt{n}$ variables for
+classification). The observations left out of the bootstrap samples ("out-of-bag"
+observations) provide a free validation set. Random forests work well with little tuning,
+which makes them one of the most reliable "default" models for tabular data.
+
+### Boosting
+
+**Boosting** trains the models one after another, and each new model concentrates on the
+weaknesses of the previous ones. **AdaBoost** [@freund1997] increases the weights of
+misclassified observations and combines the models weighted by their accuracy. **Gradient
+boosting** [@friedman2001] is more general: the model is an additive function,
+$F_M(\mathbf{x}) = \sum_{m=1}^{M}\nu\,h_m(\mathbf{x})$, where each $h_m$ is a small tree
+fitted to the current negative gradient of the loss function (its "pseudo-residuals"), and
+$\nu$ is a small learning rate. For squared loss the pseudo-residual is simply the ordinary
+residual: each new tree approximates the errors of the model so far. Modern
+histogram-based implementations of gradient boosting (XGBoost, LightGBM, the
+`HistGradientBoostingClassifier` class of `scikit-learn`) are fast even on large datasets
+[@chen2016; @ke2017]. Extensive benchmark studies show that on medium-sized tabular data
+tree-based ensemble models are still typically at least as good as deep neural networks
+[@grinsztajn2022].
+
+## Interpreting models {#sec-model-interpretation}
+
+Ensemble models and neural networks are accurate, but their decisions cannot be followed
+directly. Among model-agnostic interpretation tools, two are particularly widespread
+[@molnar2022]:
+
+- **Permutation importance** measures the relevance of a variable by how much the model's
+  performance on a (preferably independent) test set deteriorates when the values of the
+  variable are randomly shuffled, breaking its relationship with the target [@breiman2001;
+  @fisher2019]. It must be interpreted with care for correlated variables: if two variables
+  carry the same information, each may appear unimportant on its own.
+- A **partial dependence** plot [@friedman2001] shows how the model's average prediction
+  changes as a function of one variable, averaged over the empirical distribution of the
+  other variables.
+
+These tools explain the *model*, not reality: a high importance means that the model relies
+on the variable, not that the variable has a causal effect.
+
+## Practice: churn, quality and fault diagnosis {#sec-classification-practice}
+
+### Comparing models on the churn task
+
+::: {.case-business}
+On the churn table of @sec-model-evaluation we compare seven model families with stratified
+5-fold cross-validation. For the distance- and gradient-based methods, preprocessing
+(logarithm, standardisation) is part of the pipeline.
+:::
+
+```{python}
+import time
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_validate, GridSearchCV
+
+churn = dm.churn_table(cutoff="2025-07-01", horizon_days=183)
+feats = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_basket_size", "avg_quantity",
+         "first_purchase_days", "promo_share", "share_coffee", "share_appliance", "share_kitchen",
+         "share_decor", "share_gift", "share_stationery"]
+X, y = churn[feats].astype(float), churn.churned
+prep = make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.log1p), StandardScaler())
+models = {
+    "logistic regression": make_pipeline(prep, LogisticRegression(max_iter=2000)),
+    "decision tree (depth: CV)": GridSearchCV(make_pipeline(SimpleImputer(strategy="median"),
+                                    DecisionTreeClassifier(random_state=0)),
+                                    {"decisiontreeclassifier__max_depth": [2, 3, 4, 5, 6, 8]}, cv=5, scoring="roc_auc"),
+    "naive Bayes (Gaussian)": make_pipeline(prep, GaussianNB()),
+    "k-NN (k=25)": make_pipeline(prep, KNeighborsClassifier(n_neighbors=25)),
+    "SVM (RBF kernel)": make_pipeline(prep, SVC(C=1.0, gamma="scale", probability=True, random_state=0)),
+    "random forest": make_pipeline(SimpleImputer(strategy="median"),
+                                   RandomForestClassifier(n_estimators=400, min_samples_leaf=5, random_state=0, n_jobs=-1)),
+    "gradient boosting": HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0),
+}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+rows = {}
+for name, mod in models.items():
+    t0 = time.perf_counter()
+    r = cross_validate(mod, X, y, cv=cv, scoring=["roc_auc", "average_precision", "balanced_accuracy"])
+    rows[name] = {"AUC": r["test_roc_auc"].mean(), "AUC std": r["test_roc_auc"].std(),
+                  "avg. precision": r["test_average_precision"].mean(),
+                  "bal. accuracy": r["test_balanced_accuracy"].mean(), "time [s]": time.perf_counter() - t0}
+pd.DataFrame(rows).T.sort_values("AUC", ascending=False).round(3)
+```
+
+The random forest gives the best result (AUC ≈ 0.82), but the differences are small:
+logistic regression falls behind it by only about 0.03, and the SVM and $k$-NN lie between
+the two. Gradient boosting with default settings is no better than the random forest –
+boosting is more sensitive to its hyperparameters (learning rate, tree size, number of
+iterations) and tends to overfit on this table of only two thousand customers. The single
+decision tree and naive Bayes are the weakest. The lesson is typical: on a well-prepared
+table with few features (here the RFM-based variables of @sec-data-preparation) even a simple,
+interpretable model achieves most of the attainable performance, and good features are
+worth more than a more complex model. (Since every model was evaluated on the same folds,
+the reliability of the differences is shown more precisely by the paired, fold-by-fold
+differences – see the exercises.)
+
+The coefficients of logistic regression can be interpreted as odds ratios. Since the
+variables were standardised after the logarithmic transformation, a coefficient shows by
+what factor the odds of churning change when the variable (its logarithm) increases by one
+standard deviation:
+
+```{python}
+lr = models["logistic regression"].fit(X, y)
+odds = pd.Series(np.exp(lr[-1].coef_[0]), index=feats, name="odds ratio (1 std)")
+odds.sort_values().round(2).to_frame()
+```
+
+The variable with the strongest effect is purchase frequency: with purchases one standard
+deviation more frequent (on the logarithmic scale), the odds of churning fall to less than
+half. The time since the last purchase increases the risk – the classical observation
+behind the "recency" component of the RFM model – and the share of appliance purchases has
+a similarly strong effect: customers who mainly bought a one-off, high-value appliance
+return less often. The coefficients must nevertheless be interpreted with care, because
+they describe *conditional* effects: the odds ratio of purchase value (M), for example, is
+greater than 1 because, with frequency (F) held fixed, higher spending means fewer but
+larger purchases. For strongly correlated features (the R, F and M variables and the
+category shares, which sum to 1) the individual coefficients cannot be interpreted
+separately as causal effects.
+
+We interpret the gradient boosting model with permutation importance and partial
+dependence on a held-out test set:
+
+```{python}
+#| label: fig-churn-interpretation
+#| fig-cap: "Interpreting the gradient boosting churn model: permutation importance on the test set (left, decrease in AUC) and partial dependence on the two most important variables (right)."
+#| fig-width: 7.2
+#| fig-height: 3
+from sklearn.model_selection import train_test_split
+from sklearn.inspection import permutation_importance, PartialDependenceDisplay
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+gb = models["gradient boosting"].fit(Xtr, ytr)
+pi = permutation_importance(gb, Xte, yte, scoring="roc_auc", n_repeats=20, random_state=0)
+importance = pd.Series(pi.importances_mean, index=feats).sort_values()
+fig, ax = plt.subplots(1, 3, gridspec_kw={"width_ratios": [1.4, 1, 1]})
+ax[0].barh(importance.index[-8:], importance.values[-8:], color=dm.PALETTE[0])
+ax[0].set_xlabel("decrease in AUC"); ax[0].tick_params(axis="y", labelsize=8)
+PartialDependenceDisplay.from_estimator(gb, Xtr, [importance.index[-1], importance.index[-2]], ax=ax[1:],
+                                        line_kw={"color": dm.PALETTE[1]})
+ax[1].set_ylabel("partial dependence (log-odds)"); ax[2].set_ylabel("")
+fig.tight_layout()
+```
+
+In the decisions of the gradient boosting model the time since the last purchase is by far
+the most important variable: according to the partial dependence, the log-odds of churning
+start to rise steeply after roughly three months of inactivity. Remarkably, purchase
+frequency, the strongest variable in logistic regression, is not even among the top eight
+variables here. This is not a contradiction but the limitation of permutation importance
+mentioned above: frequency is strongly correlated with purchase value (Spearman's
+$\rho \approx 0.74$) and moderately with recency ($\rho \approx -0.47$), so the trees
+largely "pick up" the information through these variables, and shuffling frequency hardly
+harms the model. The interpretations of the two models are therefore correct when read
+together, in the light of the relationships between the variables.
+
+### Predicting product quality
+
+::: {.case-engineering}
+In @sec-model-evaluation we saw that linear logistic regression performs poorly on the quality
+task, because scrap can result from deviations from the target value in either direction.
+Let us compare the nonlinear models using a time-based split (the last quarter is the test
+set).
+:::
+
+```{python}
+from sklearn.metrics import roc_auc_score, average_precision_score
+q = dm.quality_table()
+vars_q = ["T_ambient", "F_feed", "c_feed", "T_reactor", "F_coolant", "T_coolant",
+          "P_reactor", "P_mixer", "E_power", "dT"]
+split = q.time >= "2025-10-01"
+Xq_tr, Xq_te = q.loc[~split, vars_q], q.loc[split, vars_q]
+yq_tr, yq_te = (~q.in_spec[~split]).astype(int), (~q.in_spec[split]).astype(int)
+mq = {
+    "logistic regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)),
+    "decision tree (depth 5)": DecisionTreeClassifier(max_depth=5, random_state=0),
+    "decision tree (leaf size ≥ 10)": DecisionTreeClassifier(min_samples_leaf=10, random_state=0),
+    "k-NN (k=15)": make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=15)),
+    "SVM (RBF kernel)": make_pipeline(StandardScaler(), SVC(C=3.0, probability=True, random_state=0)),
+    "random forest": RandomForestClassifier(n_estimators=400, min_samples_leaf=3, random_state=0, n_jobs=-1),
+    "gradient boosting": HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0),
+}
+pd.DataFrame({name: {"AUC": roc_auc_score(yq_te, (p := m.fit(Xq_tr, yq_tr).predict_proba(Xq_te)[:, 1])),
+                     "avg. precision": average_precision_score(yq_te, p)} for name, m in mq.items()}).T \
+  .sort_values("AUC", ascending=False).round(3)
+```
+
+Here the nonlinear models are far ahead: the tree-based ensemble models can capture both
+the two-sided deviations around the grade-specific target value and the temperature
+excursions. The comparison of the two decision trees is instructive. The tree of depth 5
+is barely better than chance, because the scrap condition corresponds to a different
+concentration and temperature range for each grade, and describing it requires many nested
+splits. Instead of limiting the depth, a tree that prescribes a minimum leaf size – it may
+grow deep but cannot create tiny leaves that fit the noise – comes close to the ensemble
+models. The *form* of regularisation therefore matters at least as much as its strength.
+
+### Fault diagnosis: multi-class classification
+
+::: {.case-engineering}
+Finally, a multi-class task: from the 10-minute process data we want to recognise which
+fault (if any) is currently present. The model is trained on the data of the first half of
+the year and evaluated on the second half – the faults of the second half are therefore new
+events for the model. Instead of the raw measured values, we compute features that
+describe the physical "fingerprint" of the faults:
+
+- the deviation of the temperature from the setpoint and the coolant temperature (coolant
+  failure);
+- the one-hour standard deviation of the coolant flow (valve stiction causes oscillation);
+- the deviation of the coolant flow and the power consumption from their weekly median;
+- the deviation of the feed concentration from the grade's nominal value (feed
+  disturbance);
+- an **analytical redundancy**: the pressure depends on the true temperature and on the
+  load, so a shift in the residual $P - 0.025\,T_\text{meas} - 0.04\,F_\text{feed}$ points
+  to a fault of the temperature sensor (sensor drift).
+:::
+
+```{python}
+m = dm.plant_clean()
+m = m[~m.shutdown].copy()
+m["fault"] = dm.load_plant().truth["fault"].reindex(m.time).to_numpy()
+mi = m.set_index("time")
+half_end = "2025-06-30"
+
+F = pd.DataFrame(index=mi.index)
+F["dT"] = mi.T_reactor - mi.T_setpoint
+F["T_coolant"] = mi.T_coolant
+F["T_cool_chg_1h"] = mi.T_coolant.diff(6)
+F["F_cool_std_1h"] = mi.F_coolant.rolling("60min").std()
+F["F_cool_rel"] = mi.F_coolant.rolling("6h").mean() / mi.F_coolant.rolling("7D").median() - 1
+F["E_rel"] = mi.E_power.rolling("6h").mean() / mi.E_power.rolling("7D").median() - 1
+# feed concentration relative to the grade's nominal value (nominal value: median of the training data)
+nominal = mi.loc[:half_end].groupby("grade").c_feed.median()
+F["c_feed_rel"] = (mi.c_feed / mi.grade.map(nominal).astype(float) - 1).rolling("60min").mean()
+# analytical redundancy: pressure residual from the measured temperature and the load
+P_res = mi.P_reactor - 0.025 * mi.T_reactor - 0.04 * mi.F_feed
+F["P_resid"] = P_res.rolling("6h").mean() - P_res.rolling("7D").median()
+F = F.dropna()
+yh = mi.loc[F.index, "fault"]
+train = F.index <= half_end
+
+def diagnosis(columns):
+    mod = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1,
+                                         class_weight="balanced", random_state=0)
+    return mod.fit(F.loc[train, columns], yh[train]).predict(F.loc[~train, columns])
+
+from sklearn.metrics import recall_score, precision_score, f1_score
+classes = ["normal", "sensor_drift", "feed_disturbance", "valve_stiction", "coolant_failure"]
+basic = ["dT", "T_coolant", "T_cool_chg_1h", "F_cool_std_1h", "F_cool_rel", "E_rel"]
+variants = {"no fingerprint for feed and drift": basic,
+            "+ nominal concentration": basic + ["c_feed_rel"],
+            "+ pressure residual (full)": basic + ["c_feed_rel", "P_resid"]}
+results, pred = {}, None
+for name, cols in variants.items():
+    pred = diagnosis(cols)
+    results[name] = pd.Series(recall_score(yh[~train], pred, labels=classes, average=None, zero_division=0), index=classes)
+    results[name]["macro F1"] = f1_score(yh[~train], pred, labels=classes, average="macro", zero_division=0)
+pd.DataFrame(results).round(2).rename_axis("recall")
+```
+
+```{python}
+#| label: fig-fault-confusion
+#| fig-cap: "Row-normalised confusion matrix of the fault diagnosis model trained with the full feature set, on the data of the second half of the year (rows: true state, columns: predicted state)."
+#| fig-width: 5.5
+#| fig-height: 4.2
+from sklearn.metrics import confusion_matrix
+cm = confusion_matrix(yh[~train], pred, labels=classes, normalize="true")
+fig, ax = plt.subplots()
+im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+ax.set_xticks(range(5), classes, rotation=35, ha="right", fontsize=8); ax.set_yticks(range(5), classes, fontsize=8)
+for i in range(5):
+    for j in range(5):
+        ax.text(j, i, f"{cm[i, j]:.2f}", ha="center", va="center", fontsize=8,
+                color="white" if cm[i, j] > 0.6 else "#1F2933")
+ax.grid(False); fig.colorbar(im, ax=ax, shrink=0.8)
+fig.tight_layout()
+```
+
+::: {.case-engineering}
+The table shows the value of domain knowledge. Coolant heating and valve stiction can
+already be recognised well from the generic features, but feed disturbance only when the
+concentration is related to the *grade's nominal value*: the 15% drop in concentration is of
+the same order of magnitude as the differences between the nominal values of the grades, so
+from the raw concentration the model cannot distinguish it from a grade change. Sensor drift
+is the hardest case: the measurement error grows gradually from zero over five days, and
+the controller "follows" the faulty measurement, so in the first half of the episode the
+signals are still within the noise level; the pressure residual signals only in the later
+stage of the drift. Another limitation of supervised fault diagnosis is that it can only
+recognise fault types that have already occurred in the training data – here only one to
+three events of each fault type are available for training – and an entirely new fault ends
+up in the "normal" class or in a wrong class. In practice, therefore, supervised diagnosis
+is combined with the unsupervised anomaly detection of @sec-anomaly.
+:::
+
+{{< app decision-tree title="Building a decision tree: splits, entropy, Gini index" height=600 >}}
+
+{{< notebook 09-classification label="Chapter 9 – classification" >}}
+
+## Summary {#sec-classification-summary}
+
+- Logistic regression models the log-odds linearly; the cross-entropy is convex, and the
+  coefficients can be interpreted as odds ratios.
+- Decision trees are built by greedy recursive partitioning that reduces impurity (entropy,
+  Gini index); they are easy to interpret but have high variance, so they must be pruned.
+- Naive Bayes assumes conditional independence of the features; it is simple and fast, its
+  decisions are often good, its probabilities less so.
+- $k$-NN is a lazy, distance-based method; it is sensitive to scaling and to the curse of
+  dimensionality.
+- The SVM maximises the margin; with the kernel trick it also learns nonlinear decision
+  boundaries.
+- Among ensemble models, the random forest reduces variance and gradient boosting reduces
+  bias; on tabular data they are the strongest general-purpose models.
+- Permutation importance and partial dependence explain the model, not causal relationships.
+
+## Review questions {.unnumbered}
+
+1. What does it mean if the odds ratio of a logistic regression coefficient is 2?
+2. Why does information gain favour variables with many values, and how does the gain ratio
+   correct this?
+3. Why is Laplace smoothing useful in the naive Bayes classifier?
+4. How does the value of $k$ affect the bias and variance of $k$-NN?
+5. What are support vectors, and why is it enough to know only them to make a decision?
+6. Why does splitting on a random subset of the variables reduce the correlation between the
+   trees in a random forest, and why does this help according to @eq-bagging-variance?
+7. How do the strategies of bagging and boosting differ?
+
+## Exercises {.unnumbered}
+
+1. **Tree by hand.** For the root split of the hand-worked example, also compute the gain
+   based on the Gini index. Does the same variable go into the root?
+2. **Gain ratio.** Extend @tbl-quality-mini with a "Batch number" column (1–14). What are its
+   information gain and gain ratio? What is the lesson?
+3. **Pruning.** Train a full-depth decision tree on the churn data, then determine the
+   $\alpha$ parameter of cost-complexity pruning by cross-validation
+   (`cost_complexity_pruning_path`). How many leaves does the pruned tree have, and how
+   interpretable are its rules?
+4. **Tuning an SVM.** Tune the parameters $C$ and $\gamma$ by grid search on the quality task
+   (with time-series cross-validation). Plot the validation AUC as a heat map.
+5. **A new fault type.** Leave all coolant failures out of training, and examine which class
+   the model assigns them to on the test set. Propose a procedure for recognising unknown
+   faults (hint: the estimated class probabilities).
+
+## Further reading {.unnumbered}
+
+Comprehensive treatments of classification methods can be found in the books by
+@hastie2009 and @james2023, and of the probabilistic approach in @bishop2006. The seminal
+works on decision trees are @quinlan1986, @quinlan1993 and @breiman1984; on support vector
+machines, @cortes1995. On ensemble models the original papers by @breiman1996,
+@breiman2001 and @friedman2001, and on model interpretation the book by @molnar2022 are
+recommended.

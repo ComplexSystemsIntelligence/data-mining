@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[
+  pt/.style={rectangle, rounded corners=3pt, draw=peblue, line width=0.9pt, fill=pelight, text=peblue,
+     font=\scriptsize\bfseries, text width=26mm, align=center, minimum height=8mm},
+  ch/.style={rectangle, rounded corners=2pt, draw=peblue, line width=0.6pt, fill=white, text=ink,
+     font=\scriptsize, text width=26mm, align=left, inner sep=3pt}]
+  \node[pt] (p1) at (0,0) {I. Foundations};
+  \node[pt] (p2) at (3.2,0) {II. Unsupervised\\patterns};
+  \node[pt] (p3) at (6.4,0) {III. Predictive\\modelling};
+  \node[pt] (p4) at (9.6,0) {IV. Special\\data types};
+  \node[pt] (p5) at (12.8,0) {V. Applications};
+  \node[ch, anchor=north] at (0,-0.65) {1. Introduction\\2. Data warehouses\\3. Data preparation\\4. Exploratory analysis};
+  \node[ch, anchor=north] at (3.2,-0.65) {5. Clustering\\6. Association rules};
+  \node[ch, anchor=north] at (6.4,-0.65) {7. Model evaluation\\8. Regression\\9. Classification\\10. Neural networks\\11. Anomalies};
+  \node[ch, anchor=north] at (9.6,-0.65) {12. Time series\\13. Text mining};
+  \node[ch, anchor=north] at (12.8,-0.65) {14. Customer analytics\\15. Process analytics};
+  \foreach \a/\b in {p1/p2,p2/p3,p3/p4,p4/p5}{\draw[pe/flow] (\a) -- (\b);}
+  \draw[line width=4pt, cB!45, line cap=round] (-1.2,-3.55) -- (13.9,-3.55);
+  \node[font=\scriptsize\bfseries, text=cB, anchor=west] at (-1.3,-3.95) {business thread: PannonShop online store (transactions, customers, reviews)};
+  \draw[line width=4pt, cD!45, line cap=round] (-1.2,-4.45) -- (13.9,-4.45);
+  \node[font=\scriptsize\bfseries, text=cD, anchor=west] at (-1.3,-4.85) {engineering thread: Pannon Plant (process measurements, lab, alarms, shift log)};
+  \node[pe/note, anchor=west] at (-1.3,-5.45) {appendices: Python basics · linear algebra · probability and statistics · datasets · notation · glossary};
+\end{tikzpicture}
+\end{document}

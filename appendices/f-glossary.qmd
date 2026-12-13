@@ -1,0 +1,106 @@
+# English–Hungarian glossary {#sec-app-glossary}
+
+The glossary lists the technical terms used in the book together with their Hungarian
+equivalents, to help readers who wish to consult the Hungarian edition of this book or the
+Hungarian literature of the field. The Hungarian terminology follows the established usage of the
+Hungarian literature; where several variants are in common use, the other one is given in
+parentheses.
+
+| English | Hungarian |
+|---|---|
+| activation function | aktivációs függvény |
+| alarm flood | riasztásáradat |
+| anomaly, outlier | anomália, kiugró érték |
+| association rule | asszociációs szabály |
+| autocorrelation function (ACF) | autokorrelációs függvény |
+| autoencoder | autoenkóder |
+| average precision | átlagos pontosság |
+| backpropagation | hibavisszaterjesztés |
+| bag of words | szózsák |
+| bagging (bootstrap aggregating) | zsákolás |
+| bias–variance decomposition | torzítás–variancia felbontás |
+| churn | lemorzsolódás |
+| classification | osztályozás |
+| clustering | csoportosítás (klaszterezés) |
+| confidence | bizonyosság (megbízhatóság) |
+| confusion matrix | tévesztési mátrix |
+| contribution plot | hozzájárulási ábra |
+| control chart | ellenőrzőkártya |
+| convolutional neural network (CNN) | konvolúciós hálózat |
+| cost-complexity pruning | költség–komplexitás metszés |
+| cross-entropy (log loss) | kereszt-entrópia |
+| cross-validation | keresztvalidáció |
+| customer lifetime value (CLV) | ügyfélérték |
+| customer relationship management (CRM) | ügyfélkapcsolat-menedzsment |
+| data lake | adattó |
+| data leakage | adatszivárgás (információszivárgás) |
+| data mining | adatbányászat |
+| data preparation, preprocessing | adatelőkészítés |
+| data warehouse | adattárház |
+| decision tree | döntési fa |
+| dimensionality reduction | dimenziócsökkentés |
+| dropout | kiejtés (dropout) |
+| dynamic time warping (DTW) | dinamikus idővetemítés |
+| early stopping | korai leállítás |
+| eigenvalue, eigenvector | sajátérték, sajátvektor |
+| ensemble model | együttes modell |
+| exploratory data analysis (EDA) | feltáró adatelemzés |
+| exponential smoothing | exponenciális simítás |
+| fault diagnosis | hibadiagnózis |
+| feature | jellemző |
+| feature extraction, feature engineering | jellemzőkinyerés, jellemzőtervezés |
+| forecasting, prediction | előrejelzés |
+| frequent itemset | gyakori elemhalmaz |
+| fuzzy c-means (FCM) | fuzzy c-közép |
+| gain ratio | nyereségarány |
+| gradient boosting | gradiens-boosting |
+| grey-box model | szürkedobozos modell |
+| health indicator | állapotindikátor |
+| hyperparameter | hiperparaméter |
+| imbalanced classes | kiegyensúlyozatlan osztályok |
+| impurity | szennyezettség |
+| information gain | információnyereség |
+| isolation forest | izolációs erdő |
+| latent semantic analysis (LSA) | látens szemantikus elemzés |
+| lift | lift (javulás) |
+| local outlier factor (LOF) | lokális kiugrási tényező |
+| margin | margó |
+| maximum likelihood estimation | maximum-likelihood becslés |
+| model evaluation | modellértékelés |
+| naive Bayes classifier | naiv Bayes-osztályozó |
+| non-negative matrix factorisation (NMF) | nemnegatív mátrixfaktorizáció |
+| normalisation, standardisation | normalizálás, standardizálás |
+| odds ratio | esélyhányados |
+| one-class SVM | egyosztályos SVM |
+| overfitting | túltanulás |
+| partial dependence | parciális függés |
+| permutation importance | permutációs fontosság |
+| precision, recall | pontosság (precízió), felidézés |
+| predictive maintenance | prediktív karbantartás |
+| principal component analysis (PCA) | főkomponens-elemzés |
+| profit margin | fedezet |
+| pruning | metszés |
+| random forest | véletlen erdő |
+| recurrent neural network (RNN) | rekurrens hálózat |
+| regression | regresszió |
+| regularisation | regularizáció |
+| remaining useful life (RUL) | hátralévő hasznos élettartam |
+| residual | maradék |
+| retention | megtartás |
+| rolling-origin evaluation | gördülő kezdőpontú értékelés |
+| sampling | mintavételezés |
+| segmentation | szegmentálás |
+| self-organising map (SOM) | önszerveződő térkép |
+| setpoint | alapjel |
+| singular value decomposition (SVD) | szinguláris érték szerinti felbontás |
+| soft sensor | lágy szenzor |
+| stemming, lemmatisation | szótövezés, lemmatizálás |
+| supervised / unsupervised learning | felügyelt / felügyelet nélküli tanulás |
+| support | támogatottság |
+| support vector machine (SVM) | támaszvektor-gép |
+| topic model | témamodell |
+| uplift model | uplift-modell |
+| vanishing gradient | elenyésző gradiens |
+| word embedding | szóbeágyazás |
+
+: English–Hungarian technical terms. {#tbl-app-glossary}

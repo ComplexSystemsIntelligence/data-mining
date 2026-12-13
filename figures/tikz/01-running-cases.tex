@@ -1,0 +1,31 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+  tbl/.style={pe/box, text width=30mm, align=left, font=\scriptsize, inner sep=3pt},
+  hd/.style={font=\small\bfseries, text=ink}]
+  % PannonShop
+  \node[hd, text=cB] at (-4.2,2.6) {PannonShop (business case)};
+  \node[tbl, draw=cB] (t1) at (-5.9,1.1) {\textbf{Invoice lines}\\Invoice, StockCode,\\Quantity, InvoiceDate,\\Price, CustomerID};
+  \node[tbl, draw=cB] (t2) at (-2.5,1.1) {\textbf{Products}\\category, subcategory,\\list price};
+  \node[tbl, draw=cB] (t3) at (-5.9,-0.8) {\textbf{Customers}\\region, registration};
+  \node[tbl, draw=cB] (t4) at (-2.5,-0.8) {\textbf{Reviews}\\stars, text};
+  \draw[pe/thin, cB] (t1) -- (t2); \draw[pe/thin, cB] (t1) -- (t3); \draw[pe/thin, cB] (t4) -- (t2);
+  % Plant
+  \node[hd, text=cD] at (4.2,2.6) {Pannon Plant (engineering case)};
+  \node[tbl, draw=cD] (u1) at (2.5,1.1) {\textbf{Process measurements}\\10-minute: temperature,\\flows, pressure, energy};
+  \node[tbl, draw=cD] (u2) at (5.9,1.1) {\textbf{Lab samples}\\every 4 hours:\\concentration, impurity,\\conformity};
+  \node[tbl, draw=cD] (u3) at (2.5,-0.8) {\textbf{Alarm log}\\event, timestamp};
+  \node[tbl, draw=cD] (u4) at (5.9,-0.8) {\textbf{Maintenance}\\cleanings, grade changes};
+  \draw[pe/thin, cD] (u1) -- (u2); \draw[pe/thin, cD] (u1) -- (u3); \draw[pe/thin, cD] (u1) -- (u4);
+  % shared questions
+  \node[pe/stepfill, text width=125mm, align=left, font=\scriptsize] (q) at (0,-3.0) {
+    \textbf{Recurring questions:}\enspace
+    data warehouse and OLAP (2) \textbullet\ cleaning (3) \textbullet\ exploration (4) \textbullet\ segmentation, operating states (5) \textbullet\
+    basket analysis, alarm sequences (6) \textbullet\ churn, quality (7, 9) \textbullet\ soft sensor (8, 10) \textbullet\
+    fraud and process faults (11) \textbullet\ forecasting (12) \textbullet\ reviews (13) \textbullet\ integrative case studies (14, 15)};
+  \draw[pe/flow] (-4.2,-1.55) -- (-4.2,-2.45);
+  \draw[pe/flow] (4.2,-1.55) -- (4.2,-2.45);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,18 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[pe axis, width=10.5cm, height=5.6cm, xmin=0, xmax=60, ymin=-0.05, ymax=1.15, grid=none,
+  xlabel={time since last maintenance}, ylabel={health indicator}, xtick=\empty, ytick=\empty]
+  \addplot[cA, line width=1.3pt, domain=0:38, samples=80] {0.000382*x^2};
+  \addplot[cA, line width=1.0pt, dashed, domain=38:52, samples=40] {0.000382*x^2};
+  \fill[cA!12] (axis cs:38,0) -- plot[domain=38:52, samples=30] (axis cs:\x,{0.000382*\x^2+0.0025*(\x-38)^1.5}) -- plot[domain=52:38, samples=30] (axis cs:\x,{0.000382*\x^2-0.0025*(\x-38)^1.5}) -- cycle;
+  \draw[cE, line width=1pt] (axis cs:0,0.9) -- (axis cs:60,0.9) node[pos=0.02, below right, font=\scriptsize, text=cE]{maintenance threshold};
+  \draw[muted, dashed] (axis cs:38,0) -- (axis cs:38,0.55);
+  \node[font=\scriptsize, anchor=south] at (axis cs:38,0.55) {now};
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, cD, line width=0.9pt] (axis cs:38,0.2) -- node[above, font=\scriptsize, text=cD]{remaining time (RUL)} (axis cs:48.6,0.2);
+  \draw[muted, dashed] (axis cs:48.6,0) -- (axis cs:48.6,0.9);
+  \node[pe/note, anchor=north west, align=left] at (axis cs:1,1.12) {reactive maintenance: after failure; preventive: at fixed intervals;\\condition-based and predictive: by the health indicator and its forecast};
+\end{axis}
+\end{tikzpicture}
+\end{document}

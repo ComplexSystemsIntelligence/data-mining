@@ -1,0 +1,25 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\input{../data/04-pca-param.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[pe axis, width=9cm, height=7.6cm, axis equal image, xmin=-5, xmax=5, ymin=-3.6, ymax=3.6,
+    xlabel={$x_1$ (centred)}, ylabel={$x_2$ (centred)}, grid=none]
+  \addplot[only marks, mark=*, mark size=1.4pt, cA!70] table[x=x, y=y] {../data/04-pca-points.dat};
+  % 2-sigma ellipse
+  \pgfmathsetmacro{\ang}{atan2(\vay,\vax)}
+  \draw[peblue!60, line width=0.6pt, dashed, rotate around={\ang:(axis cs:0,0)}] (axis cs:0,0) ellipse [x radius=2*\la, y radius=2*\lb];
+  % principal axes
+  \draw[-{Stealth[length=3mm]}, line width=1.4pt, cB] (axis cs:0,0) -- (axis cs:{1.9*\la*\vax},{1.9*\la*\vay}) node[anchor=north west, font=\small, text=cB]{$\mathbf{v}_1$};
+  \draw[-{Stealth[length=3mm]}, line width=1.4pt, cD] (axis cs:0,0) -- (axis cs:{2.6*\lb*\vbx},{2.6*\lb*\vby}) node[anchor=south east, font=\small, text=cD]{$\mathbf{v}_2$};
+  \draw[cB!50, line width=0.5pt] (axis cs:{-4.6*\vax},{-4.6*\vay}) -- (axis cs:{4.6*\vax},{4.6*\vay});
+  % highlighted point and its projection
+  \draw[ink, line width=0.8pt, densely dotted] (axis cs:\px,\py) -- (axis cs:\qx,\qy);
+  \addplot[only marks, mark=*, mark size=2.4pt, ink] coordinates {(\px,\py)};
+  \addplot[only marks, mark=square*, mark size=2.2pt, cB] coordinates {(\qx,\qy)};
+  \node[font=\scriptsize, anchor=south east, text=ink] at (axis cs:\px,\py) {$\mathbf{x}_k$};
+  \node[font=\scriptsize, anchor=north west, text=cB, align=left] at (axis cs:\qx,\qy) {$t_{k1}\mathbf{v}_1$\\projection};
+  \node[font=\scriptsize, text=muted, anchor=west] at (axis cs:{(\px+\qx)/2+0.15},{(\py+\qy)/2+0.25}) {residual};
+\end{axis}
+\end{tikzpicture}
+\end{document}

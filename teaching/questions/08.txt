@@ -1,0 +1,116 @@
+# 8. Regression
+
+@ sec-linear-regression
+E: What are the normal equations?
++ XᵀX θ̂ = Xᵀy, obtained by setting the gradient of the sum of squared errors to zero
+- θ̂ = Xy
+- XXᵀ θ̂ = y
+- y = Xθ + ε
+= If XᵀX is invertible, θ̂ = (XᵀX)⁻¹Xᵀy.
+
+E: Why is it not advisable to compute the formula (XᵀX)⁻¹Xᵀy directly, by matrix inversion?
++ because the condition number of XᵀX is the square of that of X, so for nearly collinear variables the inversion is numerically unstable; the QR or SVD decomposition is the stable route
+- because it is slower but more accurate
+- because it works only for two variables
+- because the result is always biased
+= In NumPy, np.linalg.lstsq does this.
+
+E: What is the geometric interpretation of least-squares fitting?
++ the vector of fitted values is the orthogonal projection of y onto the subspace spanned by the columns of X; the residual is orthogonal to every column
+- the residual vector is parallel to the columns of X
+- the fitted values are the mean of the points
+- the regression line passes through every point
+= The projection is performed by the hat matrix H = X(XᵀX)⁻¹Xᵀ.
+
+S: Three points: (1, 2), (2, 4), (3, 5). What is the slope of the least-squares line?
+> 1.5 ± 0.001
+= x̄ = 2, ȳ = 11/3; S_xy = 3, S_xx = 2, θ̂₁ = S_xy/S_xx = 1.5.
+
+S: For the same data, what is the intercept? (three decimal places)
+> 0.667 ± 0.002
+= θ̂₀ = ȳ − θ̂₁x̄ = 3.667 − 3 = 0.667.
+
+@ sec-regression-diagnostics
+E: What does the Gauss–Markov theorem state?
++ for errors with zero mean, uncorrelated and with equal variance, the least-squares estimate has the smallest variance among linear unbiased estimators
+- the least-squares estimate is always normally distributed
+- the errors are always normal
+- regression is always biased
+= With normal errors the ratio θ̂ⱼ/SE(θ̂ⱼ) follows a t-distribution.
+
+S: R² = 0.8, N = 21 observations, n = 4 explanatory variables. What is the adjusted coefficient of determination?
+> 0.75 ± 0.001
+= R̄² = 1 − (1 − R²)(N − 1)/(N − n − 1) = 1 − 0.2·20/16 = 0.75.
+
+S: Regressing a variable on the others gives R²ⱼ = 0.9. What is its variance inflation factor?
+> 10 ± 0.01
+= VIF = 1/(1 − R²ⱼ) = 1/0.1 = 10: a value above 10 indicates strong collinearity.
+
+P: Match each diagnostic sign with the problem!
+~ curved pattern in the plot of residuals against fitted values :: nonlinearity
+~ funnel-shaped residuals :: non-constant variance
+~ large VIF values :: multicollinearity, unstable coefficients
+~ large Cook's distance :: influential point
+= Multicollinearity makes the coefficients unstable but does not necessarily degrade the predictions.
+
+@ sec-regularisation
+E: How does ridge regression act on the principal directions of the singular value decomposition?
++ it shrinks the j-th component by the factor σⱼ²/(σⱼ² + λ): directions of small spread, sensitive to noise, strongly, those of large spread hardly at all
+- it shrinks every direction equally, by half
+- it sets the directions of large spread to zero
+- it does not act on the principal directions
+= Adding λI increases every eigenvalue of XᵀX by λ, so it is always invertible.
+
+S: The squared singular value of a principal direction is σ² = 4, and λ = 1. What is the ridge shrinkage factor in this direction?
+> 0.8 ± 0.001
+= σ²/(σ² + λ) = 4/5 = 0.8.
+
+E: Why does the lasso set some coefficients exactly to zero, while ridge does not?
++ because the contour lines of the error function are likely to touch the diamond-shaped L₁ region at a vertex, where one of the coordinates is zero, and the circular L₂ region at a general point
+- because the lasso does not use squared error
+- because ridge does not regularise
+- because the lasso has a closed-form solution
+= The lasso thereby also performs variable selection.
+
+E: What is the advantage of the elastic net for strongly correlated variables?
++ it keeps or drops correlated variables as a group, whereas the lasso picks one of them arbitrarily
+- it is faster than the lasso
+- it does not require standardisation
+- it always keeps fewer variables
+= It combines the L₁ and L₂ penalties.
+
+E: How is the regularisation parameter (λ) chosen?
++ by cross-validation, complemented by examining the regularisation path
+- always λ = 1
+- by minimising the training error
+- equal to the number of variables
+= The regularisation path shows which variable stays in the model the longest.
+
+@ sec-nonlinear-regression
+P: Match each type of basis function with its characteristic!
+~ polynomials :: simple, but at high degree they oscillate near the edges of the range
+~ B-splines :: small support, numerically stable, each parameter acts only locally
+~ radial basis functions :: “bumps” around centres, which can often be chosen by k-means
+= A basis-function model is linear in its parameters, so it can be estimated by least squares.
+
+E: What is the advantage of grey-box models (for example the Arrhenius kinetics of the reactor)?
++ they have few parameters with a physical meaning and extrapolate more reliably outside the measured range
+- they are always more accurate within the measured range
+- they require no parameter estimation
+- they are linear in their parameters
+= In the Pannon Plant soft sensor it achieved almost the same accuracy with two parameters.
+
+E: What does the Levenberg–Marquardt method do compared with the Gauss–Newton method?
++ it uses the matrix JᵀJ + μI and adapts μ: with small μ it takes a Gauss–Newton step, with large μ a gradient step
+- it drops the Jacobian
+- it searches the parameters at random
+- it works only for linear models
+= This is the default algorithm of scipy.optimize.curve_fit.
+
+@ sec-regression-practice
+E: Where does the real difference between the models appear in the soft-sensor comparison?
++ in a range not covered by the training data, where the physics-based model extrapolates more reliably
+- within the measured range
+- on the training set
+- nowhere; they are all the same
+= In the narrow measured range the relationship is nearly linear, so all five models are similarly accurate.

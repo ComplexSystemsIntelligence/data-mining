@@ -1,0 +1,580 @@
+# Text Mining {#sec-text-mining}
+
+```{python}
+#| include: false
+import re
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+pd.set_option("display.max_colwidth", 90)
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+::: {.roadmap}
+A large share of an organisation's data is text: customer reviews, letters of complaint,
+shift logs, maintenance tickets, reports. Text mining extracts structured, analysable
+information from them. The chapter begins with text preprocessing – including the
+particular difficulties of morphologically rich languages – and then covers the vector
+space model and TF-IDF weighting, text classification, text clustering and topic models
+(LSA, NMF, LDA), distributional word embeddings, and finally keyword and sentence
+extraction. Large language models lie outside the scope of the book; the methods presented
+here nevertheless remain the basis of fast, transparent and inexpensive text analysis, and
+the benchmarks against which language models are evaluated.
+
+**By the end of the chapter, the reader** will be able to preprocess a text corpus; compute
+the document–term matrix and the TF-IDF weights by hand and in code; build and evaluate a
+text classifier; fit and interpret a topic model; and judge when a word-level and when a
+character-level representation is the better choice.
+:::
+
+## Text as data {#sec-text-as-data}
+
+In text mining the unit of analysis is the **document** (a review, a log entry, an e-mail),
+and the collection of documents is the **corpus**. Documents are split into elementary
+units, **tokens** – usually words, sometimes word pieces or characters – and the models
+work from their occurrences (@fig-text-mining-pipeline) [@manning2008].
+
+![The text mining process. The preprocessing steps (tokenisation, normalisation, filtering) depend on the language and the task; the choice of representation determines the result at least as much as the model does.](../figures/build/13-pipeline.svg){#fig-text-mining-pipeline width=100%}
+
+The typical preprocessing steps are:
+
+- **Tokenisation**: splitting the text into sentences and words; handling punctuation,
+  numbers and abbreviations.
+- **Normalisation**: lower-casing and reducing word forms to a common form. **Stemming**
+  strips suffixes by rules (for English the Porter algorithm [@porter1980] is the classic
+  choice: *arrived*, *arriving* and *arrives* all become *arriv*); **lemmatisation**
+  uses morphological analysis to produce the dictionary form (*arrived* → *arrive*,
+  *was* → *be*).
+- **Filtering**: removing **stop words** – very frequent words with little content
+  (articles, conjunctions, auxiliaries such as *the, and, is, was*) – as well as very rare
+  words. What counts as a stop word depends on the task: in sentiment analysis, for
+  instance, the negation *not* is essential.
+
+English morphology is relatively poor, so in English texts the same word occurs in only a
+few forms, and stemming is often enough. This is not true of every language. **Hungarian**,
+for example, is agglutinative: many suffixes can be attached to a word (*kávéfőzőnkkel*,
+“with our coffee maker”; *szállításról*, “about the delivery”; *megérkezett*, “it has
+arrived”), and compounding is also common. The same word therefore appears in many forms,
+which makes word-based representations sparser and noisier than for English texts, and
+lemmatisation becomes indispensable. For Hungarian, HuSpaCy [@orosz2022; @orosz2023]
+provides a modern, open-source pipeline for tokenisation, lemmatisation and part-of-speech
+tagging. A simple, language-independent alternative is to use **character $n$-grams**: words
+are split into overlapping pieces of, say, 3–5 characters (*delivery* → *del, eli, liv,
+ive, ver, ery, …*), so word forms sharing a stem share many features, and misspellings,
+missing accents and abbreviations no longer cause a complete mismatch [@cavnar1994].
+
+The frequency distribution of words is extremely skewed: according to **Zipf's law**
+[@zipf1949], the frequency of the $r$-th most frequent word is roughly proportional to
+$1/r$. A few words are very frequent, whereas the vast majority of the vocabulary occurs
+only once or twice – which is why text data have a sparse structure.
+
+## The vector space model {#sec-vector-space-model}
+
+### Bag of words and TF-IDF
+
+Most classical methods rest on the **bag-of-words** model: a document is described by the
+vector of the occurrence counts of its words, ignoring word order. For $N$ documents and a
+vocabulary of $n$ words this gives the $N\times n$ **document–term matrix**, whose elements
+are the frequencies $\mathrm{tf}_{t,d}$. The matrix is extremely sparse: a short review
+contains only a handful of words out of a vocabulary of several thousand, so it is stored as
+a sparse matrix.
+
+Raw frequency over-weights words that occur everywhere. **TF-IDF** weighting
+[@sparckjones1972; @salton1988] multiplies the frequency of a word within the document by
+how rare the word is in the corpus:
+
+$$
+w_{t,d} = \mathrm{tf}_{t,d}\cdot\mathrm{idf}_t,\qquad
+\mathrm{idf}_t = \ln\frac{N}{\mathrm{df}_t} ,
+$$ {#eq-tf-idf}
+
+where $\mathrm{df}_t$ is the number of documents in which the word $t$ occurs. A word
+occurring in every document receives zero weight, whereas a word occurring in only one or two
+documents receives a large weight. Many variants are used in practice: logarithmic tf
+($1 + \ln\mathrm{tf}$), smoothed idf (the `scikit-learn` default is
+$\ln\frac{1+N}{1+\mathrm{df}_t} + 1$), and normalising the document vectors to unit length.
+
+### Cosine similarity
+
+The similarity of two documents is measured by the cosine of the angle between their vectors:
+
+$$
+\cos(\mathbf{d}_i, \mathbf{d}_j) = \frac{\mathbf{d}_i^\top\mathbf{d}_j}{\lVert\mathbf{d}_i\rVert\,\lVert\mathbf{d}_j\rVert} .
+$$ {#eq-cosine-similarity}
+
+Cosine similarity does not depend on document length (a document twice as long, with words
+in the same proportions, has a vector pointing in the same direction), and with non-negative
+weights it lies between 0 and 1. For vectors normalised to unit length the cosine
+similarity is the dot product and the squared Euclidean distance is $2(1 - \cos)$, so
+$k$-means and other Euclidean methods can also be applied.
+
+### A worked example
+
+@fig-document-term-matrix shows the document–term matrix of the five short documents in the companion
+package after the stop words (*the, and, is, was*) have been removed. The word *coffee*
+occurs in three documents, so $\mathrm{idf} = \ln(5/3) \approx 0.51$; it occurs twice in
+the first document, where its weight is $2\cdot 0.51 = 1.02$. The words *slow* and *fast*,
+each occurring only once, have an idf of $\ln 5 \approx 1.61$ – these are the words that
+characterise their own documents best.
+
+![The TF-IDF weighted document–term matrix of the worked example. Cell colour is proportional to the weight; the bottom row shows the idf values.](../figures/build/13-dtm.svg){#fig-document-term-matrix width=100%}
+
+```{python}
+docs = dm.mini.text_mini()
+stop = {"the", "and", "is", "was"}
+tokens = [[w for w in d.split() if w not in stop] for d in docs]
+vocabulary = ["coffee", "fresh", "aromatic", "tea", "delivery", "slow", "fast"]
+tf = np.array([[t.count(w) for w in vocabulary] for t in tokens], dtype=float)
+idf = np.log(len(docs) / (tf > 0).sum(axis=0))
+W = tf * idf
+normed = W / np.linalg.norm(W, axis=1, keepdims=True)
+cos = normed @ normed.T
+pd.DataFrame(cos, index=[f"d{i+1}" for i in range(5)], columns=[f"d{i+1}" for i in range(5)]).round(3)
+```
+
+The highest similarity is between the first and the fifth document (both are about fresh,
+aromatic coffee); the third and the fourth document are linked by the word *delivery*,
+while the second and the third document have no word in common.
+
+## Text classification {#sec-text-classification}
+
+Text classification – sentiment analysis, spam filtering, routing complaints, assigning log
+entries to fault types – is one of the most common uses of text data. TF-IDF vectors are
+high-dimensional and sparse, while the number of documents is small in comparison; in this
+situation linear models perform well and are fast to train [@joachims1998; @manning2008].
+
+The **multinomial naive Bayes** classifier [@mccallum1998] models a document as a sequence
+of independent draws of words. It is the variant of the classifier of @sec-bayes-classifiers tailored to
+text:
+
+$$
+\hat c = \arg\max_c\;\Bigl[\ln P(c) + \sum_{t}\mathrm{tf}_{t,d}\ln P(t\mid c)\Bigr],\qquad
+P(t\mid c) = \frac{N_{t,c} + 1}{\sum_{t'}N_{t',c} + n} ,
+$$ {#eq-multinomial-naive-bayes}
+
+where $N_{t,c}$ is the number of occurrences of word $t$ in the training documents of class
+$c$, and the denominator contains Laplace smoothing. Logistic regression (@sec-logistic-regression) and
+the linear SVM (@sec-svm) are usually more accurate on TF-IDF features, and their
+coefficients show directly which words speak for or against each class.
+
+## Text clustering and topic models {#sec-topic-models}
+
+Two approaches are widespread for exploring the structure of unlabelled corpora. **Text
+clustering** assigns every document to a single group, for example by $k$-means clustering
+of the normalised TF-IDF vectors. **Topic models**, by contrast, describe every document as
+a mixture of several topics, where a topic is a distribution over words – which is more
+natural for texts of mixed content (a review may be about the product *and* the delivery).
+
+**Latent semantic analysis** (LSA) [@deerwester1990] is the truncated singular value
+decomposition of the TF-IDF matrix (@sec-app-linalg): $\mathbf{X}\approx\mathbf{U}_k
+\boldsymbol\Sigma_k\mathbf{V}_k^\top$. In the $k$-dimensional latent space, words that occur
+together – and the documents containing such words – end up close to each other, which also
+mitigates the effect of synonymy. The latent dimensions, however, also contain negative
+weights and are therefore hard to interpret.
+
+**Non-negative matrix factorisation** (NMF) [@lee1999] decomposes the non-negative matrix
+$\mathbf{X}$ into the product of two non-negative matrices (@fig-nmf):
+
+$$
+\min_{\mathbf{W}\ge 0,\;\mathbf{H}\ge 0}\;\lVert\mathbf{X} - \mathbf{W}\mathbf{H}\rVert_F^2 .
+$$ {#eq-nmf}
+
+Because of non-negativity, documents are *additive* mixtures of topics, and the rows of
+$\mathbf{H}$ – the word weights of the topics – can be interpreted directly: a topic can be
+characterised by its highest-weighted words.
+
+![Non-negative matrix factorisation: the document–term matrix is approximated by the product of the topic weights of the documents ($\mathbf{W}$) and the word weights of the topics ($\mathbf{H}$).](../figures/build/13-nmf.svg){#fig-nmf width=85%}
+
+**Latent Dirichlet allocation** (LDA) [@blei2003] is a generative probabilistic model
+(@fig-lda). It assumes that every topic is a word distribution $\boldsymbol\beta_k$, every
+document is a topic distribution $\boldsymbol\theta_d$, and every word of the document is
+“written” by first drawing a topic according to $\boldsymbol\theta_d$ and then drawing a
+word from the word distribution of that topic. The hidden topic and word distributions are
+estimated from the observed words by variational Bayes or Gibbs sampling. In all three
+methods the number of topics ($k$) has to be specified by us; the choice is determined
+jointly by the interpretability of the topics, the fit measured on held-out documents and
+the intended use.
+
+![Graphical model of latent Dirichlet allocation (in plate notation). The shaded node is the observed word; the plates denote repetition over documents ($D$), the words of a document ($N_d$) and topics ($K$).](../figures/build/13-lda.svg){#fig-lda width=100%}
+
+## Word embeddings {#sec-word-embeddings}
+
+In the bag-of-words model every word is a separate dimension: *expensive* and *overpriced*
+are as far apart as *expensive* and *courier*. According to the **distributional
+hypothesis** [@harris1954], words of similar meaning occur in similar contexts; this is the
+basis of **word embeddings**, which describe every word by a dense vector of a few hundred
+dimensions in such a way that words occurring in similar contexts have nearby vectors.
+
+The classical variant starts from the word–context co-occurrence matrix. **Positive
+pointwise mutual information** (PPMI) measures how much more often two words occur together
+than they would under independence:
+
+$$
+\mathrm{PPMI}(w, c) = \max\Bigl(0,\; \ln\frac{P(w, c)}{P(w)\,P(c)}\Bigr) ,
+$$ {#eq-ppmi}
+
+and the truncated SVD of the PPMI matrix gives the embedding. **word2vec** [@mikolov2013]
+learns the vectors with a shallow neural network by predicting the context of words;
+@levy2014 showed that with negative sampling this is essentially an implicit factorisation
+of a shifted PMI matrix – the two approaches are therefore close relatives. Word embeddings
+require a large corpus; pre-trained vectors are publicly available for English and for many
+other languages (including Hungarian, where the HuSpaCy models also contain such vectors).
+Context-dependent (contextual) representations – transformer-based language models – are
+beyond the scope of the book.
+
+## Keywords and summarisation {#sec-keyword-extraction}
+
+The simplest way of **keyword extraction** is to select the words with the highest TF-IDF
+weight in a document (or a group of documents). **TextRank** [@mihalcea2004] is a
+graph-based method: it treats words (for keyword extraction) or sentences (for extractive
+summarisation) as the nodes of a graph and their similarities as edge weights, and computes
+the importance of the nodes iteratively, in the manner of the PageRank algorithm:
+
+$$
+S(v_i) = (1 - d) + d\sum_{v_j\in\mathrm{In}(v_i)}\frac{w_{ji}}{\sum_{v_k\in\mathrm{Out}(v_j)}w_{jk}}\,S(v_j),
+\qquad d = 0.85 .
+$$ {#eq-textrank}
+
+A sentence is the more important, the more other important sentences it resembles; the
+highest-scoring sentences together give the most “characteristic” extract of the text (or
+group of texts). Extractive summarisation always returns sentences of the source, so it does
+not “invent” new statements – an advantage from the point of view of reliability.
+
+## Practice: customer reviews and the shift log {#sec-text-mining-practice}
+
+### Preprocessing and vocabulary of the reviews
+
+::: {.case-business}
+PannonShop has collected 3,000 customer reviews; each comes with a star rating, from which
+we derive a sentiment label (4–5 stars: positive, 3: neutral, 1–2: negative). The goal is
+twofold: first, a classifier that can also assign a sentiment to textual feedback without
+stars (e-mails, social media posts); second, to discover what the reviews are about.
+:::
+
+```{python}
+r = dm.load_shop().reviews
+print(r.Sentiment.value_counts().to_dict())
+r[["Stars", "Text"]].sample(5, random_state=3)
+```
+
+```{python}
+STOP = set("the a an and or but is are was were be it its this that of in on at to for "
+           "with as by has have had do does did am we you".split())
+
+def tokenise(text):
+    """Lower-casing, splitting into words and stop-word filtering (the negation "not" is kept)."""
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if w not in STOP and len(w) > 1]
+
+from collections import Counter
+freq = Counter(w for t in r.Text for w in tokenise(t))
+print(f"{sum(freq.values())} word occurrences, {len(freq)} distinct words (the simulated corpus is "
+      f"template-based, so its vocabulary is small); the 10 most frequent: {', '.join(w for w, _ in freq.most_common(10))}")
+```
+
+```{python}
+#| label: fig-zipf
+#| fig-cap: "Word frequencies of the reviews as a function of rank, on a log–log scale. The dashed line is Zipf's law, proportional to $1/r$. In the template-based corpus with its small vocabulary the tail of the distribution falls faster than in natural texts."
+#| fig-width: 5
+#| fig-height: 3
+f = np.array(sorted(freq.values(), reverse=True))
+rank = np.arange(1, len(f) + 1)
+fig, ax = plt.subplots()
+ax.loglog(rank, f, color=dm.PALETTE[0], lw=1.5, label="observed")
+ax.loglog(rank, f[0] / rank, color=dm.PALETTE[1], ls="--", lw=1.2, label="$\\propto 1/r$")
+ax.set_xlabel("rank $r$"); ax.set_ylabel("frequency"); ax.legend()
+fig.tight_layout()
+```
+
+### Sentiment classification
+
+We compare three representations (word unigrams, word unigrams and bigrams, character
+3–5-grams) and three classifiers (multinomial naive Bayes, logistic regression, linear SVM)
+with stratified five-fold cross-validation. Since the three classes have different sizes,
+we use the macro-F1 score (the mean of the per-class F1 scores).
+
+```{python}
+from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+X, y = r.Text, r.Sentiment
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+representations = {
+    "word (1)": lambda: TfidfVectorizer(tokenizer=tokenise, token_pattern=None, min_df=2),
+    "word (1–2)": lambda: TfidfVectorizer(tokenizer=tokenise, token_pattern=None, ngram_range=(1, 2), min_df=2),
+    "character (3–5)": lambda: TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2),
+}
+classifiers = {"naive Bayes": lambda: MultinomialNB(),
+               "logistic regression": lambda: LogisticRegression(max_iter=3000, C=5),
+               "linear SVM": lambda: LinearSVC(C=0.5)}
+pd.DataFrame({cname: {rname: cross_val_score(make_pipeline(rep(), clf()), X, y, cv=cv, scoring="f1_macro").mean()
+                      for rname, rep in representations.items()} for cname, clf in classifiers.items()}).round(3)
+```
+
+The linear models are more accurate than naive Bayes, whereas there is no substantial
+difference between the three representations: in this carefully worded, correctly spelled
+corpus the word-based representation works well too. Which class is confused most often,
+and on the basis of which words does the model decide?
+
+```{python}
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+vec = TfidfVectorizer(tokenizer=tokenise, token_pattern=None, min_df=2)
+lr = LogisticRegression(max_iter=3000, C=5).fit(vec.fit_transform(Xtr), ytr)
+print(classification_report(yte, lr.predict(vec.transform(Xte)), digits=3))
+words = np.array(vec.get_feature_names_out())
+pd.DataFrame({c: words[np.argsort(-lr.coef_[i])[:8]] for i, c in enumerate(lr.classes_)})
+```
+
+::: {.case-business}
+The neutral class is the hardest: three-star reviews are mixed in content – they praise the
+price but complain about the delivery – and the star rating is itself a noisy label. The
+most important words are easy to interpret: the positive class is supported by the
+enthusiastic closing sentences and by words praising the quality, the negative class by
+words signalling disappointment, defects and expressions of the “I do not recommend it”
+type. Inspecting the coefficients is also a check – and here it immediately finds
+something: product names (*toaster*, *blender*) also receive large weights for the neutral
+class. These products are of medium quality, so their reviews are more often neutral; the
+model has therefore partly learned the product rather than the sentiment of the text. This
+knowledge does not generalise to a new product family, so filtering out product names or
+replacing them (for example with a common *PRODUCT* placeholder) may be justified.
+:::
+
+### What are the reviews about? Topics at sentence level
+
+A review typically touches on several aspects (product quality, delivery, price, customer
+service), so we look for topics at sentence level, with NMF.
+
+```{python}
+from sklearn.decomposition import NMF
+sentences = [s.strip() for t in r.Text for s in re.split(r"(?<=[.!?])\s+", t) if s.strip()]
+STOP_T = STOP - {"not"}
+tok_t = lambda s: [w for w in re.findall(r"[a-z]+", s.lower()) if w not in STOP_T and len(w) > 1]
+vec_t = TfidfVectorizer(tokenizer=tok_t, token_pattern=None, min_df=5, max_df=0.3)
+M = vec_t.fit_transform(sentences)
+nmf = NMF(n_components=8, init="nndsvda", random_state=0, max_iter=800).fit(M)
+voc = np.array(vec_t.get_feature_names_out())
+print(f"{len(sentences)} sentences, {M.shape[1]} words")
+pd.DataFrame({f"topic {k + 1}": voc[np.argsort(-c)[:7]] for k, c in enumerate(nmf.components_)}).T \
+  .apply(lambda s: ", ".join(s), axis=1).rename("highest-weighted words").to_frame()
+```
+
+::: {.case-business}
+Most topics can be linked to a clearly identifiable aspect: the speed of delivery, the
+courier, the parcel and its packaging (including the damaged box), the price (“expensive”,
+“cheap”, “acceptable”), durability, and the recommending or rejecting closing sentences
+(“highly recommended”, “never again”). Some topics are mixed – NMF may also merge sentence
+fragments that frequently occur together into one topic – so naming the topics, and merging
+them where necessary, is a task for the domain expert. Using the topic weights (the matrix
+$\mathbf{W}$) one can then follow, for example, how the share of delivery complaints
+changes from month to month.
+:::
+
+### Word embedding from a PPMI matrix
+
+```{python}
+from sklearn.preprocessing import normalize
+cv1 = CountVectorizer(tokenizer=tok_t, token_pattern=None, min_df=5, binary=True)
+B = cv1.fit_transform(sentences)                   # sentence–word occurrence (the context is the sentence)
+v = np.array(cv1.get_feature_names_out())
+C = (B.T @ B).toarray().astype(float)
+np.fill_diagonal(C, 0)
+total = C.sum()
+p_w = C.sum(axis=1) / total
+with np.errstate(divide="ignore"):
+    pmi = np.log((C / total) / np.outer(p_w, p_w))
+ppmi = np.where(np.isfinite(pmi) & (pmi > 0), pmi, 0.0)
+U, S, _ = np.linalg.svd(ppmi)
+E = normalize(U[:, :30] * np.sqrt(S[:30]))         # 30-dimensional embedding
+def neighbours(word, k=5):
+    i = int(np.flatnonzero(v == word)[0])
+    h = E @ E[i]
+    nearest = [j for j in np.argsort(-h) if j != i][:k]
+    return ", ".join(f"{v[j]} ({h[j]:.2f})" for j in nearest)
+pd.Series({w: neighbours(w) for w in ["delivery", "expensive", "machine", "courier"]},
+          name="nearest words (cosine)").to_frame()
+```
+
+The embedding shows both faces of distributional representations well. Among the nearest
+neighbours of *expensive* we also find *cheap* – words of opposite meaning occur in similar
+contexts, so distributional similarity is not the same as synonymy – and the neighbours of
+*machine* are words of other product names (*decaf*, *beans*, *ground*, *cushion*), that is,
+the embedding has also learned the “role” of words. On the other hand, in this small,
+template-based corpus the words appearing in the same turn of phrase receive almost
+identical vectors: learning genuine semantic similarities requires a much larger and more
+varied corpus.
+
+### Extractive summary of the complaints
+
+```{python}
+import networkx as nx
+negative = [s for t in r.loc[r.Sentiment == "negative", "Text"] for s in re.split(r"(?<=[.!?])\s+", t) if s.strip()]
+unique = pd.Series(negative).value_counts()
+sentence_list = unique.index.tolist()
+V = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit_transform(sentence_list)
+S_sim = (V @ V.T).toarray()
+np.fill_diagonal(S_sim, 0)
+G = nx.from_numpy_array(S_sim * unique.to_numpy()[None, :])   # frequent sentences weigh more
+pr = nx.pagerank(G, alpha=0.85, weight="weight")
+best = sorted(pr, key=pr.get, reverse=True)[:5]
+pd.DataFrame({"sentence": [sentence_list[i] for i in best], "occurrences": [unique.iloc[i] for i in best],
+              "TextRank score": [round(pr[i], 4) for i in best]})
+```
+
+::: {.case-business}
+The highest scores go to the rejecting closing sentences (“I am disappointed.”, “I do not
+recommend it.”) – the most frequent elements shared by the negative reviews – and to a
+complaint about customer service, followed by neutral sentences about the delivery. TextRank
+highlights the most central sentences, those most similar to the others, which are not
+necessarily the most informative ones. In practice the extract is therefore filtered (for
+example by excluding closing sentences or sentences of neutral sentiment), or produced per
+topic – grouped by the NMF topics above. Since the method quotes the sentences of the source,
+every statement of the extract can be traced back.
+:::
+
+### Technical text: the shift log
+
+::: {.case-engineering}
+At the Pannon Plant the operators write short free-text entries in the shift log during
+every shift. The style of the entries is typical: abbreviations (CW = cooling water, conc.,
+temp), misspellings, clipped words. Analysing technical texts (maintenance tickets, shift
+logs) is a challenge of its own, because language pipelines were developed for general
+text; the literature calls this problem *technical language processing* [@brundage2021].
+:::
+
+```{python}
+log = dm.load_shift_log()
+print(f"{len(log)} entries; distribution by event (for evaluation only): {log.event.value_counts().to_dict()}")
+log[["time", "shift", "text"]].sample(6, random_state=5)
+```
+
+As a first task, let us find the entries pointing to valve stiction on the basis of a short
+search query. One variant is based on words, the other on character $n$-grams.
+
+```{python}
+query = "valve stick"
+res = {}
+for name, vec in [("word", TfidfVectorizer()), ("character (2–4)", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)))]:
+    Xn = vec.fit_transform(log.text)
+    h = (Xn @ vec.transform([query]).T).toarray().ravel()
+    hits = np.argsort(-h)[:10]
+    res[name] = {"hits (top 10)": ", ".join(log.event.iloc[hits].str.replace("valve_stiction", "VALVE")),
+                 "precision@10": (log.event.iloc[hits] == "valve_stiction").mean()}
+pd.DataFrame(res).T
+```
+
+As a second task, we use the entries of the first half-year – which were labelled by event
+type afterwards, on the basis of the fault tickets – as the training set, and classify the
+entries of the second half-year automatically.
+
+```{python}
+from sklearn.metrics import f1_score
+train = (log.time < "2025-07-01").to_numpy()
+row = {}
+for name, vec in [("word", TfidfVectorizer()), ("character (2–4)", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)))]:
+    Xn = vec.fit_transform(log.text)
+    pred = LinearSVC(C=1.0, class_weight="balanced").fit(Xn[train], log.event[train]).predict(Xn[~train])
+    actual = log.event[~train].to_numpy()
+    row[name] = {"macro-F1": f1_score(actual, pred, average="macro")}
+    row[name].update({c: np.mean(pred[actual == c] == c) for c in ["coolant_failure", "valve_stiction", "feed_disturbance", "sensor_drift", "cleaning"]})
+pd.DataFrame(row).T.round(2).rename_axis("2nd half-year (recall)")
+```
+
+Finally, let us examine whether the event types can be recognised without labels: after
+filtering out the routine entries, we cluster the non-routine entries.
+
+```{python}
+from sklearn.cluster import KMeans
+from sklearn.metrics import adjusted_rand_score
+nonroutine = log[log.event != "routine"].reset_index(drop=True)
+row = {}
+for name, vec in [("word", TfidfVectorizer()), ("character (3–5)", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)))]:
+    Xr = vec.fit_transform(nonroutine.text)
+    label = KMeans(n_clusters=5, n_init=50, random_state=0).fit_predict(Xr)
+    row[name] = adjusted_rand_score(nonroutine.event, label)
+pd.Series(row, name="adjusted Rand index").round(3).to_frame()
+```
+
+::: {.case-engineering}
+On these English technical texts the picture is more mixed than one might expect. Every
+entry about valve stiction contains the word *valve*, so the word-based search finds them as
+reliably as the character-based one, and in classification the word representation is even
+slightly better – English has little inflection, so the same word rarely appears in many
+forms. The advantage of character $n$-grams shows up in the unlabelled clustering, where the
+misspelled and abbreviated forms (*coolin* – *cooling*, *thermometr* – *thermometer*,
+*CW* – *cw*) share many features; for morphologically rich languages, such as Hungarian, the
+same advantage appears in search and classification as well. Unlabelled clustering
+nevertheless recovers the event types only partially, even with character $n$-grams: the
+short entries contain few words, and operators describe the same phenomenon in many
+different ways. In practice the two approaches are therefore combined: clustering supports
+expert labelling, and a classifier trained on the labelled data assigns the further entries.
+The log entries together with the alarms of @sec-anomaly give a complete picture of a
+process upset – we make use of this in @sec-process-analytics.
+:::
+
+{{< app tfidf title="TF-IDF and cosine similarity: with your own documents" height=560 >}}
+
+{{< notebook 13-text-mining label="Chapter 13 – text mining" >}}
+
+## Summary {#sec-text-mining-summary}
+
+- Text mining splits text into tokens, normalises and filters them; for morphologically
+  rich languages (such as Hungarian) lemmatisation or character $n$-grams are particularly
+  important.
+- In the vector space model documents are described by sparse, TF-IDF weighted vectors;
+  their similarity is measured by the cosine.
+- In text classification linear models (logistic regression, linear SVM) are strong,
+  interpretable baselines; multinomial naive Bayes is a fast reference point.
+- Topic models (LSA, NMF, LDA) describe documents as mixtures of topics; interpreting and
+  naming the topics is a task for the domain expert.
+- Word embeddings rest on the distributional hypothesis; the SVD of the PPMI matrix and
+  word2vec are close relatives.
+- TextRank provides graph-based extractive summarisation that quotes the sentences of the
+  source.
+- On technical, noisy texts (logs, maintenance tickets) character-level representations are
+  more robust to misspellings and abbreviations.
+
+## Review questions {.unnumbered}
+
+1. Why is the TF-IDF weight of a word occurring in every document zero?
+2. Why is cosine similarity independent of document length?
+3. What is the difference between stemming and lemmatisation, and why does it matter
+   particularly for morphologically rich languages such as Hungarian?
+4. Why can it be useful to keep the word “not” when filtering stop words?
+5. How does the output of text clustering differ from that of topic modelling?
+6. Why can words of opposite meaning end up close to each other in a distributional
+   embedding?
+7. What is the advantage of extractive summarisation over abstractive summarisation?
+
+## Exercises {.unnumbered}
+
+1. **TF-IDF by hand.** Compute by hand the cosine similarity of the second and the fifth
+   document of the worked example. How does the result change if the smoothed idf of
+   `scikit-learn` is used?
+2. **Negation.** Build a representation that merges the word “not” with the following word
+   (*not_recommend*). Does the recognition of the negative class improve?
+3. **Number of topics.** Fit NMF and LDA to the sentences with $k = 4, 6, 8, 10, 12$ topics,
+   and assess the interpretability of the topics. For which $k$ are delivery, price and
+   customer service separated best?
+4. **Product-level analysis.** Compute for each product the share of negative reviews and the
+   topic weight of quality complaints. Are the two measures consistent?
+5. **Log and alarms.** Link the shift log entries to the alarms of @sec-anomaly (alarms
+   occurring in the 2 hours before the entry). Which alarm types go together with which
+   entry types?
+
+## Further reading {.unnumbered}
+
+The classic textbook of text retrieval and classification is @manning2008. The founding
+papers of topic models are @deerwester1990, @lee1999 and @blei2003; on word embeddings
+@mikolov2013 and @levy2014 are recommended. The tools of Hungarian language processing are
+presented by @orosz2023; @brundage2021 gives an overview of the particularities of analysing
+technical texts.

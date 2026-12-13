@@ -1,0 +1,555 @@
+# Data Warehouses and Analytical Data Management {#sec-data-warehouses}
+
+```{python}
+#| include: false
+import sqlite3
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+pd.set_option("display.float_format", lambda v: f"{v:,.1f}")
+```
+
+::: {.roadmap}
+Data mining requires reliable, consistent and easily accessible data. Corporate data,
+however, are generated scattered across many systems that serve day-to-day operations.
+This chapter shows how such data can be organised into a form suitable for analysis: what
+a data warehouse is, how the dimensional data model (star, snowflake and galaxy schemas) is
+built, what operations can be performed on the multidimensional data cube, and how
+columnar storage, the data lake and the lakehouse architecture have transformed the field.
+In the practical part we build star schemas from the data of both running cases and run
+OLAP-style queries.
+
+**By the end of the chapter, the reader** will be able to distinguish operational from
+analytical data management; design fact and dimension tables for a business process;
+carry out OLAP operations in SQL and pandas; and justify the choice of an analytical data
+architecture.
+:::
+
+## Operational and analytical data management {#sec-oltp-olap}
+
+The database of an online store serves many small transactions every second: it records
+orders, decreases stock levels and modifies delivery addresses. Such **operational**
+systems, also called OLTP (On-Line Transaction Processing) systems, are designed so that
+many concurrent users can read and write a few records quickly and consistently. The
+normalised schemas of the relational data model suit this purpose [@codd1970]: every fact
+is stored in exactly one place, so modifications do not create inconsistencies.
+
+The analyst's questions are quite different. “How has the quarterly revenue of the coffee
+category developed by region over the past two years?” – a query like this reads many
+hundreds of thousands of records but modifies none, and it requires joining many tables.
+If the analyst worked directly on the operational database, this would slow down customer
+service, and the data would be incomplete as well: operational systems often store only
+the current state and overwrite the past. **Analytical** systems, also called OLAP (On-Line
+Analytical Processing) systems, therefore keep the data in a separate store, in a
+structure optimised for analysis [@codd1993].
+
+| Aspect | Operational (OLTP) | Analytical (OLAP) |
+|:--|:--|:--|
+| User | clerk, application | analyst, decision-maker |
+| Operation | many short reads and writes | few queries reading many records |
+| Data | current, detailed | historical, also aggregated |
+| Schema | normalised | dimensional (star) |
+| Optimisation goal | transaction speed, consistency | query speed, clarity |
+| Typical question | “What is in order 240679?” | “How do sales develop by region?” |
+
+: Comparison of operational and analytical data management. {#tbl-oltp-olap}
+
+## The data warehouse {#sec-data-warehouse-concept}
+
+### Definition and architecture
+
+@inmon2005 characterises the data warehouse by four properties. A data warehouse is
+
+- **subject-oriented**: it is organised around the main subjects of the organisation
+  (customer, product, sales, production) rather than around applications;
+- **integrated**: it unifies the different codings, units of measurement and naming
+  conventions of the various source systems;
+- **time-variant**: every piece of data is tied to a point in time or a period, and the
+  past is not overwritten;
+- **non-volatile**: loaded data are not modified, only extended with newer data.
+
+The typical structure of a data warehouse is shown in @fig-dw-architecture. An
+integration process (ETL) collects the data from the source systems, cleans them and loads
+them into the data warehouse. Subject-specific **data marts** derived from the data
+warehouse serve the individual user groups, which build reports, OLAP analyses,
+dashboards and data mining models on them. The whole is accompanied by **metadata**: what a
+field means, where it comes from and when it was last updated.
+
+![The typical architecture of a data warehouse. The integration layer unifies the data of the source systems, the data marts serve the needs of individual user groups, and the metadata document the entire data lineage.](../figures/build/02-architecture.svg){#fig-dw-architecture width=100%}
+
+There are two classic schools of data warehouse design. In the *top-down* approach of
+@inmon2005, a normalised, enterprise-wide data warehouse is built first, and the data marts
+are derived from it. In the *bottom-up* approach of @kimball2013, the data marts are built
+one after the other as dimensional models, and consistency is ensured by shared,
+so-called **conformed dimensions**. In practice a mixture of the two is often implemented;
+from the analyst's point of view, the essential element in both cases is the dimensional
+model, which we discuss in the next section.
+
+### Data integration: ETL and ELT
+
+**ETL** (Extract–Transform–Load) denotes the extraction, transformation and loading of the
+source data [@kimball2004]. Transformation includes cleaning (handling erroneous and
+missing values, @sec-data-preparation), standardisation (uniform coding, units and date
+formats), removal of duplicates, assignment of surrogate keys and aggregation. In modern
+cloud-based systems the **ELT** variant is common: the raw data are first loaded unchanged
+into the central store, and the transformation takes place there, using SQL queries. This
+way the raw data are preserved, and the transformation rules can be modified later.
+
+### Handling changing dimensions
+
+The content of dimensions changes over time: a customer moves house, a product is
+reassigned to another category. The question is whether past facts should belong to the
+old or to the new dimension value. For handling such **slowly changing dimensions** (SCD),
+@kimball2013 describes several types, of which the three most common are:
+
+- **Type 1 – overwrite**: the old value is overwritten and the past is “rewritten”. It is
+  simple, but the previous state is lost.
+- **Type 2 – new row**: when a change occurs, a new dimension row is created with a new
+  surrogate key, and *valid-from* / *valid-to* fields indicate the period of validity.
+  Old facts point to the old row and new ones to the new row; the past is faithfully
+  preserved.
+- **Type 3 – new column**: the previous value is kept in a separate column; only one
+  previous state can be tracked.
+
+From a data mining point of view Type 2 is the most important: only in this way can we
+ensure that, when a model is trained, every fact appears with the attributes that were
+valid *at that time*. Neglecting this can lead to future information “leaking” into the
+data (@sec-data-preparation).
+
+## The dimensional data model {#sec-dimensional-model}
+
+### Facts and dimensions
+
+The dimensional model [@kimball2013] is built on two types of table. A **fact table**
+stores the measurable events of a business process (for example an invoice line or an
+hour of production data) and contains two types of column: **foreign keys** pointing to
+the dimensions and **measures** (quantity, revenue, energy consumption). **Dimension
+tables** provide the descriptive context of the facts: *when* (date), *what* (product),
+*who* (customer) and *where* (region) something happened.
+
+The first and most important design decision is to determine the **grain**
+(granularity): what does one row of the fact table represent? For PannonShop the finest
+grain is the invoice line; for the Pannon Plant it is the hourly average. A finer grain is
+more flexible (any aggregate can be produced from it) but requires more storage. The rule
+of thumb: store the finest grain that is still meaningful, because one can always
+aggregate later but never disaggregate.
+
+According to how they can be aggregated, measures are of three kinds:
+
+- **additive** measures can be summed along every dimension (revenue, quantity);
+- **semi-additive** measures can be summed along some dimensions only (a stock level can
+  be summed across regions but not over time – over time it has to be averaged);
+- **non-additive** measures cannot be summed at all (ratios, average prices,
+  temperatures); they must be recomputed from their additive components.
+
+::: {.callout-warning title="Pitfall: aggregating ratios"}
+The average price is not additive. If the average price of 100 items in one region is
+2,000 HUF and that of 10 items in another region is 8,000 HUF, the combined average price
+of the two regions is not $(2000+8000)/2 = 5000$ HUF but
+$(100\cdot 2000 + 10\cdot 8000)/110 \approx 2545$ HUF. Ratios and averages must always be
+recomputed by aggregating their numerator and denominator separately.
+:::
+
+### Star, snowflake and galaxy schemas
+
+In a **star schema** the fact table stands in the centre and is linked directly to every
+dimension table (@fig-star-schema). The dimension tables are deliberately *not
+normalised*: the product dimension, for example, contains the product, the subcategory and
+the category in a single table, so few joins are needed for a query. The redundancy caused
+by repeated category names is insignificant because the dimension tables are small.
+
+![The sales star schema of PannonShop. The measures of the fact table (in italics) are described by the four dimensions; the invoice number is a so-called degenerate dimension, which has no table of its own.](../figures/build/02-star-schema.svg){#fig-star-schema width=95%}
+
+In a **snowflake schema** the dimensions are normalised: a separate category table is split
+off from the product dimension, for example. This reduces redundancy but requires more
+joins, so it is chosen less often in systems intended for analysis. A **galaxy schema**
+(fact constellation) contains several fact tables that share common dimensions; for
+PannonShop, for example, the sales and the customer review fact tables can share the date,
+product and customer dimensions.
+
+### The date dimension
+
+Almost every fact table is linked to the date dimension, which is the basis of temporal
+aggregation. Instead of computing in every query which week or quarter a date belongs to,
+the date dimension stores these attributes row by row – including working days, public
+holidays and promotional weeks. This simple table is also useful in data mining: the time
+series models of @sec-time-series are built from exactly such calendar features.
+
+## The data cube and OLAP operations {#sec-olap}
+
+### The data cube
+
+The natural visualisation of the dimensional model is the **data cube**: for $d$
+dimensions, a $d$-dimensional array whose cells hold the aggregated values of the measures
+(@fig-data-cube). The name “cube” refers to three dimensions, but the principle applies to any
+number of dimensions.
+
+![The data cube and the OLAP operations. (a) A slice (highlighted) of the cube spanned by time, product category and region consists of all cells of one category. (b) Roll-up moves up the hierarchy of a dimension or sums a dimension out completely. (c) Dicing restricts several dimensions at once.](../figures/build/02-cube.svg){#fig-data-cube width=100%}
+
+The basic OLAP operations are the following:
+
+- **Slice**: the value of one dimension is fixed (for example, only the “Coffee & tea”
+  category); the result has one dimension fewer.
+- **Dice**: a subset is selected along several dimensions at once (for example, two
+  regions, two quarters and two categories).
+- **Roll-up**: we move up the hierarchy of a dimension (day → month → quarter → year), or
+  sum a dimension out completely.
+- **Drill-down**: the reverse of roll-up, towards a more detailed level.
+- **Pivot**: the order in which the dimensions are displayed is changed (rows and columns
+  of the report are swapped).
+
+### The lattice of cuboids
+
+An aggregate can be formed for every subset of the dimensions of a $d$-dimensional cube;
+such an aggregate is called a **cuboid** [@gray1997]. The cuboids form a lattice
+(@fig-cuboid-lattice): the lowest, $d$-dimensional **base cuboid** is the most detailed, and
+the topmost, 0-dimensional **apex cuboid** contains a single number (the grand total).
+Without hierarchies the number of cuboids is $2^d$. If the $i$-th dimension has $L_i$
+hierarchy levels (for the date, for example, day, month, quarter and year: $L_i = 4$),
+the number of cuboids is
+
+$$
+T = \prod_{i=1}^{d} (L_i + 1),
+$$ {#eq-cuboids}
+
+where the “$+1$” corresponds to summing out the dimension completely (“all”). Even a few
+dimensions and hierarchies lead to a very large number of cuboids: four dimensions with
+four levels each give $5^4 = 625$ cuboids. Systems therefore do not precompute all of
+them but store only the cuboids that are used most often or serve the largest number of
+other cuboids (**partial materialisation**); the classic greedy algorithm for this was
+developed by @harinarayan1996.
+
+![The lattice of cuboids of the three-dimensional (time, product, region) data cube. Moving up aggregates and moving down adds detail; a cuboid can serve every cuboid above it.](../figures/build/02-lattice.svg){#fig-cuboid-lattice width=85%}
+
+The `GROUP BY ROLLUP` and `GROUP BY CUBE` extensions of the SQL standard [@gray1997]
+produce, in a single query, all aggregation levels of a hierarchy and all cuboids,
+respectively.
+
+## Modern analytical data architectures {#sec-modern-dw}
+
+### Columnar storage
+
+Traditional databases store data row by row: all fields of a record lie next to each other
+on disk. This favours OLTP operations, where a whole record is read or written. Analytical
+queries, however, typically read a few columns of many rows. **Columnar storage** places
+the data column by column, so a query needs to read only the columns it requires;
+moreover, values of the same type that often repeat compress very well
+[@stonebraker2005]. The performance difference between columnar and row-oriented storage
+stems not only from the storage format but also from a correspondingly designed execution
+engine [@abadi2008]. Today analytical databases and the file formats of large datasets
+(Apache Parquet, for example) are predominantly column-oriented.
+
+### Data lake and lakehouse
+
+With the appearance of unstructured and semi-structured data (log files, sensor data,
+images, text), the **data lake** has become widespread: a collection of data stored in
+cheap object storage, in raw form and without a predefined schema. A data lake is
+flexible, but it easily turns into a “data swamp” if quality assurance and metadata
+management are lacking. The **lakehouse** architecture tries to combine the advantages of
+both worlds: on top of data stored in open, columnar file formats it provides the services
+known from data warehouses (transaction management, schema enforcement, versioning, fast
+SQL queries), so reports and machine learning tasks can run on the same data
+[@armbrust2021].
+
+Technologies change, but dimensional thinking remains in all of them: in the “gold” layer
+of a lakehouse, too, fact and dimension tables serve the analysts. In the following
+practice section we therefore build the classic star schema.
+
+## Practice: star schema and OLAP in Python {#sec-dw-practice}
+
+### The PannonShop star schema in SQLite
+
+Python's built-in `sqlite3` module provides a fully fledged, file- or memory-based
+relational database, so the star schema can be tried out without any installation. First
+we create the dimension tables. The date dimension contains one row for every day of the
+period under study:
+
+```{python}
+shop = dm.load_shop()
+tx = shop.transactions.copy()
+
+# --- date dimension ---
+days = pd.date_range("2024-01-01", "2025-12-31", freq="D")
+dim_date = pd.DataFrame({
+    "date_key": days.strftime("%Y%m%d").astype(int),
+    "date": days.date.astype(str),
+    "year": days.year,
+    "quarter": days.year.astype(str) + "-Q" + days.quarter.astype(str),
+    "month": days.strftime("%Y-%m"),
+    "weekday": days.dayofweek + 1,          # 1 = Monday
+    "weekend": (days.dayofweek >= 5).astype(int),
+})
+dim_date.head(3)
+```
+
+The product and region dimensions are built from the master data, and the fact table from
+the invoice lines, in which the natural keys (stock code, region name) are replaced by
+surrogate keys. The postage lines are left out because they do not represent product
+sales; cancellations are kept as facts with negative quantities, so summation
+automatically yields net sales.
+
+```{python}
+dim_product = shop.products.reset_index().rename(columns={"index": "product_key"})
+dim_region = (pd.DataFrame({"region": sorted(tx.Region.unique())})
+              .reset_index().rename(columns={"index": "region_key"}))
+dim_region["country"] = np.where(dim_region.region.isin(["Austria", "Slovakia", "Germany"]),
+                                 dim_region.region, "Hungary")
+
+f = tx[tx.StockCode != "POST"].copy()
+f["Description"] = f.Description.str.strip()
+f = (f.merge(dim_product[["product_key", "StockCode"]], on="StockCode")
+      .merge(dim_region[["region_key", "region"]], left_on="Region", right_on="region"))
+fact = pd.DataFrame({
+    "date_key": f.InvoiceDate.dt.strftime("%Y%m%d").astype(int),
+    "product_key": f.product_key,
+    "region_key": f.region_key,
+    "customer": f.CustomerID,                  # natural key, for simplicity
+    "invoice": f.Invoice,                      # degenerate dimension
+    "quantity": f.Quantity,
+    "revenue": f.Quantity * f.Price,
+})
+
+con = sqlite3.connect(":memory:")
+for name, table in [("dim_date", dim_date), ("dim_product", dim_product),
+                    ("dim_region", dim_region), ("fact_sales", fact)]:
+    table.to_sql(name, con, index=False)
+print(f"fact table: {len(fact):,} rows")
+```
+
+A typical analyst's question – *quarterly net revenue by category* – is now a single
+query that follows the structure of the star schema:
+
+```{python}
+q = """
+SELECT d.quarter, p.Category AS category,
+       SUM(f.revenue) / 1e6 AS revenue_mHUF
+FROM fact_sales f
+JOIN dim_date    d ON f.date_key    = d.date_key
+JOIN dim_product p ON f.product_key = p.product_key
+GROUP BY d.quarter, p.Category
+ORDER BY d.quarter, revenue_mHUF DESC
+"""
+quarterly = pd.read_sql(q, con)
+quarterly.head(6)
+```
+
+### OLAP operations with the pandas pivot table
+
+The `pandas` function `pivot_table` produces a two-dimensional view of the data cube; the
+setting `margins=True` also adds the total rows and columns, that is, it shows two cuboid
+levels at once. The three dimensions of the cube here are time (quarter), product category
+and region.
+
+```{python}
+cube = pd.read_sql("""
+SELECT d.year, d.quarter, p.Category AS category, r.region, r.country, f.revenue
+FROM fact_sales f
+JOIN dim_date d    ON f.date_key    = d.date_key
+JOIN dim_product p ON f.product_key = p.product_key
+JOIN dim_region r  ON f.region_key  = r.region_key
+""", con)
+
+# roll-up: quarter -> year, region -> all
+cube.pivot_table(index="category", columns="year", values="revenue",
+                 aggfunc="sum", margins=True, margins_name="Total") / 1e6
+```
+
+Slicing fixes one dimension, and dicing filters along several dimensions at once:
+
+```{python}
+# slice: only the "Coffee & tea" category, quarter × country
+slice_ = cube[cube.category == "Coffee & tea"]
+slice_.pivot_table(index="quarter", columns="country", values="revenue",
+                   aggfunc="sum").div(1e6).round(2).tail(4)
+```
+
+```{python}
+# dice: two categories, two regions, the quarters of 2025
+sub = cube[cube.category.isin(["Home appliances", "Gifts"])
+           & cube.region.isin(["Central Hungary", "Western Transdanubia"])
+           & (cube.year == 2025)]
+sub.pivot_table(index=["category", "region"], columns="quarter",
+                values="revenue", aggfunc="sum").div(1e6).round(2)
+```
+
+SQLite does not support the `GROUP BY ROLLUP` construct, but all aggregation levels of a
+hierarchy can easily be produced with `UNION ALL`. The following query returns the three
+levels of the year → quarter hierarchy in a single table:
+
+```{python}
+rollup = pd.read_sql("""
+SELECT d.year, d.quarter, SUM(f.revenue)/1e6 AS mHUF FROM fact_sales f
+  JOIN dim_date d ON f.date_key = d.date_key GROUP BY d.year, d.quarter
+UNION ALL
+SELECT d.year, 'all', SUM(f.revenue)/1e6 FROM fact_sales f
+  JOIN dim_date d ON f.date_key = d.date_key GROUP BY d.year
+UNION ALL
+SELECT 'all', 'all', SUM(f.revenue)/1e6 FROM fact_sales f
+""", con)
+rollup
+```
+
+::: {.case-business}
+The reports already reveal two characteristics of PannonShop's sales: the outstanding
+sales of the fourth quarter (the Christmas season) and the high share of home appliances
+in revenue, which stems from their high unit prices. The first will be an important input
+for the seasonal models of @sec-time-series, and the second for the customer value calculations
+of @sec-customer-analytics.
+:::
+
+::: {.callout-warning title="We worked on uncleaned data"}
+The reports above were produced from the raw invoice lines. In @sec-data-preparation we shall
+see that a few incorrectly recorded unit prices and a few unusually large orders
+noticeably distort the values of some cells. In a real data warehouse it is the task of
+the ETL process to filter out or flag such errors before loading.
+:::
+
+```{python}
+#| label: fig-quarterly-revenue
+#| fig-cap: "Quarterly net revenue of PannonShop by product category (million HUF). The prominence of the fourth quarters reflects the Christmas season."
+#| fig-width: 7
+#| fig-height: 3.4
+pv = quarterly.pivot(index="quarter", columns="category", values="revenue_mHUF")
+pv = pv[pv.sum().sort_values(ascending=False).index]
+ax = pv.plot(kind="bar", stacked=True, width=0.8, color=dm.PALETTE + ["#9AA5B1"], edgecolor="white", linewidth=0.6)
+ax.set_xlabel("")
+ax.set_ylabel("net revenue [million HUF]")
+ax.legend(ncol=3, fontsize=8, loc="upper left")
+plt.xticks(rotation=0, fontsize=8)
+plt.tight_layout()
+```
+
+### The production data mart of the Pannon Plant
+
+In the engineering case one row of the fact table is one hour of operation. Among the
+measures, the feed volume and the energy consumption are additive, while temperatures and
+pressures are non-additive. An important performance indicator is the **specific energy
+consumption**: the electrical energy per unit of feed (kWh/m³). Because it is a ratio, the
+numerator and the denominator must be summed separately when aggregating.
+
+```{python}
+plant = dm.load_plant()
+h = plant.hourly.dropna(subset=["F_feed", "E_power"]).copy()
+h = h[h.F_feed > 1.0]                                # leave out the cleaning shutdowns
+h["month"] = h.time.dt.to_period("M").astype(str)
+h["energy_kWh"] = h.E_power * 1.0                    # hourly mean power × 1 hour
+h["feed_m3"] = h.F_feed * 1.0
+
+def specific(df):
+    """Specific energy: total energy / total feed (not the mean of the hourly ratios!)."""
+    return df.energy_kWh.sum() / df.feed_m3.sum()
+
+table = (h.groupby(["grade", "shift"], observed=True)
+           .apply(specific, include_groups=False).unstack().round(3))
+table = table[["morning", "afternoon", "night"]]    # shifts in chronological order
+table
+```
+
+```{python}
+#| label: fig-specific-energy
+#| fig-cap: "Monthly specific energy consumption of the Pannon Plant by product grade. In the summer months the larger coolant flow (pumping) increases the energy demand."
+#| fig-width: 7
+#| fig-height: 3.2
+monthly = (h.groupby(["month", "grade"]).apply(specific, include_groups=False)
+             .unstack())
+ax = monthly.plot(marker="o", color=dm.PALETTE[:3])
+ax.set_xlabel("")
+ax.set_ylabel("specific energy [kWh/m³]")
+ax.legend(title="grade", ncol=3)
+plt.xticks(range(len(monthly.index)), [m[5:] for m in monthly.index])
+plt.tight_layout()
+```
+
+::: {.case-engineering}
+According to @fig-specific-energy, the specific energy consumption increases in summer. The
+reason is cooling: with warmer coolant and a fouled heat exchanger, more coolant has to be
+pumped to remove the same amount of heat. The specific indicator also differs between
+product grades, so a monthly comparison must take changes in the product mix into account
+as well – a typical example of a change in an aggregate indicator being driven by a change
+in composition.
+:::
+
+### Digression: row-oriented and columnar file formats
+
+The following small experiment illustrates the effect of the storage format. We write the
+invoice lines both as CSV (row-oriented, text) and in Parquet format (columnar,
+compressed), and then compare their sizes and the time needed to read a single column.
+
+```{python}
+import os, time, tempfile
+d = tempfile.mkdtemp()
+csv_f, pq_f = os.path.join(d, "tx.csv"), os.path.join(d, "tx.parquet")
+tx.to_csv(csv_f, index=False)
+tx.to_parquet(pq_f, index=False)
+
+t0 = time.perf_counter(); pd.read_csv(csv_f, usecols=["Price"]); t_csv = time.perf_counter() - t0
+t0 = time.perf_counter(); pd.read_parquet(pq_f, columns=["Price"]); t_pq = time.perf_counter() - t0
+print(f"CSV:     {os.path.getsize(csv_f)/1e6:5.1f} MB, reading one column {t_csv*1000:6.1f} ms")
+print(f"Parquet: {os.path.getsize(pq_f)/1e6:5.1f} MB, reading one column {t_pq*1000:6.1f} ms")
+```
+
+The exact values depend on the machine, but the difference in order of magnitude is
+typical: the columnar format is smaller, and only the requested column has to be read
+from it.
+
+{{< app olap-cube title="OLAP cube: slice, dice, roll-up" height=560 >}}
+
+{{< notebook 02-data-warehouses label="Chapter 2 – star schema and OLAP" >}}
+
+## Summary {#sec-dw-summary}
+
+- Operational (OLTP) systems are optimised for the fast and consistent handling of
+  transactions, analytical (OLAP) systems for queries that touch many records.
+- A data warehouse is a subject-oriented, integrated, time-variant and non-volatile
+  collection of data; data integration is performed by the ETL/ELT process.
+- The dimensional model consists of fact tables (measures) and dimension tables
+  (descriptive context); the most important design decision is the grain.
+- Measures are additive, semi-additive or non-additive; ratios must be formed by
+  aggregating their numerator and denominator separately.
+- OLAP operations (slice, dice, roll-up, drill-down, pivot) navigate between the cuboids of
+  the data cube; the number of cuboids grows rapidly, according to @eq-cuboids.
+- Columnar storage, the data lake and the lakehouse have changed the technology, but not
+  the principles of dimensional modelling.
+
+## Review questions {.unnumbered}
+
+1. Why is it not advisable to run analyses directly on the operational database?
+2. What do Inmon's four properties of a data warehouse mean? Give an example of each from
+   the world of PannonShop.
+3. What is the grain, and why is it recommended to choose the finest possible one?
+4. What is the difference between Type 1 and Type 2 slowly changing dimensions? Why does
+   this matter when training a churn prediction model?
+5. How many cuboids does a four-dimensional cube have if the numbers of hierarchy levels of
+   the dimensions are 4, 3, 2 and 1?
+6. Which of the following measures are additive, semi-additive or non-additive: revenue,
+   stock on hand, reactor temperature, return rate?
+
+## Exercises {.unnumbered}
+
+1. **Design.** Design a star schema for PannonShop's customer reviews. What is the grain,
+   and what are the measures and the dimensions? Which dimensions are shared with the
+   sales fact table (galaxy schema)?
+2. **Query.** In the SQLite database, find out whether the average basket value is higher
+   at weekends or on weekdays. (Caution: basket value is an invoice-level measure, so you
+   must first sum by invoice.)
+3. **Drill-down.** In @fig-quarterly-revenue the fourth quarter of 2024 stands out. Drill down to
+   monthly and then weekly level, and determine in which weeks the sales are concentrated.
+4. **Composition effect.** Compute the monthly specific energy consumption of the Pannon
+   Plant without a breakdown by product grade as well. Show with an example that the
+   aggregate indicator can change even if the values for the individual grades remain
+   unchanged.
+5. **SCD.** Suppose that on 1 July 2025 the product “Teapot” is moved from the
+   “Kitchenware” category to the “Coffee & tea” category. Implement the change as a Type 2
+   SCD in the product dimension, and show how the 2025 revenue by category changes.
+
+## Further reading {.unnumbered}
+
+The standard reference on dimensional modelling is @kimball2013, and on ETL processes
+@kimball2004. Inmon's concept of the enterprise data warehouse is described in
+@inmon2005. The theory of the data cube and the cuboid lattice is discussed by @gray1997,
+and partial materialisation by @harinarayan1996. Overviews of column-oriented databases
+and of the lakehouse architecture are given by @abadi2008 and @armbrust2021, respectively.

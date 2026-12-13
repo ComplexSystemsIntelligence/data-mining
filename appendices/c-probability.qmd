@@ -1,0 +1,224 @@
+# Foundations of probability and statistics {#sec-app-probability}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+import datamining as dm
+dm.set_style()
+np.set_printoptions(precision=4, suppress=True)
+```
+
+::: {.roadmap}
+Data mining methods draw conclusions from uncertain, noisy data, so their language is that of
+probability theory and statistics. This appendix summarises the concepts used in the book:
+random variables and their distributions, conditional probability and Bayes' theorem, the
+multivariate normal distribution, parameter estimation (in particular the maximum likelihood
+method), and confidence intervals, hypothesis testing and the bootstrap. A more detailed
+treatment written from the perspective of machine learning can be found in the books by
+@wasserman2004 and @deisenroth2020.
+:::
+
+## Random variables and distributions {#sec-app-distributions}
+
+A **random variable** is a number assigned to the outcome of a random experiment. For a
+discrete variable the distribution is described by the probabilities $P(X = k)$, for a
+continuous one by the probability density function $p(x)$ (in the latter case
+$P(a\le X\le b) = \int_a^b p(x)\,dx$). The **expected value** and the **variance** are
+
+$$
+E[X] = \sum_k k\,P(X = k)\;\;\text{or}\;\;\int x\,p(x)\,dx,\qquad
+\operatorname{Var}(X) = E\bigl[(X - E[X])^2\bigr] = E[X^2] - E[X]^2 .
+$$ {#eq-app-expectation}
+
+The expected value is linear: $E[aX + bY] = aE[X] + bE[Y]$; the variance is additive for
+independent variables: $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$.
+The **covariance** of two variables is $\operatorname{Cov}(X, Y) = E[(X - E[X])(Y - E[Y])]$, and
+the **correlation coefficient** is its version normalised by the product of the standard
+deviations, a value between $-1$ and $1$ that measures the strength of the *linear*
+relationship (@sec-exploratory-analysis).
+
+The most important distributions occurring in the book:
+
+| Distribution | Description | $E[X]$ | $\operatorname{Var}(X)$ | Where it occurs in the book |
+|---|---|---|---|---|
+| Bernoulli($p$) | a single yes/no outcome | $p$ | $p(1-p)$ | binary classification, churn |
+| binomial($n, p$) | number of successes in $n$ trials | $np$ | $np(1-p)$ | proportions, A/B testing |
+| Poisson($\lambda$) | number of events per unit time | $\lambda$ | $\lambda$ | purchases (BG/NBD), alarms |
+| normal($\mu, \sigma^2$) | sum of many small effects | $\mu$ | $\sigma^2$ | measurement noise, regression error term |
+| exponential($\lambda$) | waiting time between two events | $1/\lambda$ | $1/\lambda^2$ | inter-event times |
+| gamma($r, \alpha$) | positive, skewed distribution | $r/\alpha$ | $r/\alpha^2$ | heterogeneity across customers |
+| beta($a, b$) | distribution of probabilities on $[0, 1]$ | $a/(a+b)$ | $\frac{ab}{(a+b)^2(a+b+1)}$ | churn probability (BG/NBD) |
+| Dirichlet($\boldsymbol\alpha$) | distribution of probability vectors | $\alpha_k/\sum_j\alpha_j$ | – | topic models (LDA) |
+
+: The main distributions used in the book. {#tbl-app-distributions}
+
+```{python}
+#| label: fig-app-distributions
+#| fig-cap: "Some distributions: the Poisson distribution with three intensities (left), the probability density function of the normal distribution (centre) and beta distributions (right)."
+#| fig-width: 7.2
+#| fig-height: 2.4
+fig, ax = plt.subplots(1, 3)
+k = np.arange(0, 15)
+for lam, c in zip([1, 4, 8], dm.PALETTE):
+    ax[0].plot(k, stats.poisson.pmf(k, lam), "o-", ms=3, color=c, label=f"λ = {lam}")
+ax[0].legend(fontsize=7); ax[0].set_xlabel("k")
+x = np.linspace(-4, 4, 300)
+ax[1].plot(x, stats.norm.pdf(x), color=dm.PALETTE[0])
+ax[1].fill_between(x, stats.norm.pdf(x), where=np.abs(x) <= 1.96, color=dm.PALETTE[0], alpha=0.2)
+ax[1].set_xlabel("z"); ax[1].set_title("95% within ±1.96", fontsize=8)
+p = np.linspace(0.001, 0.999, 300)
+for (a, b), c in zip([(1, 1), (2, 5), (4.4, 68)], dm.PALETTE):
+    ax[2].plot(p, stats.beta.pdf(p, a, b), color=c, label=f"Beta({a}, {b})")
+ax[2].set_ylim(0, 8); ax[2].legend(fontsize=7); ax[2].set_xlabel("p")
+fig.tight_layout()
+```
+
+## Conditional probability and Bayes' theorem {#sec-app-bayes}
+
+The **conditional probability** of the event $A$ given the condition $B$ is
+$P(A\mid B) = P(A\cap B)/P(B)$. Two events are **independent** if $P(A\cap B) = P(A)P(B)$, that
+is, if the occurrence of $B$ does not change the probability of $A$. The **law of total
+probability** and **Bayes' theorem** are
+
+$$
+P(B) = \sum_iP(B\mid A_i)\,P(A_i),\qquad
+P(A_i\mid B) = \frac{P(B\mid A_i)\,P(A_i)}{\sum_jP(B\mid A_j)\,P(A_j)} .
+$$ {#eq-app-bayes}
+
+Bayes' theorem is the tool of “inverse” inference: it reasons from the observed data ($B$) to
+the hidden causes ($A_i$), updating the prior probabilities into posterior probabilities in the
+light of the observation. Both the naive Bayes classifier (@sec-classification) and the probability
+of being active in the BG/NBD model (@sec-customer-analytics) are based on it.
+
+A classic example shows why the base rate matters. An anomaly detector flags 95% of frauds and
+raises a false alarm for 2% of normal orders. If 0.2% of orders are fraudulent, what is the
+probability that a flagged order is a fraud?
+
+```{python}
+p_fraud, sensitivity, false_alarm_rate = 0.002, 0.95, 0.02
+p_flag = sensitivity * p_fraud + false_alarm_rate * (1 - p_fraud)
+print(f"P(fraud | flag) = {sensitivity * p_fraud / p_flag:.3f}")
+```
+
+Only about 9% of the flagged orders are frauds: for rare events, most of the alarms of even an
+accurate detector are false – which is why in @sec-anomaly we monitored precision and the hit
+rate at the top of the list instead of the AUC.
+
+## The multivariate normal distribution {#sec-app-multivariate-normal}
+
+The probability density function of the $n$-dimensional normal distribution is
+
+$$
+p(\mathbf{x}) = \frac{1}{(2\pi)^{n/2}\,|\boldsymbol\Sigma|^{1/2}}\exp\Bigl(-\tfrac12(\mathbf{x} - \boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf{x} - \boldsymbol\mu)\Bigr) ,
+$$ {#eq-app-multivariate-normal}
+
+where $\boldsymbol\mu$ is the mean vector and $\boldsymbol\Sigma$ is the covariance matrix. The
+exponent contains the squared Mahalanobis distance (@sec-anomaly); the contour lines of the
+density are ellipsoids whose axes are given by the eigenvectors of $\boldsymbol\Sigma$
+(@sec-app-linalg). If $\mathbf{x}$ follows an $n$-dimensional normal distribution, $d_M^2$
+follows a $\chi^2_n$ distribution – this provides the thresholds based on the Mahalanobis
+distance. A linear transformation of a normal distribution is also normal, and so are its
+marginal and conditional distributions; Gaussian mixture models (@sec-clustering) are weighted
+sums of such distributions.
+
+By the **law of large numbers**, the sample mean tends to the expected value, and by the
+**central limit theorem**, the mean of many independent, identically distributed variables is
+– regardless of their distribution – approximately normally distributed, with standard deviation
+$\sigma/\sqrt{N}$. This explains the special role of the normal distribution in describing
+measurement errors and in statistical tests.
+
+## Parameter estimation {#sec-app-estimation}
+
+### Properties of estimators
+
+An estimator $\hat\theta$ is **unbiased** if $E[\hat\theta] = \theta$, and **consistent** if it
+tends to the true value as the sample size grows. The mean squared error of an estimator is the
+sum of its squared bias and its variance – the statistical counterpart of the bias–variance
+decomposition in @sec-model-evaluation. The variance estimator
+$\hat\sigma^2 = \frac{1}{N}\sum_i(x_i - \bar x)^2$ is biased, because the sample mean “adapts”
+to the sample; the unbiased version divides by $N - 1$ (**Bessel's correction**):
+
+$$
+s^2 = \frac{1}{N - 1}\sum_{i=1}^{N}(x_i - \bar x)^2 .
+$$ {#eq-app-bessel}
+
+```{python}
+rng = np.random.default_rng(1)
+sample = rng.normal(0, 1, size=(100_000, 5))              # 100,000 samples of size 5, σ² = 1
+print("mean of the 1/N estimator:", sample.var(axis=1, ddof=0).mean().round(3),
+      "| mean of the 1/(N−1) estimator:", sample.var(axis=1, ddof=1).mean().round(3))
+```
+
+The NumPy functions `var` and `std` divide by $N$ by default (`ddof=0`), while the
+corresponding pandas methods divide by $N - 1$ (`ddof=1`); the difference matters for small
+samples.
+
+### Maximum likelihood estimation
+
+**Maximum likelihood** (ML) estimation chooses the parameter value under which the observed
+data are the most probable. For independent observations, the **likelihood** is the product of
+the probabilities (densities), and for computation we use its logarithm:
+
+$$
+\hat{\boldsymbol\theta}_{\mathrm{ML}} = \arg\max_{\boldsymbol\theta}\;\ell(\boldsymbol\theta),\qquad
+\ell(\boldsymbol\theta) = \sum_{i=1}^{N}\ln p(x_i\mid\boldsymbol\theta) .
+$$ {#eq-app-ml}
+
+For the Bernoulli distribution ($k$ successes out of $N$ trials), setting the derivative of
+$\ell(p) = k\ln p + (N - k)\ln(1 - p)$ to zero gives $\hat p = k/N$; for the normal distribution,
+$\hat\mu = \bar x$ and $\hat\sigma^2 = \frac1N\sum_i(x_i - \bar x)^2$ – the latter being the
+biased estimator above. Many methods in the book are ML estimates: the least squares method with
+a normal error term, logistic regression (cross-entropy), the EM algorithm of the Gaussian
+mixture model, and the BG/NBD and gamma–gamma models. If there is no closed-form solution, the
+log-likelihood is maximised numerically:
+
+```{python}
+from scipy.optimize import minimize_scalar
+x = dm.load_plant().alarms.groupby(dm.load_plant().alarms.time.dt.date).size()
+daily = x.reindex(pd.date_range("2025-01-01", "2025-12-31").date, fill_value=0).to_numpy()
+negloglik = lambda lam: -stats.poisson.logpmf(daily, lam).sum()
+ml = minimize_scalar(negloglik, bounds=(0.01, 20), method="bounded")
+print(f"ML estimate of the Poisson intensity of the daily alarm count: {ml.x:.3f} (sample mean: {daily.mean():.3f})")
+print(f"mean {daily.mean():.2f}, variance {daily.var(ddof=1):.2f} – in the Poisson model the two would be equal")
+```
+
+The numerical estimate agrees with the closed-form solution (the sample mean). The variance,
+however, is much larger than the mean: alarms occur in bursts tied to fault events, so the daily
+alarm count is “overdispersed” – the Poisson model is not appropriate here, and the negative
+binomial (gamma–Poisson mixture) distribution would give a better description. Checking the
+assumptions of the model is an inseparable part of estimation.
+
+## Confidence intervals, hypothesis testing, bootstrap {#sec-app-inference}
+
+A **confidence interval** expresses the uncertainty of an estimate: a 95% interval is produced
+by a procedure that, under repeated sampling, contains the true parameter in 95% of cases. For
+large samples, the 95% interval of the mean is $\bar x\pm 1.96\,s/\sqrt N$; for the difference
+of two proportions we used the formula @eq-ate in @sec-customer-analytics.
+
+**Hypothesis testing** confronts a null hypothesis (for example, “the campaign has no effect”)
+with the data. The **p-value** is the probability of obtaining a result at least as extreme as
+the observed one if the null hypothesis holds; if it is smaller than the significance level
+fixed in advance (usually 0.05), the null hypothesis is rejected. The p-value is neither the
+probability of the null hypothesis nor the size of the effect: in a large sample, even a
+practically negligible difference can be significant, so the effect size and the confidence
+interval should always be reported as well. When many tests are performed simultaneously, the
+number of chance “discoveries” grows (**multiple comparisons**); in such cases the significance
+level must be corrected (for example, with the Bonferroni correction) – this is also important
+when evaluating association rules and in model selection.
+
+The **bootstrap** approximates the distribution of an estimator from the data, by resampling
+with replacement: the statistic is computed on many bootstrap samples, and an interval is given
+from the distribution of the resulting values (for example, from the 2.5% and 97.5% quantiles).
+Its advantage is that it can be applied to complex statistics (the median, the AUC, the error of
+a model) without a closed-form formula. Bagging in @sec-classification uses the same resampling.
+
+```{python}
+customers = dm.customer_table(ref_date="2025-07-01")
+m = customers.M_value.to_numpy()
+boot = np.array([np.median(rng.choice(m, size=len(m), replace=True)) for _ in range(2000)])
+print(f"median spending per customer: {np.median(m):,.0f} HUF; "
+      f"95% bootstrap interval: {np.quantile(boot, 0.025):,.0f} – {np.quantile(boot, 0.975):,.0f} HUF")
+```

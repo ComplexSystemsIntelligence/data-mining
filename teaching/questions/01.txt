@@ -1,0 +1,117 @@
+# 1. From Data to Knowledge: The Data Mining Process
+
+@ sec-why-data-mining
+T: At the boundary of which fields did data mining develop?
++ statistics
++ machine learning
++ database management
++ visualisation
+- bookkeeping
+= It inherited something from each: the handling of uncertainty, automatic model building, access to large volumes of data and understandable presentation.
+
+@ sec-basic-concepts
+P: Match each concept with its PannonShop example.
+~ data :: invoice 240679 contains 2 units of coffee beans at a unit price of 7,990 HUF
+~ information :: in December the sales of coffee beans are several times the annual average
+~ knowledge :: customers who buy a coffee machine are very likely to buy coffee beans as well, so it is worth recommending them
+= Data mining supports the transition between the middle and the top level.
+
+T: According to Fayyad et al. (1996), what kind of patterns does knowledge discovery identify?
++ valid
++ novel
++ potentially useful
++ ultimately understandable
+- as complex as possible
+= That Christmas decorations sell in December is not novel, so it is no discovery.
+
+E: Beyond minimising the empirical risk, what is the goal of learning?
++ generalisation: the model should also perform well on new data not seen during training
+- zero error on the training data
+- using as many parameters as possible
+- maximising the loss function
+= A small error on the training data does not guarantee good performance.
+
+P: Match each item with its meaning in the data matrix.
+~ the k-th row of the data matrix X :: the k-th object (record, observation)
+~ the j-th column of the data matrix X :: all measured values of the j-th feature
+~ y_k :: the target variable (label) of the k-th object
+= This convention matches that of pandas and scikit-learn.
+
+@ sec-task-types
+P: Which task type does each question belong to?
+~ Which customer is likely to open the newsletter? :: classification
+~ How much electricity will the plant consume next week? :: time series forecasting (regression)
+~ Are there products that are usually bought together? :: association rules
+~ Is the current behaviour of the reactor unusual? :: anomaly detection
+= Recognising the task type is the first and perhaps most important step of an analysis.
+
+E: What is the difference between supervised and unsupervised learning?
++ in supervised learning the target variable is known, in unsupervised learning we look for the internal structure of the data
+- in supervised learning a person supervises the computer
+- unsupervised learning is always more accurate
+- supervised learning can only be applied to images
+= Clustering, association, dimensionality reduction and anomaly detection are unsupervised tasks.
+
+I+: Unsupervised results are harder to evaluate because there is no “correct answer” to compare them with.
+= Domain interpretation is therefore particularly important here.
+
+@ sec-process-models
+E: What is the correct order of the six phases of CRISP-DM?
++ business understanding → data understanding → data preparation → modelling → evaluation → deployment
+- data preparation → modelling → business understanding → deployment → evaluation → data understanding
+- modelling → evaluation → deployment → business understanding → data understanding → data preparation
+- data understanding → modelling → data preparation → evaluation → business understanding → deployment
+= The order of the phases is not rigid; returns to earlier phases are common.
+
+E: In which CRISP-DM phase is it decided whether the model meets the business objectives?
++ in evaluation
+- in modelling
+- in data preparation
+- in deployment
+= Statistical accuracy is a necessary but not a sufficient condition.
+
+E: How does CRISP-ML(Q) extend CRISP-DM?
++ it assigns quality assurance steps to every phase and treats the monitoring and maintenance of the deployed model as a separate phase
+- with a seventh, data collection phase
+- by omitting the modelling phase
+- by automating GDPR compliance
+= It was proposed by Studer et al. (2021).
+
+P: Match each drift-related concept with its definition.
+~ data drift :: the distribution of the input data changes
+~ concept drift :: the relationship between the inputs and the target variable changes
+~ retraining :: the defence against drift, alongside continuous measurement
+= The performance of a model running in production can deteriorate over time.
+
+@ sec-responsible
+E: What is the difference between pseudonymisation and anonymisation?
++ in pseudonymisation the link can be restored with a separately stored key, so the data remain personal data; after anonymisation the person cannot be identified by any reasonable means
+- the two are the same
+- pseudonymised data are not personal data
+- anonymised data remain personal data
+= A combination of quasi-identifiers (postcode, date of birth, sex) can also make a record unique.
+
+E: What does k-anonymity require?
++ every record must coincide with at least k − 1 other records in the quasi-identifiers
+- at least k records must be deleted
+- the data must be encrypted k times
+- k features must be hidden in every record
+= It was introduced by Sweeney (2002).
+
+T: Which principles of Article 5 of the GDPR are particularly important in data mining?
++ purpose limitation
++ data minimisation
++ accountability
+- collecting as much data as possible
+= Article 22 regulates decisions based solely on automated processing that produce legal effects.
+
+E: What determines whether a classification algorithm is high-risk under the AI Act?
++ the field of application: the same algorithm can be harmless for product recommendation and high-risk for selecting employees
+- the type of algorithm
+- the number of parameters
+- the programming language
+= It is therefore advisable to record the legal classification of the intended application in the first phase of CRISP-DM.
+
+@ sec-running-cases
+I+: Both running cases of the book (PannonShop, Pannon Plant) are synthetic: the data are produced by a simulator, so the underlying “truth” is known.
+= They therefore contain no real personal data, and the results of the methods can be checked exactly.

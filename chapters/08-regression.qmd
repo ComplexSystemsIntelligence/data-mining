@@ -1,0 +1,542 @@
+# Regression {#sec-regression}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+```
+
+::: {.roadmap}
+Regression is the prediction of a continuous target variable from explanatory variables.
+The chapter begins with the derivation and geometric interpretation of least-squares
+linear regression, and then discusses the statistical properties of the estimate and model
+diagnostics. Next, for the problem of many mutually correlated variables, it presents
+regularised regression (ridge, lasso, elastic net), and finally, for describing nonlinear
+relationships, basis-function (polynomial and spline) regression and models that are
+nonlinear in their parameters and incorporate physical knowledge (“grey-box” models). In
+the practical part we build a soft sensor for the product concentration of the Pannon
+Plant and predict the future spending of PannonShop customers.
+
+**By the end of the chapter, the reader** will be able to derive and solve the normal
+equations; interpret regression coefficients and diagnostic plots; choose the
+regularisation parameter by cross-validation; and fit a nonlinear, possibly
+physics-based, regression model.
+:::
+
+## Linear regression {#sec-linear-regression}
+
+### The model and the principle of least squares
+
+The **linear regression model** describes the target variable as a linear combination of
+the explanatory variables:
+
+$$
+y_k = \theta_0 + \theta_1 x_{k1} + \dots + \theta_n x_{kn} + \varepsilon_k,
+\qquad k = 1,\dots,N,
+$$ {#eq-linreg}
+
+where $\varepsilon_k$ is the error not explained by the model. In matrix form, with the data
+matrix augmented by a column of ones so that the intercept is also part of the parameter
+vector, $\mathbf{y} = \mathbf{X}\boldsymbol{\theta} + \boldsymbol{\varepsilon}$, where
+$\mathbf{X}\in\mathbb{R}^{N\times(n+1)}$. The parameters are estimated by the method of
+**least squares**: we seek the $\boldsymbol\theta$ that minimises the sum of squared errors,
+
+$$
+J(\boldsymbol\theta) = \sum_{k=1}^{N}\bigl(y_k - \mathbf{x}_k^\top\boldsymbol\theta\bigr)^2
+= (\mathbf{y} - \mathbf{X}\boldsymbol\theta)^\top(\mathbf{y} - \mathbf{X}\boldsymbol\theta).
+$$ {#eq-ols-objective}
+
+This is empirical risk minimisation (@eq-erm) with squared loss. $J$ is a convex quadratic
+function of $\boldsymbol\theta$; setting its gradient to zero (the rules of matrix
+differentiation are summarised in @sec-app-linalg) gives
+
+$$
+\nabla_{\boldsymbol\theta} J = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\boldsymbol\theta) = \mathbf{0}
+\quad\Longrightarrow\quad
+\mathbf{X}^\top\mathbf{X}\,\hat{\boldsymbol\theta} = \mathbf{X}^\top\mathbf{y}.
+$$ {#eq-normal-equations}
+
+These are the **normal equations**. If $\mathbf{X}^\top\mathbf{X}$ is invertible (the
+columns are linearly independent), the solution is unique:
+
+$$
+\hat{\boldsymbol\theta} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}.
+$$ {#eq-ols}
+
+::: {.callout-note title="A numerical remark"}
+Formula (@eq-ols) is the result of a derivation, not a computational recipe. The condition
+number of $\mathbf{X}^\top\mathbf{X}$ is the square of that of $\mathbf{X}$, so for nearly
+collinear variables the inversion is numerically unstable. Software solves the problem via
+the QR or singular value decomposition of $\mathbf{X}$ [@golub2013]; in NumPy this is what
+`np.linalg.lstsq` does.
+:::
+
+### Geometric interpretation
+
+Rearranged, equation (@eq-normal-equations) reads $\mathbf{X}^\top(\mathbf{y} -
+\mathbf{X}\hat{\boldsymbol\theta}) = \mathbf{0}$: the **residual vector**
+$\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to every column of $\mathbf{X}$.
+The vector of fitted values, $\hat{\mathbf{y}} = \mathbf{X}\hat{\boldsymbol\theta}$, is
+therefore the orthogonal projection of $\mathbf{y}$ onto the subspace spanned by the columns
+of $\mathbf{X}$ (@fig-ols-projection). The projection is performed by the **hat matrix**
+
+$$
+\mathbf{H} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top
+$$ {#eq-hat-matrix}
+
+($\hat{\mathbf{y}} = \mathbf{H}\mathbf{y}$). The least-squares fit thus selects the point of
+the subspace closest to $\mathbf{y}$.
+
+![The geometry of the least-squares estimate: the vector of fitted values is the orthogonal projection of the vector of observations onto the subspace spanned by the explanatory variables; the residual is orthogonal to the subspace.](../figures/build/08-projection.svg){#fig-ols-projection width=80%}
+
+### A worked example
+
+With a single explanatory variable the normal equations can be solved in closed form: the
+slope is $\hat\theta_1 = S_{xy}/S_{xx}$, where $S_{xy} = \sum_k (x_k-\bar x)(y_k-\bar y)$ and
+$S_{xx} = \sum_k (x_k-\bar x)^2$, and the intercept is $\hat\theta_0 = \bar y -
+\hat\theta_1\bar x$. The six measurements in the companion package contain the coolant
+flow and the electric power consumption of the Pannon Plant:
+
+```{python}
+d = dm.regression_mini()
+x, y = d.F_coolant.to_numpy(), d.E_power.to_numpy()
+Sxx = np.sum((x - x.mean()) ** 2)
+Sxy = np.sum((x - x.mean()) * (y - y.mean()))
+t1 = Sxy / Sxx
+t0 = y.mean() - t1 * x.mean()
+print(f"mean of x = {x.mean():.2f},  mean of y = {y.mean():.3f}")
+print(f"S_xx = {Sxx:.2f},  S_xy = {Sxy:.3f}")
+print(f"slope = {t1:.4f} kW/(m³/h),  intercept = {t0:.3f} kW")
+X1 = np.column_stack([np.ones_like(x), x])
+print("lstsq:", np.round(np.linalg.lstsq(X1, y, rcond=None)[0], 4))
+```
+
+According to the model, a unit (1 m³/h) increase in coolant flow means about 2.2 kW of
+additional electric power, which is the specific energy demand of the coolant pump.
+
+## Properties of the estimate and model diagnostics {#sec-regression-diagnostics}
+
+### Statistical properties
+
+If the errors have zero mean, are mutually uncorrelated and have the same variance
+$\sigma^2$, the least-squares estimate is unbiased and has the smallest variance among
+linear unbiased estimators (the Gauss–Markov theorem). The covariance matrix of the
+parameter estimate and the unbiased estimate of the error variance are
+
+$$
+\operatorname{Cov}(\hat{\boldsymbol\theta}) = \sigma^2(\mathbf{X}^\top\mathbf{X})^{-1},
+\qquad
+\hat\sigma^2 = \frac{1}{N-n-1}\sum_{k=1}^{N}e_k^2 .
+$$ {#eq-ols-cov}
+
+If the errors are, in addition, normally distributed, the ratio
+$\hat\theta_j/\mathrm{SE}(\hat\theta_j)$ follows a $t$-distribution, which makes it possible
+to construct confidence intervals and carry out hypothesis tests for the coefficients (for
+example $H_0: \theta_j = 0$) [@montgomery2021]. The **adjusted coefficient of
+determination**, $\bar R^2 = 1 - (1-R^2)\frac{N-1}{N-n-1}$, penalises $R^2$ for the number
+of variables, which makes it better suited to comparing models with different numbers of
+variables.
+
+### Diagnostics
+
+The properties of the estimate depend on the assumptions, so these must be checked. The
+most important tools are **residual plots**: residuals against fitted values (a curved
+pattern indicates nonlinearity, a funnel shape non-constant variance), the normal Q–Q plot
+of the residuals and, for time series, the residuals over time (autocorrelation).
+**Multicollinearity**, a strong linear relationship among the explanatory variables, makes
+the coefficient estimates unstable (large standard errors, coefficients that change sign),
+but does not necessarily degrade the predictions. It is measured by the **variance
+inflation factor**, $\mathrm{VIF}_j = 1/(1-R_j^2)$, where $R_j^2$ comes from regressing the
+$j$-th variable on the others; a value above 10 indicates strong collinearity.
+**Influential points** are identified by the diagonal elements $h_{kk}$ of the hat matrix
+(the “leverage” of a point) and by Cook's distance.
+
+::: {.case-engineering}
+Let us build a linear soft sensor for the product concentration of the Pannon Plant. The
+target variable is the laboratory result measured every 4 hours, and the explanatory
+variables are the process variables averaged over the hour before sampling
+(@sec-model-evaluation). The `statsmodels` package provides a complete statistical summary of the
+estimate.
+:::
+
+```{python}
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+q = dm.quality_table()
+variables = ["T_reactor", "F_feed", "c_feed", "F_coolant", "T_coolant", "P_mixer", "E_power"]
+Xs = sm.add_constant(q[variables])
+ols = sm.OLS(q.c_product, Xs).fit()
+table = pd.DataFrame({"coefficient": ols.params, "std. error": ols.bse, "t": ols.tvalues,
+                      "p": ols.pvalues, "VIF": [np.nan] + [variance_inflation_factor(Xs.values, i)
+                                                          for i in range(1, Xs.shape[1])]})
+print(f"R² = {ols.rsquared:.3f},  adjusted R² = {ols.rsquared_adj:.3f},  σ̂ = {np.sqrt(ols.scale):.4f} mol/L")
+table.round(4)
+```
+
+```{python}
+#| label: fig-residuals
+#| fig-cap: "Residuals of the linear soft sensor against the fitted values (left) and in a normal Q–Q plot (right). The structure of the residuals (bands, curvature) and the heavy tails indicate that the linear model does not fully describe the relationship."
+#| fig-width: 7
+#| fig-height: 2.8
+from scipy import stats
+fig, ax = plt.subplots(1, 2)
+ax[0].scatter(ols.fittedvalues, ols.resid, s=4, alpha=0.4, color=dm.PALETTE[0])
+ax[0].axhline(0, color="0.5", lw=0.8); ax[0].set_xlabel("fitted value [mol/L]"); ax[0].set_ylabel("residual")
+(osm, osr), (b, a0, _) = stats.probplot(ols.resid, dist="norm")
+ax[1].scatter(osm, osr, s=4, alpha=0.4, color=dm.PALETTE[0]); ax[1].plot(osm, a0 + b * osm, color=dm.PALETTE[1])
+ax[1].set_xlabel("theoretical quantile"); ax[1].set_ylabel("residual quantile")
+fig.tight_layout()
+```
+
+$R^2$ is high, but the diagnostics reveal several problems. According to the VIF values,
+the coolant flow and the power consumption (because of the energy demand of the pump), as
+well as the grade-dependent variables (feed flow, feed concentration, mixer power), are
+strongly collinear, so the interpretation of the individual coefficients is uncertain: the
+coefficient of the mixer power, for example, does not differ significantly from zero,
+although the variable is strongly correlated with the target. The banded structure and the
+heavy tails of the residuals suggest that the relationship is not linear and that part of
+the error (the sensor-drift periods) stems from a different mechanism. The following
+sections address these problems.
+
+## Regularised regression {#sec-regularisation}
+
+With many mutually correlated explanatory variables, the variance of the least-squares
+estimate is large (@eq-ols-cov): $\mathbf{X}^\top\mathbf{X}$ is nearly singular, and the
+inverses of its small eigenvalues inflate the variance of the coefficients.
+**Regularisation** adds to the objective function a term that penalises the size of the
+parameters, and thereby reduces the variance substantially at the cost of a small bias
+(@sec-generalisation).
+
+### Ridge regression
+
+**Ridge regression** [@hoerl1970] penalises the sum of squared parameters:
+
+$$
+\hat{\boldsymbol\theta}_{\mathrm{ridge}} = \arg\min_{\boldsymbol\theta}\;
+\lVert\mathbf{y}-\mathbf{X}\boldsymbol\theta\rVert_2^2 + \lambda\lVert\boldsymbol\theta\rVert_2^2
+= (\mathbf{X}^\top\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y},
+$$ {#eq-ridge}
+
+where $\lambda\ge 0$ is the regularisation parameter (the intercept is not penalised, and
+the variables are standardised beforehand). Adding $\lambda\mathbf{I}$ increases every
+eigenvalue of $\mathbf{X}^\top\mathbf{X}$ by $\lambda$, so the matrix is always invertible.
+In terms of the singular value decomposition
+($\mathbf{X} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top$), the ridge estimate shrinks the
+component along the $j$-th principal direction by the factor
+$\sigma_j^2/(\sigma_j^2+\lambda)$: directions of small spread, which are sensitive to noise,
+are shrunk strongly, those of large spread hardly at all.
+
+### Lasso and elastic net
+
+The **lasso** (least absolute shrinkage and selection operator) [@tibshirani1996]
+penalises the sum of absolute values:
+
+$$
+\hat{\boldsymbol\theta}_{\mathrm{lasso}} = \arg\min_{\boldsymbol\theta}\;
+\frac{1}{2N}\lVert\mathbf{y}-\mathbf{X}\boldsymbol\theta\rVert_2^2 + \lambda\lVert\boldsymbol\theta\rVert_1 .
+$$ {#eq-lasso}
+
+A notable property of the $L_1$ penalty is that for sufficiently large $\lambda$ it sets
+some coefficients *exactly to zero*, so it also performs variable selection. The geometric
+reason is shown in @fig-ridge-lasso-geometry: the penalised problem is equivalent to minimising
+the squared error within a constraint region, and the contour lines of the error function
+are likely to touch the diamond-shaped $L_1$ region at a vertex, where one of the
+coordinates is zero, whereas they touch the circular $L_2$ region at a point in general
+position. The lasso has no closed-form solution; it is computed by coordinate-wise
+optimisation. Among strongly correlated variables the lasso picks one arbitrarily; the
+**elastic net** [@zou2005], by combining the two penalties
+($\lambda[\alpha\lVert\boldsymbol\theta\rVert_1 + (1-\alpha)\lVert\boldsymbol\theta\rVert_2^2/2]$),
+keeps or drops correlated variables as a group.
+
+![The geometry of ridge and lasso regression. The contour lines of the error function (ellipses) touch the constraint region (a circle and a diamond, respectively); for the lasso the point of contact is typically a vertex, where one of the coefficients is exactly zero.](../figures/build/08-regularization.svg){#fig-ridge-lasso-geometry width=95%}
+
+The value of $\lambda$ is chosen by cross-validation (@sec-validation-schemes). It is also
+worth looking at the **regularisation path**: plotting the coefficients as a function of
+$\lambda$ shows which variable stays in the model the longest.
+
+```{python}
+#| label: fig-lasso-path
+#| fig-cap: "The lasso regularisation path on the standardised variables of the soft sensor: the coefficients as a function of the penalty strength. The vertical line marks the λ chosen by cross-validation (with time-series splits)."
+#| fig-width: 6.5
+#| fig-height: 3.2
+from sklearn.linear_model import LassoCV, lasso_path, RidgeCV, LinearRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import TimeSeriesSplit
+variables_all = ["T_ambient", "F_feed", "c_feed", "T_feed", "T_reactor", "F_coolant",
+                 "T_coolant", "P_reactor", "P_mixer", "E_power", "dT"]
+Zq = StandardScaler().fit_transform(q[variables_all])
+yq = q.c_product.to_numpy()
+grid = np.logspace(-5, -0.5, 80)
+alphas, coefs, _ = lasso_path(Zq, yq - yq.mean(), alphas=grid)
+lcv = LassoCV(cv=TimeSeriesSplit(5), alphas=grid, max_iter=20000).fit(Zq, yq)
+colours = dm.PALETTE + ["#9AA5B1", "#3D4852", "#E0A458", "#5DA9E9", "#8E6C8A"]
+fig, ax = plt.subplots()
+for j, name in enumerate(variables_all):
+    ax.plot(alphas, coefs[j], lw=1.3, label=name, color=colours[j])
+ax.set_xscale("log"); ax.axvline(lcv.alpha_, color="0.4", ls="--")
+ax.set_xlabel("λ (log)"); ax.set_ylabel("coefficient"); ax.legend(fontsize=7, ncol=2, loc="upper right")
+fig.tight_layout()
+```
+
+## Nonlinear regression {#sec-nonlinear-regression}
+
+### Models linear in their parameters: basis functions
+
+Many nonlinear relationships can be described by a model that is linear in its
+*parameters*:
+
+$$
+\hat y = \sum_{j=1}^{M}\theta_j\,\phi_j(\mathbf{x}),
+$$ {#eq-basis-expansion}
+
+where the $\phi_j$ are fixed **basis functions**. The parameters can be estimated by least
+squares exactly as in the linear case, with the matrix $\Phi_{kj} = \phi_j(\mathbf{x}_k)$
+taking the place of $\mathbf{X}$. Typical bases are:
+
+- **polynomials** ($1, x, x^2, \dots$): simple, but at high degree they oscillate strongly
+  near the edges of the range (@fig-model-complexity);
+- **splines**: piecewise polynomial functions that join continuously and smoothly (for
+  cubic splines, with two continuous derivatives) at the segment boundaries, the
+  **knots** [@deboor2001]. The elements of the **B-spline basis** have small support (they
+  are non-zero only on a few neighbouring segments), so the fit is numerically stable and
+  each parameter acts only locally (@fig-bspline);
+- **radial basis functions**: “bumps” of the form
+  $\phi_j(\mathbf{x}) = \exp(-\lVert\mathbf{x}-\mathbf{c}_j\rVert^2/(2s^2))$ around the centres
+  $\mathbf{c}_j$ [@broomhead1988]; the centres are often chosen by clustering ($k$-means).
+
+![Cubic B-spline basis functions with uniform knots (the tick marks on the horizontal axis) and a smooth function obtained as their weighted sum.](../figures/build/08-bspline.svg){#fig-bspline width=100%}
+
+With several variables the number of basis functions grows rapidly with the number of
+variables. A common compromise is the **additive model**, which fits a separate spline to
+each variable and sums them; the effects of the variables can thus be described and plotted
+one by one, even when they are nonlinear. Such models with many parameters have to be kept
+in check by regularisation.
+
+### Models nonlinear in their parameters
+
+When the model structure follows from physical, chemical or economic knowledge, the model
+is often nonlinear in its parameters as well. In the case of the Pannon Plant, reaction
+kinetics gives the steady-state conversion of a first-order reaction in a continuous
+stirred-tank reactor as
+
+$$
+X = \frac{k(T)\,\tau}{1 + k(T)\,\tau},\qquad
+k(T) = k_{\mathrm{ref}}\exp\!\left[-\frac{E_a}{R}\left(\frac{1}{T}-\frac{1}{T_{\mathrm{ref}}}\right)\right],\qquad
+\tau = \frac{V}{F},
+$$ {#eq-cstr}
+
+and the product concentration is $c = c_{\mathrm{in}}\,X$. Here $T$ is the absolute
+temperature, $F$ the feed flow, $V$ the reactor volume and $R$ the universal gas constant,
+while the parameters to be estimated are the reference rate constant $k_{\mathrm{ref}}$ and
+the activation energy $E_a$. (The Arrhenius equation is written relative to a reference
+temperature $T_{\mathrm{ref}}$; this reduces the strong correlation between the two
+parameters and makes the estimation numerically more stable.) The advantage of such
+**grey-box models** is that they have few parameters with a physical meaning and
+extrapolate more reliably outside the measured range.
+
+The parameters are estimated iteratively by nonlinear least squares. The
+**Gauss–Newton method** linearises the model around the current parameter estimate at each
+step and steps to the least-squares solution of the linearised problem:
+$\Delta\boldsymbol\theta = (\mathbf{J}^\top\mathbf{J})^{-1}\mathbf{J}^\top\mathbf{e}$, where
+$\mathbf{J}$ is the Jacobian of the model with respect to the parameters and $\mathbf{e}$ is
+the residual vector. The **Levenberg–Marquardt method** [@levenberg1944; @marquardt1963]
+uses the matrix $(\mathbf{J}^\top\mathbf{J} + \mu\mathbf{I})$, much as ridge regression
+does, and adapts the damping $\mu$: with small $\mu$ it takes a Gauss–Newton step, with
+large $\mu$ a gradient step. This is the default algorithm of `scipy.optimize.curve_fit`.
+
+## Practice: soft sensor and customer value prediction {#sec-regression-practice}
+
+### A soft sensor for the product concentration
+
+::: {.case-engineering}
+The laboratory result arrives every 4 hours with a delay of an hour; a **soft sensor**
+estimates the product concentration in real time from the continuously measured variables
+[@kadlec2009; @fortuna2007]. Below we compare five models: linear, ridge and lasso
+regression, an additive spline model and the grey-box model (@eq-cstr). The models are
+trained on the data of the first nine months and evaluated on the last quarter, as would
+happen in a real deployment.
+:::
+
+```{python}
+from scipy.optimize import curve_fit
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import SplineTransformer
+from sklearn.linear_model import Ridge, Lasso
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+split = q.time >= "2025-10-01"
+tr, te = q[~split], q[split]
+Xtr, Xte = tr[variables_all], te[variables_all]
+
+models = {
+    "linear (OLS)": make_pipeline(StandardScaler(), LinearRegression()),
+    "ridge (λ: CV)": make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 30))),
+    "lasso (λ: CV)": make_pipeline(StandardScaler(), LassoCV(cv=TimeSeriesSplit(5), alphas=grid, max_iter=20000)),
+    "additive spline + ridge": make_pipeline(StandardScaler(), SplineTransformer(n_knots=6, degree=3),
+                                            RidgeCV(alphas=np.logspace(-3, 3, 30))),
+}
+results = {}
+for name, mod in models.items():
+    mod.fit(Xtr, tr.c_product)
+    p = mod.predict(Xte)
+    results[name] = p
+
+# grey-box model: c = c_in * k tau / (1 + k tau), k = k_ref exp(-Ea/R (1/T - 1/Tref))
+R_GAS, V, T_REF = 8.314, 10.0, 358.15
+def cstr(Xv, k_ref, Ea):
+    T, F, c_in = Xv
+    k = k_ref * np.exp(-Ea / R_GAS * (1 / (T + 273.15) - 1 / T_REF))
+    tau = V / F
+    return c_in * k * tau / (1 + k * tau)
+par, cov = curve_fit(cstr, (tr.T_reactor, tr.F_feed, tr.c_feed), tr.c_product, p0=[2.0, 40_000])
+results["grey-box (CSTR)"] = cstr((te.T_reactor, te.F_feed, te.c_feed), *par)
+
+pd.DataFrame({name: {"MAE": mean_absolute_error(te.c_product, p),
+                     "RMSE": np.sqrt(mean_squared_error(te.c_product, p)),
+                     "R²": r2_score(te.c_product, p)} for name, p in results.items()}).T.round(4)
+```
+
+```{python}
+se = np.sqrt(np.diag(cov))
+k0_est = par[0] * np.exp(par[1] / (R_GAS * T_REF))
+print(f"k_ref = {par[0]:.3f} ± {se[0]:.3f} 1/h,   Ea = {par[1]/1000:.1f} ± {se[1]/1000:.1f} kJ/mol")
+print(f"corresponding pre-exponential factor: k0 = {k0_est:.2e} 1/h")
+```
+
+At first sight the result is surprising: within the measured operating range all five
+models are similarly accurate, because in this narrow range the relationship is nearly
+linear. The grey-box model achieves almost the same accuracy with only two parameters, and,
+more importantly, the estimated activation energy and pre-exponential factor are close to
+the values used in the simulator (60 kJ/mol and $1.7\cdot 10^{9}$ 1/h, respectively). Its
+small shortfall is caused by the sensor-drift periods, when the measured temperature is
+higher than the true one and the physical model receives a “wrong” input.
+
+The real difference between the models appears when predictions are needed in a range not
+covered by the training data. Let us train the models on the data of grades A and B only,
+and evaluate them on grade C, which is produced at a higher temperature and with a larger
+feed flow:
+
+```{python}
+tr2, te2 = q[q.grade != "C"], q[q.grade == "C"]
+extra = {}
+for name in ["linear (OLS)", "additive spline + ridge"]:
+    mod = models[name].fit(tr2[variables_all], tr2.c_product)
+    extra[name] = mod.predict(te2[variables_all])
+par2, _ = curve_fit(cstr, (tr2.T_reactor, tr2.F_feed, tr2.c_feed), tr2.c_product, p0=[2.0, 40_000])
+extra["grey-box (CSTR)"] = cstr((te2.T_reactor, te2.F_feed, te2.c_feed), *par2)
+pd.DataFrame({name: {"RMSE": np.sqrt(mean_squared_error(te2.c_product, p)), "R²": r2_score(te2.c_product, p)}
+              for name, p in extra.items()}).T.round(3)
+```
+
+For the unseen grade the physical model extrapolates best, whereas the flexible spline
+model becomes completely useless: outside the training range nothing constrains the
+behaviour of the splines. This is the main argument for grey-box modelling: the physical
+structure brings into the model knowledge that is not contained in the data.
+
+```{python}
+#| label: fig-soft-sensor-comparison
+#| fig-cap: "Soft-sensor estimates over one week of the test quarter compared with the laboratory results (points)."
+#| fig-width: 7
+#| fig-height: 3
+week = (te.time >= "2025-11-03") & (te.time < "2025-11-10")
+fig, ax = plt.subplots()
+ax.plot(te.time[week], te.c_product[week], "o", color="#1F2933", ms=4, label="laboratory")
+for (name, p), c in zip([(k, results[k]) for k in ["linear (OLS)", "additive spline + ridge", "grey-box (CSTR)"]], dm.PALETTE):
+    ax.plot(te.time[week], p[week.to_numpy()], color=c, lw=1.4, label=name)
+ax.set_ylabel("c_product [mol/L]"); ax.legend(fontsize=8, ncol=2)
+fig.autofmt_xdate(); fig.tight_layout()
+```
+
+### Future spending of customers
+
+::: {.case-business}
+An important question for PannonShop is how much a customer is expected to spend in the
+next half year, a simplified, short-term version of customer lifetime value
+(@sec-customer-analytics). The features are computed from purchases made before 1 July 2025, and the
+target variable is the net purchase value over the following 183 days.
+:::
+
+```{python}
+from sklearn.model_selection import KFold, cross_val_predict
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import FunctionTransformer
+churn = dm.churn_table(cutoff="2025-07-01", horizon_days=183)
+clean = dm.shop_clean()
+future = clean[(clean.InvoiceDate >= "2025-07-01") & (clean.InvoiceDate < "2026-01-01")]
+spend = future.groupby("CustomerID").Value.sum().reindex(churn.index).fillna(0)
+features = ["R_days", "F_invoices", "M_value", "avg_basket_value", "avg_basket_size", "avg_quantity",
+            "first_purchase_days", "promo_share", "share_coffee", "share_appliance"]
+Xc, yc = churn[features], np.log1p(spend)                   # logarithmic target
+prep = make_pipeline(SimpleImputer(strategy="median"), FunctionTransformer(np.log1p), StandardScaler())
+cv = KFold(5, shuffle=True, random_state=0)
+for name, mod in {"mean (baseline)": make_pipeline(prep, Ridge(alpha=1e9)),
+                  "linear": make_pipeline(prep, LinearRegression()),
+                  "ridge": make_pipeline(prep, RidgeCV(alphas=np.logspace(-2, 3, 30)))}.items():
+    p = cross_val_predict(mod, Xc, yc, cv=cv)
+    print(f"{name:22s} R² = {r2_score(yc, p):6.3f}   RMSE(log) = {np.sqrt(mean_squared_error(yc, p)):.3f}")
+```
+
+The purchase value is modelled on a logarithmic scale, because it is strongly right-skewed
+and zero for many customers (who do not buy). The linear model explains part of the
+variance, but because of the large share of zeros a two-stage model, first a classification
+(does the customer buy at all?) and then a regression among the buyers, suits the task
+better; we implement it in @sec-customer-analytics.
+
+{{< app regression title="Polynomial regression and regularisation: bias and variance" height=600 >}}
+
+{{< notebook 08-regression label="Chapter 8 – regression" >}}
+
+## Summary {#sec-regression-summary}
+
+- The least-squares estimate is the solution of the normal equations; geometrically it is
+  the orthogonal projection of the target onto the subspace of the explanatory variables.
+- The properties of the estimate depend on the assumptions made about the errors; these are
+  checked with residual plots, multicollinearity with the VIF, and influential points with
+  the diagonal of the hat matrix.
+- Ridge regression reduces the variance with a squared penalty, the lasso with an
+  absolute-value penalty; the lasso also selects variables. The strength of the penalty is
+  chosen by cross-validation.
+- Basis-function models (polynomial, spline, RBF) are linear in their parameters, so the
+  least-squares toolkit applies to them unchanged.
+- Grey-box models built on physical knowledge and nonlinear in their parameters describe
+  the process with few interpretable parameters; they can be fitted with the Gauss–Newton
+  and Levenberg–Marquardt methods.
+
+## Review questions {.unnumbered}
+
+1. Derive the normal equations. When is the solution not unique?
+2. Why is the residual vector orthogonal to the subspace of the explanatory variables?
+3. What does the VIF measure, and why does multicollinearity make the coefficients hard to interpret?
+4. Why does the lasso yield coefficients that are exactly zero, while ridge does not?
+5. What does it mean for a model to be “linear in its parameters”? Is the model
+   $y = \theta_1 e^{-x} + \theta_2\sin x$ linear in its parameters? And $y = \theta_1 e^{-\theta_2 x}$?
+6. Why is it advantageous to write the Arrhenius equation relative to a reference temperature?
+
+## Exercises {.unnumbered}
+
+1. **Calculation by hand.** Compute $R^2$ of the worked example and the standard error of
+   the slope (@eq-ols-cov). Give a 95% confidence interval for the slope.
+2. **Ridge in closed form.** Implement formula (@eq-ridge) in NumPy and check it against the
+   `Ridge` class of `scikit-learn` (take care with the treatment of the intercept).
+3. **Grade-specific models.** Fit a separate linear soft sensor for each of the three
+   grades. Is the result better than that of the joint model? What is the explanation?
+4. **Robust fitting.** Repeat the fit of the grey-box model without the sensor-drift
+   periods (`plant.truth["fault"]`). How much do the estimated parameters change? Also try
+   the robust loss function of `scipy.optimize.least_squares` (`loss="soft_l1"`), which
+   reduces the influence of outlying points without knowledge of the faults.
+5. **Two-stage customer value model.** Build a logistic regression for whether a customer
+   will buy in the next half year, and a linear regression for the spending of the buyers.
+   The product of the two is the expected spending. Does this improve the prediction?
+
+## Further reading {.unnumbered}
+
+The statistical theory and diagnostics of linear regression are treated in detail by
+@montgomery2021. A unified treatment of regularised and basis-function regression is given
+in the books of @hastie2009 and @james2023. @deboor2001 is the classic reference on splines.
+@kadlec2009 and @fortuna2007 survey industrial applications of data-driven soft sensors.

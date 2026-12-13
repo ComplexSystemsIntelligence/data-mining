@@ -1,0 +1,120 @@
+# 15. Process analytics
+
+@ sec-industrial-data
+T: What distinguishes industrial data from business data?
++ dynamics and autocorrelation
++ different sampling rates (online every minute, laboratory every few hours)
++ feedback control masks disturbances
++ multiple operating modes and slow changes
+- abundant, labelled occurrences of faults
+= Faults are rare and diverse; data from fault-free operation dominate.
+
+E: Why does the controlled variable barely deviate during a sensor drift?
++ because the controller follows the faulty measurement and keeps the variable at its setpoint; the disturbance appears in the manipulated variable and in other variables
+- because the drift is very small
+- because the sensor is not connected to the controller
+- because the historian compresses the data
+= This is why we must watch for broken relationships between variables.
+
+P: Match each ISA-95 level with its systems.
+~ process control :: DCS, PLC, SCADA
+~ manufacturing operations :: MES, laboratory information management system
+~ enterprise resource planning :: ERP
+= The most important source for data analysis is the process historian.
+
+@ sec-soft-sensors
+E: What is a soft sensor?
++ a model that estimates a variable that is difficult, infrequent or slow to measure (for example a laboratory value) from continuously measured variables
+- a cheap physical sensor
+- the calibration procedure of sensors
+- an alarm rule
+= It fills the gaps between laboratory values and can check the physical instrument.
+
+E: How does the latent direction of PLS regression differ from a PCA principal component?
++ PLS maximises the covariance with the output, PCA the variance of the inputs
+- PLS cannot handle collinearity
+- PLS uses only one latent variable
+- there is no difference
+= The number of latent variables is chosen by cross-validation.
+
+E: Why is the residual of a soft sensor a valuable diagnostic signal?
++ because if it suddenly grows, it points to the model losing its validity or to a measurement fault; in the Pannon Plant the error of every model grew several-fold during the sensor drift
+- because it is always zero
+- because it increases the accuracy of the model
+- it is not valuable
+= Maintaining a soft sensor is at least as important as its initial accuracy.
+
+T: How can a soft sensor be updated as the process changes slowly?
++ with a moving window
++ by recursive estimation
++ with a bias correction adjusted to the new laboratory results
+- it never needs updating
+= Fouling, catalyst ageing and new raw material degrade the accuracy.
+
+@ sec-multimode-monitoring
+P: Match each strategy for monitoring processes with multiple operating modes with its characteristic.
+~ global model :: simple, but treats the differences between modes as normal too
+~ local model per mode :: more sensitive in principle, but needs representative normal data for each mode
+~ mode-wise centring :: a common model after scaling by mode
+~ adaptive model :: tracks slow changes by recursive updating
+= If a mode has been observed in only one season, the local model gives false alarms in the other.
+
+E: Why did the product-wise PCA models give more false alarms in the Pannon Plant than the global model?
++ because the products ran in different seasons, so the training data of the local models covered the conditions of only part of the year, and their limits were also more uncertain
+- because the products have the same correlation structure
+- because the global model is too sensitive
+- because PCA is not suitable for monitoring
+= Mode-dependent monitoring helps only if the structure of the modes really differs and there are sufficient data for each.
+
+@ sec-fault-diagnosis
+P: Match each family of fault diagnosis methods with its example.
+~ quantitative model-based :: the pressure residual as analytical redundancy
+~ qualitative model-based :: causal graphs, fault trees, expert systems
+~ process-history-based (data-driven) :: supervised classifier and contribution plot
+= The classification of Venkatasubramanian et al. (2003).
+
+E: What is the difference between anomaly detection and fault diagnosis?
++ anomaly detection tells us that something is wrong; fault diagnosis tells us what is wrong and where
+- they are the same
+- fault diagnosis is faster
+- anomaly detection is always supervised
+= Diagnosis means comparing several sources of information (alarms, logs, maintenance history).
+
+@ sec-alarm-management
+T: How does data mining support alarm management?
++ frequent sequential patterns and association rules reveal redundant alarms
++ simple statistics identify chattering alarms
++ data-driven monitoring can be compared with limit-based alarms
+- by increasing the number of alarms without limit
+= ANSI/ISA-18.2 and EEMUA 191 govern the entire life cycle of the alarm system.
+
+E: What is the lesson of the Pannon Plant alarm system in the case of the sensor drift?
++ the faulty temperature measurement looks normal as far as the limits are concerned; data-driven monitoring nevertheless detected it from the broken relationships
+- the limit-based alarms signalled the drift immediately
+- neither system detected it
+- the alarms were too frequent
+= The two systems complement each other.
+
+@ sec-predictive-maintenance
+P: Match each maintenance strategy with its description.
+~ reactive :: repair after failure
+~ preventive :: intervention at fixed intervals
+~ condition-based :: intervention when the health indicator reaches the threshold
+~ predictive :: intervention based on the forecast of the indicator and the remaining useful life
+= The estimate of the remaining useful life is always uncertain, so a probabilistic interval is also needed.
+
+E: How was the health indicator of cooling-jacket fouling built?
++ as the relative excess of the cooling demand over the demand characteristic of the clean state; the model was trained only on the data of the first seven days after each cleaning
+- directly from the coolant temperature
+- from the number of alarms
+- from the laboratory concentration measurement
+= After cleaning, the indicator drops to near zero and then grows at an accelerating rate.
+
+@ sec-model-operation
+T: What are the most important questions in operating data-driven models in industry?
++ data quality and access in real time
++ monitoring model validity, detecting concept drift and controlled retraining
++ the role of people: the operator must understand the alarm, and the responsibility for the decision is theirs
++ safety and regulatory requirements (functional safety, AI Act)
+- replacing the model code as quickly as possible without checks
+= The “hidden technical debt” of machine learning systems is often greater than the model itself.

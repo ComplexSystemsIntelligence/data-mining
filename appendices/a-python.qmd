@@ -1,0 +1,269 @@
+# Python basics {#sec-app-python}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 10)
+pd.set_option("display.width", 100)
+```
+
+::: {.roadmap}
+This appendix summarises the Python knowledge needed to understand and extend the examples
+in the book, in a way that can be followed without prior programming experience. After the
+basic elements of the language, we introduce the four core libraries of scientific
+computing – NumPy, pandas, Matplotlib and `scikit-learn` – and then the book's own companion
+package and the practice of reproducible work. For a more thorough treatment, the books by
+@vanderplas2016 and @mckinney2022 are recommended.
+:::
+
+## The working environment {#sec-app-environment}
+
+Every example in the book can be run in three ways:
+
+- **Google Colab** – a Jupyter environment that runs in the browser and requires no
+  installation. The “Colab” buttons at the end of the chapters open a notebook containing
+  the chapter's code; the first cell installs the book's companion package.
+- **On your own computer, with Jupyter** – after installing Python 3.11 or later, in a
+  virtual environment:
+
+  ```bash
+  python -m venv .venv
+  source .venv/bin/activate            # Windows: .venv\Scripts\activate
+  pip install -r requirements.txt      # from the book's repository
+  pip install -e .                     # development install of the companion package
+  jupyter lab
+  ```
+
+- **From the book's source** – after cloning the repository, the `quarto render` command
+  rebuilds the entire book, running all the code along the way.
+
+A Jupyter notebook consists of **cells**: the output of a code cell (text, table, figure)
+appears directly below it. Cells can be run in any order, which is convenient for
+experimenting but also a source of errors: at the end it is always worth checking the
+notebook with the “restart and run all” command.
+
+## Basic elements of the language {#sec-app-language}
+
+### Variables and basic types
+
+Python is a dynamically typed language: the type of a variable is determined by its value.
+
+```{python}
+temperature = 86.5            # floating-point number (float)
+grade = "B"                   # string (str)
+batch_no = 14                 # integer (int)
+in_spec = True                # Boolean value (bool)
+print(type(temperature), type(grade), type(batch_no), type(in_spec))
+print(f"The temperature of grade {grade} is {temperature:.1f} °C, batch number: {batch_no}.")
+```
+
+The last line is an **f-string**: the value of the expression between the curly braces is
+substituted, and the part after the colon (`.1f`) specifies the formatting. Python uses a
+point as the decimal separator, as does the text of this book, so numbers look the same in
+the prose, in the code and in the outputs.
+
+### Collections
+
+The four built-in collection types are the list (ordered, mutable), the tuple (immutable),
+the dictionary (key–value pairs) and the set (unique elements).
+
+```{python}
+measurements = [82.1, 85.3, 86.0, 84.7]                # list
+coordinate = (47.09, 17.91)                            # tuple
+setpoint = {"A": 82, "B": 86, "C": 90}                 # dictionary
+basket = {"coffee beans", "descaler", "coffee beans"}  # set: the duplicate disappears
+measurements.append(87.2)
+print(measurements[0], measurements[-1], measurements[1:3])   # indexing from 0, slicing
+print(setpoint["B"], sorted(basket), len(basket))
+```
+
+### Control structures and functions
+
+```{python}
+def classify(T, grade, tol=1.5):
+    """Is the temperature within the tolerance of the grade's setpoint?"""
+    deviation = T - setpoint[grade]
+    if abs(deviation) <= tol:
+        return "in spec"
+    elif deviation > 0:
+        return "too hot"
+    else:
+        return "too cold"
+
+for T in measurements:
+    print(T, classify(T, "B"))
+```
+
+In Python, code blocks are marked by **indentation**. The string at the beginning of the
+function is its documentation string (docstring), displayed by `help(classify)`. A **list
+comprehension** is a concise and fast way of producing a list:
+
+```{python}
+deviations = [round(T - setpoint["B"], 1) for T in measurements if T > 84]
+print(deviations)
+```
+
+## NumPy: arrays and vectorised computation {#sec-app-numpy}
+
+The basic object of NumPy [@harris2020] is the multidimensional array (`ndarray`) of
+elements of the same type. Operations are carried out element-wise and quickly, by loops
+written in C (**vectorisation**), so for computations on large arrays we use array
+operations instead of Python loops.
+
+```{python}
+x = np.array([82.1, 85.3, 86.0, 84.7, 87.2])
+A = np.arange(12).reshape(3, 4)                         # 3×4 matrix
+print(x.mean(), x.std(ddof=1), x.max())                  # ddof=1: corrected sample standard deviation
+print(A.shape, A[1, :], A[:, 2], A[A > 6])               # row, column, Boolean indexing
+print(A.sum(axis=0), A.sum(axis=1))                      # column and row sums
+```
+
+Under the rules of **broadcasting**, arrays of different shapes can be combined if their
+dimensions are compatible; for example, every column of a matrix can be standardised in a
+single step:
+
+```{python}
+rng = np.random.default_rng(2026)                        # reproducible random number generator
+X = rng.normal(loc=[80, 2.0, 10], scale=[3, 0.1, 1], size=(500, 3))
+Z = (X - X.mean(axis=0)) / X.std(axis=0)                 # (500,3) - (3,) → row-wise subtraction
+print(Z.mean(axis=0).round(3), Z.std(axis=0).round(3))
+```
+
+The speed advantage of vectorisation is considerable:
+
+```{python}
+import time
+v = rng.normal(size=1_000_000)
+t0 = time.perf_counter(); s1 = sum(e * e for e in v); t1 = time.perf_counter()
+s2 = v @ v; t2 = time.perf_counter()
+print(f"Python loop: {t1 - t0:.3f} s, NumPy: {t2 - t1:.4f} s, difference: {abs(s1 - s2):.2e}")
+```
+
+The matrix multiplication operator is `@`; further linear algebra tools (inverse,
+eigendecomposition, SVD) are in the `np.linalg` module (@sec-app-linalg).
+
+## pandas: tabular data {#sec-app-pandas}
+
+The two basic objects of pandas [@mckinney2010] are the labelled one-dimensional `Series`
+and the two-dimensional `DataFrame`, whose columns may have different types. Much of the
+work in data mining – reading, cleaning, filtering, grouping, joining – is done in pandas.
+
+```{python}
+items = dm.load_shop().transactions
+print(items.shape)
+items.head()
+```
+
+```{python}
+# filtering, new column, grouping and aggregation
+t = items[(items.Quantity > 0) & (items.Price > 0)].copy()
+t["Value"] = t.Quantity * t.Price
+(t.groupby("Region")
+  .agg(invoices=("Invoice", "nunique"), revenue=("Value", "sum"))
+  .sort_values("revenue", ascending=False)
+  .head(5))
+```
+
+```{python}
+# pivoting and temporal resampling
+monthly = t.set_index("InvoiceDate").Value.resample("MS").sum() / 1e6
+print(monthly.head(4).round(2))
+plant = dm.load_plant().hourly.set_index("time")
+print(plant.T_reactor.rolling("24h").mean().describe().round(2))
+```
+
+The most important operations are: `read_csv`/`read_parquet` (reading), `loc`/`iloc`
+(selection by label and by position, respectively), `query` (conditional filtering),
+`assign` (new columns), `groupby` + `agg` (grouped aggregation), `merge` (joining, like SQL
+`JOIN`), `pivot_table` (pivot tables), `resample` and `rolling` (time series), and
+`isna`/`fillna`/`dropna` (missing values). Method chaining – as in the example above –
+makes a sequence of data processing steps readable.
+
+## Matplotlib: figures {#sec-app-matplotlib}
+
+The object-oriented interface of Matplotlib [@hunter2007] consists of a figure (`Figure`)
+and one or more sets of axes (`Axes`); the figures in the book use a uniform style set by
+the companion package's `set_style()` function. For statistical graphics, seaborn
+[@waskom2021] provides higher-level functions.
+
+```{python}
+#| label: fig-app-matplotlib
+#| fig-cap: "A simple Matplotlib figure with two sets of axes: one day of reactor temperature and the distribution of weekly revenue."
+#| fig-width: 7
+#| fig-height: 2.6
+fig, ax = plt.subplots(1, 2)
+day = plant.loc["2025-03-10", "T_reactor"]
+ax[0].plot(day.index, day.values, color=dm.PALETTE[0])
+ax[0].set_ylabel("temperature [°C]"); ax[0].tick_params(axis="x", rotation=45)
+weekly = t.set_index("InvoiceDate").Value.resample("W").sum() / 1e6
+ax[1].hist(weekly, bins=20, color=dm.PALETTE[1], edgecolor="white")
+ax[1].set_xlabel("weekly revenue [million HUF]"); ax[1].set_ylabel("number of weeks")
+fig.tight_layout()
+```
+
+## scikit-learn: a unified interface for machine learning {#sec-app-sklearn}
+
+Every model in `scikit-learn` [@pedregosa2011] follows the same interface: the constructor
+takes the hyperparameters, `fit(X, y)` trains, and `predict(X)` (for classifiers also
+`predict_proba(X)`) predicts, while preprocessing steps have `fit` and `transform` methods.
+A `Pipeline` chains the steps into a single model, so that the parameters of the
+preprocessing are also estimated from the training data only – this prevents data leakage
+(@sec-data-preparation).
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+churn = dm.churn_table()
+X = churn[["R_days", "F_invoices", "M_value"]].astype(float)
+y = churn.churned
+model = make_pipeline(StandardScaler(), LogisticRegression())
+print(cross_val_score(model, np.log1p(X), y, cv=5, scoring="roc_auc").round(3))
+```
+
+## The book's companion package {#sec-app-companion-package}
+
+The book's code builds on a companion package called `datamining`, which is loaded at the
+start of the examples as `import datamining as dm`. The package contains the generators of
+the simulated running cases (@sec-app-datasets), the preprocessing steps shared across
+chapters, and the style of the figures; in this way every chapter can build on the same
+data, already cleaned in earlier chapters.
+
+| Function | Contents | Introduced in |
+|---|---|---|
+| `dm.load_shop()` | raw PannonShop data: line items, products, customers, reviews, ground truth | @sec-introduction |
+| `dm.load_plant()` | Pannon Plant data: 10-minute and hourly measurements, alarms, laboratory, ground truth | @sec-introduction |
+| `dm.load_shift_log()` | the shift log of the Pannon Plant | @sec-text-mining |
+| `dm.shop_clean()` | cleaned invoice line items (without cancellations) | @sec-data-preparation |
+| `dm.plant_clean()` | cleaned 10-minute measurements, with a shutdown flag | @sec-data-preparation |
+| `dm.customer_table(ref_date)` | customer-level RFM and purchase-structure features | @sec-data-preparation |
+| `dm.churn_table(cutoff, horizon_days)` | churn table with features and target variable | @sec-model-evaluation |
+| `dm.quality_table()` | laboratory samples and the corresponding process features | @sec-model-evaluation |
+| `dm.mini.*` | small datasets for the worked examples | several chapters |
+| `dm.set_style()`, `dm.PALETTE` | the book's figure style and colour-blind-safe palette | @sec-app-matplotlib |
+
+: The most important functions of the companion package. {#tbl-app-companion-package}
+
+The generators are deterministic: with the same random seed (default: 2026) they always
+produce the same data, so every result in the book is exactly reproducible.
+
+## Good practices {#sec-app-good-practices}
+
+- **Reproducibility**: fix the random seed (`np.random.default_rng(seed)`,
+  `random_state=seed`) and the package versions (`requirements.txt`), and run the notebook
+  through from the beginning.
+- **Version control**: keep code and documentation in a `git` repository; do not keep large
+  data files there – they should be described by the code that generates them or by a
+  reference to a data repository.
+- **Readable code**: descriptive variable names, short functions with docstrings, and named
+  parameters instead of “magic numbers”.
+- **Testing**: write the results of the worked examples (for example a numerical check of a
+  gradient) as automated tests as well.
+- **Notebook and module**: exploratory analysis belongs in a notebook, frequently reused code
+  in a module (a `.py` file).

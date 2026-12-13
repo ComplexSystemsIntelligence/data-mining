@@ -1,0 +1,28 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 9mm]
+  \node[pe/data, minimum width=20mm] (s1) {Online store\\(OLTP)};
+  \node[pe/data, minimum width=20mm, below=of s1] (s2) {ERP,\\invoicing};
+  \node[pe/data, minimum width=20mm, below=of s2] (s3) {Process\\control};
+  \node[pe/data, minimum width=20mm, below=of s3] (s4) {External\\data, files};
+  \node[pe/stepfill, text width=22mm, minimum height=40mm, right=12mm of s2.south east, anchor=north west, yshift=12mm] (etl)
+     {\textbf{ETL / ELT}\\[4pt]{\scriptsize extraction\\[1pt] cleaning\\[1pt] standardisation\\[1pt] loading}};
+  \node[pe/data, minimum width=26mm, minimum height=24mm, right=10mm of etl] (dw) {\textbf{Data warehouse}\\ \scriptsize integrated,\\ \scriptsize time-variant,\\ \scriptsize non-volatile};
+  \node[pe/step, text width=25mm, right=12mm of dw, yshift=14mm] (dm1) {Data mart:\\sales};
+  \node[pe/step, text width=25mm, right=12mm of dw, yshift=-0mm] (dm2) {Data mart:\\production};
+  \node[pe/step, text width=25mm, right=12mm of dw, yshift=-14mm] (dm3) {Data mart:\\finance};
+  \node[pe/stepfill, text width=26mm, right=11mm of dm1] (u1) {Reports, OLAP};
+  \node[pe/stepfill, text width=26mm, right=11mm of dm2] (u2) {Data mining,\\machine learning};
+  \node[pe/stepfill, text width=26mm, right=11mm of dm3] (u3) {Dashboards};
+  \foreach \s in {s1,s2,s3,s4}{\draw[pe/flow] (\s.east) -- (\s.east -| etl.west);}
+  \draw[pe/flow] (etl) -- (dw);
+  \foreach \d in {dm1,dm2,dm3}{\draw[pe/flow] (dw.east) -- (\d.west);}
+  \draw[pe/flow] (dm1) -- (u1); \draw[pe/flow] (dm2) -- (u2); \draw[pe/flow] (dm3) -- (u3);
+  \draw[pe/back] (dw.north) -- ++(0,0.9) -| node[pe/note, pos=0.25, above]{metadata: definitions, lineage, updates} (u1.north);
+  \node[pe/note, below=3mm of s4] {source systems};
+  \node[pe/note] at (etl |- s4) {data integration};
+  \node[pe/note] at (dw |- s4) {storage};
+  \node[pe/note] at (u3 |- s4) {use};
+\end{tikzpicture}
+\end{document}

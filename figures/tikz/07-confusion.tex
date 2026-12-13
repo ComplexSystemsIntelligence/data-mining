@@ -1,0 +1,19 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[cell/.style={rectangle, minimum width=30mm, minimum height=13mm, draw=white, line width=1.5pt, align=center, font=\small}]
+  \node[cell, fill=cD!25] (tp) at (0,0) {\textbf{TP}\\true positive};
+  \node[cell, fill=cE!18] (fn) at (3,0) {\textbf{FN}\\false negative\\[-1pt]{\scriptsize (type II error)}};
+  \node[cell, fill=cE!18] (fp) at (0,-1.3) {\textbf{FP}\\false positive\\[-1pt]{\scriptsize (type I error)}};
+  \node[cell, fill=cD!25] (tn) at (3,-1.3) {\textbf{TN}\\true negative};
+  \node[pe/label, font=\small\bfseries] at (1.5,1.25) {predicted class};
+  \node[pe/label] at (0,0.85) {positive}; \node[pe/label] at (3,0.85) {negative};
+  \node[pe/label, font=\small\bfseries, rotate=90] at (-3.0,-0.65) {true class};
+  \node[pe/label, anchor=east] at (-1.55,0) {positive}; \node[pe/label, anchor=east] at (-1.55,-1.3) {negative};
+  \node[pe/label, align=left, anchor=west, font=\small] at (5.2,-0.2) {
+     recall (sensitivity) $=\dfrac{TP}{TP+FN}$\\[8pt]
+     specificity $=\dfrac{TN}{TN+FP}$\\[8pt]
+     precision $=\dfrac{TP}{TP+FP}$\\[8pt]
+     accuracy $=\dfrac{TP+TN}{TP+FP+FN+TN}$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OLAP cube: roll-up, drill-down, slice</title><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<header><h1>OLAP cube: roll-up, drill-down, slice</h1><p>Reports from a sales data cube (region × product category × time) obtained by choosing the dimensions and hierarchy levels.</p></header>
+<main>
+<div class="controls">
+  <label>Rows</label><select id="rw"><option value="reg">region</option><option value="cat">product category</option><option value="time">time</option></select>
+  <label>Columns</label><select id="cl"><option value="time">time</option><option value="reg">region</option><option value="cat">product category</option></select>
+  <label>Level of the time dimension (roll-up ↔ drill-down)</label><select id="lv"><option value="year">year</option><option value="qtr" selected>quarter</option></select>
+  <label>Slice: product category</label><select id="sl"><option value="">(all)</option></select>
+  <label>Measure</label><select id="ms"><option value="f">revenue [million HUF]</option><option value="d">units sold [thousand]</option></select>
+  <div class="note">Roll-up: a higher hierarchy level (quarter → year). Drill-down: a more detailed level. Slice: fixing one value of a dimension. Pivot: swapping rows and columns.</div>
+</div>
+<div class="panel"><div id="out"></div></div>
+</main>
+<script>
+const REG = ["Central Hungary", "Northern Great Plain", "Southern Great Plain", "Central Transdanubia", "Northern Hungary", "Western Transdanubia", "Southern Transdanubia"],
+  CAT = ["Coffee & tea", "Kitchenware", "Decoration", "Home appliances", "Gifts", "Stationery"], QTR = ["2024 Q1", "2024 Q2", "2024 Q3", "2024 Q4", "2025 Q1", "2025 Q2", "2025 Q3", "2025 Q4"];
+const r = PE.rng(2026), CUBE = []; REG.forEach((rg, i) => CAT.forEach((k, j) => QTR.forEach((q, t) => { const base = [3.2, 1.1, 1.0, 1.0, 0.9, 0.9, 0.85][i] * [1.4, 1.0, 0.7, 1.6, 0.6, 0.4][j];
+  const seas = [1, 0.85, 0.8, 1.9][t % 4] * (t >= 4 ? 1.17 : 1) * (j === 2 || j === 4 ? (t % 4 === 3 ? 1.5 : 1) : 1); const f = base * seas * (0.9 + 0.2 * r());
+  CUBE.push({ reg: rg, cat: k, qtr: q, year: q.slice(0, 4), f: 4 * f, d: 0.9 * f / [1, 0.6, 0.5, 2.8, 0.7, 0.3][j] }); })));
+const sel = document.getElementById("sl"); CAT.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); });
+function run() { const rw = document.getElementById("rw").value, cl = document.getElementById("cl").value, lv = document.getElementById("lv").value, sl = sel.value, ms = document.getElementById("ms").value;
+  const key = (row, dim) => dim === "time" ? row[lv] : row[dim], data = CUBE.filter(c => !sl || c.cat === sl);
+  if (rw === cl) { document.getElementById("out").innerHTML = `<p class="stat">The row and column dimensions must be different.</p>`; return; }
+  const R = [...new Set(data.map(c => key(c, rw)))], C = [...new Set(data.map(c => key(c, cl)))], T = {};
+  data.forEach(c => { const a = key(c, rw), b = key(c, cl); T[a + "|" + b] = (T[a + "|" + b] || 0) + c[ms]; });
+  const mx = Math.max(...Object.values(T)), sumR = a => C.reduce((s, b) => s + (T[a + "|" + b] || 0), 0), sumC = b => R.reduce((s, a) => s + (T[a + "|" + b] || 0), 0);
+  let h = `<table class="t"><tr><th></th>${C.map(c => `<th>${c}</th>`).join("")}<th>total</th></tr>` + R.map(a => `<tr><th style="text-align:left">${a}</th>${C.map(b => { const v = T[a + "|" + b] || 0; return `<td style="background:${PE.heat(v / mx)};color:${v / mx > .6 ? "#fff" : "#1F2933"}">${PE.fmt(v, 1)}</td>`; }).join("")}<td><b>${PE.fmt(sumR(a), 1)}</b></td></tr>`).join("") +
+    `<tr><th>total</th>${C.map(b => `<td><b>${PE.fmt(sumC(b), 1)}</b></td>`).join("")}<td><b>${PE.fmt(R.reduce((s, a) => s + sumR(a), 0), 1)}</b></td></tr></table>`;
+  document.getElementById("out").innerHTML = `<div class="stat">${sl ? "Slice: <b>" + sl + "</b>" : "Full cube"} · ${data.length} cells</div>` + h; }
+["rw", "cl", "lv", "sl", "ms"].forEach(id => document.getElementById(id).addEventListener("change", run)); run();
+</script></body></html>

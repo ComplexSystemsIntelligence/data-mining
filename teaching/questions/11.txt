@@ -1,0 +1,120 @@
+# 11. Detecting Anomalies
+
+@ sec-anomaly-definition
+P: Match the type of anomaly with its example.
+~ point :: a single observation that differs from the rest
+~ contextual :: coolant at 25 °C in winter (it would be normal in summer)
+~ collective :: the “frozen”, long-constant signal of a sensor
+= The classification of Chandola et al. (2009).
+
+E: Which is the typical industrial situation as regards labels?
++ semi-supervised: reliable examples exist only for normal operation, and we look for deviations from it
+- supervised: there are many labelled examples for every fault type
+- unsupervised: there are no data at all about normal operation
+- none of these
+= Data from fault-free operation are plentiful, whereas faults are rare.
+
+@ sec-anomaly-statistical
+E: What is masking?
++ a few large outliers inflate the standard deviation and thereby hide themselves from the z-score
+- the deliberate concealment of anomalies
+- the imputation of missing values
+- the standardisation of variables
+= A robust variant (based on the median and the MAD) is therefore advisable.
+
+S: Two independent variables have variances 4 and 1, and a point deviates from the mean by (2, 1). What is its squared Mahalanobis distance?
+> 2 ± 0.001
+= d²_M = 2²/4 + 1²/1 = 2; in every direction the distance is scaled by the standard deviation in that direction.
+
+E: Why does the Mahalanobis distance detect a point that lies in the usual range on both coordinates but contradicts the strong correlation of the variables?
++ because it measures along the principal components, and in low-variance directions even a small deviation gives a large distance
+- because it examines each coordinate separately
+- because it computes the Euclidean distance from the mean
+- it does not detect it
+= Under the normal distribution d²_M follows a χ²_n distribution; for robust estimation the MCD estimator is recommended.
+
+@ sec-spc
+P: Match the control chart with its strength.
+~ Shewhart chart :: detects large, sudden shifts quickly
+~ EWMA chart :: small, persistent shifts, using an exponentially weighted moving average
+~ CUSUM chart :: small, persistent shifts, using the cumulative sum of deviations from the target value
+= All three assume independent observations.
+
+S: CUSUM chart: μ₀ = 0, k = 0.5 (in standard-deviation units), S₀⁺ = 0. Three consecutive observations: 1, 1, 1. What is S₃⁺?
+> 1.5 ± 0.001
+= Sₜ⁺ = max(0, Sₜ₋₁⁺ + xₜ − μ₀ − k): 0.5 → 1.0 → 1.5; it signals when it exceeds the decision limit h = 4–5.
+
+E: Why do EWMA and CUSUM give many false alarms with the theoretical limits on hourly process data?
++ because the long, one-directional excursions of positively autocorrelated noise look like shifts
+- because there are too few data
+- because the process is not stationary
+- because the limits are too wide
+= Remedy: apply the chart to the residuals of a time-series model, or use empirical limits.
+
+S: Of twenty independent Shewhart charts, each with a false alarm probability of 0.0027, what is the probability that at least one gives a false alarm? (to three decimal places)
+> 0.053 ± 0.002
+= 1 − (1 − 0.0027)²⁰ ≈ 0.053: this is why multivariate monitoring is needed.
+
+P: Match the statistic of PCA-based monitoring with what it indicates.
+~ T² :: the process moves unusually far along the usual relationships (for example a high load)
+~ Q (SPE) :: the relationships between the variables break down (for example a sensor fault, a new disturbance)
+~ contribution plot :: which variables violate the usual relationships most
+= A contribution is not a diagnosis: the fault often “shows up” in variables that deviate only as a consequence.
+
+E: Why is it worth separating the PCA model space and the residual space instead of using Hotelling's T²?
++ because with strongly correlated variables the covariance matrix is ill-conditioned, and T² becomes sensitive to the noise in the low-eigenvalue directions
+- because PCA is faster
+- because T² cannot be computed
+- because the residual space is always empty
+= The model space describes the systematic variation of normal operation.
+
+@ sec-lof
+E: Why is the local outlier factor (LOF) better than the distance to the k-th neighbour when clusters differ in density?
++ because it compares the local density of a point with that of its neighbours, so it does not flag the normal points of a sparse cluster but does flag a point unusually far from a nearby dense cluster
+- because it is faster
+- because it needs no neighbour search
+- because it uses a global measure
+= An LOF around 1 is normal; a value well above 1 indicates an anomaly.
+
+@ sec-iforest
+E: What is the isolation forest based on?
++ on the fact that anomalies can be isolated by random splits in few steps, whereas points in dense regions require many splits
+- on density estimation
+- on the Mahalanobis distance
+- on the reconstruction error
+= A short average path length indicates an anomaly.
+
+S: If the average path length of a point in the isolation forest is exactly c(ψ), the normalising average path length, what is its anomaly score?
+> 0.5 ± 0.001
+= s = 2^(−E[h]/c(ψ)) = 2⁻¹ = 0.5; a score close to 1 indicates an anomaly.
+
+E: What is the weakness of the isolation forest?
++ because the splits are parallel to the axes, it is less sensitive to a breakdown of the correlation structure between the variables
+- it is slow on large data sets
+- it needs a lot of tuning
+- it does not scale to high dimensions
+= In comparative studies it is usually among the best.
+
+@ sec-ocsvm
+E: What does the parameter ν of the one-class SVM mean?
++ an upper bound on the fraction of training data classified as outliers and a lower bound on the fraction of support vectors
+- the width of the kernel
+- the learning rate
+- the number of clusters
+= With a radial kernel the boundary is a region of arbitrary shape that wraps closely around the normal data.
+
+@ sec-anomaly-evaluation
+E: Why is ROC AUC misleading when 0.1% of the observations are anomalies?
++ because of the huge number of negatives, even a small false positive rate means many false alarms; average precision is more informative
+- because the AUC is then always 0.5
+- because anomalies cannot be ranked
+- it is not misleading
+= The final choice of threshold is an operational decision: how many alarms can the team investigate?
+
+T: Which measures are suitable for evaluating anomaly detectors?
++ average precision
++ precision at the top of the list
++ false alarm rate
++ detection delay
+- accuracy on the training set
+= In process monitoring the detection delay is particularly important.

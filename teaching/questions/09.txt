@@ -1,0 +1,125 @@
+# 9. Classification
+
+@ sec-classification-task
+P: Match each model with its type of approach.
+~ logistic regression :: discriminative: models P(y | x) directly
+~ naive Bayes :: generative: models p(x | y) and P(y), then applies Bayes' theorem
+~ decision tree :: discriminative, with axis-parallel decision boundaries
+= Models differ in the shape of the decision boundaries they can represent.
+
+@ sec-logistic-regression
+S: In a logistic regression model the coefficient of a variable is w = ln 2 ≈ 0.693. By what factor do the odds change when the variable increases by one unit?
+> 2 ± 0.01
+= The odds ratio is e^w = e^(ln 2) = 2.
+
+E: What kind of decision boundary does logistic regression produce?
++ a linear one: the hyperplane wᵀx + b = 0, where P = 0.5
+- axis-parallel boxes
+- an arbitrary curved boundary
+- a circular one
+= The model is linear in the logarithm of the odds.
+
+E: What is the objective function of logistic regression?
++ the negative log-likelihood, i.e. the cross-entropy (log loss), with a regularisation term
+- the sum of squared errors
+- the hinge loss
+- the Gini index
+= It is convex and therefore has a single minimum, but no closed-form solution.
+
+@ sec-decision-trees
+S: A node contains 9 good and 5 scrap batches. What is the entropy in bits? (to three decimal places)
+> 0.940 ± 0.002
+= H = −(9/14)log₂(9/14) − (5/14)log₂(5/14) ≈ 0.940.
+
+S: The split on Temperature: low (3 good, 2 scrap, H ≈ 0.971), normal (4 good, H = 0), high (2 good, 3 scrap, H ≈ 0.971). What is the information gain? (to three decimal places)
+> 0.247 ± 0.003
+= IG = 0.940 − (5/14)·0.971 − (4/14)·0 − (5/14)·0.971 ≈ 0.247.
+
+S: What is the Gini index of a node in which the two classes are split 50–50%?
+> 0.5 ± 0.001
+= G = 1 − (0.5² + 0.5²) = 0.5; this is the maximum in the two-class case.
+
+E: Why does C4.5 correct the information gain with the gain ratio?
++ because information gain favours variables with many values (identifier-like variables), which give pure but meaningless splits
+- because entropy can be negative
+- because the Gini index is inaccurate
+- because it allows only binary splits
+= CART makes only binary splits and uses the Gini index.
+
+E: What does CART's cost-complexity pruning minimise?
++ R_α(T) = R(T) + α|T|: the error of the tree penalised by the number of leaves; α is chosen by cross-validation
+- the depth of the tree
+- the entropy of the root
+- the training error on its own
+= The main drawback of decision trees is their high variance.
+
+@ sec-bayes-classifiers
+E: What is the simplifying assumption of the naive Bayes classifier?
++ the features are conditionally independent within each class
+- all classes are equally probable
+- the features are normally distributed
+- the features are independent of the class
+= The assumption almost never holds, yet the accuracy is often good; the probabilities, however, are poorly calibrated.
+
+S: A value of a categorical variable never occurred in a class of 5 elements, and the variable has 3 possible values. What is the Laplace-smoothed conditional probability? (to three decimal places)
+> 0.125 ± 0.001
+= (N_c,v + 1)/(N_c + V_j) = (0 + 1)/(5 + 3) = 0.125; this keeps the product from becoming zero.
+
+E: What kind of special Bayesian network is the naive Bayes classifier?
++ one in which the class variable is the sole parent of every feature
+- one in which every feature is a parent of every other
+- one with no directed edges
+- one in which the features are the parents of the class
+= A Bayesian network describes conditional independences with a directed acyclic graph.
+
+@ sec-knn
+E: How does the value of k affect the decision boundary of the k-nearest neighbour method?
++ with small k it is very irregular (high variance), with large k it is smoothed out (high bias)
+- with small k it is smooth, with large k it is irregular
+- it has no effect
+- it only affects the running time
+= k is chosen by cross-validation; the variables must be standardised.
+
+I+: With infinitely many training examples the error of 1-NN is at most twice the Bayes error.
+= The classical result of Cover and Hart (1967).
+
+@ sec-svm
+E: What is the width of the margin in the normalised SVM?
++ 2/‖w‖
+- ‖w‖
+- 1/‖w‖²
+- 2‖w‖
+= Maximising the margin is therefore equivalent to minimising ½‖w‖² subject to the constraints.
+
+P: Match each SVM concept with its meaning.
+~ support vectors :: the points lying on the margin; they alone determine the decision boundary
+~ parameter C :: the penalty on violations: large C gives a narrow margin and high variance
+~ kernel trick :: inner products replaced by a kernel function, giving a nonlinear boundary
+~ hinge loss :: max(0, 1 − y(wᵀx + b)), the loss function of the soft margin
+= The γ parameter of the radial kernel controls the flexibility of the decision boundary.
+
+@ sec-ensembles
+S: Bagging: the individual trees have variance σ² = 1 and pairwise correlation ρ = 0.5. What is the variance of the average of B = 10 trees?
+> 0.55 ± 0.001
+= ρσ² + (1 − ρ)σ²/B = 0.5 + 0.05 = 0.55; even as B → ∞ it remains at least 0.5.
+
+E: How does a random forest reduce the correlation between the trees?
++ at each split it may choose only from a random subset of the variables (typically √n variables for classification)
+- it uses shallow trees
+- it trains the trees one after another
+- it increases the weights of misclassified observations
+= The out-of-bag observations provide a free validation set.
+
+P: Match each ensemble method with its main effect.
+~ bagging :: reducing variance by averaging independent bootstrap models
+~ AdaBoost :: increasing the weights of misclassified observations
+~ gradient boosting :: fitting small trees to the negative gradient of the loss (pseudo-residuals)
+= On medium-sized tabular data, tree-based ensemble models are typically at least as good as deep networks.
+
+@ sec-model-interpretation
+E: What does it mean if a variable has a high permutation importance?
++ that the model relies on it; not that it has a causal effect
+- that it has a causal effect on the target
+- that the variable is faulty
+- that the model has overfitted
+= For correlated variables, each may appear unimportant on its own.

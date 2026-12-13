@@ -1,0 +1,111 @@
+# 4. Exploratory Data Analysis and Dimensionality Reduction
+
+@ sec-eda-mindset
+E: What do Anscombe's four data sets show?
++ that with identical means, standard deviations, correlation and regression line, the structure of the data can be completely different, so a relationship has to be looked at before it is quantified
+- that correlation is always reliable
+- that regression cannot be applied to small samples
+- that four data sets are enough for any analysis
+= The aim of exploratory data analysis is to find the questions; its main tool is visualisation.
+
+E: Why are bar charts or dot plots a better choice than pie charts for comparing quantities?
++ because the human eye compares positions along a common scale far more accurately than angles or areas
+- because pie charts cannot be coloured
+- because a pie chart can show only two categories
+- because they are faster to draw
+= This is supported by the experiments of Cleveland and McGill (1984).
+
+@ sec-univariate-distributions
+E: What does it indicate if the mean of a variable is several times its median?
++ strong right skewness: a few very large values pull up the mean
+- left skewness
+- a symmetric distribution
+- missing values
+= In such cases the median is a better typical value, and a logarithmic transformation is justified before modelling.
+
+E: Why is N − 1 the denominator of the sample variance?
++ because it makes the estimate unbiased (Bessel's correction)
+- because it makes the standard deviation smaller
+- because the first observation is left out
+- it is a convention of no significance
+= The detailed justification is given in the probability appendix.
+
+S: The IQR of a sample is 20 and its size is N = 1000. What is the histogram bin width according to the Freedman–Diaconis rule?
+> 4 ± 0.01
+= h = 2·IQR·N^(−1/3) = 2·20·0.1 = 4.
+
+P: Match each tool with its function.
+~ kernel density estimation :: places a bump of unit area around every observation and sums them
+~ box plot :: summarises the distribution with five numbers (median, quartiles, whiskers)
+~ Q–Q plot :: compares the sorted values of the sample with the quantiles of a theoretical distribution
+= The bandwidth of the KDE plays the role of the bin width of the histogram.
+
+E: What does it indicate if the points of a normal Q–Q plot lie on a curve rather than a straight line?
++ skewness: the distribution of the sample is not symmetric
+- the sample is normally distributed
+- missing values
+- a sample that is too small
+= An “S” shape indicates tails heavier or lighter than those of the normal distribution.
+
+@ sec-multivariate-exploration
+E: How does Spearman's rank correlation differ from Pearson's?
++ it applies the formula to the ranks, so it detects any monotonic relationship and is fairly insensitive to outliers
+- it is defined only for categorical variables
+- it always gives a larger value
+- it also detects non-monotonic relationships
+= With many variables, the pairwise correlations are displayed as a heat map.
+
+E: In the Pannon Plant, the feed flow and the mixer power are strongly correlated. What is the explanation?
++ both depend on the product grade being manufactured: this is a confounder, not a causal relationship
+- the mixer increases the feed
+- the feed drives the mixer
+- measurement error
+= Correlation only indicates co-movement; causal inference requires an experiment or control of the confounders.
+
+@ sec-pca
+E: Which direction is the first principal component?
++ the eigenvector of the covariance matrix belonging to the largest eigenvalue
+- the eigenvector belonging to the smallest eigenvalue
+- the direction of the first original variable
+- the direction of the variable with the largest mean
+= The variance of the projections is exactly the corresponding eigenvalue.
+
+S: The eigenvalues of the covariance matrix are 5, 3, 1.5 and 0.5. What percentage of the variance do the first two principal components explain?
+> 80 ± 0.1 per cent
+= η₂ = (5 + 3)/(5 + 3 + 1.5 + 0.5) = 8/10 = 80%.
+
+S: For the same data, what is the mean squared error of the data reconstructed from the first two principal components (in units of variance)?
+> 2 ± 0.01
+= The reconstruction error is the sum of the discarded eigenvalues: 1.5 + 0.5 = 2.
+
+E: Why must variables measured in °C, m³/h and kW be standardised before PCA?
++ because PCA maximises variance, so variables with large units (large spread) would dominate the principal components
+- because PCA works only with positive numbers
+- because standardisation removes the correlation
+- they need not be
+= After standardisation, PCA is essentially carried out on the correlation matrix.
+
+I+: Among all q-dimensional linear subspaces, PCA gives the smallest squared reconstruction error.
+= This is a consequence of the Eckart–Young theorem; numerically, the SVD-based computation is more stable.
+
+@ sec-nonlinear-projections
+T: What must be kept in mind when interpreting the result of t-SNE?
++ the sizes of the groups and the distances between them cannot be interpreted
++ the result depends strongly on the perplexity parameter
++ different runs may give different pictures
++ it may show “clusters” even in purely random data
+- t-SNE preserves every distance exactly
+= t-SNE is meant for exploratory visualisation, not for further distance-based analysis.
+
+P: Match each nonlinear projection with its characteristic.
+~ classical (metric) MDS :: equivalent to PCA for Euclidean distances
+~ Sammon mapping :: places greater emphasis on preserving small distances
+~ t-SNE :: preserves the local neighbourhood structure, minimises the Kullback–Leibler divergence
+= A newer method with a similar purpose is UMAP.
+
+E: Why do the loyal customers and the later churning customers of PannonShop overlap in every projection?
++ because until they defect they behave similarly; the difference lies in their future behaviour, which has to be investigated with supervised learning
+- because the projections are faulty
+- because there are too few customers
+- because standardisation blurred the difference
+= Dimensionality reduction reveals the existing structure, not the future.

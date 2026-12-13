@@ -1,0 +1,17 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[node distance=7mm]
+  \node[pe/data] (src) {Data\\sources};
+  \node[pe/step, text width=20mm, right=of src] (sel) {Selection};
+  \node[pe/step, text width=20mm, right=of sel] (pre) {Pre-\\processing};
+  \node[pe/step, text width=20mm, right=of pre] (tr) {Transfor-\\mation};
+  \node[pe/stepfill, text width=20mm, right=of tr] (dm) {\textbf{Data}\\\textbf{mining}};
+  \node[pe/step, text width=20mm, right=of dm] (ev) {Interpretation,\\evaluation};
+  \node[pe/hub, minimum size=15mm, right=of ev, font=\small\bfseries] (kn) {Knowledge};
+  \foreach \a/\b in {src/sel, sel/pre, pre/tr, tr/dm, dm/ev, ev/kn}{\draw[pe/flow] (\a) -- (\b);}
+  \foreach \n/\t in {sel/{data relevant\\to the goal}, pre/{cleaning,\\missing data}, tr/{features,\\reduction}, dm/{patterns,\\models}, ev/{validation,\\visualisation}}{
+    \node[pe/note, below=2mm of \n] {\t};}
+  \draw[pe/back] (ev.north) -- ++(0,0.65) -| node[pe/note, pos=0.25, above]{return to any earlier step} (sel.north);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,515 @@
+# Frequent patterns and association rules {#sec-association-rules}
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import datamining as dm
+dm.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 120)
+pd.set_option("display.max_colwidth", 60)
+```
+
+::: {.roadmap}
+Which products are bought together? Which alarms regularly follow one another in a plant?
+Questions like these are answered by mining frequent itemsets and association rules. The
+chapter introduces the basic concepts (support, confidence), presents the Apriori
+principle that makes the search efficient and the algorithms built on it (Apriori, Eclat,
+FP-growth), compact representations of frequent itemsets, and measures of the
+interestingness of rules, and finally the extensions to multilevel, quantitative and
+sequential patterns.
+
+**By the end of the chapter, the reader** will be able to carry out the Apriori algorithm
+by hand on a small transaction database; find frequent itemsets and rules in a large
+database with FP-growth; evaluate rules critically on the basis of lift, leverage and
+conviction; and discover frequent sequences in event logs.
+:::
+
+## Basic concepts {#sec-association-basics}
+
+The task was formulated by @agrawal1993 for the analysis of shopping baskets. Let
+$\mathcal{I} = \{i_1, \dots, i_d\}$ be the set of **items** (products), and let the
+database be a collection of $N$ **transactions** (baskets) $\mathcal{T} = \{T_1, \dots,
+T_N\}$, where every $T_k \subseteq \mathcal{I}$. A set of items $X\subseteq\mathcal{I}$
+is called an **itemset**, and an itemset of $k$ items a $k$-itemset.
+
+The **support** of an itemset is the proportion of transactions that contain it:
+
+$$
+s(X) = \frac{\sigma(X)}{N},
+\qquad
+\sigma(X) = \bigl|\{T_k\in\mathcal{T} : X\subseteq T_k\}\bigr| .
+$$ {#eq-support}
+
+The itemset $X$ is **frequent** if its support reaches the user-specified threshold
+$s_{\min}$.
+
+An **association rule** has the form $X\Rightarrow Y$, where $X$ and $Y$ are disjoint
+itemsets ($X$ is the antecedent and $Y$ the consequent). The support of the rule is
+$s(X\Rightarrow Y) = s(X\cup Y)$, and its **confidence** is the estimated conditional
+probability that a basket containing $X$ also contains $Y$:
+
+$$
+c(X\Rightarrow Y) = \frac{s(X\cup Y)}{s(X)} \approx P(Y\mid X).
+$$ {#eq-confidence}
+
+The task of association rule mining is to find all rules whose support is at least
+$s_{\min}$ and whose confidence is at least $c_{\min}$. The task is split into two steps:
+(1) find the frequent itemsets, (2) generate the confident rules from each of them. The
+computationally demanding part is the first step.
+
+::: {.callout-note title="The size of the search space"}
+From $d$ items, $2^d - 1$ non-empty itemsets and $3^d - 2^{d+1} + 1$ possible rules can
+be formed (every item can go into the antecedent, into the consequent or into neither,
+and neither side may be empty). For the mere 60 products of PannonShop, this means
+$2^{60}\approx 10^{18}$ itemsets – exhaustive search is hopeless.
+:::
+
+## The Apriori principle and the Apriori algorithm {#sec-apriori}
+
+### The Apriori principle
+
+The key to traversing the search space efficiently is a simple observation: if an
+itemset is frequent, then all of its subsets are also frequent, since every basket that
+contains the itemset also contains its subsets. Formally, support is
+**anti-monotone**:
+
+$$
+X\subseteq Y \quad\Longrightarrow\quad s(X)\ge s(Y).
+$$ {#eq-anti-monotone}
+
+The contrapositive is the form that is useful in practice: **if an itemset is
+infrequent, all of its supersets are infrequent too**, so their support need not even be
+counted (@fig-itemset-lattice).
+
+![The lattice of itemsets for the four products of the mini basket example (the numbers give the support count, $\sigma_{\min} = 3$). {milk, sugar} and {sugar, biscuits} are infrequent, so none of their supersets can be frequent; {coffee, milk, biscuits} is a candidate, but turns out to be infrequent after counting.](../figures/build/06-lattice.svg){#fig-itemset-lattice width=100%}
+
+### The algorithm
+
+The **Apriori algorithm** [@agrawal1994] proceeds level by level: it first finds the
+frequent 1-itemsets, then at level $k$ it generates the $k$-item **candidates** from the
+frequent $(k-1)$-itemsets and counts their support in a single pass over the database.
+Candidate generation consists of two steps:
+
+1. **Join**: two frequent $(k-1)$-itemsets that agree (in sorted form) in their first
+   $k-2$ items are merged into a $k$-item candidate.
+2. **Prune**: candidates that have an infrequent $(k-1)$-item subset are discarded
+   (@eq-anti-monotone).
+
+::: {.callout-important title="Algorithm summary: Apriori"}
+1. Count the support of the individual items; $F_1$ is the set of frequent items.
+2. For $k = 2, 3, \dots$, as long as $F_{k-1}$ is not empty:
+   a. generate the candidate set $C_k$ by joining the elements of $F_{k-1}$ and pruning;
+   b. count the support of the candidates in one pass over the database;
+   c. $F_k$ is the set of frequent elements of $C_k$.
+3. The frequent itemsets are $F_1\cup F_2\cup\dots$
+:::
+
+### A worked example
+
+Let us follow the algorithm on the eight baskets of the companion package with
+$\sigma_{\min} = 3$ (that is, $s_{\min} = 37.5\%$).
+
+```{python}
+baskets = dm.basket_mini()
+for i, k in enumerate(baskets, 1):
+    print(f"T{i}: {', '.join(k)}")
+```
+
+From the supports of the items, $F_1 = \{$coffee (5), milk (5), sugar (4), biscuits (4),
+tea (3)$\}$; lemon (2) is infrequent. The $C_2$ candidates are all pairs of $F_1$ (10 in
+total); of these, {coffee, milk} (4), {coffee, sugar} (3), {coffee, biscuits} (3) and
+{milk, biscuits} (3) are frequent. Joining gives the $C_3$ candidates {coffee, milk,
+sugar}, {coffee, milk, biscuits} and {coffee, sugar, biscuits}. Pruning discards the
+first (since {milk, sugar} is infrequent) and the third as well (since {sugar, biscuits}
+is infrequent), so only {coffee, milk, biscuits} remains; its support is 2, so it is
+infrequent. $F_3$ is empty, and the algorithm stops.
+
+Let us write the algorithm in Python – the code follows the summary almost word for word:
+
+```{python}
+from itertools import combinations
+
+def apriori_own(transactions, min_sigma):
+    T = [frozenset(t) for t in transactions]
+    def count(candidates):
+        return {c: sum(c <= t for t in T) for c in candidates}
+    items = {frozenset([i]) for t in T for i in t}
+    F = {c: s for c, s in count(items).items() if s >= min_sigma}
+    all_frequent, k = dict(F), 2
+    while F:
+        prev = sorted(tuple(sorted(c)) for c in F)
+        candidates = set()
+        for a, b in combinations(prev, 2):                  # join
+            if a[:k - 2] == b[:k - 2]:
+                c = frozenset(a) | frozenset(b)
+                if all(frozenset(r) in F for r in combinations(sorted(c), k - 1)):   # prune
+                    candidates.add(c)
+        F = {c: s for c, s in count(candidates).items() if s >= min_sigma}
+        all_frequent.update(F)
+        k += 1
+    return all_frequent
+
+frequent = apriori_own(baskets, min_sigma=3)
+for c, s in sorted(frequent.items(), key=lambda x: (len(x[0]), -x[1])):
+    print(f"{set(c)}: {s}")
+```
+
+### Improvements to Apriori
+
+The main costs of Apriori are the large number of candidates and the repeated passes over
+the database. The classic improvements reduce these: **DHP** [@park1995] filters the
+$C_2$ candidates with a hash table and shrinks the database pass by pass; **DIC**
+[@brin1997] starts new candidates on the fly during a pass, so fewer passes are needed.
+The algorithms used today, however, work on different principles.
+
+## Depth-first and pattern-growth algorithms {#sec-fp-growth}
+
+### Vertical data layout: Eclat
+
+**Eclat** [@zaki2000] stores the transaction database *vertically*: to every item it
+assigns the list of identifiers of the transactions containing it (its tid-list). The
+support of an itemset is thus the length of the intersection of the tid-lists – the
+database need not be scanned again. In the mini example, the tid-list of coffee is
+$\{1,2,4,6,7\}$ and that of milk $\{1,2,4,7,8\}$; their intersection is $\{1,2,4,7\}$, so
+$\sigma(\{\text{coffee, milk}\}) = 4$. Eclat traverses the lattice depth-first and
+narrows the intersections step by step.
+
+### FP-growth
+
+**FP-growth** [@han2000] generates no candidates at all. In two passes it builds a compact
+prefix tree, the **FP-tree** (@fig-fp-tree): the first pass counts the frequencies of the
+items, and the second sorts the frequent items of every transaction in decreasing order
+of frequency and inserts them into the tree. Transactions with a common prefix share a
+common path, so the tree is often much smaller than the database. The frequent itemsets
+are then mined recursively: for every item we collect the paths leading to it in the tree
+(its **conditional pattern base**), build a conditional FP-tree from these, and continue
+the search on that tree.
+
+![The FP-tree of the mini basket example ($\sigma_{\min} = 3$, items sorted by frequency). The nodes show the item name and the number of transactions passing along the given path; the dashed chains of the header table link the nodes of the same item.](../figures/build/06-fptree.svg){#fig-fp-tree width=100%}
+
+The conditional pattern base of "sugar" can be read off the tree: the path {coffee, milk}
+leads to a sugar node twice, and the path {coffee} once (the sugar node starting directly
+from the root has no item before it). The only item that is frequent together with sugar
+is therefore coffee (3), so {coffee, sugar} is frequent and {milk, sugar} (2) is not – in
+agreement with the result obtained from the lattice.
+
+## Compact representations: closed and maximal itemsets {#sec-closed-maximal}
+
+At a low support threshold, the number of frequent itemsets can be huge, since every
+subset of a frequent $k$-itemset is also frequent. Two compact representations reduce
+this redundancy:
+
+- A frequent itemset is **maximal** if none of its proper supersets is frequent
+  [@bayardo1998]. All frequent itemsets can be derived from the maximal frequent itemsets
+  (as their subsets), but their supports cannot.
+- An itemset is **closed** if none of its proper supersets has the same support
+  [@pasquier1999]. From the closed frequent itemsets, both the frequent itemsets *and*
+  their supports can be recovered: the support of an itemset is the support of the
+  smallest closed set containing it.
+
+The relationship between the two: every maximal frequent itemset is also closed, so
+$\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$.
+
+## Generating and evaluating rules {#sec-rule-generation}
+
+### Rules from frequent itemsets
+
+For a frequent itemset $Z$, every rule $X\Rightarrow Z\setminus X$
+($\emptyset\ne X\subset Z$) has the same support, $s(Z)$; only the confidence has to be
+computed. Confidence is not anti-monotone in general, but it is for rules formed from a
+fixed $Z$: if the consequent is enlarged (the antecedent shrunk), the confidence cannot
+increase, because $c = s(Z)/s(X)$ and the smaller $X$ has the larger support. Hence if a
+rule is not confident, neither are its "relatives" with larger consequents.
+
+### Measuring interestingness
+
+Support and confidence alone can be misleading. If a product is very popular, every rule
+with it as the consequent will have high confidence – even if the antecedent has nothing
+to do with it. **Lift** relates the confidence to the base frequency of the consequent:
+
+$$
+\mathrm{lift}(X\Rightarrow Y) = \frac{c(X\Rightarrow Y)}{s(Y)} = \frac{s(X\cup Y)}{s(X)\,s(Y)} .
+$$ {#eq-lift}
+
+The lift equals 1 if the occurrences of $X$ and $Y$ are independent (in the sample);
+above 1 it indicates a positive association, and below 1 a negative one. Other common
+measures are **leverage** (also called the Piatetsky-Shapiro measure) [@piatetsky1991],
+which measures the difference from the independent case, and **conviction** [@brin1997],
+which measures how many times more often the rule would be "violated" ($X$ occurs but
+$Y$ does not) if $X$ and $Y$ were independent:
+
+$$
+\mathrm{leverage}(X\Rightarrow Y) = s(X\cup Y) - s(X)\,s(Y),
+\qquad
+\mathrm{conviction}(X\Rightarrow Y) = \frac{1 - s(Y)}{1 - c(X\Rightarrow Y)} .
+$$ {#eq-leverage}
+
+The measures have different properties (whether they are symmetric, how they behave for
+rare items, how they depend on the number of baskets); @tan2004 gives criteria for
+choosing among them.
+
+::: {.callout-warning title="Pitfall: the confident but uninteresting rule"}
+If 80% of shoppers buy coffee and 75% of those who buy tea also buy coffee, the rule
+"tea ⇒ coffee" has a confidence of 75% – yet it indicates a *negative* association, since
+tea buyers are less likely to buy coffee than an average shopper
+(lift = 0.75/0.80 ≈ 0.94). Confidence must always be compared with the base frequency of
+the consequent.
+:::
+
+Association rules describe co-occurrence, **not causal relationships**. A strong rule
+may be due to a common third factor (for example, a promotion in which the two products
+featured together), and among the many rules tested, chance also produces "strong"
+rules; rules with very low support should therefore be treated with caution.
+
+## Extensions {#sec-association-extensions}
+
+**Multilevel rules.** Products are often organised into a hierarchy (product →
+subcategory → category). At product level, an association may be too rare to be
+detected, whereas at category level it is already strong. Generalised association rules
+[@srikant1995] search at several levels simultaneously and filter out lower-level rules
+that merely repeat a higher-level rule.
+
+**Quantitative rules.** For numerical attributes (age, purchase value, temperature), the
+values are divided into intervals, and statements of the form "attribute ∈ interval" are
+treated as items [@srikant1996q]. The result depends strongly on the discretisation:
+intervals that are too narrow are rare, while intervals that are too wide blur the
+association.
+
+**Sequential patterns.** If the temporal order of the transactions also matters (the
+successive purchases of a customer, the order of alarms in a plant), we look for
+**frequent sequences**: sequences of events that occur in the same order in many
+sequences. The classic algorithms are GSP [@srikant1996s], which carries the Apriori
+principle over to sequences, and PrefixSpan [@pei2001], which, like FP-growth, works on
+projected databases. In industrial alarm logs, mining frequent alarm sequences is one of
+the tools for reducing alarm "floods" [@dorgo2018; @wang2016] (@fig-alarm-sequence).
+
+![A frequent sequence in an alarm log. If the same order of events occurs repeatedly within a short time window, the alarms can probably be traced back to a common root cause.](../figures/build/06-alarms.svg){#fig-alarm-sequence width=100%}
+
+## Practice: market basket analysis and alarm sequences {#sec-association-practice}
+
+### The PannonShop baskets
+
+The `mlxtend` package [@raschka2018] searches for frequent itemsets in `pandas` data
+frames in which every row is a basket and every column a Boolean indicator of a product.
+We start from the cleaned invoice lines without the cancelled invoices
+(@sec-data-preparation).
+
+```{python}
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import fpgrowth, apriori, association_rules
+
+clean = dm.shop_clean()
+basket = clean.groupby("Invoice").Description.apply(lambda s: sorted(set(s)))
+print(f"baskets: {len(basket):,}, average basket size: {basket.str.len().mean():.2f}")
+te = TransactionEncoder()
+B = pd.DataFrame(te.fit_transform(basket), columns=te.columns_)
+B.iloc[:3, :6]
+```
+
+```{python}
+import time
+for alg, f in [("Apriori", apriori), ("FP-growth", fpgrowth)]:
+    t0 = time.perf_counter()
+    fr = f(B, min_support=0.005, use_colnames=True)
+    print(f"{alg:10s}: {len(fr):5d} frequent itemsets, {time.perf_counter() - t0:6.2f} s")
+```
+
+Both algorithms give the same frequent itemsets; FP-growth is typically faster,
+especially at low thresholds. The rules are sorted by lift:
+
+```{python}
+fr = fpgrowth(B, min_support=0.005, use_colnames=True)
+rules = association_rules(fr, metric="confidence", min_threshold=0.3)
+rules["rule"] = rules.antecedents.apply(lambda s: ", ".join(sorted(s))) + "  ⇒  " + rules.consequents.apply(lambda s: ", ".join(sorted(s)))
+rules[["rule", "support", "confidence", "lift", "leverage", "conviction"]] \
+  .sort_values("lift", ascending=False).head(12).round(3)
+```
+
+::: {.case-business}
+The rules with the highest lift include the associations "planted" by the simulator
+(coffee machine ⇒ coffee beans, descaler; teapot ⇒ green and black tea; dotted notebook ⇒
+pen set; scented candle ⇒ candle holder). Let us check systematically whether the
+algorithm has found all of them, and with what lift.
+:::
+
+```{python}
+planted = dm.load_shop().truth["planted_rules"]
+rows = []
+for ante, cons, p in planted:
+    m = rules[(rules.antecedents == frozenset(ante)) & (rules.consequents == frozenset([cons]))]
+    rows.append({"rule": f"{ante[0]} ⇒ {cons}", "planted probability": p,
+                 "found": len(m) > 0,
+                 "confidence": m.confidence.iat[0] if len(m) else np.nan,
+                 "lift": m.lift.iat[0] if len(m) else np.nan})
+pd.DataFrame(rows).round(3)
+```
+
+The confidences of the rules found do not exactly match the planted probabilities. There
+are two reasons for this: the consequent sometimes ends up in the basket independently of
+the rule, because of the customer's own preferences (which increases the confidence), and
+if the basket contains several antecedents, the rules reinforce one another.
+
+```{python}
+#| label: fig-rules-scatter
+#| fig-cap: "Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting."
+#| fig-width: 6
+#| fig-height: 3.4
+fig, ax = plt.subplots()
+sc = ax.scatter(rules.support, rules.confidence, c=rules.lift, cmap="viridis", s=12 + 4 * rules.lift, alpha=0.8)
+fig.colorbar(sc, ax=ax, label="lift")
+ax.set_xscale("log"); ax.set_xlabel("support (log)"); ax.set_ylabel("confidence")
+fig.tight_layout()
+```
+
+### Category-level rules
+
+Replacing the products by their categories gives category-level baskets; between
+categories, more frequent but weaker associations can be detected:
+
+```{python}
+product_cat = dm.load_shop().products.set_index("Description").Category
+cat_basket = clean.assign(cat=clean.Description.map(product_cat)).groupby("Invoice").cat.apply(lambda s: sorted(set(s)))
+te2 = TransactionEncoder()
+BK = pd.DataFrame(te2.fit_transform(cat_basket), columns=te2.columns_)
+rules_cat = association_rules(fpgrowth(BK, min_support=0.03, use_colnames=True), metric="lift", min_threshold=1.05)
+rules_cat["rule"] = rules_cat.antecedents.apply(lambda s: ", ".join(sorted(s))) + "  ⇒  " + rules_cat.consequents.apply(lambda s: ", ".join(sorted(s)))
+rules_cat[["rule", "support", "confidence", "lift"]].sort_values("lift", ascending=False).head(8).round(3)
+```
+
+### Closed and maximal itemsets
+
+```{python}
+def closed_maximal(fr):
+    itemsets = dict(zip(fr.itemsets, fr.support))
+    closed = maximal = 0
+    for X, s in itemsets.items():
+        supersets = [Y for Y in itemsets if len(Y) == len(X) + 1 and X < Y]
+        closed += all(abs(itemsets[Y] - s) > 1e-12 for Y in supersets)
+        maximal += len(supersets) == 0
+    return closed, maximal
+
+for s_min in [0.02, 0.01, 0.005, 0.002]:
+    g = fpgrowth(B, min_support=s_min, use_colnames=True)
+    z, m = closed_maximal(g)
+    print(f"s_min = {s_min:<6}: frequent {len(g):5d}   closed {z:5d}   maximal {m:5d}")
+```
+
+(It is enough to examine the frequent supersets with one more item: if an itemset has a
+superset with the same support, it also has one with exactly one more item, and an
+infrequent superset cannot have the same support.) On these data every frequent itemset
+is also closed – with relatively small, varied baskets it is rare for a superset to occur
+in exactly the same number of baskets – whereas the maximal itemsets are considerably
+fewer. On data containing strongly correlated items (for example, product bundles that
+belong together), closed sets also give substantial compression.
+
+### Alarm sequences in the Pannon Plant
+
+::: {.case-engineering}
+The alarm log of the Pannon Plant consists of time-stamped events. We want to know which
+alarms regularly follow one another within a short time, because such chains may point
+to a common root cause, and by reacting to the first element of the chain the operator
+can prevent the rest.
+:::
+
+A simple but effective method is to count **ordered pairs** and triples within a time
+window. For every alarm $A$, we look at which alarms followed it within the next $w = 3$
+hours; this gives the confidence of the sequential rule "$B$ within $w$ after $A$", which
+we compare with the base frequency of $B$ (to obtain its lift).
+
+```{python}
+plant = dm.load_plant()
+R = plant.alarms.copy()
+w = pd.Timedelta(hours=3)
+time_, name = R.time.to_numpy(), R.alarm.to_numpy()
+pairs = []
+for i in range(len(R)):
+    followers = set(name[(time_ > time_[i]) & (time_ <= time_[i] + w)]) - {name[i]}
+    pairs += [(name[i], b) for b in followers]
+pairs = pd.DataFrame(pairs, columns=["A", "B"])
+nA = R.alarm.value_counts()
+# base frequency of B: the share of 3-hour windows in which B occurs
+windows = pd.date_range(R.time.min().floor("3h"), R.time.max(), freq="3h")
+base = {b: np.isin(windows, R.loc[R.alarm == b, "time"].dt.floor("3h").unique()).mean() for b in nA.index}
+sequences = (pairs.value_counts().rename("count").reset_index()
+             .assign(confidence=lambda d: d["count"] / d.A.map(nA),
+                     lift=lambda d: d.confidence / d.B.map(base)))
+sequences[sequences["count"] >= 8].sort_values("count", ascending=False).head(10).round(2)
+```
+
+```{python}
+triples = []
+for i in range(len(R)):
+    after = R[(R.time > R.time.iat[i]) & (R.time <= R.time.iat[i] + w)].alarm.tolist()
+    for j, b in enumerate(after):
+        for c in after[j + 1:]:
+            if len({name[i], b, c}) == 3:
+                triples.append((name[i], b, c))
+pd.Series([" → ".join(h) for h in triples]).value_counts().head(6).to_frame("occurrences")
+```
+
+Triple sequences are rare – only a few complete chains occur in a year – but the pairs
+give a clear picture and can be interpreted physically: hot coolant is followed by
+saturation of the cooling and a rise in reactor temperature, and high temperature by a
+quality deviation. Other pairs are due to measurement or control phenomena: when the
+coolant valve sticks, the oscillating valve position occasionally reaches its limit, so
+the "cooling saturated" and "coolant oscillation" alarms go together, even though the
+cooling is not actually saturated. Sequential patterns can thus be used not only to
+reduce alarm "floods" (by suppressing alarms that arise as consequences) but also to
+identify the root cause quickly and to uncover misleading alarms. In @sec-process-analytics this
+idea is linked to fault diagnosis.
+
+{{< app apriori title="Apriori step by step: support, confidence, lift" height=600 >}}
+
+{{< notebook 06-association-rules label="Chapter 6 – association rules" >}}
+
+## Summary {#sec-association-summary}
+
+- Association rule mining consists of two steps: finding the frequent itemsets and
+  generating the confident rules; the computationally demanding part is the first.
+- Support is anti-monotone: every superset of an infrequent itemset is infrequent. This
+  makes the pruning of the Apriori algorithm possible.
+- Eclat works with vertical tid-lists and FP-growth with a compact prefix tree, without
+  candidate generation; these are the more efficient on large databases.
+- Closed frequent itemsets give a representation that preserves the supports, and maximal
+  ones an even more compact but lossy representation.
+- Confidence ignores the base frequency of the consequent; lift, leverage and conviction
+  correct for this. Rules describe co-occurrence, not causation.
+- The method can be extended to concept hierarchies, numerical attributes and
+  time-ordered event sequences.
+
+## Review questions {.unnumbered}
+
+1. What does it mean that support is anti-monotone? Why is confidence not, in general?
+2. How many candidates does Apriori generate at the second level if $|F_1| = 40$?
+3. What is the difference between a closed and a maximal frequent itemset? From which can
+   the supports be recovered?
+4. When can a rule with 90% confidence be uninteresting?
+5. Why does it not follow from a strong association rule that recommending one product
+   will increase sales of the other?
+
+## Exercises {.unnumbered}
+
+1. **Apriori by hand.** Work through the mini example with the threshold
+   $\sigma_{\min} = 2$. Generate all rules that can be formed from the frequent itemset
+   {coffee, milk, sugar}, and compute their confidence and lift.
+2. **FP-tree.** Draw the FP-tree of the mini example for $\sigma_{\min} = 2$. What is the
+   conditional pattern base of "biscuits"?
+3. **Effect of thresholds.** Plot the number of frequent itemsets and rules of PannonShop
+   as a function of the support threshold. Where do the planted rules appear?
+4. **Seasonal rules.** Search for rules separately in the December baskets and in those of
+   the other months. Which rules are characteristic only of the Christmas period?
+5. **Time window.** Examine how the confidences and lifts of the alarm sequences change
+   with time windows of 30 minutes, 2 hours and 6 hours. Which window gives the most
+   physically interpretable chains?
+
+## Further reading {.unnumbered}
+
+The original descriptions of association rules and Apriori are @agrawal1993 and
+@agrawal1994. Pattern-growth methods are described by @han2000, and vertical algorithms by
+@zaki2000. A comparison of interestingness measures was carried out by @tan2004. A
+comprehensive treatment of the field can be found in the two pattern mining chapters of
+@han2022. @dorgo2018 gives an overview of sequence mining in alarm logs, and @wang2016 of
+the problems of industrial alarm management.

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datamining"
+version = "2.0.0"
+description = "Companion package of the open textbook \"Data Mining – A Tool for Efficiency\": running case study data, mini datasets, figure style."
+readme = "README.md"
+authors = [{ name = "János Abonyi", email = "janos@abonyilab.com" }]
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "matplotlib>=3.8", "scikit-learn>=1.4",
+  "statsmodels>=0.14", "mlxtend>=0.23", "PyWavelets>=1.5", "seaborn>=0.13",
+  "pyarrow>=14", "networkx>=3.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+datamining = ["pe.mplstyle", "fonts/*.otf"]

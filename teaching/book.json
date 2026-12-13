@@ -1,0 +1,29 @@
+{
+  "short": "data-mining",
+  "title": "Data Mining",
+  "author": "János Abonyi",
+  "book_dir": ".",
+  "bib": "references.bib",
+  "web": "https://complexsystemsintelligence.github.io/data-mining/",
+  "notebook_pattern": "https://colab.research.google.com/github/ComplexSystemsIntelligence/data-mining/blob/main/notebooks/{stem}.ipynb",
+  "notebook_dir_stem": "notebooks",
+  "teaching_web": "https://complexsystemsintelligence.github.io/data-mining/teaching/",
+  "logo_white": [
+    "assets/logo/pe-cimer-nevjel-fekvo-feher.svg"
+  ],
+  "closing_boxes": [
+    "summary",
+    "selfcheck",
+    "solution",
+    "sources",
+    "lab",
+    "project"
+  ],
+  "closing_sections": {
+    "summary": "^Summary",
+    "review": "^Review questions",
+    "exercises": "^Exercises",
+    "reading": "^Further reading"
+  },
+  "code_slides": true
+}
