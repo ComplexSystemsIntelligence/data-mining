@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Appendix A — Python basics – Data Mining</title>
+<title>Appendix A — Python Basics – Data Science</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,7 +104,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f69f5f1cc6a94f77929f41b193749d92.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -154,17 +154,18 @@ div.csl-indent {
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 
 
 <link rel="stylesheet" href="../assets/pannon-fonts.css">
-<meta property="og:title" content="Appendix A — Python basics – Data Mining">
+<meta property="og:title" content="Appendix A — Python Basics – Data Science">
 <meta property="og:description" content="">
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
-<meta property="og:site_name" content="Data Mining">
+<meta property="og:site_name" content="Data Science">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image:height" content="640">
 <meta property="og:image:width" content="1280">
-<meta name="twitter:title" content="Appendix A — Python basics – Data Mining">
+<meta name="twitter:title" content="Appendix A — Python Basics – Data Science">
 <meta name="twitter:description" content="">
 <meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -177,8 +178,12 @@ div.csl-indent {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/data-mining/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
-    <span class="navbar-title">Data Mining</span>
+    <span class="navbar-title">Data Science</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -228,7 +233,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/a-python.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/a-python.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -237,8 +242,8 @@ div.csl-indent {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/a-python.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></a></li></ol></nav>
-      <h1 class="title"><span id="sec-app-python" class="quarto-section-identifier">Appendix A — Python basics</span></h1>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/a-python.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-app-python" class="quarto-section-identifier">Appendix A — Python Basics</span></h1>
                       </div>
   </div>
     
@@ -315,7 +320,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></a>
   </div>
 </li>
       </ul>
@@ -347,7 +352,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural Networks and Deep Learning</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -393,7 +398,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></a>
   </div>
 </li>
       </ul>
@@ -413,25 +418,25 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the Datasets</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -443,7 +448,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian Glossary</span></span></a>
   </div>
 </li>
       </ul>
@@ -482,7 +487,7 @@ div.csl-indent {
 
 
 <div class="roadmap">
-<p>This appendix summarises the Python knowledge needed to understand and extend the examples in the book, in a way that can be followed without prior programming experience. After the basic elements of the language, we introduce the four core libraries of scientific computing – NumPy, pandas, Matplotlib and <code>scikit-learn</code> – and then the book’s own companion package and the practice of reproducible work. For a more thorough treatment, the books by <span class="citation" data-cites="vanderplas2016">VanderPlas (<a href="../references.html#ref-vanderplas2016" role="doc-biblioref">2016</a>)</span> and <span class="citation" data-cites="mckinney2022">McKinney (<a href="../references.html#ref-mckinney2022" role="doc-biblioref">2022</a>)</span> are recommended.</p>
+<p>This appendix summarises the Python knowledge needed to understand and extend the examples in the book, in a way that can be followed without prior programming experience. After the basic elements of the language, we introduce the four core libraries of scientific computing – NumPy, pandas, Matplotlib and <code>scikit-learn</code> – and then the book’s own companion package and the practice of reproducible work. For a more thorough treatment, we recommend the books by <span class="citation" data-cites="vanderplas2016">VanderPlas (<a href="../references.html#ref-vanderplas2016" role="doc-biblioref">2016</a>)</span> and <span class="citation" data-cites="mckinney2022">McKinney (<a href="../references.html#ref-mckinney2022" role="doc-biblioref">2022</a>)</span>.</p>
 </div>
 <section id="sec-app-environment" class="level2" data-number="A.1">
 <h2 data-number="A.1" class="anchored" data-anchor-id="sec-app-environment"><span class="header-section-number">A.1</span> The working environment</h2>
@@ -504,7 +509,7 @@ div.csl-indent {
 <section id="variables-and-basic-types" class="level3" data-number="A.2.1">
 <h3 data-number="A.2.1" class="anchored" data-anchor-id="variables-and-basic-types"><span class="header-section-number">A.2.1</span> Variables and basic types</h3>
 <p>Python is a dynamically typed language: the type of a variable is determined by its value.</p>
-<div id="22fa7aaf" class="cell" data-execution_count="2">
+<div id="6a120c2b" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>temperature <span class="op">=</span> <span class="fl">86.5</span>            <span class="co"># floating-point number (float)</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>grade <span class="op">=</span> <span class="st">"B"</span>                   <span class="co"># string (str)</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>batch_no <span class="op">=</span> <span class="dv">14</span>                 <span class="co"># integer (int)</span></span>
@@ -521,7 +526,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 <section id="collections" class="level3" data-number="A.2.2">
 <h3 data-number="A.2.2" class="anchored" data-anchor-id="collections"><span class="header-section-number">A.2.2</span> Collections</h3>
 <p>The four built-in collection types are the list (ordered, mutable), the tuple (immutable), the dictionary (key–value pairs) and the set (unique elements).</p>
-<div id="5469fecc" class="cell" data-execution_count="3">
+<div id="c02ef9d4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>measurements <span class="op">=</span> [<span class="fl">82.1</span>, <span class="fl">85.3</span>, <span class="fl">86.0</span>, <span class="fl">84.7</span>]                <span class="co"># list</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>coordinate <span class="op">=</span> (<span class="fl">47.09</span>, <span class="fl">17.91</span>)                            <span class="co"># tuple</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>setpoint <span class="op">=</span> {<span class="st">"A"</span>: <span class="dv">82</span>, <span class="st">"B"</span>: <span class="dv">86</span>, <span class="st">"C"</span>: <span class="dv">90</span>}                 <span class="co"># dictionary</span></span>
@@ -537,7 +542,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </section>
 <section id="control-structures-and-functions" class="level3" data-number="A.2.3">
 <h3 data-number="A.2.3" class="anchored" data-anchor-id="control-structures-and-functions"><span class="header-section-number">A.2.3</span> Control structures and functions</h3>
-<div id="cb0eac79" class="cell" data-execution_count="4">
+<div id="e9c74a13" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classify(T, grade, tol<span class="op">=</span><span class="fl">1.5</span>):</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Is the temperature within the tolerance of the grade's setpoint?"""</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    deviation <span class="op">=</span> T <span class="op">-</span> setpoint[grade]</span>
@@ -559,7 +564,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </div>
 </div>
 <p>In Python, code blocks are marked by <strong>indentation</strong>. The string at the beginning of the function is its documentation string (docstring), displayed by <code>help(classify)</code>. A <strong>list comprehension</strong> is a concise and fast way of producing a list:</p>
-<div id="37ed798e" class="cell" data-execution_count="5">
+<div id="f46e1569" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>deviations <span class="op">=</span> [<span class="bu">round</span>(T <span class="op">-</span> setpoint[<span class="st">"B"</span>], <span class="dv">1</span>) <span class="cf">for</span> T <span class="kw">in</span> measurements <span class="cf">if</span> T <span class="op">&gt;</span> <span class="dv">84</span>]</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(deviations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -571,7 +576,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 <section id="sec-app-numpy" class="level2" data-number="A.3">
 <h2 data-number="A.3" class="anchored" data-anchor-id="sec-app-numpy"><span class="header-section-number">A.3</span> NumPy: arrays and vectorised computation</h2>
 <p>The basic object of NumPy <span class="citation" data-cites="harris2020">(<a href="../references.html#ref-harris2020" role="doc-biblioref"><span class="nocase">Harris et al.</span>, 2020</a>)</span> is the multidimensional array (<code>ndarray</code>) of elements of the same type. Operations are carried out element-wise and quickly, by loops written in C (<strong>vectorisation</strong>), so for computations on large arrays we use array operations instead of Python loops.</p>
-<div id="8fba64d6" class="cell" data-execution_count="6">
+<div id="344df33a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">82.1</span>, <span class="fl">85.3</span>, <span class="fl">86.0</span>, <span class="fl">84.7</span>, <span class="fl">87.2</span>])</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.arange(<span class="dv">12</span>).reshape(<span class="dv">3</span>, <span class="dv">4</span>)                         <span class="co"># 3×4 matrix</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x.mean(), x.std(ddof<span class="op">=</span><span class="dv">1</span>), x.<span class="bu">max</span>())                  <span class="co"># ddof=1: corrected sample standard deviation</span></span>
@@ -584,7 +589,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </div>
 </div>
 <p>Under the rules of <strong>broadcasting</strong>, arrays of different shapes can be combined if their dimensions are compatible; for example, every column of a matrix can be standardised in a single step:</p>
-<div id="1f733b9a" class="cell" data-execution_count="7">
+<div id="f5188f9a" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">2026</span>)                        <span class="co"># reproducible random number generator</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> rng.normal(loc<span class="op">=</span>[<span class="dv">80</span>, <span class="fl">2.0</span>, <span class="dv">10</span>], scale<span class="op">=</span>[<span class="dv">3</span>, <span class="fl">0.1</span>, <span class="dv">1</span>], size<span class="op">=</span>(<span class="dv">500</span>, <span class="dv">3</span>))</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">0</span>)                 <span class="co"># (500,3) - (3,) → row-wise subtraction</span></span>
@@ -594,14 +599,14 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </div>
 </div>
 <p>The speed advantage of vectorisation is considerable:</p>
-<div id="9c6f614a" class="cell" data-execution_count="8">
+<div id="fdad41ca" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> rng.normal(size<span class="op">=</span><span class="dv">1_000_000</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()<span class="op">;</span> s1 <span class="op">=</span> <span class="bu">sum</span>(e <span class="op">*</span> e <span class="cf">for</span> e <span class="kw">in</span> v)<span class="op">;</span> t1 <span class="op">=</span> time.perf_counter()</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>s2 <span class="op">=</span> v <span class="op">@</span> v<span class="op">;</span> t2 <span class="op">=</span> time.perf_counter()</span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Python loop: </span><span class="sc">{</span>t1 <span class="op">-</span> t0<span class="sc">:.3f}</span><span class="ss"> s, NumPy: </span><span class="sc">{</span>t2 <span class="op">-</span> t1<span class="sc">:.4f}</span><span class="ss"> s, difference: </span><span class="sc">{</span><span class="bu">abs</span>(s1 <span class="op">-</span> s2)<span class="sc">:.2e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Python loop: 0.117 s, NumPy: 0.0006 s, difference: 1.01e-08</code></pre>
+<pre><code>Python loop: 0.081 s, NumPy: 0.0008 s, difference: 1.01e-08</code></pre>
 </div>
 </div>
 <p>The matrix multiplication operator is <code>@</code>; further linear algebra tools (inverse, eigendecomposition, SVD) are in the <code>np.linalg</code> module (<a href="b-linear-algebra.html" class="quarto-xref"><span>Appendix B</span></a>).</p>
@@ -609,7 +614,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 <section id="sec-app-pandas" class="level2" data-number="A.4">
 <h2 data-number="A.4" class="anchored" data-anchor-id="sec-app-pandas"><span class="header-section-number">A.4</span> pandas: tabular data</h2>
 <p>The two basic objects of pandas <span class="citation" data-cites="mckinney2010">(<a href="../references.html#ref-mckinney2010" role="doc-biblioref">McKinney, 2010</a>)</span> are the labelled one-dimensional <code>Series</code> and the two-dimensional <code>DataFrame</code>, whose columns may have different types. Much of the work in data mining – reading, cleaning, filtering, grouping, joining – is done in pandas.</p>
-<div id="38a3af17" class="cell" data-execution_count="9">
+<div id="b0249b53" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>items <span class="op">=</span> dm.load_shop().transactions</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(items.shape)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>items.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -696,7 +701,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </div>
 </div>
 </div>
-<div id="0eb0acda" class="cell" data-execution_count="10">
+<div id="2083b387" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># filtering, new column, grouping and aggregation</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> items[(items.Quantity <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (items.Price <span class="op">&gt;</span> <span class="dv">0</span>)].copy()</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>t[<span class="st">"Value"</span>] <span class="op">=</span> t.Quantity <span class="op">*</span> t.Price</span>
@@ -753,7 +758,7 @@ The temperature of grade B is 86.5 °C, batch number: 14.</code></pre>
 </div>
 </div>
 </div>
-<div id="98968536" class="cell" data-execution_count="11">
+<div id="ce46b1fd" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pivoting and temporal resampling</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> t.set_index(<span class="st">"InvoiceDate"</span>).Value.resample(<span class="st">"MS"</span>).<span class="bu">sum</span>() <span class="op">/</span> <span class="fl">1e6</span></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(monthly.head(<span class="dv">4</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span>
@@ -808,7 +813,7 @@ Figure&nbsp;A.1: A simple Matplotlib figure with two sets of axes: one day of re
 <section id="sec-app-sklearn" class="level2" data-number="A.6">
 <h2 data-number="A.6" class="anchored" data-anchor-id="sec-app-sklearn"><span class="header-section-number">A.6</span> scikit-learn: a unified interface for machine learning</h2>
 <p>Every model in <code>scikit-learn</code> <span class="citation" data-cites="pedregosa2011">(<a href="../references.html#ref-pedregosa2011" role="doc-biblioref">Pedregosa et al., 2011</a>)</span> follows the same interface: the constructor takes the hyperparameters, <code>fit(X, y)</code> trains, and <code>predict(X)</code> (for classifiers also <code>predict_proba(X)</code>) predicts, while preprocessing steps have <code>fit</code> and <code>transform</code> methods. A <code>Pipeline</code> chains the steps into a single model, so that the parameters of the preprocessing are also estimated from the training data only – this prevents data leakage (<a href="../chapters/03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
-<div id="6e76ac9e" class="cell" data-execution_count="13">
+<div id="6981e328" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
@@ -1424,8 +1429,8 @@ Waskom, M. L. (2021). Seaborn: Statistical data visualization. <em>Journal of Op
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../appendices/b-linear-algebra.html" class="pagination-link" aria-label="Linear algebra for data mining">
-        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../appendices/b-linear-algebra.html" class="pagination-link" aria-label="Linear Algebra for Data Mining">
+        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

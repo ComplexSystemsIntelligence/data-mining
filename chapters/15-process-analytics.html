@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>15&nbsp; Industrial process analytics – Data Mining</title>
+<title>15&nbsp; Industrial Process Analytics – Data Science</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,7 +104,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f69f5f1cc6a94f77929f41b193749d92.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -154,6 +154,7 @@ div.csl-indent {
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -186,14 +187,14 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/pannon-fonts.css">
-<meta property="og:title" content="15&nbsp; Industrial process analytics – Data Mining">
+<meta property="og:title" content="15&nbsp; Industrial Process Analytics – Data Science">
 <meta property="og:description" content="">
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
-<meta property="og:site_name" content="Data Mining">
+<meta property="og:site_name" content="Data Science">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image:height" content="640">
 <meta property="og:image:width" content="1280">
-<meta name="twitter:title" content="15&nbsp; Industrial process analytics – Data Mining">
+<meta name="twitter:title" content="15&nbsp; Industrial Process Analytics – Data Science">
 <meta name="twitter:description" content="">
 <meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -206,8 +207,12 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/data-mining/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
-    <span class="navbar-title">Data Mining</span>
+    <span class="navbar-title">Data Science</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -257,7 +262,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -266,8 +271,8 @@ window.Quarto = {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></a></li></ol></nav>
-      <h1 class="title"><span id="sec-process-analytics" class="quarto-section-identifier"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></h1>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-customer-analytics.html">V. Applications</a></li><li class="breadcrumb-item"><a href="../chapters/15-process-analytics.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-process-analytics" class="quarto-section-identifier"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></h1>
                       </div>
   </div>
     
@@ -344,7 +349,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></a>
   </div>
 </li>
       </ul>
@@ -376,7 +381,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural Networks and Deep Learning</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -422,7 +427,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></a>
   </div>
 </li>
       </ul>
@@ -442,25 +447,25 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the Datasets</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -472,7 +477,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian Glossary</span></span></a>
   </div>
 </li>
       </ul>
@@ -536,12 +541,12 @@ Figure&nbsp;15.1: Sources of industrial data at the ISA-95 levels and the main a
 <ul>
 <li><strong>Dynamics and autocorrelation</strong>: the signals follow continuous physical processes, with dead times and inertia; the samples are not independent (<a href="12-time-series.html" class="quarto-xref"><span>Chapter 12</span></a>).</li>
 <li><strong>Different sampling rates</strong>: online measurements are available every minute, laboratory results only every few hours and with a delay.</li>
-<li><strong>Feedback control</strong>: controllers mask disturbances – the controlled variable stays at its setpoint, and the disturbance appears in the manipulated variable or in other variables. This is why, in the case of the sensor drift, we saw that the faulty measurement itself barely deviates.</li>
+<li><strong>Feedback control</strong>: controllers mask disturbances – the controlled variable stays at its setpoint, and the disturbance appears in the manipulated variable or in other variables. This is why, with the sensor drift, we saw that the faulty measurement itself barely deviates.</li>
 <li><strong>Multiple operating modes</strong>: grade changes, load changes, start-ups and shutdowns create different relationships.</li>
 <li><strong>Slow changes</strong>: equipment wear, fouling, catalyst ageing and the seasons mean that even “normal” operation changes over time.</li>
 <li><strong>Few labelled faults</strong>: faults are rare and diverse, and data from fault-free operation dominate (<a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>).</li>
 </ul>
-<p>These characteristics explain why process knowledge is so valuable in industrial analysis: features and grey-box models built on physical relationships consistently gave better results in earlier chapters than purely data-driven approaches. The concept of the <strong>digital twin</strong> <span class="citation" data-cites="tao2019">(<a href="../references.html#ref-tao2019" role="doc-biblioref">Tao et al., 2019</a>)</span> takes this idea to its full extent: a continuously updated, data-calibrated model of the physical system that can be used for monitoring, forecasting and optimisation alike.</p>
+<p>These characteristics explain why process knowledge is so valuable in industrial analysis: features and grey-box models built on physical relationships consistently gave better results in earlier chapters than purely data-driven approaches. The concept of the <strong>digital twin</strong> <span class="citation" data-cites="tao2019">(<a href="../references.html#ref-tao2019" role="doc-biblioref">Tao et al., 2019</a>)</span> takes this idea to its logical conclusion: a continuously updated, data-calibrated model of the physical system that can be used for monitoring, forecasting and optimisation alike.</p>
 </section>
 <section id="sec-soft-sensors" class="level2" data-number="15.2">
 <h2 data-number="15.2" class="anchored" data-anchor-id="sec-soft-sensors"><span class="header-section-number">15.2</span> Soft sensors</h2>
@@ -556,16 +561,16 @@ Figure&nbsp;15.2: The role of the soft sensor between data with different sampli
 </figcaption>
 </figure>
 </div>
-<p>The model of a soft sensor may be based on first principles (physical), data-driven, or a grey-box model combining the two (<a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>). Among data-driven models, the most widespread in the chemical industry is <strong>partial least squares</strong> (PLS) regression <span class="citation" data-cites="wold2001">(<a href="../references.html#ref-wold2001" role="doc-biblioref">Wold et al., 2001</a>)</span>. Like PCA, PLS describes many strongly correlated inputs with a few latent variables, but it chooses the latent directions not by maximising the variance of the inputs but by maximising their covariance with the output:</p>
+<p>The model of a soft sensor may be based on first principles (physical), data-driven, or a grey-box model combining the two (<a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>). Among data-driven models, the most widely used in the chemical industry is <strong>partial least squares</strong> (PLS) regression <span class="citation" data-cites="wold2001">(<a href="../references.html#ref-wold2001" role="doc-biblioref">Wold et al., 2001</a>)</span>. Like PCA, PLS describes many strongly correlated inputs with a few latent variables, but it chooses the latent directions by maximising their covariance with the output rather than the variance of the inputs:</p>
 <p><span id="eq-pls"><span class="math display">\[
 \mathbf{w}_1 = \arg\max_{\lVert\mathbf{w}\rVert = 1}\operatorname{cov}(\mathbf{X}\mathbf{w},\, \mathbf{y})^2 ,
 \tag{15.1}\]</span></span></p>
 <p>then removes the part explained by the first latent variable from the inputs and the output, and determines the further directions in the same way. The number of latent variables is chosen by cross-validation. PLS handles collinearity (like ridge regression), and its latent variables can also be interpreted in process monitoring.</p>
-<p>In developing a soft sensor, <em>maintaining</em> the model is at least as important as its initial accuracy <span class="citation" data-cites="kadlec2009">(<a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>)</span>. Slow changes in the process (fouling, catalyst ageing, new raw material) degrade the model’s accuracy, so the model must be updated regularly – with a moving window, recursive estimation or a bias correction adjusted to the new laboratory results. The difference between the laboratory result and the estimate is meanwhile a valuable diagnostic signal: if it suddenly grows, it points to the model losing its validity or to a measurement fault.</p>
+<p>In developing a soft sensor, <em>maintaining</em> the model is at least as important as its initial accuracy <span class="citation" data-cites="kadlec2009">(<a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>)</span>. Slow changes in the process (fouling, catalyst ageing, new raw material) degrade the model’s accuracy, so the model must be updated regularly – with a moving window, recursive estimation or a bias correction adjusted to the new laboratory results. The difference between the laboratory result and the estimate is, moreover, a valuable diagnostic signal: if it suddenly grows, it points to the model losing its validity or to a measurement fault.</p>
 </section>
 <section id="sec-multimode-monitoring" class="level2" data-number="15.3">
 <h2 data-number="15.3" class="anchored" data-anchor-id="sec-multimode-monitoring"><span class="header-section-number">15.3</span> Monitoring processes with multiple operating modes</h2>
-<p>The PCA-based monitoring of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> assumes a single “normal” operation that is constant in time. For processes operating with several products, load levels or season-dependent conditions, this assumption is violated. The possible strategies <span class="citation" data-cites="ge2013">(<a href="../references.html#ref-ge2013" role="doc-biblioref">Ge et al., 2013</a>)</span> are: (1) a single global model that treats the differences between operating modes as “normal” too – this is simple but reduces sensitivity; (2) a separate (local) model for each mode, identifying the mode from the production schedule or by clustering (for example with the Gaussian mixture model of <a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>); (3) mode-wise centring and scaling before a common model; (4) adaptive models that track slow changes by recursive updating <span class="citation" data-cites="li2000">(<a href="../references.html#ref-li2000" role="doc-biblioref">Li et al., 2000</a>)</span>. Local models are in principle more sensitive, but each mode requires sufficient and representative normal data – if a mode has been observed in only one season, the model will give false alarms in the other.</p>
+<p>The PCA-based monitoring of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> assumes a single “normal” operation that is constant over time. For processes operating with several products, load levels or season-dependent conditions, this assumption is violated. The possible strategies <span class="citation" data-cites="ge2013">(<a href="../references.html#ref-ge2013" role="doc-biblioref">Ge et al., 2013</a>)</span> are: (1) a single global model that treats the differences between operating modes as “normal” too – this is simple but reduces sensitivity; (2) a separate (local) model for each mode, identifying the mode from the production schedule or by clustering (for example with the Gaussian mixture model of <a href="05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>); (3) mode-wise centring and scaling before a common model; (4) adaptive models that track slow changes by recursive updating <span class="citation" data-cites="li2000">(<a href="../references.html#ref-li2000" role="doc-biblioref">Li et al., 2000</a>)</span>. Local models are in principle more sensitive, but each mode requires sufficient and representative normal data – if a mode has been observed in only one season, the model will give false alarms in the others.</p>
 </section>
 <section id="sec-fault-diagnosis" class="level2" data-number="15.4">
 <h2 data-number="15.4" class="anchored" data-anchor-id="sec-fault-diagnosis"><span class="header-section-number">15.4</span> Fault diagnosis</h2>
@@ -574,12 +579,12 @@ Figure&nbsp;15.2: The role of the soft sensor between data with different sampli
 </section>
 <section id="sec-alarm-management" class="level2" data-number="15.5">
 <h2 data-number="15.5" class="anchored" data-anchor-id="sec-alarm-management"><span class="header-section-number">15.5</span> Alarm management</h2>
-<p>The alarms of process control systems are the operator’s primary source of information about abnormal situations. A poorly designed alarm system, however, can do more harm than good: too many unnecessary, repeated alarms distract attention, and during an upset an “alarm flood” can leave the operator unable to act <span class="citation" data-cites="wang2016">(<a href="../references.html#ref-wang2016" role="doc-biblioref">Wang et al., 2016</a>)</span>. The alarm management standards – ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> – govern the entire life cycle of the alarm system (philosophy, identification, rationalisation, design, implementation, operation, monitoring, review) and provide measurable performance indicators. According to EEMUA 191, an operator should receive on average no more than a few alarms per hour (one every 10 minutes is already hard to manage), more than 10 alarms in 10 minutes counts as a flood, and most alarms are caused by a few “bad actors”, which should be reviewed first.</p>
+<p>The alarms of process control systems are the operator’s primary source of information about abnormal situations. A poorly designed alarm system, however, can do more harm than good: too many unnecessary, repeated alarms distract attention, and during an upset an “alarm flood” can leave the operator unable to act <span class="citation" data-cites="wang2016">(<a href="../references.html#ref-wang2016" role="doc-biblioref">Wang et al., 2016</a>)</span>. The alarm management standards – ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> – govern the entire lifecycle of the alarm system (philosophy, identification, rationalisation, design, implementation, operation, monitoring, review) and provide measurable performance indicators. According to EEMUA 191, an operator should receive on average no more than a few alarms per hour (one every 10 minutes is already hard to manage), more than 10 alarms in 10 minutes counts as a flood, and most alarms are caused by a few “bad actors”, which should be reviewed first.</p>
 <p>Data mining supports several steps of alarm management: frequent sequential patterns and association rules reveal redundant alarms that occur together or one after another, which can be grouped or suppressed <span class="citation" data-cites="dorgo2018">(<a href="../references.html#ref-dorgo2018" role="doc-biblioref">Dorgo &amp; Abonyi, 2018</a>)</span>; chattering alarms – switching on and off many times within a short period – can be identified with simple statistics; and data-driven monitoring can be compared with conventional, limit-based alarms.</p>
 </section>
 <section id="sec-predictive-maintenance" class="level2" data-number="15.6">
 <h2 data-number="15.6" class="anchored" data-anchor-id="sec-predictive-maintenance"><span class="header-section-number">15.6</span> Predictive maintenance</h2>
-<p>Maintenance strategies have evolved from <strong>reactive</strong> maintenance (repair after failure) and <strong>preventive</strong> maintenance (at fixed intervals) towards <strong>condition-based</strong> and <strong>predictive</strong> maintenance <span class="citation" data-cites="jardine2006">(<a href="../references.html#ref-jardine2006" role="doc-biblioref">Jardine et al., 2006</a>)</span>. The latter track the actual condition of the equipment with a <strong>health indicator</strong> calculated from measurements, and schedule the intervention when the indicator – or its forecast – reaches a threshold (<a href="#fig-maintenance" class="quarto-xref">Figure&nbsp;<span>15.3</span></a>). Estimating the <strong>remaining useful life</strong> (RUL) is the central task of prognostics <span class="citation" data-cites="lei2018">(<a href="../references.html#ref-lei2018" role="doc-biblioref">Lei et al., 2018</a>)</span>; the estimate is always uncertain, so it is good practice to also give a probabilistic interval.</p>
+<p>Maintenance strategies have evolved from <strong>reactive</strong> maintenance (repair after failure) and <strong>preventive</strong> maintenance (at fixed intervals) towards <strong>condition-based</strong> and <strong>predictive</strong> maintenance <span class="citation" data-cites="jardine2006">(<a href="../references.html#ref-jardine2006" role="doc-biblioref">Jardine et al., 2006</a>)</span>. The latter track the actual condition of the equipment with a <strong>health indicator</strong> calculated from measurements, and schedule the intervention when the indicator – or its forecast – reaches a threshold (<a href="#fig-maintenance" class="quarto-xref">Figure&nbsp;<span>15.3</span></a>). Estimating the <strong>remaining useful life</strong> (RUL) is the central task of prognostics <span class="citation" data-cites="lei2018">(<a href="../references.html#ref-lei2018" role="doc-biblioref">Lei et al., 2018</a>)</span>; the estimate is always uncertain, so it is good practice to give a probabilistic interval as well.</p>
 <div id="fig-maintenance" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-maintenance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -590,7 +595,7 @@ Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicat
 </figcaption>
 </figure>
 </div>
-<p>The health indicator may be a direct physical quantity (vibration level, temperature), the residual of a model (the deviation of the actual behaviour from the behaviour characteristic of the “fault-free state”) or a multivariate statistic (for example <span class="math inline">\(Q\)</span>). In the Pannon Plant, fouling of the cooling jacket is the typical degradation process: after cleaning, heat transfer deteriorates, the cooling demand grows, and in summer the saturation of cooling causes quality problems. We build the health indicator following the cooling demand model of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>.</p>
+<p>The health indicator may be a direct physical quantity (vibration level, temperature), the residual of a model (the deviation of the actual behaviour from the behaviour characteristic of the “fault-free state”) or a multivariate statistic (for example <span class="math inline">\(Q\)</span>). In the Pannon Plant, fouling of the cooling jacket is the typical degradation process: after each cleaning, heat transfer deteriorates, the cooling demand grows, and in summer the saturation of cooling causes quality problems. We build the health indicator on the cooling demand model of <a href="10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>.</p>
 </section>
 <section id="sec-process-practice" class="level2" data-number="15.7">
 <h2 data-number="15.7" class="anchored" data-anchor-id="sec-process-practice"><span class="header-section-number">15.7</span> Practice: the process analytics system of the Pannon Plant</h2>
@@ -599,7 +604,7 @@ Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicat
 <div class="case-engineering">
 <p>The laboratory measures the product concentration every four hours, and the result arrives one to two hours later. Let us build a soft sensor that continuously estimates the concentration from the 10-minute online measurements. We compare four models: PLS tuned by cross-validation, ridge regression, a random forest and the grey-box model of <a href="08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>, which multiplies the feed concentration by the conversion calculated from Arrhenius kinetics.</p>
 </div>
-<div id="f0943629" class="cell" data-execution_count="2">
+<div id="9047dac7" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cross_decomposition <span class="im">import</span> PLSRegression</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> RidgeCV</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
@@ -704,7 +709,7 @@ Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicat
 </div>
 </div>
 <div class="case-engineering">
-<p>All four models are accurate (R² ≈ 0.98), and the grey-box model built on physical knowledge is among the best even without any training – this is the value of known kinetics. The random forest is the least accurate, mainly during the feed disturbance, when the feed concentration falls outside the range of the training data. The most interesting feature is the pattern in the last columns: during the sensor drift, the error of <em>every</em> model grows several-fold. The soft sensor computes from the faulty temperature measurement, so its estimate departs from the laboratory result – in other words, the soft sensor’s residual is a sensitive indicator of the instrument fault.</p>
+<p>All four models are accurate (R² ≈ 0.98), and the grey-box model built on physical knowledge is among the best even without any training – this is the value of known kinetics. The random forest is the least accurate, mainly during the feed disturbance, when the feed concentration falls outside the range of the training data. The most interesting feature is the pattern in the last columns: during the sensor drift, the error of <em>every</em> model grows several-fold. The soft sensor takes the faulty temperature measurement as input, so its estimate departs from the laboratory result – in other words, the soft sensor’s residual is a sensitive indicator of the instrument fault.</p>
 </div>
 <div id="cell-fig-soft-sensor-drift" class="cell" data-fig-height="2.8" data-fig-width="7.2" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m10 <span class="op">=</span> dm.plant_clean()</span>
@@ -724,10 +729,10 @@ Figure&nbsp;15.3: Condition-based and predictive maintenance. The health indicat
 <div id="fig-soft-sensor-drift" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-soft-sensor-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results."><img src="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" width="693" height="407" class="figure-img"></a>
+<a href="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs increasingly from the laboratory results."><img src="15-process-analytics_files/figure-html/fig-soft-sensor-drift-output-1.png" width="693" height="407" class="figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-sensor-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs more and more from the laboratory results.
+Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory results during the second sensor drift (grey band). As the drift progresses, the estimate departs increasingly from the laboratory results.
 </figcaption>
 </figure>
 </div>
@@ -739,7 +744,7 @@ Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory 
 <div class="case-engineering">
 <p>The Pannon Plant makes three products with different setpoints and feeds. Is it worth building a separate PCA model for each product? Let us compare the global model of <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> (with empirical limits and three-sample persistence) with product-wise models and with a common model applied to product-wise centred data.</p>
 </div>
-<div id="8dfa90e9" class="cell" data-execution_count="4">
+<div id="62b4c0f8" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
@@ -829,7 +834,7 @@ Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory 
 </div>
 </div>
 </div>
-<div id="13c08eb1" class="cell" data-execution_count="5">
+<div id="ca403736" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(pd.Series(grade, name<span class="op">=</span><span class="st">"product"</span>), pd.Series(np.where(tr, <span class="st">"1st half"</span>, <span class="st">"2nd half"</span>), name<span class="op">=</span><span class="st">"period"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <div>
@@ -876,7 +881,7 @@ Figure&nbsp;15.4: Continuous estimate of the PLS soft sensor and the laboratory 
 </section>
 <section id="evaluating-the-alarm-system" class="level3" data-number="15.7.3">
 <h3 data-number="15.7.3" class="anchored" data-anchor-id="evaluating-the-alarm-system"><span class="header-section-number">15.7.3</span> Evaluating the alarm system</h3>
-<div id="50a73010" class="cell" data-execution_count="6">
+<div id="fc250631" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>alarms <span class="op">=</span> P.alarms.copy()</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>per_10min <span class="op">=</span> alarms.groupby(alarms.time.dt.floor(<span class="st">"10min"</span>)).size()</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> alarms.groupby(alarms.time.dt.floor(<span class="st">"1h"</span>)).size()</span>
@@ -1066,7 +1071,7 @@ Table&nbsp;15.1: Frequency of the alarm types and the share linked to fault even
 </figure>
 </div>
 </div>
-<div id="cb6f31a1" class="cell" data-execution_count="8">
+<div id="5c682ad5" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> first_alarm(e):</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> alarms[(alarms.time <span class="op">&gt;=</span> e.start) <span class="op">&amp;</span> (alarms.time <span class="op">&lt;=</span> e.end)]</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({<span class="st">"first alarm"</span>: r.alarm.iloc[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(r) <span class="cf">else</span> <span class="st">"—"</span>,</span>
@@ -1158,7 +1163,7 @@ Table&nbsp;15.1: Frequency of the alarm types and the share linked to fault even
 </div>
 </div>
 <div class="case-engineering">
-<p>The most frequent alarm, the quality deviation (QUALITY_DEVIATION), occurs mostly during normal operation: these are after-the-fact signals arising from the summer saturation of cooling and from fluctuations around the product target, and because of the laboratory delay they arrive hours after the cause. The warming of the coolant, the feed disturbance and the valve stiction are signalled quickly by the limit-based alarms, with a message that matches the nature of the fault. The first alarms during the sensor drift (cooling saturation, coolant flow oscillation), however, are linked to simultaneous, unrelated phenomena and give no hint at all of the cause – the faulty temperature measurement looks “normal” as far as the limits are concerned. Data-driven monitoring (<a href="11-anomaly-detection.html#tbl-detection-delay" class="quarto-xref">Table&nbsp;<span>11.1</span></a>) detected the abrupt faults similarly quickly, and the drifts after 10 and 50 hours respectively, on the basis of the broken correlations. The two systems are therefore complementary: limit-based alarms are simple and easy to understand, while data-driven monitoring also notices when the relationships between variables break down.</p>
+<p>The most frequent alarm, the quality deviation (QUALITY_DEVIATION), occurs mostly during normal operation: these are after-the-fact signals arising from the summer saturation of cooling and from fluctuations around the product target, and because of the laboratory delay they arrive hours after the cause. The warming of the coolant, the feed disturbance and the valve stiction are signalled quickly by the limit-based alarms, with a message that matches the nature of the fault. The first alarms during the sensor drift (cooling saturation, coolant flow oscillation), however, are linked to simultaneous, unrelated phenomena and give no hint at all of the cause – the faulty temperature measurement looks “normal” as far as the limits are concerned. Data-driven monitoring (<a href="11-anomaly-detection.html#tbl-detection-delay" class="quarto-xref">Table&nbsp;<span>11.1</span></a>) detected the abrupt faults similarly quickly, and the drifts after 10 and 50 hours respectively, from the broken correlations. The two systems are therefore complementary: limit-based alarms are simple and easy to understand, while data-driven monitoring also notices when the relationships between variables break down.</p>
 </div>
 </section>
 <section id="health-indicator-and-remaining-time-for-cooling-jacket-fouling" class="level3" data-number="15.7.4">
@@ -1166,7 +1171,7 @@ Table&nbsp;15.1: Frequency of the alarm types and the share linked to fault even
 <div class="case-engineering">
 <p>The cooling jacket is currently cleaned roughly every seven weeks. Let us build a health indicator that estimates the degree of fouling from the operating data, and examine how far in advance we can tell when it will reach a maintenance threshold. The indicator is the relative excess of the cooling demand over the demand characteristic of the <em>clean</em> state: the cooling demand model (second-order polynomial ridge regression) is trained only on the data of the first seven days after each cleaning, so that the model describes the behaviour of the clean cooling jacket.</p>
 </div>
-<div id="c174e696" class="cell" data-execution_count="9">
+<div id="f4935f5e" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> dm.plant_clean()</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>last <span class="op">=</span> m.time.where(m.shutdown).ffill()</span>
@@ -1182,10 +1187,10 @@ Table&nbsp;15.1: Frequency of the alarm types and the share linked to fault even
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>h[<span class="st">"HI"</span>] <span class="op">=</span> h.F_coolant <span class="op">/</span> model_clean.predict(h[feats]) <span class="op">-</span> <span class="dv">1</span>          <span class="co"># relative excess demand</span></span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> h[[<span class="st">"HI"</span>, <span class="st">"days_since_cleaning"</span>]].resample(<span class="st">"1D"</span>).mean().dropna()</span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"fouling"</span>] <span class="op">=</span> P.truth[<span class="st">"fouling"</span>].resample(<span class="st">"1D"</span>).mean().reindex(daily.index)   <span class="co"># for checking only</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of the health indicator with the (simulated, not measurable in reality) fouling: "</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of the health indicator with fouling (simulated; not measurable in reality): "</span></span>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>daily<span class="sc">.</span>HI<span class="sc">.</span>corr(daily.fouling)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>correlation of the health indicator with the (simulated, not measurable in reality) fouling: 0.892</code></pre>
+<pre><code>correlation of the health indicator with fouling (simulated; not measurable in reality): 0.892</code></pre>
 </div>
 </div>
 <div id="cell-fig-health-indicator" class="cell" data-fig-height="2.8" data-fig-width="7.2" data-execution_count="10">
@@ -1368,7 +1373,7 @@ Table&nbsp;15.2: Estimated and actual time of crossing the 30% threshold for eac
 </section>
 <section id="further-reading" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
-<p>On soft sensors, the book by <span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span> and the review by <span class="citation" data-cites="kadlec2009">Kadlec et al. (<a href="../references.html#ref-kadlec2009" role="doc-biblioref">2009</a>)</span> are recommended, and on PLS, <span class="citation" data-cites="wold2001">Wold et al. (<a href="../references.html#ref-wold2001" role="doc-biblioref">2001</a>)</span>. Reviews of data-driven process monitoring and diagnosis are <span class="citation" data-cites="venkatasubramanian2003">Venkatasubramanian et al. (<a href="../references.html#ref-venkatasubramanian2003" role="doc-biblioref">2003</a>)</span>, <span class="citation" data-cites="qin2012">Qin (<a href="../references.html#ref-qin2012" role="doc-biblioref">2012</a>)</span> and <span class="citation" data-cites="ge2013">Ge et al. (<a href="../references.html#ref-ge2013" role="doc-biblioref">2013</a>)</span>; <span class="citation" data-cites="qin2014">Qin (<a href="../references.html#ref-qin2014" role="doc-biblioref">2014</a>)</span> writes about the challenges of analysing process data. On alarm management, the review by <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> and the ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> standards are recommended, and on predictive maintenance, <span class="citation" data-cites="jardine2006">Jardine et al. (<a href="../references.html#ref-jardine2006" role="doc-biblioref">2006</a>)</span> and <span class="citation" data-cites="lei2018">Lei et al. (<a href="../references.html#ref-lei2018" role="doc-biblioref">2018</a>)</span>.</p>
+<p>On soft sensors, the book by <span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span> and the review by <span class="citation" data-cites="kadlec2009">Kadlec et al. (<a href="../references.html#ref-kadlec2009" role="doc-biblioref">2009</a>)</span> are recommended, and on PLS, <span class="citation" data-cites="wold2001">Wold et al. (<a href="../references.html#ref-wold2001" role="doc-biblioref">2001</a>)</span>. Reviews of data-driven process monitoring and diagnosis include <span class="citation" data-cites="venkatasubramanian2003">Venkatasubramanian et al. (<a href="../references.html#ref-venkatasubramanian2003" role="doc-biblioref">2003</a>)</span>, <span class="citation" data-cites="qin2012">Qin (<a href="../references.html#ref-qin2012" role="doc-biblioref">2012</a>)</span> and <span class="citation" data-cites="ge2013">Ge et al. (<a href="../references.html#ref-ge2013" role="doc-biblioref">2013</a>)</span>; <span class="citation" data-cites="qin2014">Qin (<a href="../references.html#ref-qin2014" role="doc-biblioref">2014</a>)</span> writes about the challenges of analysing process data. On alarm management, the review by <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> and the ANSI/ISA-18.2 <span class="citation" data-cites="isa2016">(<a href="../references.html#ref-isa2016" role="doc-biblioref">International Society of Automation, 2016</a>)</span> and EEMUA 191 <span class="citation" data-cites="eemua2013">(<a href="../references.html#ref-eemua2013" role="doc-biblioref">EEMUA, 2013</a>)</span> standards are recommended, and on predictive maintenance, <span class="citation" data-cites="jardine2006">Jardine et al. (<a href="../references.html#ref-jardine2006" role="doc-biblioref">2006</a>)</span> and <span class="citation" data-cites="lei2018">Lei et al. (<a href="../references.html#ref-lei2018" role="doc-biblioref">2018</a>)</span>.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">

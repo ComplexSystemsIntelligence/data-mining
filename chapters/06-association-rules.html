@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>6&nbsp; Frequent patterns and association rules – Data Mining</title>
+<title>6&nbsp; Frequent Patterns and Association Rules – Data Science</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,7 +104,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f69f5f1cc6a94f77929f41b193749d92.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -154,6 +154,7 @@ div.csl-indent {
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -186,14 +187,14 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/pannon-fonts.css">
-<meta property="og:title" content="6&nbsp; Frequent patterns and association rules – Data Mining">
+<meta property="og:title" content="6&nbsp; Frequent Patterns and Association Rules – Data Science">
 <meta property="og:description" content="">
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
-<meta property="og:site_name" content="Data Mining">
+<meta property="og:site_name" content="Data Science">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image:height" content="640">
 <meta property="og:image:width" content="1280">
-<meta name="twitter:title" content="6&nbsp; Frequent patterns and association rules – Data Mining">
+<meta name="twitter:title" content="6&nbsp; Frequent Patterns and Association Rules – Data Science">
 <meta name="twitter:description" content="">
 <meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -206,8 +207,12 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/data-mining/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
-    <span class="navbar-title">Data Mining</span>
+    <span class="navbar-title">Data Science</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -257,7 +262,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -266,8 +271,8 @@ window.Quarto = {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></a></li></ol></nav>
-      <h1 class="title"><span id="sec-association-rules" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></h1>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/05-clustering.html">II. Unsupervised Pattern Discovery</a></li><li class="breadcrumb-item"><a href="../chapters/06-association-rules.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-association-rules" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></h1>
                       </div>
   </div>
     
@@ -344,7 +349,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></a>
   </div>
 </li>
       </ul>
@@ -376,7 +381,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural Networks and Deep Learning</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -422,7 +427,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></a>
   </div>
 </li>
       </ul>
@@ -442,25 +447,25 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the Datasets</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -472,7 +477,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian Glossary</span></span></a>
   </div>
 </li>
       </ul>
@@ -529,7 +534,7 @@ window.Quarto = {
 
 
 <div class="roadmap">
-<p>Which products are bought together? Which alarms regularly follow one another in a plant? Questions like these are answered by mining frequent itemsets and association rules. The chapter introduces the basic concepts (support, confidence), presents the Apriori principle that makes the search efficient and the algorithms built on it (Apriori, Eclat, FP-growth), compact representations of frequent itemsets, and measures of the interestingness of rules, and finally the extensions to multilevel, quantitative and sequential patterns.</p>
+<p>Which products are bought together? Which alarms regularly follow one another in a plant? Questions like these are answered by mining frequent itemsets and association rules. The chapter introduces the basic concepts (support, confidence) and the Apriori principle that makes the search efficient, then presents the algorithms built on it (Apriori, Eclat, FP-growth), compact representations of frequent itemsets and measures of the interestingness of rules, and finally the extensions to multilevel, quantitative and sequential patterns.</p>
 <p><strong>By the end of the chapter, the reader</strong> will be able to carry out the Apriori algorithm by hand on a small transaction database; find frequent itemsets and rules in a large database with FP-growth; evaluate rules critically on the basis of lift, leverage and conviction; and discover frequent sequences in event logs.</p>
 </div>
 <section id="sec-association-basics" class="level2" data-number="6.1">
@@ -558,7 +563,7 @@ c(X\Rightarrow Y) = \frac{s(X\cup Y)}{s(X)} \approx P(Y\mid X).
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>From <span class="math inline">\(d\)</span> items, <span class="math inline">\(2^d - 1\)</span> non-empty itemsets and <span class="math inline">\(3^d - 2^{d+1} + 1\)</span> possible rules can be formed (every item can go into the antecedent, into the consequent or into neither, and neither side may be empty). For the mere 60 products of PannonShop, this means <span class="math inline">\(2^{60}\approx 10^{18}\)</span> itemsets – exhaustive search is hopeless.</p>
+<p>From <span class="math inline">\(d\)</span> items, <span class="math inline">\(2^d - 1\)</span> non-empty itemsets and <span class="math inline">\(3^d - 2^{d+1} + 1\)</span> possible rules can be formed (every item can go into the antecedent, into the consequent or into neither, and neither side may be empty). Even for the mere 60 products of PannonShop, this means <span class="math inline">\(2^{60}\approx 10^{18}\)</span> itemsets – exhaustive search is hopeless.</p>
 </div>
 </div>
 </section>
@@ -615,7 +620,7 @@ Figure&nbsp;6.1: The lattice of itemsets for the four products of the mini baske
 <section id="a-worked-example" class="level3" data-number="6.2.3">
 <h3 data-number="6.2.3" class="anchored" data-anchor-id="a-worked-example"><span class="header-section-number">6.2.3</span> A worked example</h3>
 <p>Let us follow the algorithm on the eight baskets of the companion package with <span class="math inline">\(\sigma_{\min} = 3\)</span> (that is, <span class="math inline">\(s_{\min} = 37.5\%\)</span>).</p>
-<div id="7c8f283e" class="cell" data-execution_count="2">
+<div id="97de51df" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>baskets <span class="op">=</span> dm.basket_mini()</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, k <span class="kw">in</span> <span class="bu">enumerate</span>(baskets, <span class="dv">1</span>):</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"T</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(k)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -632,7 +637,7 @@ T8: tea, milk, biscuits</code></pre>
 </div>
 <p>From the supports of the items, <span class="math inline">\(F_1 = \{\)</span>coffee (5), milk (5), sugar (4), biscuits (4), tea (3)<span class="math inline">\(\}\)</span>; lemon (2) is infrequent. The <span class="math inline">\(C_2\)</span> candidates are all pairs of <span class="math inline">\(F_1\)</span> (10 in total); of these, {coffee, milk} (4), {coffee, sugar} (3), {coffee, biscuits} (3) and {milk, biscuits} (3) are frequent. Joining gives the <span class="math inline">\(C_3\)</span> candidates {coffee, milk, sugar}, {coffee, milk, biscuits} and {coffee, sugar, biscuits}. Pruning discards the first (since {milk, sugar} is infrequent) and the third as well (since {sugar, biscuits} is infrequent), so only {coffee, milk, biscuits} remains; its support is 2, so it is infrequent. <span class="math inline">\(F_3\)</span> is empty, and the algorithm stops.</p>
 <p>Let us write the algorithm in Python – the code follows the summary almost word for word:</p>
-<div id="6585e9b2" class="cell" data-execution_count="3">
+<div id="756e60ba" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> apriori_own(transactions, min_sigma):</span>
@@ -659,15 +664,15 @@ T8: tea, milk, biscuits</code></pre>
 <span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, s <span class="kw">in</span> <span class="bu">sorted</span>(frequent.items(), key<span class="op">=</span><span class="kw">lambda</span> x: (<span class="bu">len</span>(x[<span class="dv">0</span>]), <span class="op">-</span>x[<span class="dv">1</span>])):</span>
 <span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">set</span>(c)<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>{'milk'}: 5
-{'coffee'}: 5
-{'biscuits'}: 4
+<pre><code>{'coffee'}: 5
+{'milk'}: 5
 {'sugar'}: 4
+{'biscuits'}: 4
 {'tea'}: 3
 {'milk', 'coffee'}: 4
-{'biscuits', 'coffee'}: 3
-{'sugar', 'coffee'}: 3
-{'milk', 'biscuits'}: 3</code></pre>
+{'coffee', 'biscuits'}: 3
+{'milk', 'biscuits'}: 3
+{'sugar', 'coffee'}: 3</code></pre>
 </div>
 </div>
 </section>
@@ -763,7 +768,7 @@ Figure&nbsp;6.3: A frequent sequence in an alarm log. If the same order of event
 <section id="the-pannonshop-baskets" class="level3" data-number="6.7.1">
 <h3 data-number="6.7.1" class="anchored" data-anchor-id="the-pannonshop-baskets"><span class="header-section-number">6.7.1</span> The PannonShop baskets</h3>
 <p>The <code>mlxtend</code> package <span class="citation" data-cites="raschka2018">(<a href="../references.html#ref-raschka2018" role="doc-biblioref">Raschka, 2018</a>)</span> searches for frequent itemsets in <code>pandas</code> data frames in which every row is a basket and every column a Boolean indicator of a product. We start from the cleaned invoice lines without the cancelled invoices (<a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
-<div id="b647d22d" class="cell" data-execution_count="4">
+<div id="dffcb908" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlxtend.preprocessing <span class="im">import</span> TransactionEncoder</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlxtend.frequent_patterns <span class="im">import</span> fpgrowth, apriori, association_rules</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -826,19 +831,19 @@ Figure&nbsp;6.3: A frequent sequence in an alarm log. If the same order of event
 </div>
 </div>
 </div>
-<div id="e231f820" class="cell" data-execution_count="5">
+<div id="f2c4775f" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> alg, f <span class="kw">in</span> [(<span class="st">"Apriori"</span>, apriori), (<span class="st">"FP-growth"</span>, fpgrowth)]:</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    fr <span class="op">=</span> f(B, min_support<span class="op">=</span><span class="fl">0.005</span>, use_colnames<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>alg<span class="sc">:10s}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(fr)<span class="sc">:5d}</span><span class="ss"> frequent itemsets, </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> t0<span class="sc">:6.2f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Apriori   :   919 frequent itemsets,   0.73 s
-FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
+<pre><code>Apriori   :   919 frequent itemsets,   0.25 s
+FP-growth :   919 frequent itemsets,   0.30 s</code></pre>
 </div>
 </div>
 <p>Both algorithms give the same frequent itemsets; FP-growth is typically faster, especially at low thresholds. The rules are sorted by lift:</p>
-<div id="1095425e" class="cell" data-execution_count="6">
+<div id="b163bde1" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fr <span class="op">=</span> fpgrowth(B, min_support<span class="op">=</span><span class="fl">0.005</span>, use_colnames<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> association_rules(fr, metric<span class="op">=</span><span class="st">"confidence"</span>, min_threshold<span class="op">=</span><span class="fl">0.3</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>rules[<span class="st">"rule"</span>] <span class="op">=</span> rules.antecedents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s))) <span class="op">+</span> <span class="st">"  ⇒  "</span> <span class="op">+</span> rules.consequents.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s)))</span>
@@ -871,7 +876,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>1.399</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">92</th>
+<th data-quarto-table-cell-role="th">91</th>
 <td>Black tea 50 bags, Coffee beans 1 kg, Green tea 50 bags ...</td>
 <td>0.006</td>
 <td>0.649</td>
@@ -925,7 +930,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>2.295</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">127</th>
+<th data-quarto-table-cell-role="th">126</th>
 <td>Fruit tea 40 g, Pen set&nbsp;&nbsp;⇒&nbsp;&nbsp;Dotted notebook A5</td>
 <td>0.006</td>
 <td>0.413</td>
@@ -934,7 +939,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>1.584</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">126</th>
+<th data-quarto-table-cell-role="th">127</th>
 <td>Dotted notebook A5, Fruit tea 40 g&nbsp;&nbsp;⇒&nbsp;&nbsp;Pen set</td>
 <td>0.006</td>
 <td>0.578</td>
@@ -943,7 +948,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>2.129</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">23</th>
+<th data-quarto-table-cell-role="th">22</th>
 <td>Coffee beans 1 kg, Scented candle&nbsp;&nbsp;⇒&nbsp;&nbsp;Candle holder</td>
 <td>0.008</td>
 <td>0.467</td>
@@ -952,7 +957,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>1.723</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">22</th>
+<th data-quarto-table-cell-role="th">23</th>
 <td>Candle holder, Coffee beans 1 kg&nbsp;&nbsp;⇒&nbsp;&nbsp;Scented candle</td>
 <td>0.008</td>
 <td>0.380</td>
@@ -961,7 +966,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <td>1.503</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">122</th>
+<th data-quarto-table-cell-role="th">123</th>
 <td>Descaler 500 ml, Dotted notebook A5&nbsp;&nbsp;⇒&nbsp;&nbsp;Pen set</td>
 <td>0.006</td>
 <td>0.565</td>
@@ -978,7 +983,7 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <div class="case-business">
 <p>The rules with the highest lift include the associations “planted” by the simulator (coffee machine ⇒ coffee beans, descaler; teapot ⇒ green and black tea; dotted notebook ⇒ pen set; scented candle ⇒ candle holder). Let us check systematically whether the algorithm has found all of them, and with what lift.</p>
 </div>
-<div id="d500c4e9" class="cell" data-execution_count="7">
+<div id="741f1490" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>planted <span class="op">=</span> dm.load_shop().truth[<span class="st">"planted_rules"</span>]</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ante, cons, p <span class="kw">in</span> planted:</span>
@@ -1085,10 +1090,10 @@ FP-growth :   919 frequent itemsets,   0.29 s</code></pre>
 <div id="fig-rules-scatter" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rules-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting."><img src="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" width="657" height="407" class="figure-img"></a>
+<a href="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (points on the left with colours from the top of the scale) are the most interesting."><img src="06-association-rules_files/figure-html/fig-rules-scatter-output-1.png" width="657" height="407" class="figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rules-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (the upper-end colours on the left) are the most interesting.
+Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence plane, coloured by lift. Rules with low support but high lift (points on the left with colours from the top of the scale) are the most interesting.
 </figcaption>
 </figure>
 </div>
@@ -1098,7 +1103,7 @@ Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence pla
 <section id="category-level-rules" class="level3" data-number="6.7.2">
 <h3 data-number="6.7.2" class="anchored" data-anchor-id="category-level-rules"><span class="header-section-number">6.7.2</span> Category-level rules</h3>
 <p>Replacing the products by their categories gives category-level baskets; between categories, more frequent but weaker associations can be detected:</p>
-<div id="daa2c38b" class="cell" data-execution_count="9">
+<div id="8c60093f" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>product_cat <span class="op">=</span> dm.load_shop().products.set_index(<span class="st">"Description"</span>).Category</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>cat_basket <span class="op">=</span> clean.assign(cat<span class="op">=</span>clean.Description.<span class="bu">map</span>(product_cat)).groupby(<span class="st">"Invoice"</span>).cat.<span class="bu">apply</span>(<span class="kw">lambda</span> s: <span class="bu">sorted</span>(<span class="bu">set</span>(s)))</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>te2 <span class="op">=</span> TransactionEncoder()</span>
@@ -1122,28 +1127,28 @@ Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence pla
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">36</th>
+<th data-quarto-table-cell-role="th">37</th>
 <td>Gifts, Home appliances&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee &amp; tea, Decoration</td>
 <td>0.035</td>
 <td>0.376</td>
 <td>1.666</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">33</th>
+<th data-quarto-table-cell-role="th">32</th>
 <td>Coffee &amp; tea, Decoration&nbsp;&nbsp;⇒&nbsp;&nbsp;Gifts, Home appliances</td>
 <td>0.035</td>
 <td>0.156</td>
 <td>1.666</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">30</th>
 <td>Coffee &amp; tea, Gifts, Home appliances&nbsp;&nbsp;⇒&nbsp;&nbsp;Decoration</td>
 <td>0.035</td>
 <td>0.528</td>
 <td>1.360</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">40</th>
+<th data-quarto-table-cell-role="th">39</th>
 <td>Decoration&nbsp;&nbsp;⇒&nbsp;&nbsp;Coffee &amp; tea, Gifts, Home appliances</td>
 <td>0.035</td>
 <td>0.091</td>
@@ -1186,7 +1191,7 @@ Figure&nbsp;6.4: Association rules of PannonShop in the support–confidence pla
 </section>
 <section id="closed-and-maximal-itemsets" class="level3" data-number="6.7.3">
 <h3 data-number="6.7.3" class="anchored" data-anchor-id="closed-and-maximal-itemsets"><span class="header-section-number">6.7.3</span> Closed and maximal itemsets</h3>
-<div id="383bbe63" class="cell" data-execution_count="10">
+<div id="a2bf9878" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> closed_maximal(fr):</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    itemsets <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(fr.itemsets, fr.support))</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    closed <span class="op">=</span> maximal <span class="op">=</span> <span class="dv">0</span></span>
@@ -1215,7 +1220,7 @@ s_min = 0.002 : frequent  2781   closed  2781   maximal  1863</code></pre>
 <p>The alarm log of the Pannon Plant consists of time-stamped events. We want to know which alarms regularly follow one another within a short time, because such chains may point to a common root cause, and by reacting to the first element of the chain the operator can prevent the rest.</p>
 </div>
 <p>A simple but effective method is to count <strong>ordered pairs</strong> and triples within a time window. For every alarm <span class="math inline">\(A\)</span>, we look at which alarms followed it within the next <span class="math inline">\(w = 3\)</span> hours; this gives the confidence of the sequential rule “<span class="math inline">\(B\)</span> within <span class="math inline">\(w\)</span> after <span class="math inline">\(A\)</span>”, which we compare with the base frequency of <span class="math inline">\(B\)</span> (to obtain its lift).</p>
-<div id="ece15064" class="cell" data-execution_count="11">
+<div id="ee42f321" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> dm.load_plant()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> plant.alarms.copy()</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">3</span>)</span>
@@ -1335,7 +1340,7 @@ s_min = 0.002 : frequent  2781   closed  2781   maximal  1863</code></pre>
 </div>
 </div>
 </div>
-<div id="da2db50c" class="cell" data-execution_count="12">
+<div id="1cef437d" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>triples <span class="op">=</span> []</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(R)):</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> R[(R.time <span class="op">&gt;</span> R.time.iat[i]) <span class="op">&amp;</span> (R.time <span class="op">&lt;=</span> R.time.iat[i] <span class="op">+</span> w)].alarm.tolist()</span>
@@ -1396,7 +1401,7 @@ s_min = 0.002 : frequent  2781   closed  2781   maximal  1863</code></pre>
 <ul>
 <li>Association rule mining consists of two steps: finding the frequent itemsets and generating the confident rules; the computationally demanding part is the first.</li>
 <li>Support is anti-monotone: every superset of an infrequent itemset is infrequent. This makes the pruning of the Apriori algorithm possible.</li>
-<li>Eclat works with vertical tid-lists and FP-growth with a compact prefix tree, without candidate generation; these are the more efficient on large databases.</li>
+<li>Eclat works with vertical tid-lists and FP-growth with a compact prefix tree, without candidate generation; both are more efficient on large databases.</li>
 <li>Closed frequent itemsets give a representation that preserves the supports, and maximal ones an even more compact but lossy representation.</li>
 <li>Confidence ignores the base frequency of the consequent; lift, leverage and conviction correct for this. Rules describe co-occurrence, not causation.</li>
 <li>The method can be extended to concept hierarchies, numerical attributes and time-ordered event sequences.</li>
@@ -1424,7 +1429,7 @@ s_min = 0.002 : frequent  2781   closed  2781   maximal  1863</code></pre>
 </section>
 <section id="further-reading" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
-<p>The original descriptions of association rules and Apriori are <span class="citation" data-cites="agrawal1993">Agrawal et al. (<a href="../references.html#ref-agrawal1993" role="doc-biblioref">1993</a>)</span> and <span class="citation" data-cites="agrawal1994">Agrawal &amp; Srikant (<a href="../references.html#ref-agrawal1994" role="doc-biblioref">1994</a>)</span>. Pattern-growth methods are described by <span class="citation" data-cites="han2000">Han et al. (<a href="../references.html#ref-han2000" role="doc-biblioref">2000</a>)</span>, and vertical algorithms by <span class="citation" data-cites="zaki2000">Zaki (<a href="../references.html#ref-zaki2000" role="doc-biblioref">2000</a>)</span>. A comparison of interestingness measures was carried out by <span class="citation" data-cites="tan2004">Tan et al. (<a href="../references.html#ref-tan2004" role="doc-biblioref">2004</a>)</span>. A comprehensive treatment of the field can be found in the two pattern mining chapters of <span class="citation" data-cites="han2022">Han et al. (<a href="../references.html#ref-han2022" role="doc-biblioref">2022</a>)</span>. <span class="citation" data-cites="dorgo2018">Dorgo &amp; Abonyi (<a href="../references.html#ref-dorgo2018" role="doc-biblioref">2018</a>)</span> gives an overview of sequence mining in alarm logs, and <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> of the problems of industrial alarm management.</p>
+<p>The original descriptions of association rules and Apriori are <span class="citation" data-cites="agrawal1993">Agrawal et al. (<a href="../references.html#ref-agrawal1993" role="doc-biblioref">1993</a>)</span> and <span class="citation" data-cites="agrawal1994">Agrawal &amp; Srikant (<a href="../references.html#ref-agrawal1994" role="doc-biblioref">1994</a>)</span>. Pattern-growth methods are described by <span class="citation" data-cites="han2000">Han et al. (<a href="../references.html#ref-han2000" role="doc-biblioref">2000</a>)</span>, and vertical algorithms by <span class="citation" data-cites="zaki2000">Zaki (<a href="../references.html#ref-zaki2000" role="doc-biblioref">2000</a>)</span>. <span class="citation" data-cites="tan2004">Tan et al. (<a href="../references.html#ref-tan2004" role="doc-biblioref">2004</a>)</span> compare interestingness measures. A comprehensive treatment of the field can be found in the two pattern mining chapters of <span class="citation" data-cites="han2022">Han et al. (<a href="../references.html#ref-han2022" role="doc-biblioref">2022</a>)</span>. <span class="citation" data-cites="dorgo2018">Dorgo &amp; Abonyi (<a href="../references.html#ref-dorgo2018" role="doc-biblioref">2018</a>)</span> gives an overview of sequence mining in alarm logs, and <span class="citation" data-cites="wang2016">Wang et al. (<a href="../references.html#ref-wang2016" role="doc-biblioref">2016</a>)</span> of the problems of industrial alarm management.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Appendix B — Linear algebra for data mining – Data Mining</title>
+<title>Appendix B — Linear Algebra for Data Mining – Data Science</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,7 +104,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f69f5f1cc6a94f77929f41b193749d92.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -151,6 +151,7 @@ div.csl-indent {
         color: #FFFFFF;
       }
 </style>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -183,14 +184,14 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/pannon-fonts.css">
-<meta property="og:title" content="Appendix B — Linear algebra for data mining – Data Mining">
+<meta property="og:title" content="Appendix B — Linear Algebra for Data Mining – Data Science">
 <meta property="og:description" content="">
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
-<meta property="og:site_name" content="Data Mining">
+<meta property="og:site_name" content="Data Science">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image:height" content="640">
 <meta property="og:image:width" content="1280">
-<meta name="twitter:title" content="Appendix B — Linear algebra for data mining – Data Mining">
+<meta name="twitter:title" content="Appendix B — Linear Algebra for Data Mining – Data Science">
 <meta name="twitter:description" content="">
 <meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -203,8 +204,12 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/data-mining/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
-    <span class="navbar-title">Data Mining</span>
+    <span class="navbar-title">Data Science</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -254,7 +259,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/b-linear-algebra.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/b-linear-algebra.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -263,8 +268,8 @@ window.Quarto = {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/b-linear-algebra.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></a></li></ol></nav>
-      <h1 class="title"><span id="sec-app-linalg" class="quarto-section-identifier">Appendix B — Linear algebra for data mining</span></h1>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendices/a-python.html">Appendices</a></li><li class="breadcrumb-item"><a href="../appendices/b-linear-algebra.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-app-linalg" class="quarto-section-identifier">Appendix B — Linear Algebra for Data Mining</span></h1>
                       </div>
   </div>
     
@@ -341,7 +346,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></a>
   </div>
 </li>
       </ul>
@@ -373,7 +378,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural Networks and Deep Learning</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -419,7 +424,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></a>
   </div>
 </li>
       </ul>
@@ -439,25 +444,25 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the Datasets</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -469,7 +474,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian Glossary</span></span></a>
   </div>
 </li>
       </ul>
@@ -503,11 +508,11 @@ window.Quarto = {
 
 
 <div class="roadmap">
-<p>Most data mining methods rest on linear algebraic operations: a data set is a matrix, regression is a projection, principal component analysis is an eigenvalue problem, and a neural network is a sequence of matrix multiplications and nonlinear functions. This appendix summarises the concepts used in the book, from the basics up to the singular value decomposition and matrix calculus, showing for each concept where we use it and how it can be computed with NumPy. A more detailed treatment can be found in the books by <span class="citation" data-cites="strang2016">Strang (<a href="../references.html#ref-strang2016" role="doc-biblioref">2016</a>)</span>, <span class="citation" data-cites="strang2019">Strang (<a href="../references.html#ref-strang2019" role="doc-biblioref">2019</a>)</span> and – specifically from the perspective of machine learning – <span class="citation" data-cites="deisenroth2020">Deisenroth et al. (<a href="../references.html#ref-deisenroth2020" role="doc-biblioref">2020</a>)</span>.</p>
+<p>Most data mining methods rest on linear algebraic operations: a dataset is a matrix, regression is a projection, principal component analysis is an eigenvalue problem, and a neural network is a sequence of matrix multiplications and nonlinear functions. This appendix summarises the concepts used in the book, from the basics up to the singular value decomposition and matrix calculus, showing for each concept where we use it and how it can be computed with NumPy. A more detailed treatment can be found in the books by <span class="citation" data-cites="strang2016">Strang (<a href="../references.html#ref-strang2016" role="doc-biblioref">2016</a>)</span>, <span class="citation" data-cites="strang2019">Strang (<a href="../references.html#ref-strang2019" role="doc-biblioref">2019</a>)</span> and – specifically from the perspective of machine learning – <span class="citation" data-cites="deisenroth2020">Deisenroth et al. (<a href="../references.html#ref-deisenroth2020" role="doc-biblioref">2020</a>)</span>.</p>
 </div>
 <section id="sec-app-vectors" class="level2" data-number="B.1">
 <h2 data-number="B.1" class="anchored" data-anchor-id="sec-app-vectors"><span class="header-section-number">B.1</span> Vectors</h2>
-<p>An <span class="math inline">\(n\)</span>-dimensional <strong>vector</strong> is an ordered list of <span class="math inline">\(n\)</span> real numbers, written as a column vector: <span class="math inline">\(\mathbf{x} = (x_1, \dots, x_n)^\top \in\mathbb{R}^n\)</span>. In data mining, the vector of the features of an object (a customer, a measurement time point) is a point in the <strong>feature space</strong>. Vectors are added and multiplied by a scalar element-wise; geometrically, addition is the parallelogram rule, and multiplication by a scalar is stretching or shrinking.</p>
+<p>An <span class="math inline">\(n\)</span>-dimensional <strong>vector</strong> is an ordered list of <span class="math inline">\(n\)</span> real numbers, written as a column vector: <span class="math inline">\(\mathbf{x} = (x_1, \dots, x_n)^\top \in\mathbb{R}^n\)</span>. In data mining, the feature vector of an object (a customer, a measurement time point) is a point in the <strong>feature space</strong>. Vectors are added and multiplied by a scalar element-wise; geometrically, addition is the parallelogram rule, and multiplication by a scalar is stretching or shrinking.</p>
 <p>The <strong>dot product</strong> (scalar product) of two vectors is</p>
 <p><span id="eq-app-dot-product"><span class="math display">\[
 \mathbf{x}^\top\mathbf{y} = \sum_{i=1}^{n}x_iy_i = \lVert\mathbf{x}\rVert\,\lVert\mathbf{y}\rVert\cos\theta ,
@@ -520,7 +525,7 @@ window.Quarto = {
 \lVert\mathbf{x}\rVert_\infty = \max_i|x_i| .
 \tag{B.2}\]</span></span></p>
 <p>The distance between two points is the norm of their difference vector: <span class="math inline">\(\ell_2\)</span> gives the Euclidean, <span class="math inline">\(\ell_1\)</span> the Manhattan and <span class="math inline">\(\ell_\infty\)</span> the Chebyshev distance (<a href="../chapters/05-clustering.html" class="quarto-xref"><span>Chapter 5</span></a>). In regularisation, the squared <span class="math inline">\(\ell_2\)</span> norm is the ridge penalty and the <span class="math inline">\(\ell_1\)</span> norm is the lasso penalty (<a href="../chapters/08-regression.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
-<div id="612b5b86" class="cell" data-execution_count="2">
+<div id="cb41d076" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> np.array([<span class="fl">3.0</span>, <span class="fl">4.0</span>]), np.array([<span class="fl">4.0</span>, <span class="fl">3.0</span>])</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x <span class="op">@</span> y, np.linalg.norm(x), np.linalg.norm(x, <span class="dv">1</span>), np.linalg.norm(x, np.inf))</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"cosine:"</span>, x <span class="op">@</span> y <span class="op">/</span> (np.linalg.norm(x) <span class="op">*</span> np.linalg.norm(y)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -529,7 +534,7 @@ window.Quarto = {
 cosine: 0.96</code></pre>
 </div>
 </div>
-<p>The <strong>projection</strong> of the vector <span class="math inline">\(\mathbf{x}\)</span> onto the direction <span class="math inline">\(\mathbf{u}\)</span> (a unit vector) is <span class="math inline">\((\mathbf{u}^\top\mathbf{x})\,\mathbf{u}\)</span>: this is the point of the line of <span class="math inline">\(\mathbf{u}\)</span> closest to <span class="math inline">\(\mathbf{x}\)</span>, and the remainder, <span class="math inline">\(\mathbf{x} - (\mathbf{u}^\top\mathbf{x})\mathbf{u}\)</span>, is perpendicular to <span class="math inline">\(\mathbf{u}\)</span>. Principal component analysis works with such projections.</p>
+<p>The <strong>projection</strong> of the vector <span class="math inline">\(\mathbf{x}\)</span> onto the direction <span class="math inline">\(\mathbf{u}\)</span> (a unit vector) is <span class="math inline">\((\mathbf{u}^\top\mathbf{x})\,\mathbf{u}\)</span>: this is the point on the line of <span class="math inline">\(\mathbf{u}\)</span> closest to <span class="math inline">\(\mathbf{x}\)</span>, and the remainder, <span class="math inline">\(\mathbf{x} - (\mathbf{u}^\top\mathbf{x})\mathbf{u}\)</span>, is perpendicular to <span class="math inline">\(\mathbf{u}\)</span>. Principal component analysis works with such projections.</p>
 </section>
 <section id="sec-app-matrices" class="level2" data-number="B.2">
 <h2 data-number="B.2" class="anchored" data-anchor-id="sec-app-matrices"><span class="header-section-number">B.2</span> Matrices and their operations</h2>
@@ -540,7 +545,7 @@ cosine: 0.96</code></pre>
 \tag{B.3}\]</span></span></p>
 <p>The second interpretation is the key to regression: the prediction <span class="math inline">\(\mathbf{X}\mathbf{w}\)</span> always lies in the subspace spanned by the columns of <span class="math inline">\(\mathbf{X}\)</span>. The elements of the <strong>matrix product</strong> <span class="math inline">\(\mathbf{C} = \mathbf{A}\mathbf{B}\)</span> are <span class="math inline">\(c_{ij} = \sum_k a_{ik}b_{kj}\)</span>; multiplication is associative but in general not commutative (<span class="math inline">\(\mathbf{A}\mathbf{B}\neq\mathbf{B}\mathbf{A}\)</span>), and <span class="math inline">\((\mathbf{A}\mathbf{B})^\top = \mathbf{B}^\top\mathbf{A}^\top\)</span>. A matrix can also be viewed as a linear mapping: the mapping <span class="math inline">\(\mathbf{x}\mapsto\mathbf{A}\mathbf{x}\)</span> rotates, stretches and projects the space, and applying two mappings one after the other corresponds to the product of their matrices. The layers of a neural network are such mappings, alternating with nonlinear functions (<a href="../chapters/10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>).</p>
 <p>The <strong>covariance matrix</strong> can be computed from the centred data matrix: <span class="math inline">\(\mathbf{S} = \frac{1}{N-1}\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}\)</span>, where the columns of <span class="math inline">\(\tilde{\mathbf{X}}\)</span> have zero mean. It is symmetric, and its diagonal contains the variances.</p>
-<div id="b4321b6c" class="cell" data-execution_count="3">
+<div id="54d4c579" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">200</span>, <span class="dv">3</span>)) <span class="op">@</span> np.array([[<span class="fl">1.0</span>, <span class="fl">0.8</span>, <span class="fl">0.0</span>], [<span class="fl">0.0</span>, <span class="fl">0.6</span>, <span class="fl">0.0</span>], [<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>]])</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Xc <span class="op">=</span> X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
@@ -568,7 +573,7 @@ True</code></pre>
 \hat{\mathbf{y}} = \underbrace{\mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top}_{\mathbf{H}}\mathbf{y} .
 \tag{B.4}\]</span></span></p>
 <p>The <strong>projection matrix</strong> <span class="math inline">\(\mathbf{H}\)</span> is symmetric and idempotent (<span class="math inline">\(\mathbf{H}^2 = \mathbf{H}\)</span>). In practice, the solution is computed with a QR or SVD decomposition (<code>np.linalg.lstsq</code>), because the condition number of <span class="math inline">\(\mathbf{X}^\top\mathbf{X}\)</span> is the square of that of <span class="math inline">\(\mathbf{X}\)</span>.</p>
-<div id="e362f2aa" class="cell" data-execution_count="4">
+<div id="94f97ff8" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Xd <span class="op">=</span> np.column_stack([np.ones(<span class="dv">6</span>), [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>]])</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>yd <span class="op">=</span> np.array([<span class="fl">2.1</span>, <span class="fl">3.9</span>, <span class="fl">6.2</span>, <span class="fl">7.8</span>, <span class="fl">10.1</span>, <span class="fl">12.2</span>])</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>w_normal <span class="op">=</span> np.linalg.solve(Xd.T <span class="op">@</span> Xd, Xd.T <span class="op">@</span> yd)</span>
@@ -593,7 +598,7 @@ True</code></pre>
 \tag{B.6}\]</span></span></p>
 <p>where the columns of <span class="math inline">\(\mathbf{V}\)</span> are the orthonormal eigenvectors and <span class="math inline">\(\boldsymbol\Lambda\)</span> is the diagonal matrix of the eigenvalues. The eigenvectors of the covariance matrix are the <strong>principal components</strong>, and its eigenvalues are the variances along the principal components (<a href="../chapters/04-exploratory-analysis.html" class="quarto-xref"><span>Chapter 4</span></a>). A symmetric matrix is <strong>positive semidefinite</strong> if <span class="math inline">\(\mathbf{x}^\top\mathbf{A}\mathbf{x}\ge 0\)</span> for every <span class="math inline">\(\mathbf{x}\)</span> – this holds exactly when all its eigenvalues are non-negative; every covariance matrix is of this kind. If all eigenvalues are positive, the matrix is <strong>positive definite</strong> and invertible.</p>
 <p>For a positive definite <span class="math inline">\(\mathbf{A}\)</span>, the contour lines of the <strong>quadratic form</strong> <span class="math inline">\(\mathbf{x}^\top\mathbf{A}\mathbf{x}\)</span> are ellipses (ellipsoids) whose axes point in the directions of the eigenvectors and whose lengths are proportional to <span class="math inline">\(1/\sqrt{\lambda_i}\)</span>. The Mahalanobis distance (<a href="../chapters/11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a>) is the quadratic form with the matrix <span class="math inline">\(\boldsymbol\Sigma^{-1}\)</span>: a distance scaled along each eigenvector of <span class="math inline">\(\boldsymbol\Sigma\)</span> by the standard deviation in that direction.</p>
-<div id="bca037e7" class="cell" data-execution_count="5">
+<div id="fd77d8ed" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lam, V <span class="op">=</span> np.linalg.eigh(S)                     <span class="co"># for a symmetric matrix: eigh (ascending order)</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"eigenvalues:"</span>, lam)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"reconstruction:"</span>, np.allclose(V <span class="op">@</span> np.diag(lam) <span class="op">@</span> V.T, S), <span class="st">"| orthonormal:"</span>, np.allclose(V.T <span class="op">@</span> V, np.eye(<span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -621,7 +626,7 @@ Figure&nbsp;B.1: The geometry of the singular value decomposition. The matrix ma
 </figure>
 </div>
 <p>The most important property of the SVD is the <strong>optimal low-rank approximation</strong>: by the Eckart–Young theorem <span class="citation" data-cites="eckart1936">(<a href="../references.html#ref-eckart1936" role="doc-biblioref">Eckart &amp; Young, 1936</a>)</span>, the sum of the first <span class="math inline">\(k\)</span> terms, <span class="math inline">\(\mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top\)</span>, is the best rank-<span class="math inline">\(k\)</span> approximation in both the Frobenius and the spectral norm, and the error of the approximation is <span class="math inline">\(\lVert\mathbf{A} - \mathbf{A}_k\rVert_F^2 = \sum_{i&gt;k}\sigma_i^2\)</span>. This is the basis of principal component analysis (the SVD of the centred data matrix: the right singular vectors are the principal components and <span class="math inline">\(\sigma_i^2/(N-1)\)</span> are their variances), latent semantic analysis (<a href="../chapters/13-text-mining.html" class="quarto-xref"><span>Chapter 13</span></a>), matrix factorisation recommender systems (<a href="../chapters/14-customer-analytics.html" class="quarto-xref"><span>Chapter 14</span></a>) and the numerically stable least squares solution. The <strong>pseudoinverse</strong> <span class="math inline">\(\mathbf{A}^{+} = \mathbf{V}\boldsymbol\Sigma^{+}\mathbf{U}^\top\)</span> (where <span class="math inline">\(\boldsymbol\Sigma^{+}\)</span> contains the reciprocals of the non-zero singular values) gives the minimum-norm least squares solution even for matrices that are not of full rank.</p>
-<div id="bd205e63" class="cell" data-execution_count="6">
+<div id="1c412ce8" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>U, s, Vt <span class="op">=</span> np.linalg.svd(Xc, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"singular values:"</span>, s)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"σ²/(N−1) = covariance eigenvalues:"</span>, s <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> (<span class="bu">len</span>(Xc) <span class="op">-</span> <span class="dv">1</span>))</span>
@@ -643,10 +648,11 @@ relative error (rank 1): 0.43825376548048633 | theoretical: 0.4382537654804864</
 \nabla_{\mathbf{x}}(\mathbf{x}^\top\mathbf{A}\mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x},\qquad
 \nabla_{\mathbf{w}}\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2 = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w}) .
 \tag{B.8}\]</span></span></p>
-<p>Setting the last expression to zero yields the normal equations <a href="#eq-app-normal-equations" class="quarto-xref">Equation&nbsp;<span>B.4</span></a>. The derivative of a vector-valued function is the <strong>Jacobian matrix</strong> (<span class="math inline">\(J_{ij} = \partial f_i/\partial x_j\)</span>); for composite functions the <strong>chain rule</strong> is the product of the Jacobian matrices, <span class="math inline">\(\partial(\mathbf{f}\circ\mathbf{g})/\partial\mathbf{x} =
+<p>Setting the last expression to zero yields the normal equations <a href="#eq-app-normal-equations" class="quarto-xref">Equation&nbsp;<span>B.4</span></a>. The derivative of a vector-valued function is the <strong>Jacobian matrix</strong> (<span class="math inline">\(J_{ij} = \partial f_i/\partial x_j\)</span>); for composite functions the <strong>chain rule</strong> takes the form of a product of Jacobian matrices,</p>
+<p><span class="math inline">\(\partial(\mathbf{f}\circ\mathbf{g})/\partial\mathbf{x} =
 \mathbf{J}_{\mathbf{f}}\,\mathbf{J}_{\mathbf{g}}\)</span>. Backpropagation in neural networks (<a href="../chapters/10-deep-learning.html" class="quarto-xref"><span>Chapter 10</span></a>) is an efficient application of this rule, proceeding from the output towards the input. The matrix of second-order derivatives, the <strong>Hessian matrix</strong>, characterises convexity: if it is positive semidefinite at every point, the function is convex and every local minimum is global (the objective functions of linear and logistic regression are of this kind).</p>
 <p>The correctness of an analytically derived gradient can be <strong>checked numerically</strong>:</p>
-<div id="0afff429" class="cell" data-execution_count="7">
+<div id="242675ff" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> f(w):</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((yd <span class="op">-</span> Xd <span class="op">@</span> w) <span class="op">**</span> <span class="dv">2</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>w0, h <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1.5</span>]), <span class="fl">1e-6</span></span>
@@ -1212,13 +1218,13 @@ Strang, G. (2019). <em>Linear algebra and learning from data</em>. Wellesley-Cam
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../appendices/a-python.html" class="pagination-link" aria-label="Python basics">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span>
+      <a href="../appendices/a-python.html" class="pagination-link" aria-label="Python Basics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../appendices/c-probability.html" class="pagination-link" aria-label="Foundations of probability and statistics">
-        <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../appendices/c-probability.html" class="pagination-link" aria-label="Foundations of Probability and Statistics">
+        <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

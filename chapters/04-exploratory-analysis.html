@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining</title>
+<title>4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Science</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -104,7 +104,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cc2a7802873996107ffb209afbcf4be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f69f5f1cc6a94f77929f41b193749d92.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -154,6 +154,7 @@ div.csl-indent {
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -186,14 +187,14 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../assets/pannon-fonts.css">
-<meta property="og:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining">
+<meta property="og:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Science">
 <meta property="og:description" content="">
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
-<meta property="og:site_name" content="Data Mining">
+<meta property="og:site_name" content="Data Science">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image:height" content="640">
 <meta property="og:image:width" content="1280">
-<meta name="twitter:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Mining">
+<meta name="twitter:title" content="4&nbsp; Exploratory Data Analysis and Dimensionality Reduction – Data Science">
 <meta name="twitter:description" content="">
 <meta name="twitter:image" content="https://complexsystemsintelligence.github.io/data-mining/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -206,8 +207,12 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/data-mining/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/data-mining/">
-    <span class="navbar-title">Data Mining</span>
+    <span class="navbar-title">Data Science</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -344,7 +349,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/06-association-rules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent patterns and association rules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Frequent Patterns and Association Rules</span></span></a>
   </div>
 </li>
       </ul>
@@ -376,7 +381,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-deep-learning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural networks and deep learning</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Neural Networks and Deep Learning</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -422,7 +427,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/15-process-analytics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial process analytics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Industrial Process Analytics</span></span></a>
   </div>
 </li>
       </ul>
@@ -442,25 +447,25 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/a-python.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python basics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python Basics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/b-linear-algebra.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear algebra for data mining</span></span></a>
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Linear Algebra for Data Mining</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/c-probability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of probability and statistics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Foundations of Probability and Statistics</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/d-datasets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the datasets</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Description of the Datasets</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -472,7 +477,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../appendices/f-glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">English–Hungarian Glossary</span></span></a>
   </div>
 </li>
       </ul>
@@ -487,26 +492,26 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-eda-mindset" id="toc-sec-eda-mindset" class="nav-link active" data-scroll-target="#sec-eda-mindset"><span class="header-section-number">4.1</span> The Exploratory Mindset</a></li>
-  <li><a href="#sec-univariate-distributions" id="toc-sec-univariate-distributions" class="nav-link" data-scroll-target="#sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the Distribution of a Single Variable</a>
+  <li><a href="#sec-eda-mindset" id="toc-sec-eda-mindset" class="nav-link active" data-scroll-target="#sec-eda-mindset"><span class="header-section-number">4.1</span> The exploratory mindset</a></li>
+  <li><a href="#sec-univariate-distributions" id="toc-sec-univariate-distributions" class="nav-link" data-scroll-target="#sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the distribution of a single variable</a>
   <ul class="collapse">
-  <li><a href="#descriptive-statistics" id="toc-descriptive-statistics" class="nav-link" data-scroll-target="#descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive Statistics</a></li>
-  <li><a href="#histogram-and-kernel-density-estimation" id="toc-histogram-and-kernel-density-estimation" class="nav-link" data-scroll-target="#histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and Kernel Density Estimation</a></li>
-  <li><a href="#box-plots-and-quantile-plots" id="toc-box-plots-and-quantile-plots" class="nav-link" data-scroll-target="#box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box Plots and Quantile Plots</a></li>
+  <li><a href="#descriptive-statistics" id="toc-descriptive-statistics" class="nav-link" data-scroll-target="#descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive statistics</a></li>
+  <li><a href="#histogram-and-kernel-density-estimation" id="toc-histogram-and-kernel-density-estimation" class="nav-link" data-scroll-target="#histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and kernel density estimation</a></li>
+  <li><a href="#box-plots-and-quantile-plots" id="toc-box-plots-and-quantile-plots" class="nav-link" data-scroll-target="#box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box plots and quantile plots</a></li>
   </ul></li>
-  <li><a href="#sec-multivariate-exploration" id="toc-sec-multivariate-exploration" class="nav-link" data-scroll-target="#sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining Several Variables Together</a>
+  <li><a href="#sec-multivariate-exploration" id="toc-sec-multivariate-exploration" class="nav-link" data-scroll-target="#sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining several variables together</a>
   <ul class="collapse">
   <li><a href="#correlation" id="toc-correlation" class="nav-link" data-scroll-target="#correlation"><span class="header-section-number">4.3.1</span> Correlation</a></li>
-  <li><a href="#scatterplot-matrix-and-parallel-coordinates" id="toc-scatterplot-matrix-and-parallel-coordinates" class="nav-link" data-scroll-target="#scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot Matrix and Parallel Coordinates</a></li>
+  <li><a href="#scatterplot-matrix-and-parallel-coordinates" id="toc-scatterplot-matrix-and-parallel-coordinates" class="nav-link" data-scroll-target="#scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot matrix and parallel coordinates</a></li>
   </ul></li>
-  <li><a href="#sec-pca" id="toc-sec-pca" class="nav-link" data-scroll-target="#sec-pca"><span class="header-section-number">4.4</span> Dimensionality Reduction: Principal Component Analysis</a>
+  <li><a href="#sec-pca" id="toc-sec-pca" class="nav-link" data-scroll-target="#sec-pca"><span class="header-section-number">4.4</span> Dimensionality reduction: principal component analysis</a>
   <ul class="collapse">
-  <li><a href="#derivation-the-direction-of-largest-variance" id="toc-derivation-the-direction-of-largest-variance" class="nav-link" data-scroll-target="#derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: The Direction of Largest Variance</a></li>
-  <li><a href="#scores-loadings-and-retained-variance" id="toc-scores-loadings-and-retained-variance" class="nav-link" data-scroll-target="#scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, Loadings and Retained Variance</a></li>
-  <li><a href="#implementation-from-scratch-and-verification" id="toc-implementation-from-scratch-and-verification" class="nav-link" data-scroll-target="#implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from Scratch and Verification</a></li>
-  <li><a href="#interpretation-the-principal-components-of-the-pannon-plant" id="toc-interpretation-the-principal-components-of-the-pannon-plant" class="nav-link" data-scroll-target="#interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: The Principal Components of the Pannon Plant</a></li>
+  <li><a href="#derivation-the-direction-of-largest-variance" id="toc-derivation-the-direction-of-largest-variance" class="nav-link" data-scroll-target="#derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: the direction of largest variance</a></li>
+  <li><a href="#scores-loadings-and-retained-variance" id="toc-scores-loadings-and-retained-variance" class="nav-link" data-scroll-target="#scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, loadings and retained variance</a></li>
+  <li><a href="#implementation-from-scratch-and-verification" id="toc-implementation-from-scratch-and-verification" class="nav-link" data-scroll-target="#implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from scratch and verification</a></li>
+  <li><a href="#interpretation-the-principal-components-of-the-pannon-plant" id="toc-interpretation-the-principal-components-of-the-pannon-plant" class="nav-link" data-scroll-target="#interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: the principal components of the Pannon Plant</a></li>
   </ul></li>
-  <li><a href="#sec-nonlinear-projections" id="toc-sec-nonlinear-projections" class="nav-link" data-scroll-target="#sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear Projections</a></li>
+  <li><a href="#sec-nonlinear-projections" id="toc-sec-nonlinear-projections" class="nav-link" data-scroll-target="#sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear projections</a></li>
   <li><a href="#sec-exploratory-summary" id="toc-sec-exploratory-summary" class="nav-link" data-scroll-target="#sec-exploratory-summary"><span class="header-section-number">4.6</span> Summary</a></li>
   <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
@@ -523,12 +528,12 @@ window.Quarto = {
 
 <div class="roadmap">
 <p>Before building a model, we have to get to know our data: how the individual variables are distributed, how they relate to one another, and whether there are groups, trends or unusual points. This chapter presents the toolkit of exploratory data analysis: descriptive statistics, displays of univariate distributions (histogram, kernel density estimation, box plot, quantile plots), the study of multivariate relationships (correlation, scatterplot matrix, parallel coordinates), and finally the dimensionality reduction methods that make it possible to survey high-dimensional data: principal component analysis, multidimensional scaling and t-SNE.</p>
-<p><strong>By the end of the chapter, the reader</strong> will be able to characterise a data set with descriptive statistics and plots; choose the appropriate type of plot; derive, carry out and interpret principal component analysis (explained variance, principal component scores, loadings); and judge the strengths and pitfalls of nonlinear projections.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to characterise a dataset with descriptive statistics and plots; choose the appropriate type of plot; derive, carry out and interpret principal component analysis (explained variance, principal component scores, loadings); and judge the strengths and pitfalls of nonlinear projections.</p>
 </div>
 <section id="sec-eda-mindset" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="sec-eda-mindset"><span class="header-section-number">4.1</span> The Exploratory Mindset</h2>
-<p>The concept of exploratory data analysis was introduced by <span class="citation" data-cites="tukey1977">Tukey (<a href="../references.html#ref-tukey1977" role="doc-biblioref">1977</a>)</span>, in contrast to hypothesis-testing (confirmatory) statistics. Confirmatory analysis seeks the answer to a question formulated in advance; the aim of exploratory analysis is precisely to <em>find</em> the questions: what the data show, what is surprising in them, which conjectures are worth testing later. Its main tool is visualisation, not because numbers are bad, but because a single number can describe many very different data sets.</p>
-<p>This is shown most clearly by the four data sets of <span class="citation" data-cites="anscombe1973">Anscombe (<a href="../references.html#ref-anscombe1973" role="doc-biblioref">1973</a>)</span> (<a href="#tbl-anscombe" class="quarto-xref">Table&nbsp;<span>4.1</span></a> and <a href="#fig-anscombe" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>). In the four data sets, the means, standard deviations and correlation of the variables <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, as well as the fitted regression line, agree to two decimal places, yet the plots show four completely different situations: a nearly linear relationship, a curved one, a linear one distorted by a single outlier, and one in which the correlation is created by a single point.</p>
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-eda-mindset"><span class="header-section-number">4.1</span> The exploratory mindset</h2>
+<p><span class="citation" data-cites="tukey1977">Tukey (<a href="../references.html#ref-tukey1977" role="doc-biblioref">1977</a>)</span> introduced the concept of exploratory data analysis as a counterpart to hypothesis-testing (confirmatory) statistics. Confirmatory analysis seeks the answer to a question formulated in advance; the aim of exploratory analysis is precisely to <em>find</em> the questions: what the data show, what is surprising in them, which conjectures are worth testing later. Its main tool is visualisation, not because numbers are bad, but because a single number can describe many very different datasets.</p>
+<p>The four datasets of <span class="citation" data-cites="anscombe1973">Anscombe (<a href="../references.html#ref-anscombe1973" role="doc-biblioref">1973</a>)</span> illustrate this most clearly (<a href="#tbl-anscombe" class="quarto-xref">Table&nbsp;<span>4.1</span></a> and <a href="#fig-anscombe" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>). In all four, the means, standard deviations and correlation of the variables <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, as well as the fitted regression line, agree to two decimal places, yet the plots show four completely different situations: a nearly linear relationship, a curved one, a linear one distorted by a single outlier, and one in which the correlation is created by a single point.</p>
 <div class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>anscombe <span class="op">=</span> {</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"I"</span>:   ([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">13</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">5</span>],</span>
@@ -550,7 +555,7 @@ window.Quarto = {
 <div id="tbl-anscombe" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4.1: Descriptive statistics of Anscombe’s four data sets.
+Table&nbsp;4.1: Descriptive statistics of Anscombe’s four datasets.
 </figcaption>
 <div aria-describedby="tbl-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -639,22 +644,22 @@ Table&nbsp;4.1: Descriptive statistics of Anscombe’s four data sets.
 <div id="fig-anscombe" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;4.1: Anscombe’s four data sets: identical descriptive statistics, completely different structure [@anscombe1973]."><img src="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" width="691" height="407" class="figure-img"></a>
+<a href="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;4.1: Anscombe’s four datasets: identical descriptive statistics, completely different structure [@anscombe1973]."><img src="04-exploratory-analysis_files/figure-html/fig-anscombe-output-1.png" width="691" height="407" class="figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anscombe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4.1: Anscombe’s four data sets: identical descriptive statistics, completely different structure <span class="citation" data-cites="anscombe1973">(<a href="../references.html#ref-anscombe1973" role="doc-biblioref">Anscombe, 1973</a>)</span>.
+Figure&nbsp;4.1: Anscombe’s four datasets: identical descriptive statistics, completely different structure <span class="citation" data-cites="anscombe1973">(<a href="../references.html#ref-anscombe1973" role="doc-biblioref">Anscombe, 1973</a>)</span>.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The lesson is simple but fundamental: <strong>before quantifying a relationship, look at it.</strong> The principles of visualisation design are covered by the literature recommended under further reading; here we highlight only one point, supported by experiments: the human eye compares positions along a common scale far more accurately than angles, areas or colour shades <span class="citation" data-cites="cleveland1984">(<a href="../references.html#ref-cleveland1984" role="doc-biblioref">Cleveland &amp; McGill, 1984</a>)</span>. For comparing quantities, bar charts and dot plots are therefore a better choice than pie charts.</p>
+<p>The lesson is simple but fundamental: <strong>before quantifying a relationship, look at it.</strong> The principles of visualisation design are covered by the works listed under further reading; here we highlight only one point, supported by experiments: the human eye compares positions along a common scale far more accurately than angles, areas or colour shades <span class="citation" data-cites="cleveland1984">(<a href="../references.html#ref-cleveland1984" role="doc-biblioref">Cleveland &amp; McGill, 1984</a>)</span>. For comparing quantities, bar charts and dot plots are therefore a better choice than pie charts.</p>
 </section>
 <section id="sec-univariate-distributions" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the Distribution of a Single Variable</h2>
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-univariate-distributions"><span class="header-section-number">4.2</span> Describing the distribution of a single variable</h2>
 <section id="descriptive-statistics" class="level3" data-number="4.2.1">
-<h3 data-number="4.2.1" class="anchored" data-anchor-id="descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive Statistics</h3>
-<p>A sample <span class="math inline">\(x_1, \dots, x_N\)</span> of a numerical variable is characterised from three points of view: where it is located (centre), how much it is spread out, and what its shape is.</p>
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="descriptive-statistics"><span class="header-section-number">4.2.1</span> Descriptive statistics</h3>
+<p>A sample <span class="math inline">\(x_1, \dots, x_N\)</span> of a numerical variable is characterised in three respects: its location (centre), its spread and its shape.</p>
 <p><strong>Measures of centre.</strong> The arithmetic mean <span class="math inline">\(\bar{x} = \frac1N\sum_k x_k\)</span> takes every observation into account but is sensitive to outliers. The median (the middle element of the sorted sample) is robust. The mode is the most frequent value; for categorical variables it is the only meaningful central value.</p>
 <p><strong>Spread.</strong> The sample variance and the standard deviation are</p>
 <p><span id="eq-sample-variance"><span class="math display">\[
@@ -667,8 +672,8 @@ g_1 = \frac{\frac1N\sum_k (x_k-\bar{x})^3}{\left(\frac1N\sum_k (x_k-\bar{x})^2\r
 \qquad
 g_2 = \frac{\frac1N\sum_k (x_k-\bar{x})^4}{\left(\frac1N\sum_k (x_k-\bar{x})^2\right)^{2}} - 3.
 \tag{4.2}\]</span></span></p>
-<p>The skewness and the (excess, i.e.&nbsp;corrected by <span class="math inline">\(-3\)</span>) kurtosis of the normal distribution are zero. Positive skewness indicates a distribution stretched to the right, with a long right “tail”; purchase value and most quantity variables are like this.</p>
-<div id="5fb34666" class="cell" data-execution_count="4">
+<p>For the normal distribution, both the skewness and the excess kurtosis (i.e.&nbsp;corrected by <span class="math inline">\(-3\)</span>) are zero. Positive skewness indicates a distribution stretched to the right, with a long right “tail”; purchase value and most quantity variables are of this kind.</p>
+<div id="bb2ccb30" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> dm.customer_table()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"R_days"</span>, <span class="st">"F_invoices"</span>, <span class="st">"M_value"</span>, <span class="st">"avg_basket_value"</span>, <span class="st">"avg_interpurchase_days"</span>]</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>desc <span class="op">=</span> customers[cols].describe().T</span>
@@ -768,11 +773,11 @@ g_2 = \frac{\frac1N\sum_k (x_k-\bar{x})^4}{\left(\frac1N\sum_k (x_k-\bar{x})^2\r
 </div>
 </div>
 <div class="case-business">
-<p>In the customer-level table, there is a large difference between the mean and the median (50%) for the purchase value and the average basket value: the mean is several times the median. This indicates strong right skewness: a few customers who buy a great deal (the resellers) pull up the mean. For such variables the median is a better “typical value”, and a logarithmic or other distribution transformation is justified before modelling (<a href="03-data-preparation.html#sec-transformations" class="quarto-xref"><span>Section 3.5</span></a>).</p>
+<p>In the customer-level table, the mean and the median (50%) of the purchase value and of the average basket value differ greatly: the mean is several times the median. This indicates strong right skewness: a few customers who buy a great deal (the resellers) pull up the mean. For such variables the median is a better “typical value”, and a logarithmic or other distribution transformation is justified before modelling (<a href="03-data-preparation.html#sec-transformations" class="quarto-xref"><span>Section 3.5</span></a>).</p>
 </div>
 </section>
 <section id="histogram-and-kernel-density-estimation" class="level3" data-number="4.2.2">
-<h3 data-number="4.2.2" class="anchored" data-anchor-id="histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and Kernel Density Estimation</h3>
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="histogram-and-kernel-density-estimation"><span class="header-section-number">4.2.2</span> Histogram and kernel density estimation</h3>
 <p>A <strong>histogram</strong> divides the range of a variable into intervals of equal width and draws above each one a bar whose height is proportional to the number (or relative frequency) of observations falling into it. The picture depends strongly on the bin width: with bins that are too narrow it is noisy, with bins that are too wide it blurs the structure. The Freedman–Diaconis rule chooses the bin width by the formula <span class="math inline">\(h = 2\,\mathrm{IQR}\,N^{-1/3}\)</span> <span class="citation" data-cites="freedman1981">(<a href="../references.html#ref-freedman1981" role="doc-biblioref">Freedman &amp; Diaconis, 1981</a>)</span>; it is fairly insensitive to outliers.</p>
 <p><strong>Kernel density estimation</strong> (KDE) is a smooth version of the histogram (<a href="#fig-kde" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>). A small “bump” of unit area (a kernel, <span class="math inline">\(K\)</span>) is placed around every observation, and these are summed:</p>
 <p><span id="eq-kde"><span class="math display">\[
@@ -793,7 +798,7 @@ Figure&nbsp;4.2: The principle of kernel density estimation: a Gaussian kernel i
 </div>
 </section>
 <section id="box-plots-and-quantile-plots" class="level3" data-number="4.2.3">
-<h3 data-number="4.2.3" class="anchored" data-anchor-id="box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box Plots and Quantile Plots</h3>
+<h3 data-number="4.2.3" class="anchored" data-anchor-id="box-plots-and-quantile-plots"><span class="header-section-number">4.2.3</span> Box plots and quantile plots</h3>
 <p>The <strong>box plot</strong> <span class="citation" data-cites="tukey1977">(<a href="../references.html#ref-tukey1977" role="doc-biblioref">Tukey, 1977</a>)</span> summarises a distribution with five numbers (<a href="#fig-boxplot-anatomy" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>): the box extends between the two quartiles, with the median inside it; the “whiskers” reach the most extreme values within the fences, and points outside the fences are marked individually. Its advantage is that the distributions of many groups can be drawn compactly side by side.</p>
 <div id="fig-boxplot-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -855,7 +860,7 @@ Figure&nbsp;4.5: Normal Q–Q plot of the customers’ total purchase value (lef
 </section>
 </section>
 <section id="sec-multivariate-exploration" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining Several Variables Together</h2>
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-multivariate-exploration"><span class="header-section-number">4.3</span> Examining several variables together</h2>
 <section id="correlation" class="level3" data-number="4.3.1">
 <h3 data-number="4.3.1" class="anchored" data-anchor-id="correlation"><span class="header-section-number">4.3.1</span> Correlation</h3>
 <p>The linear relationship between two numerical variables is measured by Pearson’s correlation coefficient (<a href="03-data-preparation.html#eq-pearson" class="quarto-xref">Equation&nbsp;<span>3.6</span></a>). <strong>Spearman’s rank correlation</strong> <span class="citation" data-cites="spearman1904">(<a href="../references.html#ref-spearman1904" role="doc-biblioref">Spearman, 1904</a>)</span> applies the same formula to the ranks of the observations; it therefore detects any monotonic (not only linear) relationship and is fairly insensitive to outliers. With many variables, the pairwise correlations are arranged into a <strong>correlation matrix</strong> and displayed as a heat map.</p>
@@ -905,7 +910,7 @@ Figure&nbsp;4.6: Pearson (upper triangle) and Spearman (lower triangle) correlat
 </div>
 </section>
 <section id="scatterplot-matrix-and-parallel-coordinates" class="level3" data-number="4.3.2">
-<h3 data-number="4.3.2" class="anchored" data-anchor-id="scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot Matrix and Parallel Coordinates</h3>
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="scatterplot-matrix-and-parallel-coordinates"><span class="header-section-number">4.3.2</span> Scatterplot matrix and parallel coordinates</h3>
 <p>A <strong>scatterplot matrix</strong> draws a scatter plot for every pair of variables, with the distributions of the individual variables on the diagonal. With many variables it becomes unreadable, but for 4–6 variables it gives an excellent first overview, especially if the points are coloured by a categorical variable.</p>
 <div id="cell-fig-pairplot" class="cell" data-fig-height="6" data-fig-width="6.5" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
@@ -955,16 +960,16 @@ Figure&nbsp;4.8: Parallel coordinates for the hourly data of the Pannon Plant (a
 </section>
 </section>
 <section id="sec-pca" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="sec-pca"><span class="header-section-number">4.4</span> Dimensionality Reduction: Principal Component Analysis</h2>
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-pca"><span class="header-section-number">4.4</span> Dimensionality reduction: principal component analysis</h2>
 <p>When an object is described by many variables, the relationships between the variables often cause the data to lie close to a lower-dimensional subspace. The ten process variables of the Pannon Plant, for example, do not carry ten independent pieces of information: the temperatures, flows and powers move together because they are linked by the same physical laws. The aim of <strong>dimensionality reduction</strong> is to describe the data with fewer new variables in such a way that the essential information is preserved. This makes visualisation easier (2–3 dimensions can be plotted), reduces noise and computational cost, and also deals with the problem of correlated variables.</p>
 <section id="derivation-the-direction-of-largest-variance" class="level3" data-number="4.4.1">
-<h3 data-number="4.4.1" class="anchored" data-anchor-id="derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: The Direction of Largest Variance</h3>
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="derivation-the-direction-of-largest-variance"><span class="header-section-number">4.4.1</span> Derivation: the direction of largest variance</h3>
 <p><strong>Principal component analysis</strong> (PCA) goes back to the work of <span class="citation" data-cites="pearson1901">Pearson (<a href="../references.html#ref-pearson1901" role="doc-biblioref">1901</a>)</span> and <span class="citation" data-cites="hotelling1933">Hotelling (<a href="../references.html#ref-hotelling1933" role="doc-biblioref">1933</a>)</span>; a modern overview is given by <span class="citation" data-cites="jolliffe2016">Jolliffe &amp; Cadima (<a href="../references.html#ref-jolliffe2016" role="doc-biblioref">2016</a>)</span>. The idea is to look for the direction along which the spread of the data is largest, then, perpendicular to it, the direction with the next largest spread, and so on (<a href="#fig-pca-geometry" class="quarto-xref">Figure&nbsp;<span>4.9</span></a>). The linear algebra concepts required (inner product, projection, eigenvalue, eigenvector, singular value decomposition) are discussed in detail in <a href="../appendices/b-linear-algebra.html" class="quarto-xref"><span>Appendix B</span></a>.</p>
 <p>Let <span class="math inline">\(\mathbf{X}_c\)</span> be the column-centred data matrix (the column mean has been subtracted from every column), and let</p>
 <p><span id="eq-covariance-matrix"><span class="math display">\[
 \mathbf{C} = \frac{1}{N-1}\,\mathbf{X}_c^\top \mathbf{X}_c \in \mathbb{R}^{n\times n}
 \tag{4.4}\]</span></span></p>
-<p>be the sample covariance matrix. Projecting the data onto the direction of a unit vector <span class="math inline">\(\mathbf{v}\)</span>, the projection of the <span class="math inline">\(k\)</span>-th object is <span class="math inline">\(t_k = \mathbf{x}_{c,k}^\top\mathbf{v}\)</span>, and the variance of the projections is</p>
+<p>be the sample covariance matrix. If the data are projected onto the direction of a unit vector <span class="math inline">\(\mathbf{v}\)</span>, the projection of the <span class="math inline">\(k\)</span>-th object is <span class="math inline">\(t_k = \mathbf{x}_{c,k}^\top\mathbf{v}\)</span>, and the variance of the projections is</p>
 <p><span class="math display">\[
 \frac{1}{N-1}\sum_{k=1}^{N} t_k^2 = \frac{1}{N-1}\,\mathbf{v}^\top\mathbf{X}_c^\top\mathbf{X}_c\mathbf{v}
 = \mathbf{v}^\top\mathbf{C}\,\mathbf{v}.
@@ -994,7 +999,7 @@ Figure&nbsp;4.9: The geometry of principal component analysis. The first princip
 </div>
 </section>
 <section id="scores-loadings-and-retained-variance" class="level3" data-number="4.4.2">
-<h3 data-number="4.4.2" class="anchored" data-anchor-id="scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, Loadings and Retained Variance</h3>
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="scores-loadings-and-retained-variance"><span class="header-section-number">4.4.2</span> Scores, loadings and retained variance</h3>
 <p>Let us collect the first <span class="math inline">\(q\)</span> eigenvectors in the matrix <span class="math inline">\(\mathbf{V}_q = [\mathbf{v}_1,
 \dots, \mathbf{v}_q] \in \mathbb{R}^{n\times q}\)</span>. The new, <span class="math inline">\(q\)</span>-dimensional coordinates of the objects, the <strong>principal component scores</strong>, and the approximation of the original data reconstructed from them are</p>
 <p><span id="eq-pca-scores"><span class="math display">\[
@@ -1002,7 +1007,7 @@ Figure&nbsp;4.9: The geometry of principal component analysis. The first princip
 \qquad
 \hat{\mathbf{X}}_c = \mathbf{T}\mathbf{V}_q^\top .
 \tag{4.7}\]</span></span></p>
-<p>The elements of the columns of <span class="math inline">\(\mathbf{V}_q\)</span> are the <strong>loadings</strong>: they show the extent to which the individual original variables contribute to a principal component, and in this way they make the principal components interpretable.</p>
+<p>The elements of the columns of <span class="math inline">\(\mathbf{V}_q\)</span> are the <strong>loadings</strong>: they show how much each original variable contributes to a principal component, and in this way they make the principal components interpretable.</p>
 <p>The total variance of all the variables (the trace of the covariance matrix) is the sum of the eigenvalues: <span class="math inline">\(\operatorname{tr}\mathbf{C} = \sum_{j=1}^{n}\lambda_j\)</span>. The <strong>proportion of variance explained</strong> by the first <span class="math inline">\(q\)</span> principal components and the mean squared error of the reconstruction are</p>
 <p><span id="eq-pca-error"><span class="math display">\[
 \eta_q = \frac{\sum_{j=1}^{q}\lambda_j}{\sum_{j=1}^{n}\lambda_j},
@@ -1010,7 +1015,7 @@ Figure&nbsp;4.9: The geometry of principal component analysis. The first princip
 \frac{1}{N-1}\bigl\|\mathbf{X}_c - \hat{\mathbf{X}}_c\bigr\|_F^2 = \sum_{j=q+1}^{n}\lambda_j .
 \tag{4.8}\]</span></span></p>
 <p>The approximation error is therefore the sum of the <strong>discarded</strong> eigenvalues. (The first edition erroneously gave this formula as the sum of the retained eigenvalues; the sum of the retained eigenvalues is the explained variance.) This relationship also shows that, among all <span class="math inline">\(q\)</span>-dimensional linear subspaces, PCA gives the smallest squared reconstruction error, which is a consequence of the Eckart–Young theorem <span class="citation" data-cites="eckart1936">(<a href="../references.html#ref-eckart1936" role="doc-biblioref">Eckart &amp; Young, 1936</a>)</span>.</p>
-<p>In practice, instead of the eigendecomposition, the <strong>singular value decomposition</strong> (SVD) of the centred data matrix is numerically more stable:</p>
+<p>In practice, the <strong>singular value decomposition</strong> (SVD) of the centred data matrix is used instead of the eigendecomposition, because it is numerically more stable:</p>
 <p><span id="eq-pca-svd"><span class="math display">\[
 \mathbf{X}_c = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top,
 \qquad
@@ -1052,9 +1057,9 @@ Figure&nbsp;4.9: The geometry of principal component analysis. The first princip
 </div>
 </section>
 <section id="implementation-from-scratch-and-verification" class="level3" data-number="4.4.3">
-<h3 data-number="4.4.3" class="anchored" data-anchor-id="implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from Scratch and Verification</h3>
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="implementation-from-scratch-and-verification"><span class="header-section-number">4.4.3</span> Implementation from scratch and verification</h3>
 <p>Let us implement PCA with NumPy on the ten process variables of the Pannon Plant and verify the relationship <a href="#eq-pca-error" class="quarto-xref">Equation&nbsp;<span>4.8</span></a>.</p>
-<div id="6d464212" class="cell" data-execution_count="10">
+<div id="6fbc1e12" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Xh <span class="op">=</span> plant.hourly[plant.hourly.F_feed <span class="op">&gt;</span> <span class="dv">1</span>].dropna(subset<span class="op">=</span>variables)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> Xh[variables].to_numpy()</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (X <span class="op">-</span> X.mean(<span class="dv">0</span>)) <span class="op">/</span> X.std(<span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)          <span class="co"># standardisation</span></span>
@@ -1079,7 +1084,7 @@ reconstruction error: 0.8793   sum of discarded eigenvalues: 0.8793</code></pre>
 </div>
 </div>
 <p>The last two numbers agree, as <a href="#eq-pca-error" class="quarto-xref">Equation&nbsp;<span>4.8</span></a> states. The SVD-based implementation of <code>scikit-learn</code> gives the same result (the signs of the eigenvectors are arbitrary, so we compare only absolute values):</p>
-<div id="f9efa1f8" class="cell" data-execution_count="11">
+<div id="7dd6a745" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA().fit(Z)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(pca.explained_variance_, lam),</span>
@@ -1090,7 +1095,7 @@ reconstruction error: 0.8793   sum of discarded eigenvalues: 0.8793</code></pre>
 </div>
 </section>
 <section id="interpretation-the-principal-components-of-the-pannon-plant" class="level3" data-number="4.4.4">
-<h3 data-number="4.4.4" class="anchored" data-anchor-id="interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: The Principal Components of the Pannon Plant</h3>
+<h3 data-number="4.4.4" class="anchored" data-anchor-id="interpretation-the-principal-components-of-the-pannon-plant"><span class="header-section-number">4.4.4</span> Interpretation: the principal components of the Pannon Plant</h3>
 <div id="cell-fig-scree" class="cell" data-fig-height="2.8" data-fig-width="6" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>ax.bar(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(lam) <span class="op">+</span> <span class="dv">1</span>), lam, color<span class="op">=</span>dm.PALETTE[<span class="dv">0</span>], width<span class="op">=</span><span class="fl">0.6</span>)</span>
@@ -1113,7 +1118,7 @@ Figure&nbsp;4.10: Scree plot of the process variables of the Pannon Plant (bars)
 </div>
 </div>
 </div>
-<div id="5981cb82" class="cell" data-execution_count="13">
+<div id="7192151f" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>loadings <span class="op">=</span> pd.DataFrame(V[:, :<span class="dv">3</span>], index<span class="op">=</span>variables, columns<span class="op">=</span>[<span class="st">"PC1"</span>, <span class="st">"PC2"</span>, <span class="st">"PC3"</span>])</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>loadings.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
@@ -1221,19 +1226,19 @@ Figure&nbsp;4.11: The first two principal components of the hourly data of the P
 </div>
 </div>
 <div class="case-engineering">
-<p>On the basis of the loadings, the principal components can be interpreted physically. One main direction is determined by the grade-dependent variables (feed flow, feed concentration, mixer power, reactor temperature and pressure): this is the <em>grade axis</em>. Another is determined by the ambient and coolant temperatures and the coolant flow: this is the <em>seasonal and cooling axis</em>. Instead of ten measured variables, the state of the plant can thus be described by two or three well-interpretable “latent” variables. In <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> we will build on this to detect faults: a faulty state either ends up in an unusual place in the principal component space, or produces a residual that the principal components cannot explain.</p>
+<p>The loadings allow the principal components to be interpreted physically. One main direction is determined by the grade-dependent variables (feed flow, feed concentration, mixer power, reactor temperature and pressure): this is the <em>grade axis</em>. Another is determined by the ambient and coolant temperatures and the coolant flow: this is the <em>seasonal and cooling axis</em>. Instead of ten measured variables, the state of the plant can thus be described by two or three well-interpretable “latent” variables. In <a href="11-anomaly-detection.html" class="quarto-xref"><span>Chapter 11</span></a> we will build on this to detect faults: a faulty state either ends up in an unusual place in the principal component space, or produces a residual that the principal components cannot explain.</p>
 </div>
 </section>
 </section>
 <section id="sec-nonlinear-projections" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear Projections</h2>
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-nonlinear-projections"><span class="header-section-number">4.5</span> Nonlinear projections</h2>
 <p>PCA is linear: it projects the data onto a plane (subspace). If the data lie along a curved surface, or the groups cannot be separated linearly, nonlinear methods may give a more faithful picture.</p>
 <p><strong>Multidimensional scaling</strong> (MDS) starts from the distances between the objects and looks for a low-dimensional configuration in which the distances agree as closely as possible with the original ones. Classical (metric) MDS <span class="citation" data-cites="torgerson1952">(<a href="../references.html#ref-torgerson1952" role="doc-biblioref">Torgerson, 1952</a>)</span> gives a result equivalent to PCA for Euclidean distances; the nonmetric variant tries to preserve only the rank order of the distances <span class="citation" data-cites="kruskal1964">(<a href="../references.html#ref-kruskal1964" role="doc-biblioref">Kruskal, 1964</a>)</span>. <strong>Sammon mapping</strong> <span class="citation" data-cites="sammon1969">(<a href="../references.html#ref-sammon1969" role="doc-biblioref">Sammon, 1969</a>)</span> places greater emphasis on preserving small distances; it measures the discrepancy between the original (<span class="math inline">\(d_{ij}^{*}\)</span>) and the mapped (<span class="math inline">\(d_{ij}\)</span>) distances by the error function</p>
 <p><span id="eq-sammon"><span class="math display">\[
 E = \frac{1}{\sum_{i&lt;j} d_{ij}^{*}}\sum_{i&lt;j}\frac{\bigl(d_{ij}^{*} - d_{ij}\bigr)^2}{d_{ij}^{*}},
 \tag{4.10}\]</span></span></p>
 <p>in which the weight <span class="math inline">\(1/d_{ij}^{*}\)</span> emphasises pairs of nearby points.</p>
-<p><strong>t-SNE</strong> (t-distributed stochastic neighbor embedding) <span class="citation" data-cites="vandermaaten2008">(<a href="../references.html#ref-vandermaaten2008" role="doc-biblioref">Maaten &amp; Hinton, 2008</a>)</span> is today the most widely used nonlinear projection for visualisation. In the original space it assigns to every pair of points a probability that is larger the closer the two points are as neighbours; in the low-dimensional space it uses a similar but heavy-tailed (Student-<span class="math inline">\(t\)</span>) distribution, and it minimises the Kullback–Leibler divergence between the two. It preserves the local neighbourhood structure very well, so groups are clearly separated. It must, however, be used with care <span class="citation" data-cites="wattenberg2016">(<a href="../references.html#ref-wattenberg2016" role="doc-biblioref">Wattenberg et al., 2016</a>)</span>:</p>
+<p><strong>t-SNE</strong> (t-distributed stochastic neighbor embedding) <span class="citation" data-cites="vandermaaten2008">(<a href="../references.html#ref-vandermaaten2008" role="doc-biblioref">Maaten &amp; Hinton, 2008</a>)</span> is today the most widely used nonlinear projection for visualisation. In the original space it assigns to every pair of points a probability that grows the closer the two points are to each other; in the low-dimensional space it uses a similar but heavy-tailed (Student-<span class="math inline">\(t\)</span>) distribution, and it minimises the Kullback–Leibler divergence between the two. It preserves the local neighbourhood structure very well, so groups are clearly separated. It must, however, be used with care <span class="citation" data-cites="wattenberg2016">(<a href="../references.html#ref-wattenberg2016" role="doc-biblioref">Wattenberg et al., 2016</a>)</span>:</p>
 <ul>
 <li>the result depends strongly on the <em>perplexity</em> parameter (the effective number of neighbours);</li>
 <li>the sizes of the groups and the distances between them in a t-SNE plot <strong>cannot be interpreted</strong>;</li>
@@ -1291,7 +1296,7 @@ Figure&nbsp;4.12: Two-dimensional projections of PannonShop customers (600 rando
 <section id="sec-exploratory-summary" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="sec-exploratory-summary"><span class="header-section-number">4.6</span> Summary</h2>
 <ul>
-<li>The aim of exploratory analysis is to find the questions; its main tool is visualisation, because descriptive statistics can make very different data sets look identical.</li>
+<li>The aim of exploratory analysis is to find the questions; its main tool is visualisation, because descriptive statistics can make very different datasets look identical.</li>
 <li>The distribution of a variable is characterised by its centre, spread and shape; for skewed distributions the median and the IQR are better measures than the mean and the standard deviation.</li>
 <li>The histogram, kernel density estimation, the box plot and the Q–Q plot highlight different properties of a distribution.</li>
 <li>Correlation measures linear (Pearson) or monotonic (Spearman) co-movement, not a causal relationship.</li>
@@ -1302,7 +1307,7 @@ Figure&nbsp;4.12: Two-dimensional projections of PannonShop customers (600 rando
 <section id="review-questions" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
 <ol type="1">
-<li>Why are Anscombe’s four data sets instructive? What would a histogram reveal about them?</li>
+<li>Why are Anscombe’s four datasets instructive? What would a histogram reveal about them?</li>
 <li>When is the median a better measure of centre than the mean?</li>
 <li>What does it mean if the points of a Q–Q plot bend upwards away from the line on the right?</li>
 <li>Why do the Pannon Plant variables have to be standardised before PCA?</li>
